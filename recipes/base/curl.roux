@@ -1,0 +1,20 @@
+version = 8.23.0
+url = https://curl.se/download/curl-{version}.tar.xz
+sha256 = 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+depends = toolchain openssl zlib zstd ca-certificates
+
+[options]
+--with-openssl
+--with-zlib
+--with-zstd
+--with-ca-path=/etc/ssl/certs
+--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt
+--without-libpsl
+--without-brotli
+--without-libidn2
+--without-nghttp2
+--without-libssh2
+--disable-manual
+--disable-ldap
+--disable-ldaps
+--disable-docs

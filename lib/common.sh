@@ -1,6 +1,6 @@
 #!/bin/sh
 
-ROUX_RECIPE_VARS="OPTIMISE LTO RECIPE NAME VERSION SOURCE FILE SHA256 DEPENDS KIND STYLE OPTS SRCDIR EXTRA HOST_DEPENDS PLATFORM_OPTIONS"
+ROUX_RECIPE_VARS="OPTIMISE LTO RECIPE NAME VERSION SOURCE FILE SHA256 DEPENDS KIND STYLE OPTS SRCDIR EXTRA HOST_DEPENDS PLATFORM_OPTIONS NO_STRIP BUILD_ONLY NO_SYSROOT REPO"
 ROUX_RECIPE_FUNCS="do_configure do_build do_install do_post_install"
 
 ROUX_LOG() {
@@ -104,6 +104,10 @@ ROUX_LOAD_RECIPE() {
 	fi
 	BLD=$ROUX_KIND_OUT/build/$NAME
 	SRC=$BLD/src
+	if [ -n "${REPO:-}" ]; then
+		[ -n "$ROUX_REPO_ROOT" ] || ROUX_DIE "$NAME builds from the $REPO repository, so set ROUX_REPO_ROOT in config/local.conf"
+		SRC=$ROUX_REPO_ROOT/$REPO
+	fi
 	OBJ=$BLD/obj
 	PKG=$ROUX_KIND_OUT/pkg/$NAME
 	STAMP=$ROUX_KIND_OUT/stamp/$NAME
@@ -134,7 +138,13 @@ ROUX_RECIPE_HASH() {
 			cat "$ROUX_HASH_FILE"
 		done
 		[ ! -d "$FILES" ] || find "$FILES" -type f | LC_ALL=C sort | while read -r ROUX_HASH_FILE; do
-			printf '%s\n' "${ROUX_HASH_FILE#"$FILES"/}"
+			ROUX_HASH_REL=${ROUX_HASH_FILE#"$FILES"/}
+			ROUX_HASH_TOP=${ROUX_HASH_REL%%/*}
+			if [ "$ROUX_HASH_TOP" != "$ROUX_HASH_REL" ] && [ "$ROUX_HASH_TOP" != "${ROUX_PLATFORM:-}" ] &&
+				[ -f "$ROUX_ROOT/config/platform/$ROUX_HASH_TOP.conf" ]; then
+				continue
+			fi
+			printf '%s\n' "$ROUX_HASH_REL"
 			cat "$ROUX_HASH_FILE"
 		done
 	} | sha256sum | cut -d ' ' -f 1

@@ -1,0 +1,11 @@
+version = 1.14.0
+url = https://www.freedesktop.org/software/libevdev/libevdev-{version}.tar.xz
+sha256 = 5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain
+notes = Signature verified (Peter Hutterer).
+
+[options]
+-Dtests=disabled
+-Ddocumentation=disabled

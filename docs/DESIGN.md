@@ -136,7 +136,7 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 |---|---|
 | `version` | Upstream version |
 | `version_from` | Take the version from an architecture setting instead, such as `ROUX_KERNEL_HEADERS` |
-| `url` | Upstream URL of the source archive, where `{version}` and `{major}` are filled in |
+| `url` | Upstream URL of the source archive, or of a single file such as a header, where `{version}` and `{major}` are filled in |
 | `file` | Archive name, taken from the URL when absent |
 | `sha256` | Checksum of the archive |
 | `sha256@<version>` | A checksum for one version, used with `version_from` |
@@ -147,6 +147,11 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 | `extra` | `source` recipes unpacked inside this source tree, such as GMP inside GCC |
 | `optimise` | `default` (`-O2`) or `speed` (`-O3`), for CPU-bound code |
 | `lto` | `yes` to add link-time optimisation |
+| `per_platform` | `yes` builds the package separately for every platform, even without platform options or patches, such as `vendor` |
+| `strip` | `no` copies the package into a rootfs untouched, after everything else is stripped, such as vendor blobs |
+| `rootfs` | `no` for build-only packages that reach the sysroot but never a rootfs, such as `libglvnd` and `gbm-headers` |
+| `sysroot` | `no` keeps a package out of the sysroot, for large runtime-only trees such as `internal` |
+| `repo` | Build from `ROUX_REPO_ROOT/<repo>` instead of an archive, such as `frontend`. These always run, their own build being incremental, and are never patched |
 | `notes` | Free text for maintainers |
 
 Blank lines and lines starting with `#` are ignored in the settings. Unknown keys and sections are errors.
@@ -188,8 +193,12 @@ package.
 ## BusyBox
 
 - `recipes/base/busybox.roux` builds BusyBox 1.38.0 with MustardOS's own configuration in `files/busybox/busybox.config`.
-- The configuration started from BusyBox's defaults and was cut down to exactly the 289 applets the 1.36.1 build on
-  the devices provided, plus `stat`, so nothing the system relies on is lost.
+- The configuration started from BusyBox's defaults and was cut down to the applets the 1.36.1 builds on the devices
+  provided, plus `stat`: 296 in all. It covers every platform's links, including the six only VITA had (`ionice`,
+  `iostat`, `pscan`, `split`, `telnet`, `tftp`), so every platform now has the same commands.
+- On 2026-11-27 it was installed into all five workspace rootfs images in place of 1.36.1. Links were added only for
+  applets with no command of that name already on the image, and each filesystem was checked afterwards. It contains
+  no CRC32 instructions, so it runs on any Cortex-A53 or A35.
 - `stat` is enabled with its `-c` format option, because `tegridy.sh`, the dashboard status script and the RetroArch
   save import task call `stat -c`, which failed silently on the old build.
 - `tar` reads gzip, bzip2, xz and lzma archives directly, so `tar -xzf` works on the devices.
@@ -200,7 +209,102 @@ package.
 
 ## Users
 
-MustardOS is a single-user system. Every rootfs Roux builds keeps the `root` user with the password `root`.
+- MustardOS is a single-user system. Every rootfs Roux builds keeps the `root` user with the password `root`.
+- `recipes/base/base-files.roux` installs the same `passwd`, `group`, `shadow` and `shells` from `files/base-files/` on
+  every platform. They follow the H700 image, which the other Buildroot platforms already matched. The root hash uses
+  a fixed salt, so builds are reproducible.
+- Rootfs assembly refuses to finish if `/etc/shadow` holds any other root password.
+
+## Uniform platforms
+
+- Every platform builds the same package set, `sets/base.list`, at the same versions. Apart from vendor files and the
+  SDL2 video driver, the five assembled rootfs trees are identical, which was checked by hashing them.
+- Anything a platform needs that the others do not is either vendor material (below) or a per-platform recipe that
+  installs nothing elsewhere, such as `sdl2-video`. A package goes in the set only if every platform gets it.
+- VITA used to differ the most (about 60 missing packages and its own OpenSSH, GStreamer, Wayland, dnsmasq and
+  ifupdown). Under Roux it gets exactly what the others get.
+- A set can include another with an `@name` line, as `sets/mustardos.list` includes `@base`.
+- Assembly refuses a set that leaves out a package one of its members needs at run time. Build-only packages are
+  exempt.
+
+## Vendor overlays
+
+- Each platform's vendor parts are carried, never built: GPU drivers (Mali, and PowerVR on A133), the GL and GBM front
+  libraries tied to them, Rockchip RGA and MPP, the TrimUI input daemons, the Realtek Bluetooth attach tool, kernel
+  modules and firmware.
+- `files/vendor/<platform>/files.list` names every path, and `files/vendor/<platform>/overlay.tar.xz` holds them
+  (19 to 35MB each, well under GitHub's file limit). They were taken from the stock images on 2026-11-27 using the
+  inventory's per-file map (`tools/inventory.py DATA OUT FILES`).
+- `recipes/base/vendor.roux` unpacks the platform's overlay. It is per platform and not stripped, so the blobs land
+  byte for byte. Only the current platform's overlay counts towards its rebuild check.
+
+## Versions and source checks
+
+- Every package is at its latest upstream release, at the user's request (2026-11-28), not Buildroot's pin when
+  Buildroot is behind. `~/muOS-TempWork/brfetch/latest.py` compares the two using release-monitoring.org, and GitHub
+  release feeds settle doubtful results.
+- Each source is checked by the strongest means the project offers, in this order: Buildroot's checksum when it pins
+  the same release; GitHub's published digest for release assets; a checksum file published beside the download
+  (kernel.org's `sha256sums.asc`, `.sha256sum` files and similar); the project's signature (FFmpeg, chrony, libevdev,
+  procps-ng, FreeType, mpg123) or Sigstore bundle (Python). Projects that publish none of these (mpv, libvpx,
+  libplacebo and its bundled projects, PipeWire, WirePlumber, LAME, hwdata, Mesa's `gbm.h`) have the checksum of the
+  archive as downloaded recorded in the recipe's notes, with the date.
+- Major versions that rename libraries: OpenSSL 4 (`libssl.so.4`, `libcrypto.so.4`), Lua 5.5 (`liblua.so.5.5`) and
+  FFmpeg 9.1. Anything prebuilt against the old names, such as the three RetroArch builds in `internal`, must be
+  rebuilt against Roux's sysroot.
+
+## The complete userland, first batch (2026-11-28)
+
+- C runtime: `glibc` and `gcc-runtime` are now in the set. Without them a Roux rootfs had no `libc.so.6`.
+- Networking: libnl, wpa_supplicant (nl80211 and wext, WPA3, D-Bus), dhcpcd, iw, wireless-tools, iptables (legacy),
+  chrony, Dropbear (one `dropbearmulti` with `dropbear`, `dbclient`, `scp` and the key tools), OpenSSH's
+  `sftp-server` only, rsync, wget, macchanger. chrony replaces the stock images' unused `ntp`, because MustardOS runs
+  chrony.
+- Storage and system: util-linux (exactly the stock images' commands), kmod, parted, exfatprogs, libfuse3,
+  fuse-exfat, dosfstools (with `mkfs.vfat` and `fsck.vfat`), jq, zip, unzip, alsa-utils, evtest, evemu, libevdev,
+  hwdata.
+- Fonts: DejaVu and Liberation, with fontconfig also searching `/opt/muos/share/font`, so the frontend's Noto fonts
+  (CJK included) serve every program without a second copy. Only H700 had system fonts before (59MB of Noto).
+- Media: FFmpeg 9.1 (shared, with `ffmpeg`, `ffprobe` and `ffplay`), mpv 0.42.0, libplacebo, libass, fribidi, dav1d,
+  libvpx, libwebp, LAME (library only), mpg123, libvorbis, libogg, libtheora, speex, libdisplay-info.
+- mpv draws through SDL2 like the stock builds, so one build works with mali-fbdev on H700 and A133 and KMSDRM
+  elsewhere. GBM and EGL are left out because H700 and A133 have no `libgbm`.
+- Rootfs assembly copies with `--remove-destination`, because util-linux and kmod install real programs where BusyBox
+  has links, and a plain `cp -a` writes through a link into `/bin/busybox` itself. This was reproduced before fixing.
+- Patches: eudev (a missing `linux/fs.h`), libnl (a private `ila.h`, as Roux uses 4.9 kernel headers), and
+  Buildroot's unzip and zip patches. ncurses gains `libtinfo` links for util-linux. LAME 4.0's `lame` command does not
+  build from the release, so only its library is built. wget is built without SSLv3, which OpenSSL 4 removed.
+- A static check (`~/muOS-TempWork/brfetch/closure.py`) found every program and library in the assembled H700 rootfs
+  resolves within it, apart from glibc's character-set modules, which load their helpers from their own folder, and
+  the 32-bit vendor libraries.
+
+## Python
+
+- Every platform gets Python 3.14.10, Buildroot's version, replacing 3.11 on H700 and 3.12 elsewhere. Nothing in
+  MustardOS or PortMaster imports the modules 3.13 removed (`audioop`, `crypt`, `spwd` and others).
+- It has the stock images' modules: SSL, SQLite, bz2, lzma, zstd, ctypes, curses, expat, decimal and the rest.
+  `readline` and `_uuid` are left out, as they were in the stock images.
+- pip is pre-installed from Python's own bundled wheel and precompiled, with `pip`, `pip3` and `pip3.14` commands.
+  `ensurepip` stays, so `python3 -m venv` gives every virtual environment its own pip. Virtual environments on the SD
+  card keep packages off the rootfs, and are the better habit.
+- Tests, IDLE, Tkinter and the `-O` and `-OO` bytecode are removed, so Python takes 45MB in a rootfs, against 64MB in
+  the stock images. Cross-building uses `host-python`, which must stay the same version.
+- Checked on the RG35XX-H: every module loads, pip downloads from PyPI over verified HTTPS, `venv` works, and startup
+  takes 90ms.
+- `ca-certificates` installs Mozilla's roots, as published by the curl project, at `/etc/ssl/certs/ca-certificates.crt`
+  and `/etc/ssl/cert.pem`, so curl, OpenSSL and Python verify HTTPS without the stock image's certificates.
+- `libxcrypt` provides `libcrypt.so.1`, which glibc dropped in 2.39, for the frontend's adbd and anything else
+  linking `-lcrypt`.
+
+## SDL2
+
+- `sdl2` is stock SDL2 with KMSDRM, OpenGL ES, ALSA, PipeWire and PulseAudio, all loaded at run time. Everything
+  else, the frontend included, builds against it.
+- H700 and A133 need the mali-fbdev SDL2 fork with rotation. Their platform configs set `ROUX_SDL2_VIDEO=mali-fbdev`,
+  and `sdl2-video` builds the fork at its pinned commit and installs its library over stock SDL2 under the same name.
+  On the Rockchip platforms it installs nothing.
+- `libglvnd` and `gbm-headers` give the sysroot what SDL2 and the frontend link against. The vendor overlay supplies
+  the real `libEGL.so.1`, `libGLESv2.so.2` and `libgbm.so.1` on the device.
 
 ## Patches
 
@@ -230,9 +334,9 @@ Every package logs to `output/<arch>/log/<name>.log`, and a failure shows the en
 
 ## Rootfs assembly
 
-`roux rootfs <set>` copies the install trees of every package in `sets/<set>.list`, removes headers, static
-libraries, pkg-config and CMake files, documentation and completions, and strips every ELF file except kernel modules
-and firmware. `roux overlay <set>` packs the result as a tarball named after the platform, or the architecture when no
+`roux rootfs <set>` copies the install trees of every package in `sets/<set>.list` except build-only ones, removes
+headers, static libraries, pkg-config and CMake files, documentation and completions, and strips every ELF file except
+kernel modules and firmware. Packages with `strip = no` are copied in afterwards, untouched. `roux overlay <set>` packs the result as a tarball named after the platform, or the architecture when no
 platform is given.
 
 ## Source mirror
@@ -266,6 +370,52 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
 - `./roux release ...` runs it, so `./roux release run rootfs-all` does what `./build.sh run rootfs-all` did.
 - The builder's code and its data are kept apart. The data lives in the workspace.
 
+### Cores
+
+- `./roux cores [arch]` downloads the latest release of the `MustardOS/extra` repository from GitHub into
+  `workspace/core`: the core manifest, the core definitions and one archive per core. Every file is checked against
+  the release's manifest, which is verified with the core signing key in the signing repository. Archives already in
+  the cache with the right checksum are reused rather than downloaded again.
+- The release builder does the same at the start of every rootfs build, so a release always carries the latest
+  published cores. `config/release/core-download-only` names cores that stay in the manifest but are left out of the
+  images.
+- `./roux build cores` builds cores from source with the Roux toolchain, through the extra repository's own
+  `build.sh` and its definitions in `data/core.json`. `ROUX_LIBRETRO_CORES` (`all`, or a list of names) and
+  `ROUX_LIBRETRO_EXCLUDE` choose them, in `config/roux.conf` or the environment.
+- It runs on a copy in `output/<arch>/libretro/extra`, with its own clones and build cache, so the extra repository
+  is never changed. extra's builder takes the toolchain from `CROSS_PREFIX`, added for Roux.
+- The built cores install into `/opt/muos/share/core` for Roux rootfs builds. Releases still use the signed
+  published cores.
+
+### No /opt/muos/bin
+
+- MustardOS no longer ships programs in `/opt/muos/bin`. Everything it ran from there is built by Roux and installed
+  at standard paths, and scripts call those paths directly, with no fallbacks. `internal` keeps only scripts and data.
+- `recipes/mustardos/tool-utils.roux` builds the `tool` repository's small programs (`fnv1a`).
+- Recipes added for this: haveged, e2fsprogs, vmtouch, ttyd (with json-c, libuv and libwebsockets), fastfetch, frotz
+  and sdl-jstest. The SFTP server is static, because `musftpjail` runs it in a chroot without libraries.
+- libwebsockets 5.1 turns on HTTP/3 by default, which forces GnuTLS, so it is off. fastfetch's CMake `find_package(Lua)`
+  hung under the cross toolchain, so Lua is off for it.
+
+### MustardOS recipes
+
+- `recipes/mustardos/frontend.roux` builds the frontend repository with the Roux toolchain and sysroot through its
+  own `build.sh` (`XTOOL` pointing at `output/<arch>`, `XDIR=toolchain`), and installs `bin/` as `/opt/muos/frontend`.
+  The device type comes from `ROUX_FRONTEND_DEVICE` in the architecture config.
+- The frontend's external libraries now record the compiler in their build stamps, so changing toolchain rebuilds
+  them rather than linking ones built by another.
+- `./roux release` builds the frontend with the Roux toolchain too, by passing `MUOS_TOOLCHAIN_ROOT` and
+  `XDIR=toolchain` to the builder. `ROUX_RELEASE_TOOLCHAIN=builder` in `config/roux.conf` or the environment goes back
+  to the toolchain in `config/local/builder.conf`.
+- The frontend needs `libxcrypt` (adbd links `-lcrypt`) and the build-only `vulkan-headers` (the stage library's
+  Vulkan renderer). Its MuPDF is built with link-time optimisation, so the `gcc` recipe links GCC's LTO plugin into
+  `toolchain/lib/bfd-plugins`, where `ar` and `ranlib` look for it. Without that link, archives of LTO objects have an
+  empty symbol index and fail to link.
+- On 2026-11-27 every executable in the Roux-built frontend was checked against the H700 image's libraries: each
+  symbol resolves, so it runs on the stock userland as well as a Roux one.
+- `recipes/mustardos/internal.roux` lays the internal repository into `/opt/muos` as the release builder does.
+- `sets/mustardos.list` is the base set plus both, for a complete MustardOS rootfs.
+
 ### Settings
 
 - `config/release/` holds the release's project settings and is committed: `release.conf` (version and codename),
@@ -273,6 +423,26 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   `tracker.txt` (torrent trackers).
 - `config/local/` holds personal settings and is never committed: `builder.conf` (repository, signing and toolchain
   locations) and the upload credentials `gofile.conf` and `mega.conf`.
+- `config/settings.conf` holds the image settings, each documented with its default. A value can be set for one
+  platform with a `_<PLATFORM>` suffix where the file says so, for this machine in `config/local/settings.conf`, or for
+  one run in the environment, in that order of priority:
+  - `ROOTFS_SIZE`: rootfs partition size in MiB, 5120 by default.
+  - `ROOTFS_MIN_FREE`: free MiB every finished rootfs must keep for later updates, 512 by default.
+  - `COMPRESS_LEVEL`: xz level for compressed images. The builder menu's saved value overrides it.
+  - `RELEASE_ASSET_LIMIT`: largest compressed image allowed, under GitHub's 2GiB.
+
+### Rootfs size
+
+- Every base image was laid out with an 8GiB rootfs, followed by a small ROMS partition that MustardOS grows to fill
+  the card on first boot.
+- The release builder now sets the size per build: `image.py resize` rewrites the head's partition table (rootfs end,
+  ROMS position, disk end, protective MBR and checksums), and the stage rootfs is grown with `resize2fs` before
+  content goes in, or shrunk after specialisation. Shrinking uses `resize2fs -f`, because its minimum estimate is far
+  too high on these filesystems (4.6GiB for 3.2GiB of data). A read-only `e2fsck` must pass afterwards or the build
+  stops, and a test shrink matched every file of the original.
+- Measured on 2026-11-27, the finished RG35XX-H rootfs holds 3.2GiB. The default is 5120MiB, chosen over 4096MiB for
+  breathing room: about 1.9GiB free for later updates, and a 5.2GiB image that still fits an 8GB card with about 2GiB
+  for ROMS. Most devices also take a second card for content.
 - `release/update.sh` is the script an update runs on the device. Each `update` action copies it into the payload.
 
 ### The workspace

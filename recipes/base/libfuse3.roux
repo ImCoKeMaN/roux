@@ -1,0 +1,16 @@
+version = 3.18.3
+url = https://github.com/libfuse/libfuse/archive/fuse-{version}.tar.gz
+file = libfuse3-{version}.tar.gz
+sha256 = a26f46edc8db4e2cbf1b46d36d3e18ea208871671e56434d9ceb8f7887a690d2
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain
+notes = Checksum from Buildroot.
+
+[options]
+-Dexamples=false
+-Dutils=true
+-Dtests=false
+-Duseroot=false
+-Dinitscriptdir=
+-Dudevrulesdir=/usr/lib/udev/rules.d

@@ -1,0 +1,10 @@
+version = 2.1.5
+url = https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-{version}.tar.gz
+sha256 = 7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0
+style = custom
+strip = no
+notes = Liberation Sans, Serif and Mono, metric-compatible with Arial, Times New Roman and Courier New. Checksum from Buildroot.
+
+[install]
+mkdir -p "$PKG/usr/share/fonts/liberation"
+install -m 0644 "$SRC"/*.ttf "$PKG/usr/share/fonts/liberation/"

@@ -1,0 +1,31 @@
+version = 7.387.0
+url = https://code.videolan.org/videolan/libplacebo/-/archive/v{version}/libplacebo-v{version}.tar.gz
+file = libplacebo-{version}.tar.gz
+sha256 = 3bf5d72786682c194387c33d563872f6bfe202a9816f9dde6535a31a9b2e0d74
+style = meson
+optimise = speed
+host_depends = host-meson host-ninja
+depends = toolchain libglvnd
+extra = libplacebo-glad libplacebo-jinja libplacebo-markupsafe libplacebo-fast-float
+notes = GPU video rendering for mpv, which needs it since 0.37. OpenGL ES only. Its bundled glad, Jinja, MarkupSafe and fast_float come from the libplacebo-* source recipes at the pinned commits. Upstream publishes no archive checksum, so this is the v7.387.0 tag archive as downloaded on 2026-11-27.
+
+[options]
+-Dvulkan=disabled
+-Dopengl=enabled
+-Dglslang=disabled
+-Dshaderc=disabled
+-Dlcms=disabled
+-Dd3d11=disabled
+-Ddovi=disabled
+-Dlibdovi=disabled
+-Dunwind=disabled
+-Dxxhash=disabled
+-Ddemos=false
+-Dtests=false
+
+[configure]
+for ROUX_PL_SUB in glad jinja markupsafe fast_float; do
+	rm -rf "$SRC/3rdparty/$ROUX_PL_SUB"
+	mv "$SRC/libplacebo-$(printf '%s' "$ROUX_PL_SUB" | tr _ -)" "$SRC/3rdparty/$ROUX_PL_SUB"
+done
+default_configure

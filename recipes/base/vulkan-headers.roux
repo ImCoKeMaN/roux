@@ -1,0 +1,12 @@
+version = 1.4.369
+url = https://github.com/KhronosGroup/Vulkan-Headers/archive/v{version}/vulkan-headers-{version}.tar.gz
+sha256 = a63c6efc6f611e46aa83d65947398d548a718d3a32075e7b2238a930b3a42ced
+style = cmake
+rootfs = no
+host_depends = host-ninja
+depends = toolchain
+notes = Build only. The frontend's stage library has a Vulkan renderer that loads the driver at run time, so it needs the headers but no Vulkan library.
+
+[options]
+-DVULKAN_HEADERS_ENABLE_TESTS=OFF
+-DVULKAN_HEADERS_ENABLE_MODULE=OFF

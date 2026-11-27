@@ -8,7 +8,7 @@ KINDS = {"target", "host", "toolchain", "source", "meta"}
 STYLES = {"autotools", "meson", "cmake", "make", "custom"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "notes", "optimise", "lto"}
+KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_]+))?\]$")
 SHA_FOR = re.compile(r"^sha256@([0-9A-Za-z.+_-]+)$")
@@ -85,7 +85,7 @@ def read_roux(path):
         while lines and not lines[0].strip():
             lines.pop(0)
 
-    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "notes", "optimise", "lto") if key in fields}
+    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot") if key in fields}
     for key in ("depends", "host_depends", "extra"):
         if key in fields:
             recipe[key] = fields[key].split()
@@ -140,7 +140,7 @@ def parse(path):
     if kind not in KINDS:
         fail(path, f"kind must be one of {', '.join(sorted(KINDS))}")
 
-    style = recipe.get("style", "custom" if "steps" in recipe else "autotools")
+    style = recipe.get("style", "custom" if set(recipe.get("steps") or {}) & {"configure", "build", "install"} else "autotools")
     if style not in STYLES:
         fail(path, f"style must be one of {', '.join(sorted(STYLES))}")
 
@@ -176,7 +176,7 @@ def parse(path):
         "HOST_DEPENDS": " ".join(words(path, recipe.get("host_depends"), "host_depends")),
         "EXTRA": " ".join(words(path, recipe.get("extra"), "extra")),
         "OPTS": " ".join(expandable(word) for word in options),
-        "PLATFORM_OPTIONS": "1" if platform and f"options@{platform}" in recipe else "0",
+        "PLATFORM_OPTIONS": "1" if platform and (f"options@{platform}" in recipe or recipe.get("per_platform") == "yes") else "0",
     }
     optimise = recipe.get("optimise", "default")
     if optimise not in OPTIMISE:
@@ -188,6 +188,26 @@ def parse(path):
         values["OPTIMISE"] = optimise
     if lto == "yes":
         values["LTO"] = "1"
+    if recipe.get("sysroot", "yes") not in ("yes", "no"):
+        fail(path, "sysroot must be yes or no")
+    if recipe.get("sysroot") == "no":
+        values["NO_SYSROOT"] = "1"
+    if recipe.get("repo"):
+        if url:
+            fail(path, "a recipe takes its source from url or from repo, not both")
+        if not re.fullmatch(r"[a-z0-9._-]+", recipe["repo"]):
+            fail(path, "repo must name a repository folder under ROUX_REPO_ROOT")
+        values["REPO"] = recipe["repo"]
+    if recipe.get("rootfs", "yes") not in ("yes", "no"):
+        fail(path, "rootfs must be yes or no")
+    if recipe.get("rootfs") == "no":
+        values["BUILD_ONLY"] = "1"
+    if recipe.get("strip", "yes") not in ("yes", "no"):
+        fail(path, "strip must be yes or no")
+    if recipe.get("strip") == "no":
+        values["NO_STRIP"] = "1"
+    if recipe.get("per_platform", "no") not in ("yes", "no"):
+        fail(path, "per_platform must be yes or no")
     banned = [item for item in [name] + values["DEPENDS"].split() + values["HOST_DEPENDS"].split() if "systemd" in item]
     if banned:
         fail(path, "systemd is never part of MustardOS")

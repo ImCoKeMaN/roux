@@ -1,0 +1,10 @@
+version = 1
+kind = target
+style = custom
+notes = The same users and groups on every platform. root's password is root, because MustardOS is a single-user system and its SSH, SFTP and web tools document root/root.
+
+[install]
+mkdir -p "$PKG/etc" "$PKG/root"
+install -m 0644 "$FILES/passwd" "$FILES/group" "$FILES/shells" "$PKG/etc/"
+install -m 0600 "$FILES/shadow" "$PKG/etc/shadow"
+chmod 0700 "$PKG/root"

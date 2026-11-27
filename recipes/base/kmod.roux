@@ -1,0 +1,25 @@
+version = 34.4
+url = https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-{version}.tar.xz
+sha256 = 4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain zlib xz zstd openssl
+notes = modprobe, insmod, rmmod, lsmod, modinfo and depmod as links to kmod, as on the stock images. Checksum verified against kernel.org's sha256sums.asc.
+
+[options]
+-Dmanpages=false
+-Ddocs=false
+-Dbashcompletiondir=no
+-Dfishcompletiondir=no
+-Dzshcompletiondir=no
+-Dzlib=enabled
+-Dxz=enabled
+-Dzstd=enabled
+-Dopenssl=enabled
+-Dtools=true
+
+[post_install]
+mkdir -p "$PKG/sbin"
+for ROUX_KMOD in modprobe insmod rmmod lsmod modinfo depmod; do
+	ln -sf ../usr/bin/kmod "$PKG/sbin/$ROUX_KMOD"
+done

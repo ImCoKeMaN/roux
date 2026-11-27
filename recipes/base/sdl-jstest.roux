@@ -1,0 +1,14 @@
+version = 0.2.2
+url = https://github.com/Grumbel/sdl-jstest/archive/v{version}.tar.gz
+file = sdl-jstest-{version}.tar.gz
+sha256 = 62c32e2fc645c548ddedf23452796b93a0ce3196833d8ec89ec689217030ade6
+style = custom
+depends = toolchain sdl2 ncurses
+notes = sdl2-jstest, which the Mupen64Plus launcher uses to name the controller. Built directly from its one source file, as its CMake build needs git submodules the release archive lacks. Upstream publishes no archive checksum, so this is GitHub's v0.2.2 tag archive as downloaded on 2026-11-28.
+
+[build]
+$CC $CFLAGS $(pkg-config --cflags sdl2 ncursesw) -DSDL_JSTEST_VERSION="\"$VERSION\"" -DSDL2_JSTEST_DATADIR="\"/usr/share/sdl2-jstest\"" \
+	"$SRC/src/sdl2-jstest.c" -o "$SRC/sdl2-jstest" $LDFLAGS $(pkg-config --libs sdl2 ncursesw)
+
+[install]
+install -D -m 0755 "$SRC/sdl2-jstest" "$PKG/usr/bin/sdl2-jstest"

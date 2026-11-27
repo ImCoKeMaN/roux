@@ -1,0 +1,15 @@
+version = repo
+kind = target
+style = custom
+repo = internal
+strip = no
+sysroot = no
+notes = MustardOS's own scripts, configuration, device packages and shared data from ROUX_REPO_ROOT/internal, laid out in /opt/muos the way the release builder does. Signing, core downloads, archives and library packs stay with ./roux release.
+
+[install]
+mkdir -p "$PKG/opt/muos"
+for ROUX_INTERNAL_DIR in config device frontend kiosk script share update; do
+	[ -e "$SRC/$ROUX_INTERNAL_DIR" ] || continue
+	rsync -a --delete-delay --exclude='.git/' --exclude='.gitmodules' --exclude='LICENSE' --exclude='README.md' \
+		--exclude='**/.gitkeep' --exclude='device/common/pack/' "$SRC/$ROUX_INTERNAL_DIR" "$PKG/opt/muos/"
+done

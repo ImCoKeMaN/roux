@@ -1,0 +1,12 @@
+version = 1.8.13
+url = https://www.netfilter.org/projects/iptables/files/iptables-{version}.tar.xz
+sha256 = 1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99
+depends = toolchain libmnl
+notes = The legacy backend only, as on the stock images (xtables-legacy-multi). Checksum verified against upstream's published sha256sum.
+
+[options]
+--disable-nftables
+--enable-libipq=no
+--disable-bpf-compiler
+--disable-nfsynproxy
+--with-xtlibdir=/usr/lib/xtables

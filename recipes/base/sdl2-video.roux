@@ -1,0 +1,51 @@
+version = d4a7d7503524cc469fe775242f3f925d4dd56c88
+url = https://github.com/JohnnyonFlame/SDL-malifbdev-rot/archive/{version}.tar.gz
+file = SDL-malifbdev-rot-{version}.tar.gz
+sha256 = 6485a6178a4a1554a30d7f7f68b55c3af4d2a52daea489bb09d3b479626c4d1a
+style = autotools
+per_platform = yes
+optimise = speed
+depends = toolchain sdl2 alsa-lib eudev
+notes = The SDL2 video driver each platform needs. Platforms whose config sets ROUX_SDL2_VIDEO=mali-fbdev (H700 and A133) get the mali-fbdev SDL2 fork with rotation, which replaces the stock library under the same name. Other platforms keep stock SDL2 with KMSDRM and this installs nothing. The options follow the fork's own build.sh. The checksum is of GitHub's archive of the rg28xx commit, checked against the local checkout on 2026-11-27.
+
+[options]
+--enable-arm-neon
+--enable-video-mali
+--disable-video-kmsdrm
+--disable-video-vivante
+--disable-video-dummy
+--disable-video-offscreen
+--disable-video-x11
+--disable-video-wayland
+--disable-video-vulkan
+--disable-video-opengl
+--disable-oss
+--disable-rpath
+--disable-arts
+--disable-esd
+--disable-dbus
+--disable-diskaudio
+--disable-dummyaudio
+--disable-pulseaudio
+--disable-pipewire
+--disable-ime
+--disable-ibus
+--disable-fcitx
+--disable-hidapi-joystick
+--disable-hidapi-libusb
+--disable-joystick-virtual
+--disable-libsamplerate
+
+[configure]
+[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
+default_configure
+
+[build]
+[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
+default_build
+
+[install]
+[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
+make -C "$OBJ" DESTDIR="$OBJ/install" install
+mkdir -p "$PKG/usr/lib"
+cp -a "$OBJ"/install/usr/lib/libSDL2-2.0.so.0* "$PKG/usr/lib/"

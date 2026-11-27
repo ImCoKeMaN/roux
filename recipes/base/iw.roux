@@ -1,0 +1,12 @@
+version = 6.17
+url = https://www.kernel.org/pub/software/network/iw/iw-{version}.tar.xz
+sha256 = 7d182e498289ab39b257da6780d562e415377107f50358ee5b55b8cfe40b1e33
+style = custom
+depends = toolchain libnl
+notes = Checksum from Buildroot.
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" PKG_CONFIG=pkg-config
+
+[install]
+make -C "$SRC" DESTDIR="$PKG" PREFIX=/usr SBINDIR=/usr/sbin install

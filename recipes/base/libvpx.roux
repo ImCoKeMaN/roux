@@ -1,0 +1,22 @@
+version = 1.17.0
+url = https://github.com/webmproject/libvpx/archive/v{version}.tar.gz
+file = libvpx-{version}.tar.gz
+sha256 = 1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a
+style = custom
+optimise = speed
+depends = toolchain
+notes = The latest libvpx. Upstream publishes no archive checksum, so this is GitHub's archive of the v1.17.0 tag as downloaded on 2026-11-27.
+
+[configure]
+case "$ROUX_ARCH" in
+	aarch64) ROUX_VPX_TARGET=arm64-linux-gcc ;;
+	x86_64) ROUX_VPX_TARGET=x86_64-linux-gcc ;;
+esac
+mkdir -p "$OBJ"
+cd "$OBJ" && CROSS="$ROUX_TARGET-" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" "$SRC/configure" --target="$ROUX_VPX_TARGET" --prefix=/usr 	--enable-shared --disable-static --enable-pic --disable-examples --disable-tools --disable-docs --disable-unit-tests 	--enable-vp8 --enable-vp9 --enable-runtime-cpu-detect
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" DESTDIR="$PKG" install

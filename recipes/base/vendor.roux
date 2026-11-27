@@ -1,0 +1,12 @@
+version = stock-2612
+kind = target
+style = custom
+per_platform = yes
+strip = no
+notes = Each platform's vendor parts (GPU drivers and their GL and GBM front libraries, Rockchip RGA and MPP, PowerVR, TrimUI input daemons, Realtek Bluetooth attach, kernel modules and firmware), taken from the stock images. Roux never builds these. files/vendor/<platform>/files.list names every path; refresh the overlay with ./roux vendor-export <platform>.
+
+[install]
+[ -n "$ROUX_PLATFORM" ] || ROUX_DIE "vendor is per platform, so build it with -p <platform>"
+[ -r "$FILES/$ROUX_PLATFORM/overlay.tar.xz" ] || ROUX_DIE "No vendor overlay for $ROUX_PLATFORM in files/vendor"
+mkdir -p "$PKG"
+xz -dc "$FILES/$ROUX_PLATFORM/overlay.tar.xz" | tar -C "$PKG" -xf -

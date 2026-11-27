@@ -3,7 +3,12 @@
 ROUX_SET_PACKAGES() {
 	ROUX_SET_FILE=$ROUX_ROOT/sets/$1.list
 	[ -r "$ROUX_SET_FILE" ] || ROUX_DIE "No package set named $1 in sets"
-	sed -e 's/#.*//' -e 's/[[:space:]]//g' "$ROUX_SET_FILE" | grep -v '^$'
+	sed -e 's/#.*//' -e 's/[[:space:]]//g' "$ROUX_SET_FILE" | grep -v '^$' | while read -r ROUX_SET_ITEM; do
+		case "$ROUX_SET_ITEM" in
+			@*) ROUX_SET_PACKAGES "${ROUX_SET_ITEM#@}" ;;
+			*) printf '%s\n' "$ROUX_SET_ITEM" ;;
+		esac
+	done
 }
 
 ROUX_PRUNE_RUNTIME() {
@@ -22,10 +27,52 @@ ROUX_STRIP_RUNTIME() {
 		xargs -0 -r -n 64 -P "$ROUX_JOBS" "$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-strip" --strip-unneeded 2>/dev/null || :
 }
 
+ROUX_CHECK_ROOT() {
+	[ -f "$1/etc/shadow" ] || return 0
+	ROUX_CR_HASH=$(sed -n 's/^root:\([^:]*\):.*/\1/p' "$1/etc/shadow")
+	ROUX_CR_SALT=$(printf '%s' "$ROUX_CR_HASH" | cut -d '$' -f 3)
+	[ "$(openssl passwd -5 -salt "$ROUX_CR_SALT" root)" = "$ROUX_CR_HASH" ] ||
+		ROUX_DIE "root's password in $1 is not root, which every MustardOS rootfs needs"
+}
+
+ROUX_ROOTFS_COPY() {
+	for ROUX_RC_PKG in $(ROUX_SET_PACKAGES "$1"); do
+		(
+			ROUX_LOAD_RECIPE "$ROUX_RC_PKG"
+			[ "${NO_STRIP:-0}" = "$3" ] || exit 0
+			[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
+			[ -d "$PKG" ] || exit 0
+			cp -a --remove-destination "$PKG/." "$2/"
+		)
+	done
+}
+
+ROUX_CHECK_SET() {
+	ROUX_CS_LIST=$(ROUX_SET_PACKAGES "$1" | tr '\n' ' ')
+	ROUX_CS_MISSING=$(
+		for ROUX_CS_PKG in $ROUX_CS_LIST; do
+			(
+				ROUX_LOAD_RECIPE "$ROUX_CS_PKG"
+				case "$RECIPE" in */recipes/toolchain/*) exit 0 ;; esac
+				for ROUX_CS_DEP in $DEPENDS; do
+					(
+						ROUX_LOAD_RECIPE "$ROUX_CS_DEP"
+						case "$KIND" in toolchain | meta | host) exit 0 ;; esac
+						[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
+						case " $ROUX_CS_LIST " in *" $ROUX_CS_DEP "*) ;; *) printf '%s (for %s)\n' "$ROUX_CS_DEP" "$ROUX_CS_PKG" ;; esac
+					)
+				done
+			)
+		done | sort -u
+	)
+	[ -z "$ROUX_CS_MISSING" ] || ROUX_DIE "Set $1 leaves out packages its members need at run time: $(printf '%s' "$ROUX_CS_MISSING" | tr '\n' ' ')"
+}
+
 ROUX_ROOTFS() {
 	ROUX_RF_SET=$1
 	ROUX_RF_ROOT=$(ROUX_ROOTFS_DIR "$ROUX_RF_SET")
 
+	ROUX_CHECK_SET "$ROUX_RF_SET"
 	# shellcheck disable=SC2046
 	ROUX_BUILD_MANY $(ROUX_SET_PACKAGES "$ROUX_RF_SET")
 
@@ -33,16 +80,11 @@ ROUX_ROOTFS() {
 	rm -rf "$ROUX_RF_ROOT"
 	mkdir -p "$ROUX_RF_ROOT"
 
-	for ROUX_RF_PKG in $(ROUX_SET_PACKAGES "$ROUX_RF_SET"); do
-		(
-			ROUX_LOAD_RECIPE "$ROUX_RF_PKG"
-			[ -d "$PKG" ] || exit 0
-			cp -a "$PKG/." "$ROUX_RF_ROOT/"
-		)
-	done
-
+	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT" 0
 	ROUX_PRUNE_RUNTIME "$ROUX_RF_ROOT"
 	ROUX_STRIP_RUNTIME "$ROUX_RF_ROOT"
+	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT" 1
+	ROUX_CHECK_ROOT "$ROUX_RF_ROOT"
 	ROUX_LOG "Assembled $ROUX_RF_ROOT ($(du -sh "$ROUX_RF_ROOT" | cut -f 1))"
 }
 

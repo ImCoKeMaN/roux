@@ -1,0 +1,20 @@
+version = 15.2.0
+url = https://github.com/harfbuzz/harfbuzz/releases/download/{version}/harfbuzz-{version}.tar.xz
+sha256 = e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb
+style = meson
+optimise = speed
+host_depends = host-meson host-ninja
+depends = toolchain freetype
+
+[options]
+-Dfreetype=enabled
+-Dglib=disabled
+-Dgobject=disabled
+-Dcairo=disabled
+-Dchafa=disabled
+-Dicu=disabled
+-Dgraphite2=disabled
+-Dtests=disabled
+-Ddocs=disabled
+-Dutilities=disabled
+-Dintrospection=disabled

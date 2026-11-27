@@ -1,0 +1,17 @@
+version = 1.7.0
+url = https://gitlab.freedesktop.org/glvnd/libglvnd/uploads/c24806c283070dc70700234ca8ffacf8/libglvnd-{version}.tar.gz
+sha256 = 13ae5bb99a5a2869fbe00aadb49b21fd9c13dfbf59844b0f88d521098094d44a
+style = meson
+rootfs = no
+host_depends = host-meson host-ninja
+depends = toolchain
+notes = Build only. Gives the sysroot the Khronos headers and libEGL.so.1 and libGLESv2.so.2 to link against. Each platform's vendor overlay ships the real libraries under the same names.
+
+[options]
+-Dx11=disabled
+-Dglx=disabled
+-Degl=true
+-Dgles1=false
+-Dgles2=true
+-Dheaders=true
+-Dasm=enabled

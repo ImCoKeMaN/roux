@@ -1,0 +1,15 @@
+version = 3.2.1
+url = https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/{version}/libjpeg-turbo-{version}.tar.gz
+sha256 = c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f
+style = cmake
+optimise = speed
+host_depends = host-ninja
+depends = toolchain
+notes = Built with the libjpeg 8 interface, matching the libjpeg.so.8 that MustardOS's images have shipped.
+
+[options]
+-DENABLE_STATIC=OFF
+-DWITH_JPEG8=ON
+-DWITH_TURBOJPEG=OFF
+-DWITH_TOOLS=OFF
+-DWITH_TESTS=OFF

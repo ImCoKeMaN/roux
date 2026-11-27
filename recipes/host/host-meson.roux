@@ -1,6 +1,6 @@
-version = 1.11.1
+version = 1.12.1
 url = https://github.com/mesonbuild/meson/releases/download/{version}/meson-{version}.tar.gz
-sha256 = 6788ae299979643f8d841bcaf64352558436cae45a0355148a3aeeccf7913866
+sha256 = ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743
 kind = host
 
 [install]

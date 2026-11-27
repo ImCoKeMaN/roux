@@ -31,3 +31,5 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 
 [install]
 make -C "$OBJ" install
+mkdir -p "$ROUX_TOOLCHAIN/lib/bfd-plugins"
+ln -sf "../../libexec/gcc/$ROUX_TARGET/$VERSION/liblto_plugin.so" "$ROUX_TOOLCHAIN/lib/bfd-plugins/liblto_plugin.so"

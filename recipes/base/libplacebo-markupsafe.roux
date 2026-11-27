@@ -1,0 +1,6 @@
+version = 297fc8e356e6836a62087949245d09a28e9f1b13
+url = https://github.com/pallets/markupsafe/archive/{version}.tar.gz
+file = markupsafe-{version}.tar.gz
+sha256 = da7c010c9c81a66ac73036558c1fcb6212b50482f43211cd1254035b94f82414
+kind = source
+notes = Bundled in libplacebo as 3rdparty/markupsafe at the commit libplacebo v7.387.0 pins. Release archives leave it out. The checksum is of GitHub's archive of that commit as downloaded on 2026-11-27.

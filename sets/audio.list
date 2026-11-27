@@ -10,3 +10,10 @@ eudev
 libsndfile
 pipewire
 wireplumber
+sbc
+opus
+bluez5
+fdk-aac
+liblc3
+ldacbt
+libfreeaptx

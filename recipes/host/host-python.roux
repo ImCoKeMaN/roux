@@ -1,0 +1,9 @@
+version = 3.15.2
+url = https://www.python.org/ftp/python/{version}/Python-{version}.tar.xz
+sha256 = 8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de
+kind = host
+notes = The build Python that cross-compiling Python needs. It must be the same version as python3.
+
+[options]
+--without-ensurepip
+--disable-test-modules

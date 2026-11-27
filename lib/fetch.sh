@@ -68,7 +68,14 @@ ROUX_EXTRACT() {
 
 	rm -rf "$ROUX_EX_TMP" "$ROUX_EX_DEST"
 	mkdir -p "$ROUX_EX_TMP"
-	tar -xf "$ROUX_EX_ARCHIVE" -C "$ROUX_EX_TMP"
+	case "$ROUX_EX_ARCHIVE" in
+		*.tar | *.tar.* | *.tgz | *.tbz2 | *.txz) tar -xf "$ROUX_EX_ARCHIVE" -C "$ROUX_EX_TMP" ;;
+		*)
+			mv "$ROUX_EX_TMP" "$ROUX_EX_DEST"
+			cp "$ROUX_EX_ARCHIVE" "$ROUX_EX_DEST/"
+			return 0
+			;;
+	esac
 
 	set -- "$ROUX_EX_TMP"/*
 	if [ $# -eq 1 ] && [ -d "$1" ]; then

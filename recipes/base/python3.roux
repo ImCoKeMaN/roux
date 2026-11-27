@@ -1,0 +1,38 @@
+version = 3.15.2
+url = https://www.python.org/ftp/python/{version}/Python-{version}.tar.xz
+sha256 = 8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de
+style = autotools
+host_depends = host-python
+depends = toolchain zlib libffi openssl expat bzip2 xz sqlite ncurses ca-certificates
+notes = Python on every platform at one version, with the modules the stock images had (SSL, SQLite, bz2, lzma, ctypes, curses, expat and the rest). pip is pre-installed from Python's own bundled wheel and precompiled, with pip and pip3 commands. Users can still make virtual environments, which keep packages off the rootfs.
+
+[options]
+--with-build-python=$ROUX_HOST/bin/python3
+--enable-shared
+--without-ensurepip
+--disable-test-modules
+--with-system-expat
+--with-readline=no
+--with-dbmliborder=
+--enable-ipv6
+
+[configure]
+export ac_cv_file__dev_ptmx=yes ac_cv_file__dev_ptc=no ac_cv_buggy_getaddrinfo=no
+default_configure
+
+[post_install]
+ROUX_PY_MM=${VERSION%.*}
+ROUX_PY_LIB=$PKG/usr/lib/python$ROUX_PY_MM
+rm -rf "$ROUX_PY_LIB/test" "$ROUX_PY_LIB/idlelib" "$ROUX_PY_LIB/tkinter" "$ROUX_PY_LIB/turtledemo" \
+	"$ROUX_PY_LIB/turtle.py" "$PKG/usr/bin/idle3"* "$PKG/usr/bin/pydoc3"*
+find "$ROUX_PY_LIB" -name '*.opt-[12].pyc' -delete
+ROUX_PY_WHEEL=$(ls "$ROUX_PY_LIB"/ensurepip/_bundled/pip-*.whl | head -n 1)
+[ -n "$ROUX_PY_WHEEL" ] || ROUX_DIE "Python $VERSION has no bundled pip wheel"
+mkdir -p "$ROUX_PY_LIB/site-packages"
+"$ROUX_HOST/bin/python3" -m zipfile -e "$ROUX_PY_WHEEL" "$ROUX_PY_LIB/site-packages"
+"$ROUX_HOST/bin/python3" -m compileall -q -j "$ROUX_JOBS" -d "/usr/lib/python$ROUX_PY_MM/site-packages" "$ROUX_PY_LIB/site-packages/pip"
+for ROUX_PY_PIP in pip pip3 "pip$ROUX_PY_MM"; do
+	printf '#!/usr/bin/python3\nimport re\nimport sys\nfrom pip._internal.cli.main import main\nif __name__ == "__main__":\n    sys.argv[0] = re.sub(r"(-script\\.pyw|\\.exe)?$", "", sys.argv[0])\n    sys.exit(main())\n' >"$PKG/usr/bin/$ROUX_PY_PIP"
+	chmod 0755 "$PKG/usr/bin/$ROUX_PY_PIP"
+done
+find "$ROUX_PY_LIB/site-packages" -name 'RECORD' -path '*pip-*.dist-info/*' -exec sh -c 'printf "../../../bin/pip,,\n../../../bin/pip3,,\n../../../bin/pip%s,,\n" "$2" >>"$1"' _ {} "$ROUX_PY_MM" \;

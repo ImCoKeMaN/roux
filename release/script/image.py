@@ -4,6 +4,7 @@
     image.py locate HEAD NUMBER|LABEL
     image.py check HEAD ROOTFS USERDATA
     image.py size HEAD
+    image.py resize HEAD BYTES
     image.py stream HEAD ROOTFS USERDATA
     image.py assemble HEAD ROOTFS USERDATA OUTPUT
     image.py split IMAGE HEAD [USERDATA]
@@ -79,6 +80,46 @@ def layout(head_path):
     if rootfs["offset"] + rootfs["size"] > last["offset"] or last["offset"] + last["size"] > backup_entries:
         raise LayoutError("partitions overlap the backup GPT")
     return gpt, rootfs, last, disk_size, backup_entries
+
+
+def resize(head_path, rootfs_bytes):
+    rootfs_bytes = int(rootfs_bytes)
+    if rootfs_bytes <= 0 or rootfs_bytes % (1024 * 1024):
+        raise LayoutError("the rootfs size must be a whole number of MiB")
+    gpt, rootfs, last, disk_size, backup_entries = layout(head_path)
+    if last["first"] != rootfs["last"] + 1:
+        raise LayoutError("the last partition does not follow the rootfs, so it cannot be moved")
+    delta = rootfs_bytes // SECTOR - (rootfs["last"] - rootfs["first"] + 1)
+    if delta == 0:
+        return 0
+    header = bytearray(gpt["header"])
+    entries = bytearray(gpt["entries"])
+    entry_size = struct.unpack_from("<I", header, 84)[0]
+    for partition, first_shift in ((rootfs, 0), (last, delta)):
+        base = (partition["number"] - 1) * entry_size
+        first, end = struct.unpack_from("<QQ", entries, base + 32)
+        struct.pack_into("<QQ", entries, base + 32, first + first_shift, end + delta)
+    alternate = gpt["alternate"] + delta
+    struct.pack_into("<Q", header, 32, alternate)
+    struct.pack_into("<Q", header, 48, struct.unpack_from("<Q", header, 48)[0] + delta)
+    struct.pack_into("<I", header, 88, zlib.crc32(bytes(entries)) & 0xFFFFFFFF)
+    struct.pack_into("<I", header, 16, 0)
+    struct.pack_into("<I", header, 16, zlib.crc32(bytes(header)) & 0xFFFFFFFF)
+    entries_lba = struct.unpack_from("<Q", header, 72)[0]
+    with open(head_path, "r+b") as image:
+        image.seek(0)
+        mbr = bytearray(image.read(SECTOR))
+        if mbr[510:512] == b"\x55\xaa" and mbr[450] == 0xEE:
+            struct.pack_into("<I", mbr, 458, min(alternate, 0xFFFFFFFF))
+            image.seek(0)
+            image.write(mbr)
+        image.seek(SECTOR)
+        image.write(bytes(header))
+        image.seek(entries_lba * SECTOR)
+        image.write(bytes(entries))
+        image.flush()
+        os.fsync(image.fileno())
+    return delta * SECTOR
 
 
 def check(head_path, rootfs_path, userdata_path):
@@ -337,6 +378,8 @@ def main():
             print(partition["offset"], partition["size"])
         elif len(arguments) == 4 and arguments[0] == "check":
             check(*arguments[1:])
+        elif len(arguments) == 3 and arguments[0] == "resize":
+            print(resize(arguments[1], arguments[2]))
         elif len(arguments) == 2 and arguments[0] == "size":
             print(layout(arguments[1])[3])
         elif len(arguments) == 4 and arguments[0] == "stream":

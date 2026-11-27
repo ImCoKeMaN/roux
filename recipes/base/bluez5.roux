@@ -1,0 +1,18 @@
+version = 5.88
+url = https://www.kernel.org/pub/linux/bluetooth/bluez-{version}.tar.xz
+sha256 = 6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3
+depends = toolchain glib2 dbus eudev
+
+[options]
+--enable-library
+--enable-deprecated
+--disable-systemd
+--disable-cups
+--disable-manpages
+--disable-obex
+--disable-mesh
+--disable-client
+--disable-midi
+--disable-test
+--with-udevdir=/usr/lib/udev
+--with-dbusconfdir=/usr/share

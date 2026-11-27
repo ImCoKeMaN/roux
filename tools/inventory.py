@@ -187,6 +187,7 @@ def main():
     data_dir, out_dir = sys.argv[1], sys.argv[2]
     packages = collections.defaultdict(lambda: {"platforms": collections.defaultdict(lambda: {"size": 0, "files": 0, "versions": set()}), "libs": set(), "cmds": set()})
     unmapped = collections.defaultdict(lambda: collections.defaultdict(int))
+    owners = collections.defaultdict(list)
 
     for platform in PLATFORMS:
         items = json.load(open(os.path.join(data_dir, f"{platform}.json")))
@@ -214,6 +215,7 @@ def main():
             if not package:
                 unmapped[platform][os.path.dirname(path)] += item.get("size", 0)
                 continue
+            owners[platform].append((path, package))
             entry = packages[package]["platforms"][platform]
             entry["size"] += item.get("size", 0)
             entry["files"] += 1
@@ -238,6 +240,14 @@ def main():
         for platform in PLATFORMS:
             for folder, size in sorted(unmapped[platform].items(), key=lambda kv: -kv[1]):
                 handle.write(f"{platform}\t{folder}\t{size // 1024}\n")
+
+    if len(sys.argv) > 3:
+        files_dir = sys.argv[3]
+        os.makedirs(files_dir, exist_ok=True)
+        for platform in PLATFORMS:
+            with open(os.path.join(files_dir, f"{platform.lower()}.tsv"), "w") as handle:
+                for path, package in sorted(owners[platform]):
+                    handle.write(f"{package}\t{category(package)}\t{path}\n")
 
     totals = {p: sum(packages[n]["platforms"][p]["size"] for n in packages if p in packages[n]["platforms"]) for p in PLATFORMS}
     left = {p: sum(unmapped[p].values()) for p in PLATFORMS}

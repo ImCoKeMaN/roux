@@ -1,0 +1,13 @@
+version = 1.5.5
+url = https://download.videolan.org/pub/videolan/dav1d/{version}/dav1d-{version}.tar.xz
+sha256 = ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e
+style = meson
+optimise = speed
+host_depends = host-meson host-ninja
+depends = toolchain
+notes = AV1 decoding. Checksum verified against upstream's published sha256.
+
+[options]
+-Denable_tools=false
+-Denable_tests=false
+-Denable_docs=false

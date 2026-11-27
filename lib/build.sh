@@ -1,6 +1,7 @@
 #!/bin/sh
 
 ROUX_STAMP_CURRENT() {
+	[ -z "${REPO:-}" ] || return 1
 	[ -r "$STAMP" ] || return 1
 	[ "$(cat "$STAMP")" = "$(ROUX_RECIPE_HASH)" ] || return 1
 	for ROUX_SC_DEP in $DEPENDS $HOST_DEPENDS $EXTRA; do
@@ -10,6 +11,13 @@ ROUX_STAMP_CURRENT() {
 }
 
 ROUX_PREPARE_SOURCE() {
+	if [ -n "${REPO:-}" ]; then
+		[ -d "$SRC" ] || ROUX_DIE "$NAME needs the $REPO repository at $SRC, so run ./roux repos"
+		[ -z "$(ROUX_PATCHES)" ] || ROUX_DIE "$NAME builds from the $REPO repository, which Roux never patches"
+		mkdir -p "$BLD"
+		rm -rf "$OBJ"
+		return 0
+	fi
 	rm -rf "$BLD"
 	mkdir -p "$BLD"
 	[ -z "$FILE" ] || ROUX_EXTRACT "$ROUX_SOURCES/$FILE" "$SRC"
@@ -36,6 +44,10 @@ ROUX_FINISH_TARGET() {
 	[ -z "$ROUX_FT_SYSTEMD" ] || ROUX_DIE "$NAME installed systemd ($ROUX_FT_SYSTEMD), which is never part of MustardOS"
 	rm -rf "$PKG/usr/lib/systemd" "$PKG/lib/systemd"
 	find "$PKG" -name '*.la' -type f -delete
+	if [ "${NO_SYSROOT:-0}" = 1 ]; then
+		: >"$STAMP.files"
+		return 0
+	fi
 	mkdir -p "$ROUX_SYSROOT"
 	cp -a --remove-destination "$PKG/." "$ROUX_SYSROOT/"
 	(cd "$PKG" && find . ! -type d | LC_ALL=C sort) >"$STAMP.files"
@@ -140,7 +152,6 @@ ROUX_BUILD_MANY() {
 		return
 	fi
 	set -- -- "$@"
-	[ -z "$ROUX_PLATFORM" ] || set -- -p "$ROUX_PLATFORM" "$@"
 	python3 "$ROUX_ROOT/lib/schedule.py" "$ROUX_RECIPE_CACHE" "$ROUX_PARALLEL" \
 		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" build-one "$@" || ROUX_DIE "The build stopped"
 }

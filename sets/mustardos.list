@@ -1,0 +1,6 @@
+# A complete MustardOS rootfs: the shared base set, then MustardOS itself in /opt/muos. Build it with
+# ./roux -p <platform> rootfs mustardos.
+@base
+tool-utils
+internal
+frontend

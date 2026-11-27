@@ -1,0 +1,7 @@
+version = 0.4.0
+url = https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/{version}/downloads/libdisplay-info-{version}.tar.xz
+sha256 = 43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain hwdata
+notes = EDID parsing for mpv's DRM output. Checksum from Buildroot.

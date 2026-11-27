@@ -1,0 +1,21 @@
+version = 3.54.1
+url = https://www.sqlite.org/2026/sqlite-autoconf-3540100.tar.gz
+file = sqlite-autoconf-3540100.tar.gz
+sha256 = 926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e
+style = custom
+optimise = speed
+depends = toolchain zlib
+notes = SQLite's autosetup configure rejects the generic autotools options, so this recipe configures it itself.
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ" && CFLAGS="$CFLAGS -DSQLITE_ENABLE_COLUMN_METADATA=1 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_RTREE" \
+	"$SRC/configure" --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" --prefix=/usr \
+	--enable-shared --disable-static --disable-readline --disable-editline
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" DESTDIR="$PKG" install
+rm -f "$PKG/usr/bin/sqlite3"

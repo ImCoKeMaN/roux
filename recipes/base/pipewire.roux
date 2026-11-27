@@ -1,9 +1,9 @@
-version = 1.6.6
+version = 1.6.12
 url = https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/{version}/pipewire-{version}.tar.bz2
-sha256 = 2fdf073869bd171d29a92dc6857979864b53e3dc1a79ac76c15db78e5b12d9f8
+sha256 = 21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23
 style = meson
 host_depends = host-meson host-ninja
-depends = toolchain alsa-lib dbus eudev libsndfile
+depends = toolchain alsa-lib dbus eudev libsndfile sbc opus bluez5 fdk-aac liblc3 ldacbt libfreeaptx
 
 [options]
 -Dtests=disabled
@@ -35,8 +35,20 @@ depends = toolchain alsa-lib dbus eudev libsndfile
 -Dlibffado=disabled
 -Dsdl2=disabled
 -Dreadline=disabled
--Dopus=disabled
--Dbluez5=disabled
+-Dopus=enabled
+-Dbluez5=enabled
+-Dbluez5-codec-aptx=enabled
+-Dbluez5-codec-ldac=enabled
+-Dbluez5-codec-ldac-dec=disabled
+-Dbluez5-codec-aac=enabled
+-Dbluez5-codec-lc3plus=disabled
+-Dbluez5-codec-lc3=enabled
+-Dbluez5-codec-g722=enabled
+-Dbluez5-codec-opus=enabled
+-Dbluez5-backend-native-mm=disabled
+-Dbluez5-backend-ofono=disabled
+-Dbluez5-backend-hsphfpd=disabled
+-Dbluez5-plc-spandsp=disabled
 -Dlibpulse=disabled
 -Dsnap=disabled
 -Dflatpak=disabled

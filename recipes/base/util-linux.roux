@@ -1,0 +1,45 @@
+version = 2.42.4
+url = https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-{version}.tar.xz
+sha256 = fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec
+depends = toolchain ncurses zlib libxcrypt
+notes = Installs exactly the commands the stock images had from util-linux, so BusyBox keeps everything else. Checksum verified against kernel.org's sha256sums.asc.
+
+[options]
+--without-systemd
+--without-python
+--without-udev
+--without-selinux
+--without-audit
+--without-btrfs
+--with-ncursesw
+--disable-nls
+--disable-asciidoc
+--disable-poman
+--disable-bash-completion
+--disable-makeinstall-chown
+--disable-makeinstall-setuid
+--disable-pylibmount
+--disable-liblastlog2
+--disable-login
+--disable-su
+--disable-sulogin
+--disable-nologin
+--disable-runuser
+--disable-chfn-chsh
+--disable-newgrp
+--disable-vipw
+--disable-wall
+--disable-write
+--disable-utmpdump
+--disable-raw
+--disable-uuidd
+
+[post_install]
+ROUX_UL_KEEP=" addpart agetty blkdiscard blkid blkpr blkzone blockdev cfdisk chcpu choom col colcrt colrm column ctrlaltdel delpart dmesg enosys exch fadvise fallocate fdisk fincore findfs findmnt flock fsck fsfreeze fstrim getopt hexdump hwclock ionice isosize kill ldattach line look lsblk lsclocks lscpu lsipc lsirq lslocks lsns mcookie mkfs mkswap mount mountpoint namei partx pipesz prlimit readprofile rename renice resizepart rev rfkill rtcwake script scriptlive scriptreplay setarch setpgid setsid setterm sfdisk swaplabel swapoff swapon taskset uclampset umount uuidgen uuidparse whereis zramctl "
+for ROUX_UL_DIR in bin sbin usr/bin usr/sbin; do
+	for ROUX_UL_CMD in "$PKG/$ROUX_UL_DIR"/*; do
+		[ -e "$ROUX_UL_CMD" ] || [ -L "$ROUX_UL_CMD" ] || continue
+		case "$ROUX_UL_KEEP" in *" ${ROUX_UL_CMD##*/} "*) ;; *) rm -f "$ROUX_UL_CMD" ;; esac
+	done
+done
+rm -rf "$PKG/usr/share/doc" "$PKG/usr/share/man"

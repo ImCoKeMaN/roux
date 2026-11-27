@@ -1,0 +1,9 @@
+version = 1.6.59
+url = https://downloads.sourceforge.net/project/libpng/libpng16/{version}/libpng-{version}.tar.xz
+sha256 = d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389
+optimise = speed
+depends = toolchain zlib
+
+[options]
+--disable-tools
+--enable-arm-neon=yes

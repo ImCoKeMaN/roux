@@ -1,0 +1,8 @@
+version = 1.7.7
+url = https://github.com/tsl0922/ttyd/archive/{version}.tar.gz
+file = ttyd-{version}.tar.gz
+sha256 = 039dd995229377caee919898b7bd54484accec3bba49c118e2d5cd6ec51e3650
+style = cmake
+host_depends = host-ninja
+depends = toolchain libwebsockets json-c libuv zlib openssl
+notes = The web terminal in MustardOS's web services. Checksum from Buildroot.

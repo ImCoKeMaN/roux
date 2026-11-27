@@ -1,0 +1,14 @@
+version = 30.pre9
+url = https://hewlettpackard.github.io/wireless-tools/wireless_tools.{version}.tar.gz
+sha256 = abd9c5c98abf1fdd11892ac2f8a56737544fe101e1be27c6241a564948f34c63
+style = custom
+depends = toolchain
+notes = iwconfig and ifrename, as on the stock images. Checksum from Buildroot.
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS" iwmulticall ifrename
+
+[install]
+mkdir -p "$PKG/sbin"
+install -m 0755 "$SRC/iwmulticall" "$PKG/sbin/iwconfig"
+install -m 0755 "$SRC/ifrename" "$PKG/sbin/ifrename"

@@ -1,0 +1,46 @@
+version = 17.0
+url = https://freedesktop.org/software/pulseaudio/releases/pulseaudio-{version}.tar.xz
+sha256 = 053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain libsndfile dbus glib2
+notes = Client libraries only (libpulse, libpulse-simple, libpulse-mainloop-glib). PipeWire's pulse server answers them, so there is no PulseAudio daemon.
+
+[options]
+-Ddaemon=false
+-Dclient=true
+-Ddoxygen=false
+-Dman=false
+-Dtests=false
+-Ddatabase=simple
+-Dsystemd=disabled
+-Delogind=disabled
+-Dconsolekit=disabled
+-Dglib=enabled
+-Dgsettings=disabled
+-Dgtk=disabled
+-Dx11=disabled
+-Davahi=disabled
+-Djack=disabled
+-Dlirc=disabled
+-Dopenssl=disabled
+-Dorc=disabled
+-Dfftw=disabled
+-Dspeex=disabled
+-Dsoxr=disabled
+-Dwebrtc-aec=disabled
+-Dudev=disabled
+-Dasyncns=disabled
+-Dtcpwrap=disabled
+-Dvalgrind=disabled
+-Dalsa=disabled
+-Doss-output=disabled
+-Dbluez5=disabled
+-Dgstreamer=disabled
+-Dsamplerate=disabled
+-Ddbus=enabled
+-Dbashcompletiondir=no
+-Dzshcompletiondir=no
+
+[post_install]
+rm -rf "$PKG/usr/bin" "$PKG/usr/share/locale" "$PKG/usr/share/vala" "$PKG/etc"

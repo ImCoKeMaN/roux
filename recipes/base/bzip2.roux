@@ -1,0 +1,17 @@
+version = 1.0.8
+url = https://sourceware.org/pub/bzip2/bzip2-{version}.tar.gz
+sha256 = ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+style = custom
+optimise = speed
+depends = toolchain
+notes = The shared library only. BusyBox provides bzip2 and bunzip2. The checksum is the one published with the release, as Buildroot lists only the licence's.
+
+[build]
+make -C "$SRC" -f Makefile-libbz2_so -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -fPIC -D_FILE_OFFSET_BITS=64" all
+
+[install]
+install -D -m 0755 "$SRC/libbz2.so.1.0.8" "$PKG/usr/lib/libbz2.so.1.0.8"
+ln -sf libbz2.so.1.0.8 "$PKG/usr/lib/libbz2.so.1.0"
+ln -sf libbz2.so.1.0.8 "$PKG/usr/lib/libbz2.so.1"
+ln -sf libbz2.so.1.0.8 "$PKG/usr/lib/libbz2.so"
+install -D -m 0644 "$SRC/bzlib.h" "$PKG/usr/include/bzlib.h"

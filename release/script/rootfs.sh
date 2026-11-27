@@ -5,6 +5,7 @@ SCRIPT_ROOT=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 RELEASE_ROOT=${MUOS_RELEASE_ROOT:-$(CDPATH='' cd "$SCRIPT_ROOT/.." && pwd)}
 . "$SCRIPT_ROOT/progress.sh"
 . "$SCRIPT_ROOT/memory.sh"
+. "$SCRIPT_ROOT/settings.sh"
 MUOS_REPO_ROOT=${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
 MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
@@ -207,7 +208,7 @@ BUILD_OPT_STAGE() {
 	mkdir -p "$OPT_ROOT"
 
 	printf '\t- Assembling MustardOS internals\n'
-	for INTERNAL_DIRECTORY in bin config device frontend kiosk script share update; do
+	for INTERNAL_DIRECTORY in config device frontend kiosk script share update; do
 		RSYNC_SOURCE --exclude='device/common/pack/' "$INTERNAL_REPO/$INTERNAL_DIRECTORY" "$OPT_ROOT/"
 	done
 	PRINT_PROGRESS 1 6 'Assembled MustardOS internals'
@@ -331,8 +332,6 @@ PREPARE_ROOTFS() {
 	rm -rf "$OPT_STAGE"
 	OPT_STAGE=
 	PRINT_PROGRESS 4 6 'Updated changed files'
-	rm -rf "$MOUNT_POINT/opt/fish" "$MOUNT_POINT/opt/java" "$MOUNT_POINT/opt/micro" \
-		"$MOUNT_POINT/opt/openssh" "$MOUNT_POINT/opt/sftpgo" "$MOUNT_POINT/opt/zulu"
 
 	COMMON_ROOTFS_INSTALLER=$MOUNT_POINT/opt/muos/script/system/rootfs.sh
 	if [ -f "$COMMON_ROOTFS_INSTALLER" ]; then
@@ -370,6 +369,47 @@ PREPARE_ROOTFS() {
 	PRINT_PROGRESS 6 6 'Rootfs update complete'
 }
 
+RESIZE_STAGE_ROOTFS() {
+	RESIZE_IMAGE=$1
+	RESIZE_BYTES=$2
+	RESIZE_MODE=$3
+	RESIZE_CURRENT=$(stat -c '%s' "$RESIZE_IMAGE")
+	case "$RESIZE_MODE" in
+		grow) [ "$RESIZE_BYTES" -gt "$RESIZE_CURRENT" ] || return 0 ;;
+		shrink) [ "$RESIZE_BYTES" -lt "$RESIZE_CURRENT" ] || return 0 ;;
+	esac
+	e2fsck -fp "$RESIZE_IMAGE" >/dev/null 2>&1 || {
+		printf 'The rootfs filesystem failed its check before resizing\n' >&2
+		return 1
+	}
+	[ "$RESIZE_MODE" = shrink ] || truncate -s "$RESIZE_BYTES" "$RESIZE_IMAGE"
+	RESIZE_FORCE=
+	[ "$RESIZE_MODE" = grow ] || RESIZE_FORCE=-f
+	resize2fs $RESIZE_FORCE "$RESIZE_IMAGE" "$((RESIZE_BYTES / 1048576))M" >"$RESIZE_IMAGE.log" 2>&1 || {
+		cat "$RESIZE_IMAGE.log" >&2
+		rm -f "$RESIZE_IMAGE.log"
+		printf 'The rootfs content does not fit in %s MiB, so raise ROOTFS_SIZE in config/settings.conf\n' "$((RESIZE_BYTES / 1048576))" >&2
+		return 1
+	}
+	rm -f "$RESIZE_IMAGE.log"
+	[ "$RESIZE_MODE" = grow ] || truncate -s "$RESIZE_BYTES" "$RESIZE_IMAGE"
+	e2fsck -fn "$RESIZE_IMAGE" >/dev/null 2>&1 || {
+		printf 'The rootfs filesystem is not clean after resizing to %s MiB\n' "$((RESIZE_BYTES / 1048576))" >&2
+		return 1
+	}
+	printf '\t- Resized the rootfs from %s MiB to %s MiB\n' "$((RESIZE_CURRENT / 1048576))" "$((RESIZE_BYTES / 1048576))"
+}
+
+CHECK_ROOTFS_FREE() {
+	FREE_BYTES=$(dumpe2fs -h "$1" 2>/dev/null | awk -F: '/^Free blocks/{f=$2}/^Block size/{b=$2}END{printf "%d", f*b}')
+	[ "$FREE_BYTES" -ge "$(($2 * 1048576))" ] || {
+		printf '%s has %s MiB free in its rootfs but ROOTFS_MIN_FREE asks for %s MiB, so raise ROOTFS_SIZE\n' \
+			"$IMAGE_NAME" "$((FREE_BYTES / 1048576))" "$2" >&2
+		return 1
+	}
+	printf '\t- Rootfs has %s MiB free\n' "$((FREE_BYTES / 1048576))"
+}
+
 SPECIALISE_ROOTFS() {
 	OUTPUT_IMAGE=$1
 	IMAGE_NAME=${OUTPUT_IMAGE##*/}
@@ -388,6 +428,7 @@ SPECIALISE_ROOTFS() {
 	STAGE_DIRECTORY=$(mktemp -d "$ROOTFS_DIRECTORY/stage.XXXXXX")
 	STAGE_ROOTFS=$STAGE_DIRECTORY/rootfs.img
 	cp --reflink=auto --sparse=always "$ROOTFS_IMAGE" "$STAGE_ROOTFS"
+	RESIZE_STAGE_ROOTFS "$STAGE_ROOTFS" "$ROOTFS_SIZE_BYTES" grow
 
 	MOUNT_IMAGE "$STAGE_ROOTFS"
 	DEVICE_ROOT=$MOUNT_POINT/opt/muos/device
@@ -538,7 +579,14 @@ SPECIALISE_ROOTFS() {
 
 	NORMALISE_ROOTFS_OWNERSHIP
 	UNMOUNT_IMAGE
+	RESIZE_STAGE_ROOTFS "$STAGE_ROOTFS" "$ROOTFS_SIZE_BYTES" shrink
+	CHECK_ROOTFS_FREE "$STAGE_ROOTFS" "$ROOTFS_MIN_FREE_MIB"
 	CLEAR_FREE_SPACE "$STAGE_ROOTFS"
+	HEAD_MOVED=$(python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$ROOTFS_SIZE_BYTES") || {
+		printf 'Unable to set the rootfs partition size in %s\n' "$IMAGE_NAME" >&2
+		return 1
+	}
+	[ "$HEAD_MOVED" -eq 0 ] || printf '\t- Set the rootfs partition to %s MiB\n' "$((ROOTFS_SIZE_BYTES / 1048576))"
 	ROOTFS_LAYOUT=$(python3 "$IMAGE_TOOL" locate "$DEVICE_IMAGE" "$ROOTFS_PARTITION") || {
 		printf "Unable to locate partition %s in %s\n" "$ROOTFS_PARTITION" "$IMAGE_NAME" >&2
 		return 1
@@ -594,7 +642,13 @@ ROOTFS_IMAGE=$1
 ROOTFS_PARTITION=$2
 shift 2
 
-REQUIRE_CMDS awk chgrp chown cmp cp cut debugfs depmod e2fsck find git grep mcopy mksquashfs mount openssl python3 rsync sed sha256sum sort stat strings touch tr umount unzip xxhsum zip
+LOAD_SETTINGS
+ROOTFS_PLATFORM=${ROOTFS_IMAGE##*/}
+ROOTFS_PLATFORM=${ROOTFS_PLATFORM%.img}
+ROOTFS_SIZE_BYTES=$(($(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM") * 1048576))
+ROOTFS_MIN_FREE_MIB=$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")
+
+REQUIRE_CMDS awk chgrp chown cmp cp cut debugfs depmod dumpe2fs e2fsck find git grep mcopy mksquashfs mount openssl python3 resize2fs rsync sed sha256sum sort stat strings touch tr truncate umount unzip xxhsum zip
 [ -x "$STAMP_SCRIPT" ] || { printf "Stamp worker is not executable: %s\n" "$STAMP_SCRIPT" >&2; exit 1; }
 [ -x "$IMAGE_TOOL" ] || { printf "Image tool is not executable: %s\n" "$IMAGE_TOOL" >&2; exit 1; }
 [ -x "$SCRIPT_ROOT/verify.sh" ] || { printf "Image verifier is not executable: %s\n" "$SCRIPT_ROOT/verify.sh" >&2; exit 1; }

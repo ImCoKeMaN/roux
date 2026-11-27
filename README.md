@@ -40,6 +40,7 @@ Run `./roux` on its own in a terminal for a menu of the common tasks. Everything
 ```sh
 ./roux repos                                      # clone or update frontend, internal, tool and language
 ./roux workspace-init /path/to/existing/release   # bring in rootfs images, cores and settings
+./roux cores                                      # download the latest signed cores from the extra repository
 ./roux release run rootfs-all                     # build every device image
 ./roux release run compress-all                   # compress them for download
 ```

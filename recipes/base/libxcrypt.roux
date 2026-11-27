@@ -1,0 +1,11 @@
+version = 4.5.2
+url = https://github.com/besser82/libxcrypt/releases/download/v{version}/libxcrypt-{version}.tar.xz
+sha256 = 71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071
+depends = toolchain
+notes = glibc dropped libcrypt in 2.39. This provides libcrypt.so.1 with glibc's interface, as the stock images had, for adbd and anything else linking -lcrypt.
+
+[options]
+--disable-werror
+--enable-hashes=strong,glibc
+--enable-obsolete-api=glibc
+--disable-failure-tokens

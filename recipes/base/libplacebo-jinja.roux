@@ -1,0 +1,6 @@
+version = 15206881c006c79667fe5154fe80c01c65410679
+url = https://github.com/pallets/jinja/archive/{version}.tar.gz
+file = jinja-{version}.tar.gz
+sha256 = b88a20dcc2e34072fcf4159325bc6c34cd4b29a81a8b83d15d2f28ba561da296
+kind = source
+notes = Bundled in libplacebo as 3rdparty/jinja at the commit libplacebo v7.387.0 pins. Release archives leave it out. The checksum is of GitHub's archive of that commit as downloaded on 2026-11-27.

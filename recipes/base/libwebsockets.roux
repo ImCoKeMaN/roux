@@ -1,0 +1,22 @@
+version = 5.1.0
+url = https://github.com/warmcat/libwebsockets/archive/v{version}.tar.gz
+file = libwebsockets-{version}.tar.gz
+sha256 = 9acbba00aaa9e6178ae09c6f920d95449b527c1417e81d2cdd4103bc6d64d13f
+style = cmake
+host_depends = host-ninja
+depends = toolchain openssl zlib libuv
+notes = For ttyd's web terminal. Upstream publishes no archive checksum, so this is GitHub's v5.1.0 tag archive as downloaded on 2026-11-28.
+
+[options]
+-DLWS_WITH_LIBUV=ON
+-DLWS_WITH_SSL=ON
+-DLWS_WITH_SHARED=ON
+-DLWS_WITH_STATIC=OFF
+-DLWS_WITHOUT_TESTAPPS=ON
+-DLWS_WITHOUT_TEST_SERVER=ON
+-DLWS_WITH_MINIMAL_EXAMPLES=OFF
+-DLWS_IPV6=ON
+-DLWS_UNIX_SOCK=ON
+-DDISABLE_WERROR=ON
+-DLWS_WITH_HTTP3=OFF
+-DLWS_ROLE_QUIC=OFF

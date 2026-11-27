@@ -1,0 +1,12 @@
+version = 2.37
+url = https://sourceforge.net/projects/dejavu/files/dejavu/{version}/dejavu-fonts-ttf-{version}.tar.bz2
+sha256 = fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7
+style = custom
+strip = no
+notes = The DejaVu Sans, Sans Mono and Serif faces for programs that use system fonts, such as mpv's on-screen display. Checksum from Buildroot.
+
+[install]
+mkdir -p "$PKG/usr/share/fonts/dejavu"
+for ROUX_FONT in DejaVuSans DejaVuSans-Bold DejaVuSans-Oblique DejaVuSans-BoldOblique DejaVuSansMono DejaVuSansMono-Bold DejaVuSerif DejaVuSerif-Bold; do
+	install -m 0644 "$SRC/ttf/$ROUX_FONT.ttf" "$PKG/usr/share/fonts/dejavu/"
+done

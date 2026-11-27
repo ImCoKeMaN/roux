@@ -1,0 +1,18 @@
+version = 2.18.4
+url = https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/{version}/fontconfig-{version}.tar.xz
+sha256 = 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
+style = meson
+host_depends = host-meson host-ninja host-gperf
+depends = toolchain freetype expat dejavu liberation
+notes = Also searches /opt/muos/share/font, so programs using system fonts get the frontend's Noto fonts (CJK included) without a second copy. Checksum verified against upstream's published sha256sum.
+
+[options]
+-Ddoc=disabled
+-Dtests=disabled
+-Dtools=enabled
+-Dcache-build=disabled
+-Dnls=disabled
+
+[post_install]
+mkdir -p "$PKG/etc/fonts/conf.d"
+printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n\t<dir>/opt/muos/share/font</dir>\n</fontconfig>\n' >"$PKG/etc/fonts/conf.d/50-mustardos.conf"

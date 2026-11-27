@@ -1,0 +1,37 @@
+version = 6.6-20251231
+url = https://github.com/ThomasDickey/ncurses-snapshots/archive/v6_6_20251231/ncurses-{version}.tar.gz
+sha256 = 9796dfb0e790bac2a994a86df83adddc1a96021cbc02c44c4f2ea886069bd91d
+depends = toolchain
+notes = Wide-character ncurses for Python's curses modules, with terminal definitions kept only for the consoles MustardOS meets.
+
+[options]
+--with-shared
+--without-normal
+--without-debug
+--without-ada
+--without-cxx-binding
+--without-manpages
+--without-progs
+--without-tests
+--enable-widec
+--enable-pc-files
+--with-pkg-config-libdir=/usr/lib/pkgconfig
+--with-default-terminfo-dir=/usr/share/terminfo
+--disable-stripping
+
+[post_install]
+if [ -d "$PKG/usr/share/terminfo" ]; then
+	ROUX_TI_KEEP=$OBJ/terminfo.keep
+	rm -rf "$ROUX_TI_KEEP"
+	for ROUX_TI in d/dumb l/linux v/vt100 v/vt102 v/vt220 x/xterm x/xterm-256color x/xterm-color s/screen s/screen-256color t/tmux t/tmux-256color a/ansi; do
+		[ -e "$PKG/usr/share/terminfo/$ROUX_TI" ] || continue
+		mkdir -p "$ROUX_TI_KEEP/${ROUX_TI%/*}"
+		cp -a "$PKG/usr/share/terminfo/$ROUX_TI" "$ROUX_TI_KEEP/$ROUX_TI"
+	done
+	rm -rf "$PKG/usr/share/terminfo"
+	mv "$ROUX_TI_KEEP" "$PKG/usr/share/terminfo"
+fi
+rm -rf "$PKG/usr/share/tabset" "$PKG/usr/lib/terminfo"
+ln -sf libncursesw.so.6 "$PKG/usr/lib/libtinfo.so.6"
+ln -sf libncursesw.so "$PKG/usr/lib/libtinfo.so"
+ln -sf ncursesw.pc "$PKG/usr/lib/pkgconfig/tinfo.pc"

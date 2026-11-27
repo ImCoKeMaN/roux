@@ -1,0 +1,13 @@
+version = 26.3.1
+url = https://gitlab.freedesktop.org/mesa/mesa/-/raw/mesa-{version}/src/gbm/main/gbm.h
+file = gbm-{version}.h
+sha256 = 95f3b4a6ee5175c7cc5d47368d4efb100063fe49e5a6f5b19030ac2ceed73b81
+style = custom
+rootfs = no
+depends = toolchain
+notes = Build only. gbm.h from Mesa, so SDL2's KMSDRM driver can be built. SDL2 loads each platform's vendor libgbm.so.1 at run time. The checksum is of the file as downloaded on 2026-11-27.
+
+[install]
+install -D -m 0644 "$SRC/gbm-$VERSION.h" "$PKG/usr/include/gbm.h"
+mkdir -p "$PKG/usr/lib/pkgconfig"
+printf 'prefix=/usr\nincludedir=${prefix}/include\nlibdir=${prefix}/lib\n\nName: gbm\nDescription: Mesa gbm headers\nVersion: %s\nCflags: -I${includedir}\nLibs: -L${libdir} -lgbm\n' "$VERSION" >"$PKG/usr/lib/pkgconfig/gbm.pc"
