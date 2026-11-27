@@ -1,0 +1,23 @@
+version = 5.4.8
+optimise = speed
+lto = yes
+url = https://www.lua.org/ftp/lua-{version}.tar.gz
+sha256 = 4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae
+depends = toolchain
+
+[build]
+cd "$SRC/src"
+make -j"$ROUX_JOBS" CC="$CC" AR="$AR rcu" RANLIB="$RANLIB" CFLAGS="$CFLAGS -fPIC -DLUA_USE_LINUX -DLUA_COMPAT_5_3" MYLDFLAGS="$LDFLAGS" MYLIBS="-Wl,-E -ldl" liblua.a lua luac
+$CC $CFLAGS $LDFLAGS -shared -Wl,-soname,liblua.so.5.4 -o liblua.so.5.4.8 -Wl,--whole-archive liblua.a -Wl,--no-whole-archive -lm -ldl
+
+[install]
+cd "$SRC/src"
+mkdir -p "$PKG/usr/bin" "$PKG/usr/lib/pkgconfig" "$PKG/usr/include"
+install -m 755 lua luac "$PKG/usr/bin/"
+install -m 755 liblua.so.5.4.8 "$PKG/usr/lib/"
+ln -sf liblua.so.5.4.8 "$PKG/usr/lib/liblua.so.5.4"
+ln -sf liblua.so.5.4 "$PKG/usr/lib/liblua.so"
+install -m 644 lua.h luaconf.h lualib.h lauxlib.h lua.hpp "$PKG/usr/include/"
+printf 'prefix=/usr\nlibdir=${prefix}/lib\nincludedir=${prefix}/include\n\nName: Lua\nDescription: Lua language engine\nVersion: %s\nLibs: -L${libdir} -llua -lm -ldl\nCflags: -I${includedir}\n' "$VERSION" >"$PKG/usr/lib/pkgconfig/lua.pc"
+ln -sf lua.pc "$PKG/usr/lib/pkgconfig/lua5.4.pc"
+ln -sf lua.pc "$PKG/usr/lib/pkgconfig/lua-5.4.pc"

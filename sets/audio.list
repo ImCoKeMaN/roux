@@ -1,0 +1,12 @@
+zlib
+libffi
+pcre2
+expat
+glib2
+lua
+alsa-lib
+dbus
+eudev
+libsndfile
+pipewire
+wireplumber

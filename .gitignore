@@ -1,0 +1,7 @@
+sources/
+output/
+workspace/
+config/local.conf
+config/local/*
+!config/local/.gitkeep
+__pycache__

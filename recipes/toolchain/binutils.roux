@@ -1,0 +1,29 @@
+version = 2.45.1
+url = https://ftp.gnu.org/gnu/binutils/binutils-{version}.tar.xz
+sha256 = 5fe101e6fe9d18fdec95962d81ed670fdee5f37e3f48f0bef87bddf862513aa5
+kind = toolchain
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ"
+"$SRC/configure" \
+	--prefix="$ROUX_TOOLCHAIN" \
+	--target="$ROUX_TARGET" \
+	--with-sysroot="$ROUX_SYSROOT" \
+	--disable-nls \
+	--disable-multilib \
+	--disable-werror \
+	--disable-gprofng \
+	--disable-gdb \
+	--disable-gdbserver \
+	--disable-sim \
+	--disable-readline \
+	--disable-libdecnumber \
+	--enable-deterministic-archives \
+	--without-zstd
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS" MAKEINFO=true
+
+[install]
+make -C "$OBJ" MAKEINFO=true install

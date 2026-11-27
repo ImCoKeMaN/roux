@@ -1,0 +1,11 @@
+version = 1.2.16.1
+url = https://www.alsa-project.org/files/pub/lib/alsa-lib-{version}.tar.bz2
+sha256 = f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e
+depends = toolchain
+
+[options]
+--disable-python
+--without-debug
+--disable-alisp
+--disable-topology
+--with-versioned=no

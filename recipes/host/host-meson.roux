@@ -1,0 +1,11 @@
+version = 1.11.1
+url = https://github.com/mesonbuild/meson/releases/download/{version}/meson-{version}.tar.gz
+sha256 = 6788ae299979643f8d841bcaf64352558436cae45a0355148a3aeeccf7913866
+kind = host
+
+[install]
+rm -rf "$ROUX_HOST/share/meson"
+mkdir -p "$ROUX_HOST/share" "$ROUX_HOST/bin"
+cp -a "$SRC" "$ROUX_HOST/share/meson"
+printf '#!/bin/sh\nexec python3 "%s/share/meson/meson.py" "$@"\n' "$ROUX_HOST" >"$ROUX_HOST/bin/meson"
+chmod 755 "$ROUX_HOST/bin/meson"

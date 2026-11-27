@@ -1,0 +1,14 @@
+version = 1.3.1
+url = https://zlib.net/fossils/zlib-{version}.tar.gz
+sha256 = 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+kind = host
+
+[configure]
+cd "$SRC"
+./configure --prefix="$ROUX_HOST" --libdir="$ROUX_HOST/lib"
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS"
+
+[install]
+make -C "$SRC" install

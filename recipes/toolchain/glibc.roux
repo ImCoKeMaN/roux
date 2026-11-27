@@ -1,0 +1,35 @@
+version = 2.44
+url = https://ftp.gnu.org/gnu/glibc/glibc-{version}.tar.xz
+sha256 = 37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667
+depends = gcc-initial linux-headers
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ"
+printf 'slibdir=/lib\nrtlddir=/lib\nsbindir=/usr/sbin\nrootsbindir=/usr/sbin\n' >configparms
+CFLAGS="-O2 $ROUX_CPU_FLAGS" CXXFLAGS="-O2 $ROUX_CPU_FLAGS" "$SRC/configure" \
+	--build="$ROUX_BUILD_TRIPLET" \
+	--host="$ROUX_TARGET" \
+	--prefix=/usr \
+	--libdir=/usr/lib \
+	--libexecdir=/usr/lib/glibc \
+	--with-headers="$ROUX_SYSROOT/usr/include" \
+	--enable-kernel="$ROUX_KERNEL_MIN" \
+	--enable-stack-protector=strong \
+	--disable-werror \
+	--disable-profile \
+	--disable-crypt \
+	--without-selinux \
+	--without-gd \
+	libc_cv_slibdir=/lib \
+	libc_cv_rtlddir=/lib
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" install_root="$PKG" install
+for LINK in $ROUX_LIB_LINKS; do
+	ln -sfn lib "$PKG/$LINK"
+	ln -sfn lib "$PKG/usr/$LINK"
+done

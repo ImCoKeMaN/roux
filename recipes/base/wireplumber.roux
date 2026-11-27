@@ -1,0 +1,20 @@
+version = 0.5.14
+url = https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/{version}/wireplumber-{version}.tar.bz2
+sha256 = 2807a9d1e97075ba10f8b7b8156e31175817d620fa7fc84442b5474123eff5db
+style = meson
+host_depends = host-meson host-ninja host-glib2
+depends = toolchain glib2 lua pipewire
+
+[options]
+-Dsystem-lua=true
+-Delogind=disabled
+-Dsystemd=disabled
+-Dsystemd-system-service=false
+-Dsystemd-user-service=false
+-Dintrospection=disabled
+-Ddoc=disabled
+-Dtests=false
+-Dmodules=true
+-Ddaemon=true
+-Dtools=true
+-Ddbus-tests=false

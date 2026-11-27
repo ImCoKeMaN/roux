@@ -1,0 +1,80 @@
+#!/bin/sh
+
+ROUX_CHECK_SOURCE() {
+	[ -s "$1" ] || return 1
+	[ -n "$SHA256" ] || ROUX_DIE "$NAME has no SHA256 for $FILE"
+	[ "$(sha256sum "$1" | cut -d ' ' -f 1)" = "$SHA256" ]
+}
+
+ROUX_DOWNLOAD() {
+	ROUX_DL_URL=$1
+	ROUX_DL_PART=$ROUX_SOURCES/$FILE.part
+	rm -f "$ROUX_DL_PART"
+	curl --silent --show-error --fail --location --retry 2 --connect-timeout 20 -o "$ROUX_DL_PART" "$ROUX_DL_URL" || {
+		rm -f "$ROUX_DL_PART"
+		return 1
+	}
+	if ROUX_CHECK_SOURCE "$ROUX_DL_PART"; then
+		mv -f "$ROUX_DL_PART" "$ROUX_SOURCES/$FILE"
+		return 0
+	fi
+	rm -f "$ROUX_DL_PART"
+	printf 'Checksum mismatch for %s from %s\n' "$FILE" "$ROUX_DL_URL" >&2
+	return 1
+}
+
+ROUX_FETCH() {
+	[ -n "$FILE" ] || return 0
+	ROUX_SOURCE_PATH=$ROUX_SOURCES/$FILE
+
+	if [ -e "$ROUX_SOURCE_PATH" ]; then
+		ROUX_CHECK_SOURCE "$ROUX_SOURCE_PATH" || ROUX_DIE "$FILE does not match its SHA256, remove it to download again"
+		return 0
+	fi
+
+	if [ -n "${ROUX_MIRROR:-}" ]; then
+		ROUX_LOG "Fetching $FILE from the mirror"
+		ROUX_DOWNLOAD "${ROUX_MIRROR%/}/$FILE" && return 0
+	fi
+
+	if [ "${ROUX_UPSTREAM:-0}" = 1 ] && [ -n "$SOURCE" ]; then
+		ROUX_LOG "Fetching $FILE from upstream"
+		ROUX_DOWNLOAD "$SOURCE" && return 0
+	fi
+
+	ROUX_DIE "Could not fetch $FILE for $NAME"
+}
+
+ROUX_FETCH_ALL() {
+	for ROUX_FA_NAME in $(ROUX_ALL_RECIPES); do
+		ROUX_LOAD_RECIPE "$ROUX_FA_NAME"
+		ROUX_FETCH
+	done
+}
+
+ROUX_MIRROR_LIST() {
+	for ROUX_ML_NAME in $(ROUX_ALL_RECIPES); do
+		(
+			ROUX_LOAD_RECIPE "$ROUX_ML_NAME"
+			[ -z "$FILE" ] || printf '%s  %s\n' "$SHA256" "$FILE"
+		)
+	done | LC_ALL=C sort -u -k 2
+}
+
+ROUX_EXTRACT() {
+	ROUX_EX_ARCHIVE=$1
+	ROUX_EX_DEST=$2
+	ROUX_EX_TMP=$ROUX_EX_DEST.extract
+
+	rm -rf "$ROUX_EX_TMP" "$ROUX_EX_DEST"
+	mkdir -p "$ROUX_EX_TMP"
+	tar -xf "$ROUX_EX_ARCHIVE" -C "$ROUX_EX_TMP"
+
+	set -- "$ROUX_EX_TMP"/*
+	if [ $# -eq 1 ] && [ -d "$1" ]; then
+		mv "$1" "$ROUX_EX_DEST"
+		rmdir "$ROUX_EX_TMP"
+	else
+		mv "$ROUX_EX_TMP" "$ROUX_EX_DEST"
+	fi
+}

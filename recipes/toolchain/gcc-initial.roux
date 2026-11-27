@@ -1,0 +1,42 @@
+version = 14.4.0
+url = https://ftp.gnu.org/gnu/gcc/gcc-{version}/gcc-{version}.tar.xz
+sha256 = 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9
+kind = toolchain
+depends = binutils linux-headers
+extra = gmp mpfr mpc
+
+[configure]
+mkdir -p "$ROUX_SYSROOT/lib" "$ROUX_SYSROOT/usr/lib" "$OBJ"
+for LINK in $ROUX_LIB_LINKS; do
+	ln -sfn lib "$ROUX_SYSROOT/$LINK"
+	ln -sfn lib "$ROUX_SYSROOT/usr/$LINK"
+done
+cd "$OBJ"
+"$SRC/configure" \
+	--prefix="$ROUX_TOOLCHAIN" \
+	--target="$ROUX_TARGET" \
+	--with-sysroot="$ROUX_SYSROOT" \
+	--with-newlib \
+	--without-headers \
+	--enable-languages=c \
+	--disable-shared \
+	--disable-threads \
+	--disable-multilib \
+	--disable-nls \
+	--disable-libatomic \
+	--disable-libgomp \
+	--disable-libquadmath \
+	--disable-libssp \
+	--disable-libvtv \
+	--disable-libstdcxx \
+	--disable-libsanitizer \
+	--disable-decimal-float \
+	--without-isl \
+	--without-zstd \
+	$ROUX_GCC_OPTS
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS" all-gcc all-target-libgcc
+
+[install]
+make -C "$OBJ" install-gcc install-target-libgcc

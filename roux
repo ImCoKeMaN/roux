@@ -1,0 +1,94 @@
+#!/bin/sh
+
+set -eu
+
+ROUX_ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+export ROUX_ROOT
+
+. "$ROUX_ROOT/lib/common.sh"
+. "$ROUX_ROOT/lib/fetch.sh"
+. "$ROUX_ROOT/lib/styles.sh"
+. "$ROUX_ROOT/lib/build.sh"
+. "$ROUX_ROOT/lib/rootfs.sh"
+. "$ROUX_ROOT/lib/release.sh"
+. "$ROUX_ROOT/lib/menu.sh"
+
+USAGE() {
+	cat <<USAGE_TEXT
+Usage: roux [-a ARCH] [-p PLATFORM] COMMAND [ARGUMENT]...
+       roux                (in a terminal, opens a menu)
+
+  ARCH is aarch64 (default) or x86_64, from config/arch
+  PLATFORM is h700, a133, vita, pixel2, g350 or qemu, from config/platform, and sets ARCH
+
+  build PACKAGE...      Build packages and everything they depend on
+  rebuild PACKAGE...    Build packages again, ignoring what was built before
+  toolchain             Build the cross toolchain
+  fetch PACKAGE...      Download and check the sources of packages
+  fetch-all             Download and check every source the recipes name
+  mirror                List the source files to publish on the mirror
+  rootfs SET            Assemble a runtime tree from a package set in sets/
+  overlay SET           Assemble a set and pack it as a tarball to lay over a rootfs
+  list                  List every recipe with its version
+  clean PACKAGE...      Remove the build, install tree and stamp of packages
+  workspace-init FOLDER Copy release data (settings, base images, rootfs images, cores, update tree)
+                        from an existing release folder into the workspace, reading it only
+  release [ARGUMENT]... Run the release builder against the workspace, such as: release run rootfs-all
+  repos                 Clone or fast-forward the MustardOS repositories in config/repos.list
+  images-export [NAME]  Pack workspace base and userdata images into images/ for the repository (default all)
+  cores [ARCH]          Download the latest signed core release from the extra repository into workspace/core
+USAGE_TEXT
+	exit 1
+}
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-a)
+			[ $# -ge 2 ] || USAGE
+			ROUX_ARCH=$2
+			export ROUX_ARCH
+			shift 2
+			;;
+		-p)
+			[ $# -ge 2 ] || USAGE
+			ROUX_PLATFORM=$2
+			export ROUX_PLATFORM
+			shift 2
+			;;
+		*) break ;;
+	esac
+done
+
+ROUX_LOAD_CONFIG
+ROUX_SESSION=$(mktemp -d "$ROUX_OUT/.session.XXXXXX")
+export ROUX_SESSION
+trap 'rm -rf "$ROUX_SESSION"' EXIT INT TERM
+[ -z "$ROUX_PLATFORM_OUT" ] || rm -f "$ROUX_PLATFORM_OUT/variants"
+
+if [ $# -eq 0 ]; then
+	[ -t 0 ] && [ -t 1 ] || USAGE
+	ROUX_MENU
+	exit 0
+fi
+COMMAND=$1
+shift
+
+case "$COMMAND" in
+	build) [ $# -gt 0 ] || USAGE; ROUX_BUILD_MANY "$@" ;;
+	build-one) [ $# -eq 1 ] || USAGE; ROUX_BUILD "$1" ;;
+	rebuild) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; ROUX_BUILD "$P"; done ;;
+	toolchain) ROUX_BUILD_MANY toolchain ;;
+	fetch) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_LOAD_RECIPE "$P"; ROUX_FETCH; done ;;
+	fetch-all) ROUX_FETCH_ALL ;;
+	mirror) ROUX_MIRROR_LIST ;;
+	rootfs) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1" ;;
+	overlay) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1"; ROUX_OVERLAY "$1" ;;
+	list) ROUX_LIST ;;
+	clean) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done ;;
+	workspace-init) [ $# -eq 1 ] || USAGE; ROUX_WORKSPACE_INIT "$1" ;;
+	release) ROUX_RELEASE "$@" ;;
+	repos) ROUX_REPOS ;;
+	images-export) [ $# -le 1 ] || USAGE; ROUX_EXPORT_IMAGES "${1:-all}" ;;
+	cores) [ $# -le 1 ] || USAGE; ROUX_RELEASE run maintenance base-cores "${1:-$ROUX_ARCH}" ;;
+	*) USAGE ;;
+esac

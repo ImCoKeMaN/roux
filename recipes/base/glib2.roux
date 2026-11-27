@@ -1,0 +1,22 @@
+version = 2.88.4
+url = https://download.gnome.org/sources/glib/2.88/glib-{version}.tar.xz
+sha256 = 25fd169f3b2f91fe2391ad297883ce0fcf30c69fc789ffd1c9672d1332b1c5a8
+style = meson
+host_depends = host-meson host-ninja
+depends = toolchain zlib libffi pcre2
+
+[options]
+-Dtests=false
+-Dinstalled_tests=false
+-Dintrospection=disabled
+-Dselinux=disabled
+-Dlibmount=disabled
+-Dman-pages=disabled
+-Ddocumentation=false
+-Dnls=disabled
+-Dxattr=false
+-Dsysprof=disabled
+-Dlibelf=disabled
+-Ddtrace=disabled
+-Dsystemtap=disabled
+-Dbsymbolic_functions=true

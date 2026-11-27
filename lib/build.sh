@@ -1,0 +1,146 @@
+#!/bin/sh
+
+ROUX_STAMP_CURRENT() {
+	[ -r "$STAMP" ] || return 1
+	[ "$(cat "$STAMP")" = "$(ROUX_RECIPE_HASH)" ] || return 1
+	for ROUX_SC_DEP in $DEPENDS $HOST_DEPENDS $EXTRA; do
+		[ ! "$(ROUX_STAMP_OF "$ROUX_SC_DEP")" -nt "$STAMP" ] || return 1
+	done
+	return 0
+}
+
+ROUX_PREPARE_SOURCE() {
+	rm -rf "$BLD"
+	mkdir -p "$BLD"
+	[ -z "$FILE" ] || ROUX_EXTRACT "$ROUX_SOURCES/$FILE" "$SRC"
+	mkdir -p "$SRC"
+
+	for ROUX_PS_EXTRA in $EXTRA; do
+		ROUX_PS_DEST=$SRC/$ROUX_PS_EXTRA
+		(
+			ROUX_LOAD_RECIPE "$ROUX_PS_EXTRA"
+			ROUX_FETCH
+			ROUX_EXTRACT "$ROUX_SOURCES/$FILE" "$ROUX_PS_DEST"
+		)
+	done
+
+	ROUX_PATCHES | while read -r ROUX_PS_PATCH; do
+		printf 'Applying %s\n' "${ROUX_PS_PATCH#"$ROUX_ROOT"/}"
+		patch -d "$SRC" -p1 --no-backup-if-mismatch <"$ROUX_PS_PATCH" || exit 1
+	done
+}
+
+ROUX_FINISH_TARGET() {
+	[ -d "$PKG" ] || return 0
+	ROUX_FT_SYSTEMD=$(find "$PKG" \( -name 'libsystemd*' -o -name 'libelogind*' -o -name 'systemctl' -o -name 'systemd' -type f \) -print | head -n 1)
+	[ -z "$ROUX_FT_SYSTEMD" ] || ROUX_DIE "$NAME installed systemd ($ROUX_FT_SYSTEMD), which is never part of MustardOS"
+	rm -rf "$PKG/usr/lib/systemd" "$PKG/lib/systemd"
+	find "$PKG" -name '*.la' -type f -delete
+	mkdir -p "$ROUX_SYSROOT"
+	cp -a --remove-destination "$PKG/." "$ROUX_SYSROOT/"
+	(cd "$PKG" && find . ! -type d | LC_ALL=C sort) >"$STAMP.files"
+}
+
+ROUX_PLATFORM_SYSROOT() {
+	rm -rf "$ROUX_SYSROOT"
+	mkdir -p "$ROUX_SYSROOT"
+	cp -al "$ROUX_ARCH_SYSROOT/." "$ROUX_SYSROOT/"
+	for ROUX_PSR_FILES in "$ROUX_PLATFORM_OUT"/stamp/*.files; do
+		[ -f "$ROUX_PSR_FILES" ] || continue
+		ROUX_PSR_NAME=$(basename "$ROUX_PSR_FILES" .files)
+		[ "$ROUX_PSR_NAME" != "$NAME" ] || continue
+		cp -a --remove-destination "$ROUX_PLATFORM_OUT/pkg/$ROUX_PSR_NAME/." "$ROUX_SYSROOT/"
+	done
+}
+
+ROUX_RUN_PHASES() {
+	[ "$PLATFORM_VARIANT" -eq 0 ] || ROUX_PLATFORM_SYSROOT
+	ROUX_PREPARE_SOURCE
+	rm -rf "$PKG"
+
+	case "$KIND" in
+		target) ROUX_TARGET_ENV ;;
+		*) ROUX_HOST_ENV ;;
+	esac
+
+	if command -v do_configure >/dev/null 2>&1; then do_configure; else default_configure; fi
+	if command -v do_build >/dev/null 2>&1; then do_build; else default_build; fi
+	if command -v do_install >/dev/null 2>&1; then do_install; else default_install; fi
+	if command -v do_post_install >/dev/null 2>&1; then do_post_install; fi
+
+	[ "$KIND" != target ] || ROUX_FINISH_TARGET
+}
+
+ROUX_BUILD() {
+	[ ! -e "$ROUX_SESSION/$1" ] || return 0
+	ROUX_LOAD_RECIPE "$1"
+
+	case " ${ROUX_CHAIN:-} " in
+		*" $NAME "*) ROUX_DIE "Dependency loop through $NAME: ${ROUX_CHAIN:-}" ;;
+	esac
+
+	for ROUX_B_DEP in $HOST_DEPENDS $DEPENDS; do
+		(
+			ROUX_CHAIN="${ROUX_CHAIN:-} $1"
+			ROUX_BUILD "$ROUX_B_DEP"
+		)
+	done
+
+	ROUX_LOAD_RECIPE "$1"
+	if ROUX_STAMP_CURRENT; then
+		: >"$ROUX_SESSION/$1"
+		return 0
+	fi
+
+	case "$KIND" in
+		meta)
+			ROUX_RECIPE_HASH >"$STAMP"
+			: >"$ROUX_SESSION/$1"
+			return 0
+			;;
+		source)
+			ROUX_FETCH
+			ROUX_RECIPE_HASH >"$STAMP"
+			: >"$ROUX_SESSION/$1"
+			return 0
+			;;
+	esac
+
+	ROUX_FETCH
+	ROUX_LOG "Building $NAME ${VERSION:-} ($([ "$KIND" = host ] && echo host || echo "$ROUX_ARCH")$([ "$PLATFORM_VARIANT" -eq 1 ] && echo ", $ROUX_PLATFORM"))"
+	ROUX_LOG_FILE=$LOG
+	ROUX_STARTED=$(date +%s)
+
+	(set -e; ROUX_RUN_PHASES) >"$ROUX_LOG_FILE" 2>&1 &
+	ROUX_RC=0
+	wait "$!" || ROUX_RC=$?
+	if [ "$ROUX_RC" -ne 0 ]; then
+		tail -n 40 "$ROUX_LOG_FILE" >&2
+		ROUX_DIE "$NAME failed, the full log is $ROUX_LOG_FILE"
+	fi
+
+	ROUX_RECIPE_HASH >"$STAMP"
+	: >"$ROUX_SESSION/$1"
+	ROUX_LOG "Built $NAME in $(($(date +%s) - ROUX_STARTED))s"
+}
+
+ROUX_CLEAN() {
+	ROUX_LOAD_RECIPE "$1"
+	if [ "$KIND" = target ] && [ -r "$STAMP.files" ]; then
+		while IFS= read -r ROUX_CL_FILE; do
+			rm -f "$ROUX_SYSROOT/${ROUX_CL_FILE#./}"
+		done <"$STAMP.files"
+	fi
+	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files"
+}
+
+ROUX_BUILD_MANY() {
+	if [ "${ROUX_PARALLEL:-1}" -le 1 ]; then
+		for ROUX_BM in "$@"; do ROUX_BUILD "$ROUX_BM"; done
+		return
+	fi
+	set -- -- "$@"
+	[ -z "$ROUX_PLATFORM" ] || set -- -p "$ROUX_PLATFORM" "$@"
+	python3 "$ROUX_ROOT/lib/schedule.py" "$ROUX_RECIPE_CACHE" "$ROUX_PARALLEL" \
+		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" build-one "$@" || ROUX_DIE "The build stopped"
+}

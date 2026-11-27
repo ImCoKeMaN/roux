@@ -1,0 +1,15 @@
+version = 3.2.14
+url = https://github.com/eudev-project/eudev/releases/download/v{version}/eudev-{version}.tar.gz
+sha256 = 8da4319102f24abbf7fff5ce9c416af848df163b29590e666d334cc1927f006f
+host_depends = host-gperf
+depends = toolchain
+
+[options]
+--disable-manpages
+--disable-selinux
+--disable-kmod
+--disable-blkid
+--disable-rule-generator
+--enable-hwdb
+--sbindir=/usr/sbin
+--with-rootlibdir=/usr/lib

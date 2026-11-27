@@ -1,0 +1,8 @@
+version_from = ROUX_KERNEL_HEADERS
+url = https://cdn.kernel.org/pub/linux/kernel/v{major}.x/linux-{version}.tar.xz
+sha256@4.9.337 = 5385aaec55c766e3f462511453f5c63d7898b2d0e9ea74f22a23ebbedab0b3c6
+sha256@6.18.7 = b726a4d15cf9ae06219b56d87820776e34d89fbc137e55fb54a9b9c3015b8f1e
+
+[install]
+make -C "$SRC" ARCH="$ROUX_KERNEL_ARCH" HOSTCC=cc INSTALL_HDR_PATH="$PKG/usr" headers_install
+find "$PKG" \( -name '.install' -o -name '..install.cmd' \) -delete

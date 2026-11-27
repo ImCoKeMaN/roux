@@ -1,0 +1,15 @@
+version = 1.3.1
+optimise = speed
+url = https://zlib.net/fossils/zlib-{version}.tar.gz
+sha256 = 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+depends = toolchain
+
+[configure]
+cd "$SRC"
+CHOST="$ROUX_TARGET" ./configure --prefix=/usr --libdir=/usr/lib --shared
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS"
+
+[install]
+make -C "$SRC" DESTDIR="$PKG" install

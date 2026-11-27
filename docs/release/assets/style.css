@@ -1,0 +1,185 @@
+/* Additions on top of assets/site.css (the website's compiled just-the-docs stylesheet) */
+
+.site-nav {
+	display: block;
+}
+
+.site-title .docs-title small {
+	display: block;
+	color: #989699;
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.main-header:empty {
+	min-height: 0;
+	border-bottom: 0;
+}
+
+@media (min-width: 50rem) {
+	.main-header:empty {
+		min-height: 60px;
+		border-bottom: 1px solid #44434d;
+	}
+}
+
+/* Technical tables: content width, monospace */
+
+.main-content .table-wrapper {
+	width: max-content;
+}
+
+.main-content table {
+	font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+	font-variant-numeric: tabular-nums;
+}
+
+.main-content th,
+.main-content td {
+	min-width: 0;
+}
+
+.main-content td.n,
+.main-content th.n {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.main-content td code,
+.main-content th code {
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+/* On this page */
+
+.main-content .toc {
+	width: max-content;
+	max-width: 100%;
+	padding: 0.8rem 1rem 0.8rem 2rem;
+	border: 1px solid #44434d;
+	border-radius: 4px;
+	background: #27262b;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 10px rgba(0, 0, 0, 0.08);
+	font-size: 0.875rem;
+}
+
+.main-content .toc::before {
+	display: block;
+	margin-left: -1rem;
+	padding-bottom: 0.125rem;
+	color: #989699;
+	content: "On this page";
+	font-size: 0.75em;
+	font-weight: bold;
+	text-transform: uppercase;
+}
+
+.main-content .toc li {
+	margin: 0;
+}
+
+/* To do callout: website "warning" colours with its own title */
+
+p.todo {
+	padding: 0.8rem;
+	border: 1px #2c84fa solid;
+	border-left: 4px solid #183385;
+	border-radius: 4px;
+	background: rgba(40, 105, 230, 0.1);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+p.todo::before {
+	display: block;
+	padding-bottom: 0.125rem;
+	color: #6ea6fb;
+	content: "To do";
+	font-size: 0.75em;
+	font-weight: bold;
+	text-transform: uppercase;
+}
+
+/* Cards */
+
+.main-content ul.device-index {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0.5em 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.main-content ul.device-index > li {
+	flex: 1 1 15rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.main-content ul.device-index > li::before {
+	display: none;
+}
+
+.main-content ul.device-index a {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 100%;
+	padding: 0.8rem 1rem;
+	border: 1px solid #44434d;
+	border-radius: 4px;
+	background: #27262b;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 10px rgba(0, 0, 0, 0.08);
+	text-decoration: none;
+}
+
+.main-content ul.device-index a:hover {
+	border-color: #c7af26;
+}
+
+.main-content ul.device-index strong {
+	color: #c7af26;
+	font-weight: 600;
+}
+
+.main-content ul.device-index span {
+	color: #989699;
+	font-size: 0.875rem;
+}
+
+.main-content .breadcrumb-nav-list {
+	padding-left: 0;
+}
+
+.main-content .breadcrumb-nav-list > li::before {
+	display: none;
+}
+
+.site-title .docs-title {
+	margin-left: 0.75rem;
+}
+
+.main-content th {
+	text-align: left;
+}
+
+.main-content td code,
+.main-content th code {
+	font-size: 1em;
+}
+
+.main-content pre {
+	margin: 0 0 1rem;
+	padding: 0.75rem;
+	overflow-x: auto;
+	border: 1px solid #44434d;
+	border-radius: 4px;
+	background-color: #31343f;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 10px rgba(0, 0, 0, 0.08);
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}

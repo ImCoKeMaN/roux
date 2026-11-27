@@ -1,0 +1,33 @@
+version = 14.4.0
+url = https://ftp.gnu.org/gnu/gcc/gcc-{version}/gcc-{version}.tar.xz
+sha256 = 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9
+kind = toolchain
+depends = glibc
+extra = gmp mpfr mpc
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ"
+"$SRC/configure" \
+	--prefix="$ROUX_TOOLCHAIN" \
+	--target="$ROUX_TARGET" \
+	--with-sysroot="$ROUX_SYSROOT" \
+	--enable-languages=c,c++ \
+	--enable-shared \
+	--enable-threads=posix \
+	--enable-__cxa_atexit \
+	--enable-linker-build-id \
+	--enable-libgomp \
+	--disable-multilib \
+	--disable-nls \
+	--disable-libsanitizer \
+	--disable-libvtv \
+	--without-isl \
+	--without-zstd \
+	$ROUX_GCC_OPTS
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" install

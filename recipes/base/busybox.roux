@@ -1,0 +1,14 @@
+version = 1.38.0
+url = https://www.busybox.net/downloads/busybox-{version}.tar.bz2
+sha256 = 34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2
+depends = toolchain
+
+[configure]
+cp "$FILES/busybox.config" "$SRC/.config"
+yes "" | make -C "$SRC" ARCH="$ROUX_KERNEL_ARCH" CROSS_COMPILE="$ROUX_CROSS" CC="$CC" HOSTCC=cc oldconfig >/dev/null
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS" ARCH="$ROUX_KERNEL_ARCH" CROSS_COMPILE="$ROUX_CROSS" CC="$CC" HOSTCC=cc CONFIG_EXTRA_CFLAGS="$CFLAGS"
+
+[install]
+make -C "$SRC" ARCH="$ROUX_KERNEL_ARCH" CROSS_COMPILE="$ROUX_CROSS" CC="$CC" HOSTCC=cc CONFIG_PREFIX="$PKG" install

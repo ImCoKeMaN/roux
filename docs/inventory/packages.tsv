@@ -1,0 +1,244 @@
+package	category	H700_kib	A133_kib	VITA_kib	PIXEL2_kib	G350_kib	libraries	commands	versions
+alsa-lib	base	2739	2332	1473	1467	1455	libalsa.so libasound.so.2		H700: libasound.so.2=2.0.0; A133: libasound.so.2=2.0.0; VITA: libasound.so.2=2.0.0; PIXEL2: libasound.so.2=2.0.0; G350: libasound.so.2=2.0.0
+alsa-utils	base	537	512	415	546	546		alsa-info.sh alsaconf alsactl alsaloop alsamixer amixer aplay arecord speaker-test	
+android-tools	base	123	123	123	119	-		adbd	
+apparmor	remove	70	-	-	-	-	libapparmor.so.1		
+avahi	base	320	320	-	220	220	libavahi-client.so.3 libavahi-common.so.3	avahi-autoipd avahi-browse avahi-publish avahi-resolve avahi-set-host-name	H700: libavahi-client.so.3=3.2.9, libavahi-common.so.3=3.5.4; A133: libavahi-client.so.3=3.2.9, libavahi-common.so.3=3.5.4; PIXEL2: libavahi-client.so.3=3.2.9, libavahi-common.so.3=3.5.4; G350: libavahi-client.so.3=3.2.9, libavahi-common.so.3=3.5.4
+bash	base	903	903	903	903	903		bash	
+batocera-leftover	remove	-	-	-	-	3619			
+binutils	developer	6681	7149	-	7149	13484	libbfd-2.40.so libbfd-2.42.so libctf-nobfd.so.0 libctf.so.0 libopcodes-2.40.so libopcodes-2.42.so libsframe.so.0 libsframe.so.1	ar as ld nm objdump ranlib readelf size strings strip	H700: libctf-nobfd.so.0=0.0.0, libctf.so.0=0.0.0, libsframe.so.0=0.0.0; A133: libctf-nobfd.so.0=0.0.0, libctf.so.0=0.0.0, libsframe.so.1=1.0.0; PIXEL2: libctf-nobfd.so.0=0.0.0, libctf.so.0=0.0.0, libsframe.so.1=1.0.0; G350: libctf-nobfd.so.0=0.0.0, libctf.so.0=0.0.0, libsframe.so.1=1.0.0
+bluez-alsa	base	63	63	-	-	-	libasound_module_ctl_bluealsa.so libasound_module_pcm_bluealsa.so		
+bluez5	base	3356	3356	2458	0	-	libbluetooth.so.3	bluemoon bluetoothctl btattach btmgmt hciattach hciconfig hcidump hcitool hex2hcd isotest l2ping l2test mpris-proxy rctest	H700: libbluetooth.so.3=3.19.10; A133: libbluetooth.so.3=3.19.10
+boost	base	988	988	152	988	988	libboost_atomic.so.1.83.0 libboost_chrono.so.1.83.0 libboost_date_time.so.1.83.0 libboost_filesystem.so.1.83.0 libboost_locale.so.1.83.0 libboost_system.so.1.83.0 libboost_thread.so.1.83.0		
+brotli	base	1544	1544	-	776	776	libbrotlicommon.so.1 libbrotlidec.so.1 libbrotlienc.so.1	brotli	H700: libbrotlicommon.so.1=1.1.0, libbrotlidec.so.1=1.1.0, libbrotlienc.so.1=1.1.0; A133: libbrotlicommon.so.1=1.1.0, libbrotlidec.so.1=1.1.0, libbrotlienc.so.1=1.1.0; PIXEL2: libbrotlicommon.so.1=1.1.0, libbrotlidec.so.1=1.1.0, libbrotlienc.so.1=1.1.0; G350: libbrotlicommon.so.1=1.1.0, libbrotlidec.so.1=1.1.0, libbrotlienc.so.1=1.1.0
+btop	base	1047	1046	-	1050	1046		btop	
+busybox	base	1652	1648	903	1648	1648		busybox halt init killall5 shutdown	
+bzip2	base	400	400	344	340	340	libbz2.so.1.0	bunzip2 bzcat bzdiff bzgrep bzip2 bzip2recover bzmore	H700: libbz2.so.1.0=1.0.8; A133: libbz2.so.1.0=1.0.8; VITA: libbz2.so.1.0=1.0.8; PIXEL2: libbz2.so.1.0=1.0.8; G350: libbz2.so.1.0=1.0.8
+ca-certificates	base	449	449	442	449	449			
+capsimage	base	651	651	651	651	651	libCAPSImage.so.5.2		H700: libCAPSImage.so.5.2=5.1; A133: libCAPSImage.so.5.2=5.1; VITA: libCAPSImage.so.5.2=5.1; PIXEL2: libCAPSImage.so.5.2=5.1; G350: libCAPSImage.so.5.2=5.1
+cpulimit	base	22	22	-	22	22		cpulimit	
+curl	base	1251	1219	622	769	729	libcurl.so.4	curl	H700: libcurl.so.4=4.8.0; A133: libcurl.so.4=4.8.0; VITA: libcurl.so.4=4.8.0; PIXEL2: libcurl.so.4=4.8.0; G350: libcurl.so.4=4.8.0
+darkhttpd	base	42	42	-	42	42		darkhttpd	
+dbus	base	989	1000	755	728	728	libdbus-1.so.3	dbus-cleanup-sockets dbus-daemon dbus-daemon-launch-helper dbus-launch dbus-monitor dbus-run-session dbus-send dbus-update-activation-environment dbus-uuidgen	H700: libdbus-1.so.3=3.32.4; A133: libdbus-1.so.3=3.32.4; VITA: libdbus-1.so.3=3.32.4; PIXEL2: libdbus-1.so.3=3.32.4; G350: libdbus-1.so.3=3.32.4
+dhcpcd	base	352	356	368	356	356		dhcpcd	
+dnsmasq	base	-	-	382	-	-		dnsmasq	
+docs	remove	375	85	5	94	92			
+dos2unix	base	108	108	-	108	108		dos2unix unix2dos	
+dosfstools	base	167	167	171	167	167		fatlabel fsck.fat mkfs.fat	
+dpkg-start-stop-daemon	base	-	39	-	-	39		start-stop-daemon	
+dust	base	2418	2370	-	2420	2370		dust	
+e2fsprogs	base	-	-	1216	-	-	libcom_err.so.2 libe2p.so.2 libext2fs.so.2	badblocks chattr compile_et dumpe2fs e2freefrag e2fsck e2undo e4crypt filefrag logsave lsattr mk_cmds mke2fs mklost+found tune2fs	VITA: libcom_err.so.2=2.1, libe2p.so.2=2.3, libext2fs.so.2=2.4
+elfutils	developer	98	98	-	98	98	libelf.so.1		
+enet	base	75	75	-	42	42	libenet.so.7		H700: libenet.so.7=7.0.5; A133: libenet.so.7=7.0.5; PIXEL2: libenet.so.7=7.0.5; G350: libenet.so.7=7.0.5
+etc	base	267	268	823	284	269			
+evemu	base	58	58	58	58	58		evemu-describe evemu-device evemu-event evemu-play evemu-record	
+evtest	base	34	34	38	34	34		evtest	
+exfatprogs	base	284	292	255	292	292		dump.exfat exfat2img exfatlabel fsck.exfat mkfs.exfat tune.exfat	
+expat	base	291	291	153	153	153	libexpat.so.1		H700: libexpat.so.1=1.9.2; A133: libexpat.so.1=1.9.2; VITA: libexpat.so.1=1.10.0; PIXEL2: libexpat.so.1=1.10.0; G350: libexpat.so.1=1.10.0
+expect	developer	321	-	-	-	-	libexpect.so.5.45	expect expect_autoexpect expect_autopasswd expect_cryptdir expect_decryptdir expect_dislocate expect_ftp-rfc expect_kibitz expect_lpunlock expect_mkpasswd expect_multixterm expect_passmass expect_rftp expect_rlogin-cwd expect_timed-read expect_timed-run expect_tknewsbiff expect_tkpasswd expect_unbuffer expect_weather expect_xkibitz expect_xpstat	H700: libexpect.so.5.45=5.45.4
+faad2	base	-	-	298	294	294	libfaad.so.2	faad	VITA: libfaad.so.2=2.11.1; PIXEL2: libfaad.so.2=2.11.1; G350: libfaad.so.2=2.11.1
+fbgrab	base	14	14	-	14	14		fbgrab	
+fbset	base	34	34	-	34	34		fbset	
+fbterm	base	98	98	-	98	98		fbterm	
+fbv	base	30	31	-	31	31		fbv	
+ffmpeg	base	31712	72362	39523	21104	39512	libavcodec.so.58 libavcodec.so.60 libavcodec.so.61 libavdevice.so.58 libavdevice.so.60 libavdevice.so.61 libavfilter.so.10 libavfilter.so.7 libavfilter.so.9 libavformat.so.58 libavformat.so.60 libavformat.so.61 libavresample.so.4 libavutil.so.56 libavutil.so.58 libavutil.so.59 libpostproc.so.55 libpostproc.so.57 libpostproc.so.58 libswresample.so.3 libswresample.so.4 libswresample.so.5 libswscale.so.5 libswscale.so.7 libswscale.so.8	ffmpeg ffplay ffprobe	H700: libavcodec.so.58=58.134.100, libavcodec.so.61=61.3.100, libavdevice.so.58=58.13.100, libavfilter.so.7=7.110.100, libavformat.so.58=58.76.100, libavresample.so.4=4.0.0, libavutil.so.56=56.70.100, libavutil.so.59=59.8.100, libpostproc.so.55=55.9.100, libswresample.so.3=3.9.100, libswresample.so.5=5.1.100, libswscale.so.5=5.9.100; A133: libavcodec.so.58=58.134.100, libavcodec.so.60=60.31.102, libavcodec.so.61=61.3.100, libavdevice.so.58=58.13.100, libavdevice.so.60=60.3.100, libavfilter.so.7=7.110.100, libavfilter.so.9=9.12.100, libavformat.so.58=58.76.100, libavformat.so.60=60.16.100, libavresample.so.4=4.0.0, libavutil.so.56=56.70.100, libavutil.so.58=58.29.100, libavutil.so.59=59.8.100, libpostproc.so.55=55.9.100, libpostproc.so.57=57.3.100, libswresample.so.3=3.9.100, libswresample.so.4=4.12.100, libswresample.so.5=5.1.100, libswscale.so.5=5.9.100, libswscale.so.7=7.5.100; VITA: libavcodec.so.58=58.134.100, libavcodec.so.61=61.19.101, libavdevice.so.58=58.13.100, libavdevice.so.61=61.3.100, libavfilter.so.10=10.4.100, libavfilter.so.7=7.110.100, libavformat.so.58=58.76.100, libavformat.so.61=61.7.100, libavresample.so.4=4.0.0, libavutil.so.56=56.70.100, libavutil.so.59=59.39.100, libpostproc.so.55=55.9.100, libpostproc.so.58=58.3.100, libswresample.so.3=3.9.100, libswresample.so.5=5.3.100, libswscale.so.5=5.9.100, libswscale.so.8=8.3.100; PIXEL2: libavcodec.so.61=61.19.101, libavdevice.so.61=61.3.100, libavfilter.so.10=10.4.100, libavformat.so.61=61.7.100, libavutil.so.59=59.39.100, libpostproc.so.58=58.3.100, libswresample.so.5=5.3.100, libswscale.so.8=8.3.100; G350: libavcodec.so.58=58.134.100, libavcodec.so.61=61.19.100, libavdevice.so.58=58.13.100, libavdevice.so.61=61.3.100, libavfilter.so.10=10.4.100, libavfilter.so.7=7.110.100, libavformat.so.58=58.76.100, libavformat.so.61=61.7.100, libavresample.so.4=4.0.0, libavutil.so.56=56.70.100, libavutil.so.59=59.39.100, libpostproc.so.55=55.9.100, libpostproc.so.58=58.3.100, libswresample.so.3=3.9.100, libswresample.so.5=5.3.100, libswscale.so.5=5.9.100, libswscale.so.8=8.3.100
+fftw	base	2	2	-	2	2		fftw-wisdom-to-conf	
+file	base	8491	8491	8495	8491	8491	libmagic.so.1	file	H700: libmagic.so.1=1.0.0; A133: libmagic.so.1=1.0.0; VITA: libmagic.so.1=1.0.0; PIXEL2: libmagic.so.1=1.0.0; G350: libmagic.so.1=1.0.0
+firmware	vendor	59	1591	20462	62496	96574			
+flac	base	1005	1009	533	529	529	libFLAC.so.12 libFLAC.so.8	flac	H700: libFLAC.so.12=12.1.0; A133: libFLAC.so.12=12.1.0; VITA: libFLAC.so.12=12.1.0; PIXEL2: libFLAC.so.12=12.1.0; G350: libFLAC.so.12=12.1.0
+fluidsynth	base	792	796	448	456	461	libfluidsynth.so.3	fluidsynth	H700: libfluidsynth.so.3=3.2.2; A133: libfluidsynth.so.3=3.2.2, libfluidsynth.so.3=3.3.0; VITA: libfluidsynth.so.3=3.3.0; PIXEL2: libfluidsynth.so.3=3.3.0; G350: libfluidsynth.so.3=3.3.0
+fontconfig	base	776	776	543	534	542	libfontconfig.so.1	fc-cache fc-cat fc-conflist fc-list fc-match fc-pattern fc-query fc-scan fc-validate	H700: libfontconfig.so.1=1.12.1; A133: libfontconfig.so.1=1.12.1; VITA: libfontconfig.so.1=1.12.1; PIXEL2: libfontconfig.so.1=1.12.1; G350: libfontconfig.so.1=1.12.1
+fonts	base	64441	64441	64441	64441	64441			
+freetype	base	1256	1257	691	683	683	libfreetype.so.6		H700: libfreetype.so.6=6.20.1; A133: libfreetype.so.6=6.20.1; VITA: libfreetype.so.6=6.20.2; PIXEL2: libfreetype.so.6=6.20.2; G350: libfreetype.so.6=6.20.2
+fribidi	base	238	242	133	132	132	libfribidi.so.0	fribidi	H700: libfribidi.so.0=0.4.0; A133: libfribidi.so.0=0.4.0; VITA: libfribidi.so.0=0.4.0; PIXEL2: libfribidi.so.0=0.4.0; G350: libfribidi.so.0=0.4.0
+fuse-exfat	base	233	233	50	233	233		dumpexfat exfatattrib exfatfsck mkexfatfs mount.exfat-fuse	
+fuse3	base	296	296	304	296	296	libfuse3.so.3	fusermount3 mount.fuse3	H700: libfuse3.so.3=3.16.2; A133: libfuse3.so.3=3.16.2; VITA: libfuse3.so.3=3.16.2; PIXEL2: libfuse3.so.3=3.16.2; G350: libfuse3.so.3=3.16.2
+gcc	base	5119	5266	2730	2734	2734	libatomic.so.1 libgcc_s.so.1 libgomp.so.1 libstdc++.so.6		H700: libatomic.so.1=1.2.0, libgomp.so.1=1.0.0, libstdc++.so.6=6.0.32; A133: libatomic.so.1=1.2.0, libgomp.so.1=1.0.0, libstdc++.so.6=6.0.32; VITA: libatomic.so.1=1.2.0, libgomp.so.1=1.0.0, libstdc++.so.6=6.0.32; PIXEL2: libatomic.so.1=1.2.0, libgomp.so.1=1.0.0, libstdc++.so.6=6.0.32; G350: libatomic.so.1=1.2.0, libgomp.so.1=1.0.0, libstdc++.so.6=6.0.32
+giflib	base	59	59	34	34	34	libgif.so.7		H700: libgif.so.7=7.2.0; A133: libgif.so.7=7.2.0; VITA: libgif.so.7=7.2.0; PIXEL2: libgif.so.7=7.2.0; G350: libgif.so.7=7.2.0
+glib2	base	6847	6875	3880	3796	3796	libgio-2.0.so.0 libglib-2.0.so.0 libgmodule-2.0.so.0 libgobject-2.0.so.0 libgthread-2.0.so.0	gio	H700: libgio-2.0.so.0=0.7600.1, libglib-2.0.so.0=0.7600.1, libgmodule-2.0.so.0=0.7600.1, libgobject-2.0.so.0=0.7600.1, libgthread-2.0.so.0=0.7600.1; A133: libgio-2.0.so.0=0.7600.1, libglib-2.0.so.0=0.7600.1, libgmodule-2.0.so.0=0.7600.1, libgobject-2.0.so.0=0.7600.1, libgthread-2.0.so.0=0.7600.1; VITA: libgio-2.0.so.0=0.7600.1, libglib-2.0.so.0=0.7600.1, libgmodule-2.0.so.0=0.7600.1, libgobject-2.0.so.0=0.7600.1, libgthread-2.0.so.0=0.7600.1; PIXEL2: libgio-2.0.so.0=0.7600.1, libglib-2.0.so.0=0.7600.1, libgmodule-2.0.so.0=0.7600.1, libgobject-2.0.so.0=0.7600.1, libgthread-2.0.so.0=0.7600.1; G350: libgio-2.0.so.0=0.7600.1, libglib-2.0.so.0=0.7600.1, libgmodule-2.0.so.0=0.7600.1, libgobject-2.0.so.0=0.7600.1, libgthread-2.0.so.0=0.7600.1
+glibc	base	24367	24213	12498	13435	13435	ld-linux-aarch64.so.1 ld-linux-armhf.so.3 libCNS.so libGB.so libISOIR165.so libJIS.so libJISX0213.so libKSC.so libanl.so.1 libc.so.6 libdl.so.2 libm.so.6 libmvec.so.1 libnsl.so.1 libnss_dns.so.2 libnss_files.so.2 libpthread.so.0 libresolv.so.2 librt.so.1 libthread_db.so.1 libutil.so.1	getconf ldconfig ldd libiconv locale	
+gmp	base	-	456	-	-	-	libgmp.so.10		
+gnutls	base	-	1816	-	-	-	libgnutls.so.30		
+gptfdisk	base	-	-	202	-	-		sgdisk	
+gpu-gl	vendor	3846	5208	-	1406	1406	libEGL.so.1 libGL.so.1 libGLESv1_CM.so.1 libGLESv2.so.2 libgbm.so.1		H700: libEGL.so.1=1.4.0, libGLESv1_CM.so.1=1.1.0
+grep	base	223	223	-	223	223		egrep fgrep grep	
+gstreamer	base	-	-	1906	-	-	libgstcoreelements.so libgstcoretracers.so libgstreamer-1.0.so.0	gst-inspect-1.0 gst-launch-1.0 gst-stats-1.0 gst-typefind-1.0	VITA: libgstreamer-1.0.so.0=0.2604.0
+gzip	base	130	130	-	130	130		gunzip gzexe gzip uncompress zcat zcmp zdiff zegrep zfgrep zforce zgrep zless zmore znew	
+harfbuzz	base	2237	2281	1201	1177	1177	libharfbuzz.so.0		H700: libharfbuzz.so.0=0.60831.0; A133: libharfbuzz.so.0=0.60831.0; VITA: libharfbuzz.so.0=0.61001.0; PIXEL2: libharfbuzz.so.0=0.61001.0; G350: libharfbuzz.so.0=0.61001.0
+haveged	base	117	117	-	-	117	libhavege.so.2	haveged	H700: libhavege.so.2=2.0.0; A133: libhavege.so.2=2.0.0; G350: libhavege.so.2=2.0.0
+htop	base	1330	344	286	348	344		htop	
+hwdata	base	2197	2197	2197	2197	2197			
+icu	base	105568	105760	-	36858	36858	libicudata.so.70 libicudata.so.73 libicui18n.so.70 libicui18n.so.73 libicuio.so.70 libicuio.so.73 libicutest.so.70 libicutest.so.73 libicutu.so.70 libicutu.so.73 libicuuc.so.70 libicuuc.so.73		H700: libicudata.so.70=70.1, libicudata.so.73=73.2, libicui18n.so.70=70.1, libicui18n.so.73=73.2, libicuio.so.70=70.1, libicuio.so.73=73.2, libicutest.so.70=70.1, libicutest.so.73=73.2, libicutu.so.70=70.1, libicutu.so.73=73.2, libicuuc.so.70=70.1, libicuuc.so.73=73.2; A133: libicudata.so.70=70.1, libicudata.so.73=73.2, libicui18n.so.70=70.1, libicui18n.so.73=73.2, libicuio.so.70=70.1, libicuio.so.73=73.2, libicutest.so.70=70.1, libicutest.so.73=73.2, libicutu.so.70=70.1, libicutu.so.73=73.2, libicuuc.so.70=70.1, libicuuc.so.73=73.2; PIXEL2: libicudata.so.73=73.2, libicui18n.so.73=73.2, libicuio.so.73=73.2, libicutest.so.73=73.2, libicutu.so.73=73.2, libicuuc.so.73=73.2; G350: libicudata.so.73=73.2, libicui18n.so.73=73.2, libicuio.so.73=73.2, libicutest.so.73=73.2, libicutu.so.73=73.2, libicuuc.so.73=73.2
+ifupdown	base	-	-	77	-	-		ifup	
+imagemagick	base	4826	4839	4918	4838	4834	libMagickCore-7.Q16HDRI.so.10 libMagickWand-7.Q16HDRI.so.10	magick	H700: libMagickCore-7.Q16HDRI.so.10=10.0.1, libMagickWand-7.Q16HDRI.so.10=10.0.1; A133: libMagickCore-7.Q16HDRI.so.10=10.0.1, libMagickWand-7.Q16HDRI.so.10=10.0.1; VITA: libMagickCore-7.Q16HDRI.so.10=10.0.1, libMagickWand-7.Q16HDRI.so.10=10.0.1; PIXEL2: libMagickCore-7.Q16HDRI.so.10=10.0.1, libMagickWand-7.Q16HDRI.so.10=10.0.1; G350: libMagickCore-7.Q16HDRI.so.10=10.0.1, libMagickWand-7.Q16HDRI.so.10=10.0.1
+inih	base	-	-	-	9	-	libinih.so.0		
+input-event-daemon	base	30	30	-	30	30		input-event-daemon	
+iptables	base	1344	1344	-	1340	1340	bfifo.so blackhole.so fq_codel.so hfsc.so htb.so ingress.so libip4tc.so.2 libip6tc.so.2 libxtables.so.12 pfifo.so plug.so	iptables-apply xtables-legacy-multi	H700: libip4tc.so.2=2.0.0, libip6tc.so.2=2.0.0, libxtables.so.12=12.7.0; A133: libip4tc.so.2=2.0.0, libip6tc.so.2=2.0.0, libxtables.so.12=12.7.0; PIXEL2: libip4tc.so.2=2.0.0, libip6tc.so.2=2.0.0, libxtables.so.12=12.7.0; G350: libip4tc.so.2=2.0.0, libip6tc.so.2=2.0.0, libxtables.so.12=12.7.0
+iw	base	239	239	247	239	239		iw	
+janet	base	-	815	-	815	815	libjanet.so.1.35	janet	A133: libjanet.so.1.35=1.35.2; PIXEL2: libjanet.so.1.35=1.35.2; G350: libjanet.so.1.35=1.35.2
+jq	base	338	338	347	338	338		jq	
+kernel-modules	vendor	7797	6206	9693	30782	43729			
+kmod	base	337	253	261	249	249	libdep.so libkmod.so.2	kmod	H700: libkmod.so.2=2.4.1; A133: libkmod.so.2=2.5.0; VITA: libkmod.so.2=2.4.1; PIXEL2: libkmod.so.2=2.4.1; G350: libkmod.so.2=2.4.1
+lame	base	599	603	274	361	366	libmp3lame.so.0	lame	H700: libmp3lame.so.0=0.0.0; A133: libmp3lame.so.0=0.0.0; PIXEL2: libmp3lame.so.0=0.0.0
+lib32-other	base	1605	936	-	-	-			
+libao	base	34	34	-	34	34	libao.so.4		H700: libao.so.4=4.1.0; A133: libao.so.4=4.1.0; PIXEL2: libao.so.4=4.1.0; G350: libao.so.4=4.1.0
+libarchive	base	6063	1444	-	765	765	libarchive.so.13	bsdunzip	H700: libarchive.so.13=13.7.2; A133: libarchive.so.13=13.7.2; PIXEL2: libarchive.so.13=13.7.7; G350: libarchive.so.13=13.7.7
+libass	base	329	569	411	411	411	libass.so.9		H700: libass.so.9=9.2.1; A133: libass.so.9=9.2.1; VITA: libass.so.9=9.3.1; PIXEL2: libass.so.9=9.3.1; G350: libass.so.9=9.3.1
+libassuan	base	57	57	-	-	-	libassuan.so.0		H700: libassuan.so.0=0.8.5; A133: libassuan.so.0=0.8.5
+libasyncns	base	21	-	-	-	-	libasyncns.so.0		
+libbsd	base	226	226	-	122	122	libbsd.so.0 libmd.so.0		H700: libbsd.so.0=0.11.7, libmd.so.0=0.1.0; A133: libbsd.so.0=0.11.7, libmd.so.0=0.1.0; PIXEL2: libbsd.so.0=0.11.7, libmd.so.0=0.1.0; G350: libbsd.so.0=0.11.7, libmd.so.0=0.1.0
+libcec	base	588	6	-	6	6	libcec.so.6	pyCecClient	H700: libcec.so.6=6.0.2
+libcgroup	base	5	5	-	5	5	cgroup.so		
+libdaemon	base	26	26	-	26	26	libdaemon.so.0		H700: libdaemon.so.0=0.5.0; A133: libdaemon.so.0=0.5.0; PIXEL2: libdaemon.so.0=0.5.0; G350: libdaemon.so.0=0.5.0
+libdisplay-info	base	-	-	256	252	-	libdisplay-info.so.2	di-edid-decode	VITA: libdisplay-info.so.2=0.2.0; PIXEL2: libdisplay-info.so.2=0.2.0
+libdrm	base	723	723	90	82	82	libdrm.so.2 libdrm_amdgpu.so.1 libdrm_etnaviv.so.1 libdrm_freedreno.so.1 libdrm_intel.so.1 libdrm_nouveau.so.2 libdrm_radeon.so.1		H700: libdrm.so.2=2.125.0, libdrm.so.2=2.4.0, libdrm_amdgpu.so.1=1.125.0, libdrm_etnaviv.so.1=1.125.0, libdrm_freedreno.so.1=1.125.0, libdrm_intel.so.1=1.125.0, libdrm_nouveau.so.2=2.125.0, libdrm_radeon.so.1=1.125.0; A133: libdrm.so.2=2.125.0, libdrm.so.2=2.4.0, libdrm_amdgpu.so.1=1.125.0, libdrm_etnaviv.so.1=1.125.0, libdrm_freedreno.so.1=1.125.0, libdrm_intel.so.1=1.125.0, libdrm_nouveau.so.2=2.125.0, libdrm_radeon.so.1=1.125.0; VITA: libdrm.so.2=2.124.0; PIXEL2: libdrm.so.2=2.124.0; G350: libdrm.so.2=2.124.0
+libevdev	base	179	179	114	114	114	libevdev.so.2		H700: libevdev.so.2=2.3.0; A133: libevdev.so.2=2.3.0; VITA: libevdev.so.2=2.3.0; PIXEL2: libevdev.so.2=2.3.0; G350: libevdev.so.2=2.3.0
+libffi	base	98	98	34	34	34	libffi.so.7 libffi.so.8		H700: libffi.so.8=8.1.2; A133: libffi.so.8=8.1.2, libffi.so.8=8.1.4; VITA: libffi.so.8=8.1.4; PIXEL2: libffi.so.8=8.1.4; G350: libffi.so.8=8.1.4
+libgcrypt	base	751	751	-	-	-	libgcrypt.so.20		
+libgpg-error	base	126	126	-	-	-	libgpg-error.so.0		
+libiconv	base	1089	-	-	-	-	libiconv.so.2		
+libidn2	base	299	299	-	-	-	libidn2.so.0		
+libjpeg-turbo	base	1813	1821	697	999	995	libjpeg.so.8 libjpeg.so.9 libturbojpeg.so.0		H700: libjpeg.so.8=8.2.2, libjpeg.so.9=9.5.0, libturbojpeg.so.0=0.2.0; A133: libjpeg.so.8=8.2.2, libjpeg.so.9=9.5.0, libturbojpeg.so.0=0.2.0; VITA: libjpeg.so.8=8.2.2, libturbojpeg.so.0=0.2.0; PIXEL2: libjpeg.so.8=8.2.2, libjpeg.so.9=9.6.0, libturbojpeg.so.0=0.2.0; G350: libjpeg.so.8=8.2.2, libjpeg.so.9=9.5.0, libturbojpeg.so.0=0.2.0
+liblockfile	base	122	122	-	122	122	liblockfile.so.1	dotlockfile lockfile-check lockfile-create lockfile-remove lockfile-touch mail-lock mail-touchlock mail-unlock	H700: liblockfile.so.1=1.0; A133: liblockfile.so.1=1.0; PIXEL2: liblockfile.so.1=1.0; G350: liblockfile.so.1=1.0
+libmad	base	207	207	122	122	122	libmad.so.0		H700: libmad.so.0=0.2.1; A133: libmad.so.0=0.2.1; VITA: libmad.so.0=0.2.1; PIXEL2: libmad.so.0=0.2.1; G350: libmad.so.0=0.2.1
+libmodplug	base	589	597	311	303	303	libmodplug.so.1		H700: libmodplug.so.1=1.0.0; A133: libmodplug.so.1=1.0.0; VITA: libmodplug.so.1=1.0.0; PIXEL2: libmodplug.so.1=1.0.0; G350: libmodplug.so.1=1.0.0
+libmpeg2	base	146	146	-	146	146	libmpeg2.so.0 libmpeg2convert.so.0	mpeg2dec	H700: libmpeg2.so.0=0.1.0, libmpeg2convert.so.0=0.0.0; A133: libmpeg2.so.0=0.1.0, libmpeg2convert.so.0=0.0.0; PIXEL2: libmpeg2.so.0=0.1.0, libmpeg2convert.so.0=0.0.0; G350: libmpeg2.so.0=0.1.0, libmpeg2convert.so.0=0.0.0
+libnl	base	737	761	757	737	737	libnl-3.so.200 libnl-genl-3.so.200 libnl-route-3.so.200		H700: libnl-3.so.200=200.26.0, libnl-genl-3.so.200=200.26.0, libnl-route-3.so.200=200.26.0; A133: libnl-3.so.200=200.26.0, libnl-genl-3.so.200=200.26.0, libnl-route-3.so.200=200.26.0; VITA: libnl-3.so.200=200.26.0, libnl-genl-3.so.200=200.26.0, libnl-route-3.so.200=200.26.0; PIXEL2: libnl-3.so.200=200.26.0, libnl-genl-3.so.200=200.26.0, libnl-route-3.so.200=200.26.0; G350: libnl-3.so.200=200.26.0, libnl-genl-3.so.200=200.26.0, libnl-route-3.so.200=200.26.0
+libogg	base	59	59	33	33	33	libogg.so.0		H700: libogg.so.0=0.8.5; A133: libogg.so.0=0.8.5; VITA: libogg.so.0=0.8.5; PIXEL2: libogg.so.0=0.8.5; G350: libogg.so.0=0.8.5
+libopusenc	base	79	79	-	42	42	libopusenc.so.0		H700: libopusenc.so.0=0.4.2; A133: libopusenc.so.0=0.4.2; PIXEL2: libopusenc.so.0=0.4.2; G350: libopusenc.so.0=0.4.2
+libpcap	base	-	283	-	283	283	libpcap.so.1		A133: libpcap.so.1=1.10.5; PIXEL2: libpcap.so.1=1.10.5; G350: libpcap.so.1=1.10.5
+libplacebo	base	-	973	1421	720	720	libplacebo.so.349 libplacebo.so.360	plplay	
+libplatform	base	44	-	-	-	-	libp8-platform.so.2		H700: libp8-platform.so.2=2.1.1
+libpng	base	364	372	202	194	198	libpng16.so.16		H700: libpng16.so.16=16.43.0; A133: libpng16.so.16=16.43.0; VITA: libpng16.so.16=16.47.0; PIXEL2: libpng16.so.16=16.47.0; G350: libpng16.so.16=16.44.0
+librsync	base	-	64	-	64	64	librsync.so.2	rdiff	A133: librsync.so.2=2.3.4; PIXEL2: librsync.so.2=2.3.4; G350: librsync.so.2=2.3.4
+libsamplerate	base	2911	2911	-	1458	1458	libsamplerate.so.0		H700: libsamplerate.so.0=0.2.2; A133: libsamplerate.so.0=0.2.2; PIXEL2: libsamplerate.so.0=0.2.2; G350: libsamplerate.so.0=0.2.2
+libserialport	base	119	119	-	62	62	libserialport.so.0		H700: libserialport.so.0=0.1.0; A133: libserialport.so.0=0.1.0; PIXEL2: libserialport.so.0=0.1.1; G350: libserialport.so.0=0.1.1
+libsndfile	base	935	951	512	496	496	libsndfile.so.1		H700: libsndfile.so.1=1.0.37; A133: libsndfile.so.1=1.0.37; VITA: libsndfile.so.1=1.0.37; PIXEL2: libsndfile.so.1=1.0.37; G350: libsndfile.so.1=1.0.37
+libtasn1	base	-	78	-	-	-	libtasn1.so.6		
+libtheora	base	942	947	482	482	482	libtheora.so.0 libtheoradec.so.1 libtheoraenc.so.1		H700: libtheora.so.0=0.3.10, libtheoradec.so.1=1.1.4, libtheoraenc.so.1=1.1.2; A133: libtheora.so.0=0.3.10, libtheoradec.so.1=1.1.4, libtheoraenc.so.1=1.1.2; VITA: libtheora.so.0=0.3.10, libtheoradec.so.1=1.1.4, libtheoraenc.so.1=1.1.2; PIXEL2: libtheora.so.0=0.3.10, libtheoradec.so.1=1.1.4, libtheoraenc.so.1=1.1.2; G350: libtheora.so.0=0.3.10, libtheoradec.so.1=1.1.4, libtheoraenc.so.1=1.1.2
+libunistring	base	3288	5212	-	-	-	libunistring.so.2 libunistring.so.5		H700: libunistring.so.5=5.0.0; A133: libunistring.so.5=5.0.0
+libusb	base	212	216	122	118	118	libusb-1.0.so.0		H700: libusb-1.0.so.0=0.3.0, libusb-1.0.so.0=0.4.0; A133: libusb-1.0.so.0=0.4.0; VITA: libusb-1.0.so.0=0.4.0; PIXEL2: libusb-1.0.so.0=0.4.0; G350: libusb-1.0.so.0=0.4.0
+libv4l	base	-	205	-	-	-	libv4l2.so.0 libv4lconvert.so.0		
+libvorbis	base	1538	1543	842	838	838	libvorbis.so.0 libvorbisenc.so.2 libvorbisfile.so.3		H700: libvorbis.so.0=0.4.9, libvorbisenc.so.2=2.0.12, libvorbisfile.so.3=3.3.8; A133: libvorbis.so.0=0.4.9, libvorbisenc.so.2=2.0.12, libvorbisfile.so.3=3.3.8; VITA: libvorbis.so.0=0.4.9, libvorbisenc.so.2=2.0.12, libvorbisfile.so.3=3.3.8; PIXEL2: libvorbis.so.0=0.4.9, libvorbisenc.so.2=2.0.12, libvorbisfile.so.3=3.3.8; G350: libvorbis.so.0=0.4.9, libvorbisenc.so.2=2.0.12, libvorbisfile.so.3=3.3.8
+libvpx	base	2801	4239	1398	1374	1374	libvpx.so.8 libvpx.so.9		H700: libvpx.so.8=8.0.1; A133: libvpx.so.8=8.0.1, libvpx.so.9=9.1.0; VITA: libvpx.so.8=8.0.1; PIXEL2: libvpx.so.8=8.0.1; G350: libvpx.so.8=8.0.1
+libwebp	base	5879	819	344	481	481	libsharpyuv.so.0 libwebp.so.7 libwebpdemux.so.2 libwebpmux.so.3	cwebp dwebp	H700: libsharpyuv.so.0=0.0.1, libwebp.so.7=7.1.8, libwebpdemux.so.2=2.0.14, libwebpmux.so.3=3.0.13; A133: libsharpyuv.so.0=0.0.1, libsharpyuv.so.0=0.1.0, libwebp.so.7=7.1.8, libwebp.so.7=7.1.9, libwebpdemux.so.2=2.0.14, libwebpdemux.so.2=2.0.15, libwebpmux.so.3=3.0.13, libwebpmux.so.3=3.1.0; VITA: libsharpyuv.so.0=0.1.0, libwebp.so.7=7.1.9; PIXEL2: libsharpyuv.so.0=0.1.0, libwebp.so.7=7.1.9, libwebpdemux.so.2=2.0.15, libwebpmux.so.3=3.1.0; G350: libsharpyuv.so.0=0.1.0, libwebp.so.7=7.1.9, libwebpdemux.so.2=2.0.15, libwebpmux.so.3=3.1.0
+libx11	base	1234	1234	-	-	-	libX11.so.6		
+libxau	base	14	14	-	-	-	libXau.so.6		
+libxcb	base	154	154	-	-	-	libxcb.so.1		
+libxcrypt	base	419	419	189	185	-	libcrypt.so.1 libcrypt.so.2		VITA: libcrypt.so.2=2.0.0; PIXEL2: libcrypt.so.2=2.0.0
+libxdmcp	base	21	21	-	-	-	libXdmcp.so.6		
+libxkbcommon	base	-	-	270	-	-	libxkbcommon.so.0		VITA: libxkbcommon.so.0=0.0.0
+libxml2	base	3301	3224	1863	1803	1803	libxml2.so.2 libxml2mod.so	xml xmllint	H700: libxml2.so.2=2.12.6; A133: libxml2.so.2=2.12.6; VITA: libxml2.so.2=2.13.5; PIXEL2: libxml2.so.2=2.13.5; G350: libxml2.so.2=2.13.5
+libxmp	base	969	969	-	515	515	libxmp.so.4		H700: libxmp.so.4=4.6.0; A133: libxmp.so.4=4.6.0; PIXEL2: libxmp.so.4=4.6.0; G350: libxmp.so.4=4.6.0
+libxslt	base	323	-	-	-	-	libexslt.so.0 libxslt.so.1		H700: libexslt.so.0=0.8.21, libxslt.so.1=1.1.39
+libyaml	base	97	97	-	-	-	libyaml-0.so.2		H700: libyaml-0.so.2=2.0.9; A133: libyaml-0.so.2=2.0.9
+libzip	base	230	230	-	127	123	libzip.so.5		H700: libzip.so.5=5.5; A133: libzip.so.5=5.5; PIXEL2: libzip.so.5=5.5; G350: libzip.so.5=5.5
+linuxconsoletools	base	14	14	-	80	28		evdev-joystick ff-rumble fftest	
+lua	base	210	666	472	653	653	liblua.so.5.4.6 liblua.so.5.4.7	lua luac	
+luajit	base	458	458	-	561	561	libluajit-5.1.so.2	luajit	H700: libluajit-5.1.so.2=2.1.0; A133: libluajit-5.1.so.2=2.1.0; PIXEL2: libluajit-5.1.so.2=2.1.0; G350: libluajit-5.1.so.2=2.1.0
+lz4	base	433	480	142	358	358	liblz4.so.1	lz4	H700: liblz4.so.1=1.9.4; A133: liblz4.so.1=1.9.4; VITA: liblz4.so.1=1.10.0; PIXEL2: liblz4.so.1=1.10.0; G350: liblz4.so.1=1.10.0
+lzip	base	106	106	-	106	106		lzip	
+lzo	base	117	117	-	117	117	liblzo2.so.2		H700: liblzo2.so.2=2.0.0; A133: liblzo2.so.2=2.0.0; PIXEL2: liblzo2.so.2=2.0.0; G350: liblzo2.so.2=2.0.0
+lzop	base	66	66	-	66	66		lzop	
+macchanger	base	585	585	-	585	585		macchanger	
+miniupnpc	base	54	54	-	54	54	libminiupnpc.so.17		H700: libminiupnpc.so.17=2.2.6; A133: libminiupnpc.so.17=2.2.7; PIXEL2: libminiupnpc.so.17=2.2.7; G350: libminiupnpc.so.17=2.2.7
+mmc-utils	base	97	96	-	97	97		mmc	
+mpg123	base	1097	1097	737	744	744	libmpg123.so.0 libout123.so.0 libsyn123.so.0 output_alsa.so output_dummy.so output_oss.so output_portaudio.so output_sdl.so	mpg123	H700: libmpg123.so.0=0.48.1, libout123.so.0=0.5.0, libsyn123.so.0=0.2.2; A133: libmpg123.so.0=0.48.1, libmpg123.so.0=0.48.2, libout123.so.0=0.5.0, libout123.so.0=0.5.1, libsyn123.so.0=0.2.3; VITA: libmpg123.so.0=0.48.2, libout123.so.0=0.5.1, libsyn123.so.0=0.2.3; PIXEL2: libmpg123.so.0=0.48.2, libout123.so.0=0.5.1, libsyn123.so.0=0.2.3; G350: libmpg123.so.0=0.48.2, libout123.so.0=0.5.1, libsyn123.so.0=0.2.3
+mpv	base	1451	1776	1930	1788	1760		mpv	
+mustardos-legacy	remove	-	550	-	-	33379			
+mustardos-tools	mustardos	0	10	-	280	14		batteryplus external-ip.sh fb-flush gpu-boost hp-detect.sh idlewatcher setalpha uinput_joystick	
+nano	base	162	178	183	178	178		nano	
+ncdu	base	78	78	-	78	78		ncdu	
+ncurses	base	1161	1465	585	853	853	libformw.so.6 libmenuw.so.6 libncursesw.so.6 libpanelw.so.6 libtinfo.so.6	clear infocmp tabs tic toe tput tset	H700: libformw.so.6=6.4, libmenuw.so.6=6.4, libncursesw.so.6=6.4, libpanelw.so.6=6.4, libtinfo.so.6=6.2, libtinfo.so.6=6.4; A133: libformw.so.6=6.4, libmenuw.so.6=6.4, libncursesw.so.6=6.4, libpanelw.so.6=6.4, libtinfo.so.6=6.4; VITA: libformw.so.6=6.4, libmenuw.so.6=6.4, libncursesw.so.6=6.4, libpanelw.so.6=6.4, libtinfo.so.6=6.4; PIXEL2: libformw.so.6=6.4, libmenuw.so.6=6.4, libncursesw.so.6=6.4, libpanelw.so.6=6.4, libtinfo.so.6=6.4; G350: libformw.so.6=6.4, libmenuw.so.6=6.4, libncursesw.so.6=6.4, libpanelw.so.6=6.4, libtinfo.so.6=6.4
+neofetch	base	333	333	-	333	333		neofetch	
+nettle	base	-	615	-	-	-	libhogweed.so.6 libnettle.so.8		
+nghttp2	base	154	154	-	-	-	libnghttp2.so.14		
+ntp	base	1837	1881	1010	1881	1881		ntpd ntpdate ntpdc ntpq ntptime tickadj	
+openal	base	1652	1692	1459	1379	1176	libopenal.so.1		H700: libopenal.so.1=1.22.0; A133: libopenal.so.1=1.22.0; VITA: libopenal.so.1=1.24.2; PIXEL2: libopenal.so.1=1.24.2; G350: libopenal.so.1=1.23.1
+openbor	mustardos	-	-	-	1377	-		OpenBOR7530	
+openh264	base	-	953	-	-	-	libopenh264.so.7		
+openjpeg	base	-	347	-	-	-	libopenjp2.so.7		
+openssh	base	-	-	5783	-	-		scp sftp sftp-server ssh ssh-add ssh-agent ssh-copy-id ssh-keygen ssh-keyscan ssh-keysign ssh-pkcs11-helper sshd sshd-session	
+openssl	base	12943	13170	6098	6955	6955	libcrypto.so.1.1 libcrypto.so.3 libssl.so.1.1 libssl.so.3	openssl	
+opus	base	640	648	334	326	326	libopus.so.0		H700: libopus.so.0=0.9.0; A133: libopus.so.0=0.9.0; VITA: libopus.so.0=0.9.0; PIXEL2: libopus.so.0=0.9.0; G350: libopus.so.0=0.9.0
+opus-tools	base	55	55	-	55	55		opusenc	
+opusfile	base	163	163	-	88	88	libopusfile.so.0 libopusurl.so.0		H700: libopusfile.so.0=0.4.5, libopusurl.so.0=0.4.5; A133: libopusfile.so.0=0.4.5, libopusurl.so.0=0.4.5; PIXEL2: libopusfile.so.0=0.4.5, libopusurl.so.0=0.4.5; G350: libopusfile.so.0=0.4.5, libopusurl.so.0=0.4.5
+p7zip	base	932	932	6095	5943	1428		7z 7z.so 7zr	
+parted	base	472	476	484	472	472	libparted.so.2	parted partprobe	H700: libparted.so.2=2.0.5; A133: libparted.so.2=2.0.5; VITA: libparted.so.2=2.0.5; PIXEL2: libparted.so.2=2.0.5; G350: libparted.so.2=2.0.5
+patch	base	179	179	-	179	179		patch	
+pcre	base	275	275	-	-	-	libpcre.so.1 libpcrecpp.so.0 libpcreposix.so.0		H700: libpcre.so.1=1.2.13, libpcrecpp.so.0=0.0.2, libpcreposix.so.0=0.0.7; A133: libpcre.so.1=1.2.13, libpcrecpp.so.0=0.0.2, libpcreposix.so.0=0.0.7
+pcre2	base	1690	1690	359	359	359	libpcre2-32.so.0 libpcre2-8.so.0 libpcre2-posix.so.3		H700: libpcre2-32.so.0=0.10.4, libpcre2-8.so.0=0.12.0, libpcre2-posix.so.3=3.0.5; A133: libpcre2-32.so.0=0.10.4, libpcre2-8.so.0=0.12.0, libpcre2-posix.so.3=3.0.5; VITA: libpcre2-8.so.0=0.12.0, libpcre2-posix.so.3=3.0.5; PIXEL2: libpcre2-8.so.0=0.12.0, libpcre2-posix.so.3=3.0.5; G350: libpcre2-8.so.0=0.12.0, libpcre2-posix.so.3=3.0.5
+physfs	base	117	264	-	150	146	libphysfs.so.1		H700: libphysfs.so.1=3.0.2; A133: libphysfs.so.1=3.0.2; PIXEL2: libphysfs.so.1=3.2.0; G350: libphysfs.so.1=3.0.2
+pipewire	base	14160	14591	8441	8628	7309	basic.so libasound_module_ctl_pipewire.so libasound_module_pcm_pipewire.so libpipewire-0.3.so.0 libpipewire-module-access.so libpipewire-module-adapter.so libpipewire-module-client-device.so libpipewire-module-client-node.so libpipewire-module-combine-stream.so libpipewire-module-echo-cancel.so libpipewire-module-fallback-sink.so libpipewire-module-filter-chain.so libpipewire-module-link-factory.so libpipewire-module-loopback.so libpipewire-module-metadata.so libpipewire-module-netjack2-driver.so libpipewire-module-netjack2-manager.so libpipewire-module-parametric-equalizer.so libpipewire-module-pipe-tunnel.so libpipewire-module-portal.so libpipewire-module-profiler.so libpipewire-module-protocol-native.so libpipewire-module-protocol-pulse.so libpipewire-module-protocol-simple.so libpipewire-module-pulse-tunnel.so libpipewire-module-raop-discover.so libpipewire-module-raop-sink.so libpipewire-module-rt.so libpipewire-module-rtp-sap.so libpipewire-module-rtp-session.so libpipewire-module-rtp-sink.so libpipewire-module-rtp-source.so libpipewire-module-session-manager.so libpipewire-module-snapcast-discover.so libpipewire-module-spa-device-factory.so libpipewire-module-spa-device.so libpipewire-module-spa-node-factory.so libpipewire-module-spa-node.so libpipewire-module-vban-recv.so libpipewire-module-vban-send.so libpipewire-module-zeroconf-discover.so libspa-aec-null.so libspa-alsa.so libspa-audioconvert.so libspa-audiomixer.so libspa-audiotestsrc.so libspa-bluez5.so libspa-codec-bluez5-faststream.so libspa-codec-bluez5-opus-g.so libspa-codec-bluez5-opus.so libspa-codec-bluez5-sbc.so libspa-control.so libspa-dbus.so libspa-ffmpeg.so libspa-filter-graph-plugin-builtin.so libspa-filter-graph-plugin-ladspa.so libspa-filter-graph.so libspa-support.so libspa-videoconvert.so libspa-videotestsrc.so libspa-volume.so libspa.so	pipewire pw-cat pw-cli pw-config pw-container pw-dump pw-link pw-loopback pw-metadata pw-mon pw-top	H700: libpipewire-0.3.so.0=0.1004.0, libpipewire-0.3.so.0=0.1202.0; A133: libpipewire-0.3.so.0=0.1202.0; VITA: libpipewire-0.3.so.0=0.1406.0; PIXEL2: libpipewire-0.3.so.0=0.1406.0; G350: libpipewire-0.3.so.0=0.1207.0
+pixman	base	602	378	406	398	398	libpixman-1.so.0		H700: libpixman-1.so.0=0.42.2; A133: libpixman-1.so.0=0.44.2; VITA: libpixman-1.so.0=0.43.4; PIXEL2: libpixman-1.so.0=0.43.4; G350: libpixman-1.so.0=0.43.4
+pngquant	base	78	78	-	78	78		pngquant	
+popt	base	51	50	50	50	50	libpopt.so.0		H700: libpopt.so.0=0.0.2; A133: libpopt.so.0=0.0.2; VITA: libpopt.so.0=0.0.2; PIXEL2: libpopt.so.0=0.0.2; G350: libpopt.so.0=0.0.2
+portaudio	base	238	238	-	127	127	libportaudio.so.2		H700: libportaudio.so.2=2.0.0; A133: libportaudio.so.2=2.0.0; PIXEL2: libportaudio.so.2=2.0.0; G350: libportaudio.so.2=2.0.0
+procps-ng	base	260	-	-	-	-	libproc2.so.0	vmstat	
+pulseaudio	remove	791	906	-	4	902	libpulse-mainloop-glib.so.0 libpulse-simple.so.0 libpulse.so.0 libpulsecommon-13.99.so libpulsecommon-17.0.so	abxtest qpaeq	A133: libpulse-mainloop-glib.so.0=0.0.6, libpulse-simple.so.0=0.1.1; G350: libpulse-mainloop-glib.so.0=0.0.6, libpulse-simple.so.0=0.1.1, libpulse.so.0=0.24.3
+python3	base	65978	63686	31484	33638	33622	libpython3.11.so.1.0 libpython3.12.so.1.0	event_rpcgen.py python3.11 python3.12 smtpd.py.11	
+ranger	base	21	21	-	21	21		ranger rifle	
+readline	base	692	692	396	392	392	libhistory.so.8 libreadline.so.8		H700: libhistory.so.8=8.2, libreadline.so.8=8.2; A133: libhistory.so.8=8.2, libreadline.so.8=8.2; VITA: libhistory.so.8=8.2, libreadline.so.8=8.2; PIXEL2: libhistory.so.8=8.2, libreadline.so.8=8.2; G350: libhistory.so.8=8.2, libreadline.so.8=8.2
+retroarch	mustardos	12140	11982	-	12157	-		retroarch retroarch-cg2glsl	
+rsync	base	455	460	468	460	460		rsync rsync-ssl	
+rtc-tools	base	30	34	-	34	34		rtc rtc-range rtc-sync	
+rtmpdump	base	-	115	-	-	-	librtmp.so.1		
+saasound	base	37	37	-	-	-	libSAASound.so.3		H700: libSAASound.so.3=3.5; A133: libSAASound.so.3=3.5
+samba	remove	94	94	-	-	-	libnss_winbind.so.2 libnss_wins.so.2		
+sbc	base	99	99	-	-	-	libsbc.so.1		H700: libsbc.so.1=1.3.1; A133: libsbc.so.1=1.3.1
+sdl12-compat	base	414	297	-	155	155	libSDL-1.2.so.0	sdl-config	H700: libSDL-1.2.so.0=0.11.4, libSDL-1.2.so.0=1.2.65; A133: libSDL-1.2.so.0=1.2.65; PIXEL2: libSDL-1.2.so.0=1.2.65; G350: libSDL-1.2.so.0=1.2.65
+sdl2	base	2025	1998	1336	1224	1216	libSDL2-2.0.so.0		H700: libSDL2-2.0.so.0=0.2800.5; A133: libSDL2-2.0.so.0=0.2800.5; VITA: libSDL2-2.0.so.0=0.3200.8; PIXEL2: libSDL2-2.0.so.0=0.3200.8; G350: libSDL2-2.0.so.0=0.3000.12
+sdl2_gfx	base	115	119	68	64	64	libSDL2_gfx-1.0.so.0		H700: libSDL2_gfx-1.0.so.0=0.0.2; A133: libSDL2_gfx-1.0.so.0=0.0.2; VITA: libSDL2_gfx-1.0.so.0=0.0.2; PIXEL2: libSDL2_gfx-1.0.so.0=0.0.2; G350: libSDL2_gfx-1.0.so.0=0.0.2
+sdl2_image	base	291	295	162	166	166	libSDL2_image-2.0.so.0		H700: libSDL2_image-2.0.so.0=0.600.3, libSDL2_image-2.0.so.0=0.800.2; A133: libSDL2_image-2.0.so.0=0.600.3, libSDL2_image-2.0.so.0=0.800.2; VITA: libSDL2_image-2.0.so.0=0.800.5; PIXEL2: libSDL2_image-2.0.so.0=0.800.5; G350: libSDL2_image-2.0.so.0=0.800.2
+sdl2_mixer	base	546	559	304	308	308	libSDL2_mixer-2.0.so.0		H700: libSDL2_mixer-2.0.so.0=0.600.3; A133: libSDL2_mixer-2.0.so.0=0.600.3, libSDL2_mixer-2.0.so.0=0.800.0; VITA: libSDL2_mixer-2.0.so.0=0.800.1; PIXEL2: libSDL2_mixer-2.0.so.0=0.800.1; G350: libSDL2_mixer-2.0.so.0=0.800.0
+sdl2_mixer_ext	base	-	3472	-	-	-	libSDL2_mixer_ext.so.2		A133: libSDL2_mixer_ext.so.2=2.7.0.0
+sdl2_net	base	31	35	22	18	18	libSDL2_net-2.0.so.0		H700: libSDL2_net-2.0.so.0=0.200.0; A133: libSDL2_net-2.0.so.0=0.200.0; VITA: libSDL2_net-2.0.so.0=0.200.0; PIXEL2: libSDL2_net-2.0.so.0=0.200.0; G350: libSDL2_net-2.0.so.0=0.200.0
+sdl2_ttf	base	91	95	58	54	54	libSDL2_ttf-2.0.so.0		H700: libSDL2_ttf-2.0.so.0=0.2000.2, libSDL2_ttf-2.0.so.0=0.2200.0; A133: libSDL2_ttf-2.0.so.0=0.2000.2, libSDL2_ttf-2.0.so.0=0.2200.0; VITA: libSDL2_ttf-2.0.so.0=0.2400.0; PIXEL2: libSDL2_ttf-2.0.so.0=0.2400.0; G350: libSDL2_ttf-2.0.so.0=0.2200.0
+sdl_gfx	base	163	163	-	88	88	libSDL_gfx.so.13		H700: libSDL_gfx.so.13=13.9.1; A133: libSDL_gfx.so.13=13.9.1; PIXEL2: libSDL_gfx.so.13=13.9.1; G350: libSDL_gfx.so.13=13.9.1
+sdl_image	base	79	51	-	38	34	libSDL_image-1.2.so.0		H700: libSDL_image-1.2.so.0=0.8.5; A133: libSDL_image-1.2.so.0=0.8.5; PIXEL2: libSDL_image-1.2.so.0=0.8.5; G350: libSDL_image-1.2.so.0=0.8.5
+sdl_mixer	base	309	309	-	170	170	libSDL_mixer-1.2.so.0		H700: libSDL_mixer-1.2.so.0=0.12.1; A133: libSDL_mixer-1.2.so.0=0.12.1; PIXEL2: libSDL_mixer-1.2.so.0=0.12.1; G350: libSDL_mixer-1.2.so.0=0.12.1
+sdl_net	base	31	31	-	18	18	libSDL_net-1.2.so.0		H700: libSDL_net-1.2.so.0=0.8.1; A133: libSDL_net-1.2.so.0=0.8.1; PIXEL2: libSDL_net-1.2.so.0=0.8.1; G350: libSDL_net-1.2.so.0=0.8.1
+sdl_sound	base	284	279	-	163	163	libSDL_sound-1.0.so.1		H700: libSDL_sound-1.0.so.1=1.0.2; A133: libSDL_sound-1.0.so.1=1.0.2; PIXEL2: libSDL_sound-1.0.so.1=1.0.2; G350: libSDL_sound-1.0.so.1=1.0.2
+sdl_ttf	base	47	47	-	26	26	libSDL_ttf-2.0.so.0		H700: libSDL_ttf-2.0.so.0=0.10.2; A133: libSDL_ttf-2.0.so.0=0.10.2; PIXEL2: libSDL_ttf-2.0.so.0=0.10.2; G350: libSDL_ttf-2.0.so.0=0.10.2
+sed	base	163	163	-	163	163		sed	
+shaderc	base	-	8476	-	-	-	libSPIRV-Tools-shared.so libSPIRV.so.15 libglslang-default-resource-limits.so.15 libglslang.so.15 libshaderc_shared.so.1		
+soundfonts	base	1200	1200	1200	1890	1200			
+speex	base	171	171	90	90	90	libspeex.so.1		H700: libspeex.so.1=1.5.2; A133: libspeex.so.1=1.5.2; VITA: libspeex.so.1=1.5.2; PIXEL2: libspeex.so.1=1.5.2; G350: libspeex.so.1=1.5.2
+speexdsp	base	127	127	66	66	66	libspeexdsp.so.1		H700: libspeexdsp.so.1=1.5.2; A133: libspeexdsp.so.1=1.5.2; VITA: libspeexdsp.so.1=1.5.2; PIXEL2: libspeexdsp.so.1=1.5.2; G350: libspeexdsp.so.1=1.5.2
+sqlite	base	2766	2847	1737	1693	1693	libsqlite3.so.0	sqlite3	H700: libsqlite3.so.0=0.8.6; A133: libsqlite3.so.0=0.8.6; VITA: libsqlite3.so.0=0.8.6; PIXEL2: libsqlite3.so.0=0.8.6; G350: libsqlite3.so.0=0.8.6
+squashfs-tools	base	404	404	-	404	404		mksquashfs unsquashfs	
+systemd	remove	689	689	-	-	-	libsystemd.so.0		
+tcl	developer	4758	-	-	-	-	libtcl8.6.so		H700: libtcl8.6.so=0
+tcp-wrappers	base	39	-	-	-	-	libwrap.so.0		
+tiff	base	509	509	-	-	-	libtiff.so.6 libtiffxx.so.6		H700: libtiff.so.6=6.0.2, libtiffxx.so.6=6.0.2; A133: libtiff.so.6=6.0.2, libtiffxx.so.6=6.0.2
+time	base	22	22	-	22	22		time	
+tinyalsa	base	82	82	-	82	82	libtinyalsa.so.2	tinymix tinyplay	H700: libtinyalsa.so.2=2.0.0; A133: libtinyalsa.so.2=2.0.0; PIXEL2: libtinyalsa.so.2=2.0.0; G350: libtinyalsa.so.2=2.0.0
+tree	base	67	67	71	67	67		tree	
+tzdata	base	1724	1738	1724	1724	1724			
+udev	base	11221	11212	11154	11082	11074	libudev.so.1 udev.so	udevadm udevd	H700: libudev.so.1=1.6.3; A133: libudev.so.1=1.6.3; VITA: libudev.so.1=1.6.3; PIXEL2: libudev.so.1=1.6.3; G350: libudev.so.1=1.6.3
+umtprd	base	99	-	-	-	-		umtprd	
+unrar	base	295	295	307	291	291		unrar	
+unzip	base	138	138	142	138	138		unzip	
+util-linux	base	6373	6679	6027	5903	5812	libblkid.so.1 libfdisk.so.1 liblastlog2.so.2 libmount.so.1 libsmartcols.so.1 libuuid.so.1 pylibmount.so	addpart agetty blkdiscard blkid blkpr blkzone blockdev cfdisk chcpu choom col colcrt colrm column ctrlaltdel delpart dmesg enosys exch fadvise fallocate fdisk fincore findfs findmnt flock fsck fsfreeze fstrim getopt hexdump hwclock ionice isosize kill lastlog2 ldattach line look lsblk lsclocks lscpu lsipc lsirq lslocks lsns mcookie mkfs mkswap mount mountpoint namei partx pipesz prlimit readprofile rename renice resizepart rev rfkill rtcwake script scriptlive scriptreplay setarch setpgid setsid setterm sfdisk swaplabel swapoff swapon taskset uclampset umount uuidgen uuidparse whereis zramctl	H700: libblkid.so.1=1.1.0, libfdisk.so.1=1.1.0, libmount.so.1=1.1.0, libsmartcols.so.1=1.1.0, libuuid.so.1=1.3.0; A133: libblkid.so.1=1.1.0, libfdisk.so.1=1.1.0, liblastlog2.so.2=2.0.0, libmount.so.1=1.1.0, libsmartcols.so.1=1.1.0, libuuid.so.1=1.3.0; VITA: libblkid.so.1=1.1.0, libfdisk.so.1=1.1.0, libmount.so.1=1.1.0, libsmartcols.so.1=1.1.0, libuuid.so.1=1.3.0; PIXEL2: libblkid.so.1=1.1.0, libfdisk.so.1=1.1.0, liblastlog2.so.2=2.0.0, libmount.so.1=1.1.0, libsmartcols.so.1=1.1.0, libuuid.so.1=1.3.0; G350: libblkid.so.1=1.1.0, libfdisk.so.1=1.1.0, liblastlog2.so.2=2.0.0, libmount.so.1=1.1.0, libsmartcols.so.1=1.1.0, libuuid.so.1=1.3.0
+vendor-mali	vendor	57664	43498	58452	39914	39914	libMaliOpenCL.so.1 libmali.so.0 libmali.so.1		
+vendor-powervr	vendor	-	40441	-	-	-	libGLES_CM.so.1 libIMGegl.so libPVROCL.so.1 libPVRScopeServices.so libVK_IMG.so.1 libglslcompiler.so libpvrNULL_WSEGL.so libsrv_um.so libufwriter.so libusc.so	pvrsrvctl	
+vendor-realtek-bt	vendor	59	59	51	-	-		rtk_hciattach	
+vendor-rockchip	vendor	-	-	220	1323	1902	librga.so.2 librockchip_mpp.so.1 librockchip_vpu.so.1		VITA: librga.so.2=2.1.0; PIXEL2: librga.so.2=2.1.0, librockchip_mpp.so.1=0, librockchip_vpu.so.1=0; G350: librga.so.2=2.1.0, librockchip_mpp.so.1=0, librockchip_vpu.so.1=0
+vendor-trimui	vendor	-	41	-	-	-		trimui_inputd_brick trimui_inputd_smart_pro	
+vim	base	14520	14520	-	14514	14520		vim xxd	
+vorbis-tools	base	68	68	-	68	68		oggenc	
+vulkan-loader	base	-	24	486	-	-	libvulkan.so.1		VITA: libvulkan.so.1=1.4.309
+vulkan-wsi-layer	base	-	-	412	-	-	libVkLayer_window_system_integration.so		
+wayland	base	-	-	241	-	-	libwayland-client.so.0 libwayland-cursor.so.0 libwayland-egl.so.1 libwayland-server.so.0	wayland-scanner	VITA: libwayland-client.so.0=0.23.1, libwayland-cursor.so.0=0.23.1, libwayland-egl.so.1=1.23.1, libwayland-server.so.0=0.23.1
+wget	base	485	489	-	489	489		wget	
+wildmidi	base	217	217	-	111	111	libWildMidi.so.2		H700: libWildMidi.so.2=2.1.0; A133: libWildMidi.so.2=2.1.0; PIXEL2: libWildMidi.so.2=2.1.0; G350: libWildMidi.so.2=2.1.0
+wireless-tools	base	132	132	86	132	132		ifrename iwconfig	
+wireplumber	base	1446	2448	1463	1434	2454	libwireplumber-0.4.so.0 libwireplumber-0.5.so.0 libwireplumber-module-dbus-connection.so libwireplumber-module-default-nodes-api.so libwireplumber-module-default-nodes.so libwireplumber-module-default-profile.so libwireplumber-module-file-monitor-api.so libwireplumber-module-log-settings.so libwireplumber-module-lua-scripting.so libwireplumber-module-metadata.so libwireplumber-module-mixer-api.so libwireplumber-module-portal-permissionstore.so libwireplumber-module-reserve-device.so libwireplumber-module-settings.so libwireplumber-module-si-audio-adapter.so libwireplumber-module-si-audio-endpoint.so libwireplumber-module-si-node.so libwireplumber-module-si-standard-link.so libwireplumber-module-standard-event-source.so	wireplumber wpctl wpexec	H700: libwireplumber-0.4.so.0=0.4.17; A133: libwireplumber-0.4.so.0=0.4.17, libwireplumber-0.5.so.0=0.505.0; VITA: libwireplumber-0.5.so.0=0.510.0; PIXEL2: libwireplumber-0.5.so.0=0.510.0; G350: libwireplumber-0.4.so.0=0.4.17, libwireplumber-0.5.so.0=0.508.0
+wpa_supplicant	base	2587	2849	2781	2850	1575		wpa_cli wpa_passphrase wpa_supplicant	
+x264	base	-	1227	-	-	-	libx264.so.164		
+x265	base	-	1145	-	-	-	libx265.so.199		
+xz	base	450	459	314	305	305	liblzma.so.5	lzmadec lzmainfo xz xzdec xzdiff xzgrep xzless xzmore	H700: liblzma.so.5=5.4.5; A133: liblzma.so.5=5.4.5; VITA: liblzma.so.5=5.6.3; PIXEL2: liblzma.so.5=5.6.3; G350: liblzma.so.5=5.6.3
+zip	base	414	414	419	414	414		zip zipcloak zipnote zipsplit	
+zlib	base	159	159	82	82	82	libz.so.1		H700: libz.so.1=1.3.1; A133: libz.so.1=1.3.1; VITA: libz.so.1=1.3.1; PIXEL2: libz.so.1=1.3.1; G350: libz.so.1=1.3.1
+zmusic	base	7152	8062	-	4770	4770	libzmusic.so.1 libzmusiclite.so.1		H700: libzmusic.so.1=1.1.12, libzmusiclite.so.1=1.1.12; A133: libzmusic.so.1=1.1.12, libzmusic.so.1=1.1.14, libzmusiclite.so.1=1.1.12, libzmusiclite.so.1=1.1.14; PIXEL2: libzmusic.so.1=1.1.14, libzmusiclite.so.1=1.1.14; G350: libzmusic.so.1=1.1.14, libzmusiclite.so.1=1.1.14
+zstd	base	1263	1290	1285	1265	740	libzstd.so.1	zstd zstdgrep zstdless	H700: libzstd.so.1=1.5.5; A133: libzstd.so.1=1.5.5; VITA: libzstd.so.1=1.5.7; PIXEL2: libzstd.so.1=1.5.7; G350: libzstd.so.1=1.5.6
