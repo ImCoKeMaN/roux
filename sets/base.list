@@ -14,6 +14,7 @@ lua
 alsa-lib
 dbus
 eudev
+libusb
 libsndfile
 sbc
 opus
@@ -27,6 +28,7 @@ wireplumber
 pulseaudio
 zstd
 libpng
+pixman
 jpeg-turbo
 freetype
 harfbuzz

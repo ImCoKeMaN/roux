@@ -98,7 +98,7 @@ ROUX_LOAD_RECIPE() {
 	elif [ -n "$ROUX_PLATFORM" ] && ROUX_IS_VARIANT "$1"; then
 		PLATFORM_VARIANT=1
 		ROUX_KIND_OUT=$ROUX_PLATFORM_OUT
-		ROUX_SYSROOT=$ROUX_PLATFORM_OUT/sysroot
+		ROUX_SYSROOT=$ROUX_PLATFORM_OUT/sysroot/$NAME
 	else
 		ROUX_KIND_OUT=$ROUX_OUT
 	fi
@@ -153,7 +153,7 @@ ROUX_RECIPE_HASH() {
 ROUX_IS_VARIANT() {
 	ROUX_IV_MEMO=$ROUX_PLATFORM_OUT/variants
 	mkdir -p "$ROUX_PLATFORM_OUT"
-	ROUX_IV_HIT=$(sed -n "s/^$1 //p" "$ROUX_IV_MEMO" 2>/dev/null)
+	ROUX_IV_HIT=$(sed -n "s/^$1 //p" "$ROUX_IV_MEMO" 2>/dev/null | head -n 1)
 	[ -z "$ROUX_IV_HIT" ] || { [ "$ROUX_IV_HIT" = 1 ]; return; }
 
 	ROUX_IV_RESULT=$(

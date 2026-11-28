@@ -184,6 +184,11 @@ trailing blank lines of a section are dropped.
 
 Host tools use the same styles with the prefix `output/host/usr`.
 
+## Maintainer tools
+
+`tools/` holds the device boot, theme, content, rootfs and documentation tools that came from the old `tool`
+repository, which Roux replaces. `tools/README.md` says where every part of it went.
+
 ## Support files
 
 A recipe that needs files of its own, such as a build configuration, keeps them in `files/<name>/`. Steps reach the
@@ -396,6 +401,51 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   and sdl-jstest. The SFTP server is static, because `musftpjail` runs it in a chroot without libraries.
 - libwebsockets 5.1 turns on HTTP/3 by default, which forces GnuTLS, so it is off. fastfetch's CMake `find_package(Lua)`
   hung under the cross toolchain, so Lua is off for it.
+
+### Emulator recipes
+
+- `recipes/emulator/` builds the emulators that `internal` ships, from pinned, checksummed releases rather than moving
+  branches: RetroArch 1.22.2, PPSSPP 1.20.4, ScummVM 2026.4.0, Mupen64Plus 2.6.0 (core, console and the SDL audio,
+  SDL input, RSP HLE, Glide64mk2 and Rice plugins) and GLideN64 at its latest commit.
+- RetroArch, PPSSPP and ScummVM are per platform. Each platform config names its variant and CPU (`ROUX_EMU_VARIANT`,
+  `ROUX_EMU_TUNE`: H700 `rg`, A133 `tui`, G350 and PIXEL2 `rk`, VITA `vita`), and the recipes install the files the way
+  `internal` ships them: `retroarch-<variant>`, `PPSSPP-<variant>.tar.gz` and `scummvm-<variant>.tar.gz`, each with the
+  `.md5` of the bare binary. Mupen64Plus and GLideN64 build once, as `internal` ships one set.
+- `sets/emulator.list` includes the base set, and `sets/mustardos.list` lays it over `internal`, so a Roux rootfs gets
+  emulators built against its own libraries. The release builder's emulator pruning keeps one variant per device.
+- Emulators link GL through libglvnd and never the vendor blobs. H700 and A133 RetroArch builds have no KMS driver,
+  as before, because they have no GBM.
+- Patches: RetroArch's Ozone scale and MustardOS menu (all platforms), PWM rumble (G350 and PIXEL2), and an FFmpeg 8
+  fix for its recording driver (master's `avcodec_get_supported_config()` helpers). PPSSPP's link patch for every
+  platform and its A133 PowerVR workarounds. A ScummVM 2026.4.0 DLC dialog type fix. Mupen64Plus's console PIF fix and
+  Rice aspect ratio patch.
+- PPSSPP uses Roux's FFmpeg 9.1, because its release archive has no prebuilt arm64 FFmpeg.
+- Every per-platform build now has its own sysroot (`platform/<p>/sysroot/<name>`). They used to share one, which
+  each build deleted and recreated as it started, so builds running in parallel broke each other. Packages with
+  `sysroot = no`, such as `vendor`, are left out of it.
+- The per-platform record (`platform/<p>/variants`) can list a package twice, as parallel builds append to it. Lookups
+  take the first entry. Before that fix, a doubled entry made `sdl2-video` look shared on G350, and three builds of it
+  collided.
+- On 2026-11-28 all four variants (`rg`, `tui`, `rk`, `vita`) built, and every emulator resolved every library in its
+  platform's rootfs. RetroArch links `libEGL.so.1` and `libGLESv2.so.2` everywhere, plus `libgbm.so.1` and `libdrm.so.2`
+  on the Rockchip platforms, as the shipped builds did.
+
+### Emulator toolchains
+
+- `./roux xtool [DIR]` writes the environments the `tool` repository's emulator build scripts source through
+  `XTOOL`: `h700-muos-cc.sh`, `a133p-muos-cc.sh` and `rk3326-muos-cc.sh`, each with a CMake toolchain file. They map to
+  the H700, A133 and G350 platforms, tuned for the Cortex-A53, A53 and A35.
+- Each gets a fresh sysroot (hard links to the shared sysroot plus the platform's own packages, including its vendor
+  files and SDL2 video driver) and compiler wrappers that add `--sysroot`, so builds that ignore `CFLAGS` still link
+  the right libraries.
+- GL links through libglvnd's `libEGL.so.1` and `libGLESv2.so.2`, which resolve to the vendor libraries at run time.
+  Rockchip's Mali blob has a symbol table that binutils 2.45 rejects, so it cannot be linked directly.
+- GBM follows the hardware. H700 and A133 have no libgbm, so their sysroots have no `gbm.pc`, and builds such as
+  RetroArch leave their KMS driver out, as the shipped builds did. RK3326 links a stub `libgbm.so.1` built from Mesa's
+  `gbm.h`, and the vendor library loads at run time.
+- The frontend recipe records the sysroot's library names. When they change, it relinks every frontend program and
+  the externally built `muadb` and `umtprd`, because make cannot see that change. Without this, `muxreader` and
+  `muadb` kept linking `libcrypto.so.3` after the move to OpenSSL 4.
 
 ### MustardOS recipes
 

@@ -1,0 +1,22 @@
+version = a04081ad6a966a9413bea63a55f502e0dc98bb18
+url = https://github.com/gonetz/GLideN64/archive/{version}.tar.gz
+file = GLideN64-{version}.tar.gz
+sha256 = ef76a7d40edb7f170a5573d20b7fbbd495df3b1a49c4f5f8d02c9a8eb48079e6
+style = custom
+optimise = speed
+host_depends = host-ninja
+depends = toolchain mupen64plus libglvnd libpng zlib freetype
+notes = The GLideN64 video plugin for Mupen64Plus, with the options of tool/mp64-scripts/build_mupen64plus-video-gliden64.sh. GLideN64 has made no release since 2021, so this pins the master commit current on 2026-11-28. The checksum is of GitHub's archive of that commit as downloaded then.
+
+[configure]
+cmake -S "$SRC/src" -B "$OBJ" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \
+	-DNOHQ=On -DCRC_ARMV8=On -DEGL=On -DNEON_OPT=On -DMUPENPLUSAPI=On -DUSE_SYSTEM_LIBS=On
+
+[build]
+ninja -C "$OBJ" -j "$ROUX_JOBS"
+
+[install]
+ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/mupen64plus
+mkdir -p "$ROUX_EMU_DIR/plugins" "$ROUX_EMU_DIR/configs"
+"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/plugins/mupen64plus-video-GLideN64.so" "$(find "$OBJ" -name mupen64plus-video-GLideN64.so | head -n 1)"
+install -m 0644 "$SRC/ini/GLideN64.custom.ini" "$SRC/ini/GLideN64.ini" "$ROUX_EMU_DIR/configs/"

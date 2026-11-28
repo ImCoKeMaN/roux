@@ -1,0 +1,14 @@
+Compare the DLC error label as a U32String. ScummVM 2026.4.0 compares a U32String with a String, for which no
+operator exists, so gui/downloaddlcsdialog.cpp does not compile with DLC support enabled.
+
+--- a/gui/downloaddlcsdialog.cpp	2026-11-28 11:28:04.404230193 +1000
++++ b/gui/downloaddlcsdialog.cpp	2026-11-28 11:28:04.418230322 +1000
+@@ -133,7 +133,7 @@
+ 		}
+ 	}
+ 
+-	if (_errorLabel->getLabel() != DLCMan._errorText) {
++	if (_errorLabel->getLabel() != Common::U32String(DLCMan._errorText)) {
+ 		_errorLabel->setLabel(DLCMan._errorText);
+ 		g_gui.scheduleTopDialogRedraw();
+ 	}

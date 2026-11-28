@@ -1,0 +1,26 @@
+version = 2.6.0
+url = https://github.com/mupen64plus/mupen64plus-core/releases/download/{version}/mupen64plus-bundle-src-{version}.tar.gz
+sha256 = 297e17180cd76a7b8ea809d1a1be2c98ed5c7352dc716965a80deb598b21e131
+style = custom
+optimise = speed
+depends = toolchain sdl2 libglvnd libpng zlib freetype
+notes = Mupen64Plus from its source bundle: the core, the console, and the SDL audio, SDL input, RSP HLE, Glide64mk2 and Rice video plugins, with the make settings of tool/mp64-scripts (GLES, the new dynarec, accurate FPU). It installs where internal ships it, as one build for every platform. The console's PIF fix and Rice's aspect ratio patch are in patches/mupen64plus. No checksum is published, so this is the release asset as downloaded on 2026-11-28.
+
+[build]
+for ROUX_MP_PART in core ui-console audio-sdl input-sdl rsp-hle video-glide64mk2 video-rice; do
+	make -C "$SRC/source/mupen64plus-$ROUX_MP_PART/projects/unix" -j"$ROUX_JOBS" all \
+		CROSS_COMPILE="$ROUX_TARGET-" HOST_CPU=aarch64 USE_GLES=1 NEW_DYNAREC=1 PIE=1 ACCURATE_FPU=1 VULKAN=0 \
+		OPTFLAGS="$CFLAGS" PKG_CONFIG=pkg-config APIDIR="$SRC/source/mupen64plus-core/src/api" \
+		SDL_CFLAGS="$(pkg-config --cflags sdl2)" SDL_LDLIBS="$(pkg-config --libs sdl2)" ||
+		ROUX_DIE "mupen64plus-$ROUX_MP_PART failed"
+done
+
+[install]
+ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/mupen64plus
+mkdir -p "$ROUX_EMU_DIR/plugins"
+"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/libmupen64plus.so.2.0.0" "$SRC/source/mupen64plus-core/projects/unix/libmupen64plus.so.2.0.0"
+ln -sf libmupen64plus.so.2.0.0 "$ROUX_EMU_DIR/libmupen64plus.so.2"
+"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/mupen64plus" "$SRC/source/mupen64plus-ui-console/projects/unix/mupen64plus"
+for ROUX_MP_PART in audio-sdl input-sdl rsp-hle video-glide64mk2 video-rice; do
+	"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/plugins/mupen64plus-$ROUX_MP_PART.so" "$SRC/source/mupen64plus-$ROUX_MP_PART/projects/unix/mupen64plus-$ROUX_MP_PART.so"
+done

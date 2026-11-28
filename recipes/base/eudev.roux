@@ -2,13 +2,13 @@ version = 3.3.0
 url = https://github.com/eudev-project/eudev/releases/download/v{version}/eudev-{version}.tar.gz
 sha256 = 8fba6e4f49ea4b1938828a3c2e7cc48874816c68621386e527076b6477f5d6ef
 host_depends = host-gperf
-depends = toolchain
+depends = toolchain kmod util-linux
 
 [options]
 --disable-manpages
 --disable-selinux
---disable-kmod
---disable-blkid
+--enable-kmod
+--enable-blkid
 --disable-rule-generator
 --enable-hwdb
 --sbindir=/usr/sbin

@@ -1,0 +1,8 @@
+# Emulators built from recipes/emulator, laid over the emulator builds internal ships. RetroArch, PPSSPP and
+# ScummVM build per platform as their <variant> files. Build with ./roux -p <platform> rootfs emulator.
+@base
+retroarch
+ppsspp
+scummvm
+mupen64plus
+gliden64

@@ -12,6 +12,7 @@ export ROUX_ROOT
 . "$ROUX_ROOT/lib/rootfs.sh"
 . "$ROUX_ROOT/lib/release.sh"
 . "$ROUX_ROOT/lib/menu.sh"
+. "$ROUX_ROOT/lib/xtool.sh"
 
 USAGE() {
 	cat <<USAGE_TEXT
@@ -28,6 +29,8 @@ Usage: roux [-a ARCH] [-p PLATFORM] COMMAND [ARGUMENT]...
   fetch-all             Download and check every source the recipes name
   mirror                List the source files to publish on the mirror
   rootfs SET            Assemble a runtime tree from a package set in sets/
+  test-image            Build the RG35XX-H boot test image (with -p h700)
+  xtool [DIR]           Write h700, a133p and rk3326 toolchain environments for the emulator builds (default output/<arch>/xtool)
   overlay SET           Assemble a set and pack it as a tarball to lay over a rootfs
   list                  List every recipe with its version
   clean PACKAGE...      Remove the build, install tree and stamp of packages
@@ -82,7 +85,14 @@ case "$COMMAND" in
 	fetch-all) ROUX_FETCH_ALL ;;
 	mirror) ROUX_MIRROR_LIST ;;
 	rootfs) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1" ;;
+	test-image)
+		[ "$#" -eq 0 ] && [ "$ROUX_PLATFORM" = h700 ] || USAGE
+		ROUX_ROOTFS mustardos
+		sh "$ROUX_ROOT/tools/h700-test-image.sh" "$(ROUX_ROOTFS_DIR mustardos)" "$ROUX_PLATFORM_OUT" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT"
+		;;
 	overlay) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1"; ROUX_OVERLAY "$1" ;;
+	xtool) [ $# -le 1 ] || USAGE; ROUX_XTOOL_ALL "${1:-}" ;;
+	xtool-one) [ $# -eq 3 ] || USAGE; ROUX_XTOOL_ONE "$@" ;;
 	list) ROUX_LIST ;;
 	clean) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done ;;
 	workspace-init) [ $# -eq 1 ] || USAGE; ROUX_WORKSPACE_INIT "$1" ;;

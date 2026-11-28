@@ -1,13 +1,12 @@
-version = repo
+version = 1
 kind = target
 style = custom
-repo = tool
 depends = toolchain
-notes = Small MustardOS programs from the tool repository's utils folder, installed to /usr/bin. Only fnv1a is used today (script/var/audio.sh).
+notes = Small MustardOS programs kept in files/tool-utils (moved from the tool repository's utils folder on 2026-11-28), installed to /usr/bin. Only fnv1a is used (script/var/audio.sh), so only it is built. golden.c, listparam.c and waitout.c are kept for reference.
 
 [build]
 mkdir -p "$OBJ"
-$CC $CFLAGS "$SRC/utils/fnv1a.c" -o "$OBJ/fnv1a" $LDFLAGS
+$CC $CFLAGS "$FILES/fnv1a.c" -o "$OBJ/fnv1a" $LDFLAGS
 
 [install]
 install -D -m 0755 "$OBJ/fnv1a" "$PKG/usr/bin/fnv1a"

@@ -5,6 +5,10 @@ notes = The same users and groups on every platform. root's password is root, be
 
 [install]
 mkdir -p "$PKG/etc" "$PKG/root"
-install -m 0644 "$FILES/passwd" "$FILES/group" "$FILES/shells" "$PKG/etc/"
+install -m 0644 "$FILES/passwd" "$FILES/group" "$FILES/shells" "$FILES/fstab" "$FILES/inittab" "$PKG/etc/"
 install -m 0600 "$FILES/shadow" "$PKG/etc/shadow"
 chmod 0700 "$PKG/root"
+ln -sf bin/busybox "$PKG/init"
+mkdir -p "$PKG/var"
+ln -sf ../run "$PKG/var/run"
+ln -sf ../run/lock "$PKG/var/lock"

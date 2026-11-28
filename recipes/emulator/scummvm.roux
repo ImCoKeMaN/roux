@@ -1,0 +1,26 @@
+version = 2026.4.0
+url = https://downloads.scummvm.org/frs/scummvm/{version}/scummvm-{version}.tar.xz
+sha256 = cd660b34104da7f85ed0a11b7c6c2320c629bb87ee297935711ebc1e09731f12
+style = custom
+per_platform = yes
+optimise = speed
+depends = toolchain sdl2 sdl2-video freetype curl libpng jpeg-turbo libvorbis libogg zlib libglvnd
+notes = ScummVM as scummvm-<variant>.tar.gz with the binary's .md5, the way internal ships it, with the options of tool/build_scummvm.sh. Its themes and engine data stay in internal. Checksum verified against scummvm.org's published sha256.
+
+[configure]
+mkdir -p "$OBJ/sdl"
+sed "s|^prefix=.*|prefix=$ROUX_SYSROOT/usr|" "$ROUX_SYSROOT/usr/bin/sdl2-config" >"$OBJ/sdl/sdl2-config"
+chmod 0755 "$OBJ/sdl/sdl2-config"
+cd "$SRC" && CXXFLAGS="$CXXFLAGS -mtune=$ROUX_EMU_TUNE" ./configure --host="$ROUX_TARGET" --prefix=/usr --disable-debug --enable-release \
+	--disable-taskbar --enable-vkeybd --enable-text-console --enable-ext-neon --enable-dlc --enable-scummvmdlc --enable-freetype2 \
+	--opengl-mode=gles2 --with-sdl-prefix="$OBJ/sdl" --with-libcurl-prefix="$ROUX_SYSROOT/usr"
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS"
+
+[install]
+ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/scummvm
+ROUX_EMU_BIN=scummvm-$ROUX_EMU_VARIANT
+mkdir -p "$ROUX_EMU_DIR" "$OBJ/package"
+"$ROUX_TARGET-strip" -o "$OBJ/package/$ROUX_EMU_BIN" "$SRC/scummvm"
+(cd "$OBJ/package" && md5sum "$ROUX_EMU_BIN" | cut -d ' ' -f 1 >"$ROUX_EMU_DIR/$ROUX_EMU_BIN.md5" && tar -czf "$ROUX_EMU_DIR/$ROUX_EMU_BIN.tar.gz" "$ROUX_EMU_BIN")

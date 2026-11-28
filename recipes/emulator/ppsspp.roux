@@ -1,0 +1,41 @@
+version = 1.20.4
+url = https://github.com/hrydgard/ppsspp/releases/download/v{version}/ppsspp-{version}.tar.xz
+sha256 = 4de21db3105d9d81a465a8a7e78c68ee3c0e0bf6597d1c1d530f7555f3ad8b31
+style = cmake
+per_platform = yes
+optimise = speed
+host_depends = host-ninja
+depends = toolchain sdl2 sdl2-video sdl2-ttf libglvnd zlib libpng zstd bzip2 ffmpeg
+notes = PPSSPP as PPSSPP-<variant>.tar.gz with the binary's .md5, the way internal ships it. GLES2 over EGL, no Vulkan or X11, PPSSPP's bundled FFmpeg, following tool/build_ppsspp.sh. One patch links SDL2, SDL2_ttf, EGL and GLESv2 by name for every platform, and A133 adds its two PowerVR GL workarounds and builds libs/libeglproc.so, which ext-ppsspp.sh preloads on tui devices. Checksum verified against GitHub's release digest.
+
+[options]
+-DUSING_EGL=ON
+-DUSING_GLES2=ON
+-DUSING_FBDEV=ON
+-DVULKAN=OFF
+-DARM_NO_VULKAN=ON
+-DUSING_X11_VULKAN=OFF
+-DUSE_WAYLAND_WSI=OFF
+-DUSING_X11=OFF
+-DCMAKE_DISABLE_FIND_PACKAGE_Vulkan=ON
+-DCMAKE_DISABLE_FIND_PACKAGE_X11=ON
+-DUSE_FFMPEG=ON
+-DUSE_SYSTEM_FFMPEG=ON
+-DUSE_DISCORD=OFF
+-DUNITTEST=OFF
+-DSIMULATOR=OFF
+-DBUILD_SHARED_LIBS=OFF
+-DCMAKE_C_FLAGS_RELEASE=-O3 -mtune=$ROUX_EMU_TUNE
+-DCMAKE_CXX_FLAGS_RELEASE=-O3 -mtune=$ROUX_EMU_TUNE
+-Wno-dev
+
+[install]
+ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/ppsspp
+ROUX_EMU_BIN=PPSSPP-$ROUX_EMU_VARIANT
+mkdir -p "$ROUX_EMU_DIR" "$OBJ/package"
+"$ROUX_TARGET-strip" -o "$OBJ/package/$ROUX_EMU_BIN" "$OBJ/PPSSPPSDL"
+(cd "$OBJ/package" && md5sum "$ROUX_EMU_BIN" | cut -d ' ' -f 1 >"$ROUX_EMU_DIR/$ROUX_EMU_BIN.md5" && tar -czf "$ROUX_EMU_DIR/$ROUX_EMU_BIN.tar.gz" "$ROUX_EMU_BIN")
+if [ "$ROUX_EMU_VARIANT" = tui ]; then
+	mkdir -p "$ROUX_EMU_DIR/libs"
+	$CC $CFLAGS -shared -fPIC -s -o "$ROUX_EMU_DIR/libs/libeglproc.so" "$FILES/eglproc.c" -ldl
+fi

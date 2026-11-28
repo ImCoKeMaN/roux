@@ -1,0 +1,15 @@
+Link the SDL build against SDL2, SDL2_ttf, EGL and GLESv2 by name, which PPSSPP leaves out when cross-compiling.
+The libraries resolve to each platform's vendor drivers at run time. Replaces the tool repository's per-device
+patches, which named vendor files such as libmali.so.0 directly.
+
+--- a/CMakeLists.txt	2026-05-16 22:32:13.000000000 +1000
++++ b/CMakeLists.txt	2026-11-28 11:10:46.076710265 +1000
+@@ -3088,7 +3088,7 @@
+ 	if(ANDROID AND ARM64)
+ 		target_link_options(${TargetBin} PRIVATE "-Wl,-z,max-page-size=16384")
+ 	endif()
+-	target_link_libraries(${TargetBin} ${LinkCommon} Common)
++	target_link_libraries(${TargetBin} ${LinkCommon} Common SDL2 SDL2_ttf EGL GLESv2)
+ endif()
+ 
+ # installs

@@ -1,0 +1,55 @@
+version = 1.22.2
+url = https://github.com/libretro/RetroArch/releases/download/v{version}/retroarch-sourceonly-{version}.tar.xz
+sha256 = 2a8b1713f7f4d2b53bad3e2297e48d78f5666098cf00d583d3e08f3c213f8aa6
+style = custom
+per_platform = yes
+optimise = speed
+depends = toolchain sdl2 sdl2-video alsa-lib pipewire eudev libusb ffmpeg libass freetype fontconfig fribidi zlib libglvnd gbm-headers libdrm
+notes = RetroArch as retroarch-<variant> with its .md5, the way internal ships it, built against each platform's sysroot. The options follow tool/build_retroarch.sh, apart from --enable-libshake, which RetroArch has dropped. H700 and A133 have no GBM, so they build without the KMS driver, as the shipped retroarch-rg and retroarch-tui did. The Ozone scale and MustardOS menu patches apply everywhere, and the PWM rumble patch only on the RK3326 platforms. Checksum verified against GitHub's release digest.
+
+[options]
+--enable-xdelta
+--enable-sdl2
+--enable-udev
+--disable-glslang
+--disable-nvda
+--disable-materialui
+--disable-systemd
+--disable-x11
+--disable-xrandr
+--disable-xinerama
+--disable-wayland
+--disable-cdrom
+--disable-crtswitchres
+--enable-hid
+--disable-vulkan
+--disable-qt
+--disable-pulse
+--disable-oss
+--enable-alsa
+--enable-pipewire
+--enable-command
+--enable-threads
+--enable-bluetooth
+--disable-parport
+--enable-opengles
+
+[options@h700]
+--disable-kms
+
+[options@a133]
+--disable-kms
+
+[configure]
+eval "set -- $OPTS"
+cd "$SRC" && CROSS_COMPILE="$ROUX_TARGET-" PKG_CONF_PATH=pkg-config CFLAGS="$CFLAGS -mtune=$ROUX_EMU_TUNE" CXXFLAGS="$CXXFLAGS -mtune=$ROUX_EMU_TUNE" \
+	./configure --host="$ROUX_TARGET" --prefix=/usr "$@"
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS"
+
+[install]
+ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/retroarch
+mkdir -p "$ROUX_EMU_DIR"
+"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/retroarch-$ROUX_EMU_VARIANT" "$SRC/retroarch"
+(cd "$ROUX_EMU_DIR" && md5sum "retroarch-$ROUX_EMU_VARIANT" | cut -d ' ' -f 1 >"retroarch-$ROUX_EMU_VARIANT.md5")

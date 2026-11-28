@@ -58,7 +58,7 @@ ROUX_PLATFORM_SYSROOT() {
 	mkdir -p "$ROUX_SYSROOT"
 	cp -al "$ROUX_ARCH_SYSROOT/." "$ROUX_SYSROOT/"
 	for ROUX_PSR_FILES in "$ROUX_PLATFORM_OUT"/stamp/*.files; do
-		[ -f "$ROUX_PSR_FILES" ] || continue
+		[ -s "$ROUX_PSR_FILES" ] || continue
 		ROUX_PSR_NAME=$(basename "$ROUX_PSR_FILES" .files)
 		[ "$ROUX_PSR_NAME" != "$NAME" ] || continue
 		cp -a --remove-destination "$ROUX_PLATFORM_OUT/pkg/$ROUX_PSR_NAME/." "$ROUX_SYSROOT/"

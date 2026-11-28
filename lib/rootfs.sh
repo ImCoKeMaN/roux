@@ -1,11 +1,15 @@
 #!/bin/sh
 
 ROUX_SET_PACKAGES() {
+	ROUX_SET_EXPAND "$1" | awk '!seen[$0]++'
+}
+
+ROUX_SET_EXPAND() {
 	ROUX_SET_FILE=$ROUX_ROOT/sets/$1.list
 	[ -r "$ROUX_SET_FILE" ] || ROUX_DIE "No package set named $1 in sets"
 	sed -e 's/#.*//' -e 's/[[:space:]]//g' "$ROUX_SET_FILE" | grep -v '^$' | while read -r ROUX_SET_ITEM; do
 		case "$ROUX_SET_ITEM" in
-			@*) ROUX_SET_PACKAGES "${ROUX_SET_ITEM#@}" ;;
+			@*) ROUX_SET_EXPAND "${ROUX_SET_ITEM#@}" ;;
 			*) printf '%s\n' "$ROUX_SET_ITEM" ;;
 		esac
 	done
@@ -84,6 +88,11 @@ ROUX_ROOTFS() {
 	ROUX_PRUNE_RUNTIME "$ROUX_RF_ROOT"
 	ROUX_STRIP_RUNTIME "$ROUX_RF_ROOT"
 	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT" 1
+	if [ -f "$ROUX_RF_ROOT/etc/inittab" ]; then
+		for ROUX_RF_DIR in dev proc sys run; do mkdir -p "$ROUX_RF_ROOT/$ROUX_RF_DIR"; done
+		install -d -m 1777 "$ROUX_RF_ROOT/tmp"
+		install -d -m 0700 "$ROUX_RF_ROOT/root"
+	fi
 	ROUX_CHECK_ROOT "$ROUX_RF_ROOT"
 	ROUX_LOG "Assembled $ROUX_RF_ROOT ($(du -sh "$ROUX_RF_ROOT" | cut -f 1))"
 }
