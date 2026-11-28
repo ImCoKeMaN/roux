@@ -10,6 +10,7 @@ depends = toolchain kmod util-linux
 --enable-kmod
 --enable-blkid
 --disable-rule-generator
+--with-net-ifnames-default=no
 --enable-hwdb
 --sbindir=/usr/sbin
 --with-rootlibdir=/usr/lib

@@ -148,7 +148,7 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 | `optimise` | `default` (`-O2`) or `speed` (`-O3`), for CPU-bound code |
 | `lto` | `yes` to add link-time optimisation |
 | `per_platform` | `yes` builds the package separately for every platform, even without platform options or patches, such as `vendor` |
-| `strip` | `no` copies the package into a rootfs untouched, after everything else is stripped, such as vendor blobs |
+| `strip` | `no` copies the package into a rootfs untouched at its position in the set, for example vendor blobs |
 | `rootfs` | `no` for build-only packages that reach the sysroot but never a rootfs, such as `libglvnd` and `gbm-headers` |
 | `sysroot` | `no` keeps a package out of the sysroot, for large runtime-only trees such as `internal` |
 | `repo` | Build from `ROUX_REPO_ROOT/<repo>` instead of an archive, such as `frontend`. These always run, their own build being incremental, and are never patched |
@@ -341,7 +341,8 @@ Every package logs to `output/<arch>/log/<name>.log`, and a failure shows the en
 
 `roux rootfs <set>` copies the install trees of every package in `sets/<set>.list` except build-only ones, removes
 headers, static libraries, pkg-config and CMake files, documentation and completions, and strips every ELF file except
-kernel modules and firmware. Packages with `strip = no` are copied in afterwards, untouched. `roux overlay <set>` packs the result as a tarball named after the platform, or the architecture when no
+kernel modules and firmware. Roux applies packages in set order, so a later recipe can replace an earlier file.
+Packages with `strip = no` keep their original bytes. `roux overlay <set>` packs the result as a tarball named after the platform, or the architecture when no
 platform is given.
 
 ## Source mirror
@@ -350,6 +351,30 @@ platform is given.
   mirror.
 - `ROUX_MIRROR` points at the mirror. With `ROUX_UPSTREAM=0` Roux refuses to download from anywhere else.
 - `./roux mirror` prints each file with its checksum, for the mirror's index.
+
+## Release images
+
+- `./roux devices` lists the devices in `config/release/image.conf`. `./roux image DEVICE...|all` builds complete
+  images into `workspace/device`, `./roux verify` checks them and `./roux compress` packs them into
+  `workspace/compress` with torrents. `./roux release DEVICE...|all` does all three in one go and stops at the first
+  failure, and `./roux test-image` is `./roux image RG35XX-H`. The older release builder is still reachable as
+  `./roux release run ACTION...` (and `help`, `list`, `bulk`). Unknown device names stop every command before any work.
+- `image` builds the way the test image did, from the Roux `mustardos` tree for each platform (base userland,
+  vendor overlay, `internal`, the frontend and the emulator recipes). It then runs `tools/device-image.sh` for each
+  device:
+  1. Lay in the device's own files.
+  2. Install the rootfs configuration, the archives and the latest signed cores (`./roux cores`, less
+     `core-download-only`), plus the library pack and the Cedar configuration on H700 and A133.
+  3. Run depmod.
+  4. Update the head's kernel, boot package, Rockchip and VITA boot files and device trees, and set its rootfs size.
+  5. Sign the image.
+  6. Write the ext4 rootfs directly at `ROOTFS_SIZE`, check its free space against `ROOTFS_MIN_FREE`, and assemble
+     the image.
+- The steps it shares with the older release builder (cores, head updates, library packs) live in
+  `release/script/rootfs-tree.sh`, so both paths run the same code. Nothing in it needs root, and `verify.sh` now
+  mounts with `fuse2fs` when not run as root.
+- The RG35XX-H image built, verified and compressed this way on 2026-11-28 (920MB `.img.xz`). Its rootfs holds 2.6GB,
+  1.1GB of that cores.
 
 ## Building MustardOS from scratch
 
@@ -404,6 +429,9 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
 
 ### Emulator recipes
 
+The emulator set includes LÖVE 11.5. `./roux -a <arch> build love` builds the runtime and its dependencies for the target.
+Applications can invoke `/usr/bin/love` or use the existing `/opt/muos/share/runtime/love/love` symlink.
+
 - `recipes/emulator/` builds the emulators that `internal` ships, from pinned, checksummed releases rather than moving
   branches: RetroArch 1.22.2, PPSSPP 1.20.4, ScummVM 2026.4.0, Mupen64Plus 2.6.0 (core, console and the SDL audio,
   SDL input, RSP HLE, Glide64mk2 and Rice plugins) and GLideN64 at its latest commit.
@@ -421,8 +449,8 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   Rice aspect ratio patch.
 - PPSSPP uses Roux's FFmpeg 9.1, because its release archive has no prebuilt arm64 FFmpeg.
 - Every per-platform build now has its own sysroot (`platform/<p>/sysroot/<name>`). They used to share one, which
-  each build deleted and recreated as it started, so builds running in parallel broke each other. Packages with
-  `sysroot = no`, such as `vendor`, are left out of it.
+  each build deleted and recreated as it started. Roux overlays only the platform dependencies of the current recipe,
+  in dependency order. Packages with `sysroot = no`, such as `vendor`, are left out of it.
 - The per-platform record (`platform/<p>/variants`) can list a package twice, as parallel builds append to it. Lookups
   take the first entry. Before that fix, a doubled entry made `sdl2-video` look shared on G350, and three builds of it
   collided.
@@ -476,7 +504,7 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
 - `config/settings.conf` holds the image settings, each documented with its default. A value can be set for one
   platform with a `_<PLATFORM>` suffix where the file says so, for this machine in `config/local/settings.conf`, or for
   one run in the environment, in that order of priority:
-  - `ROOTFS_SIZE`: rootfs partition size in MiB, 5120 by default.
+  - `ROOTFS_SIZE`: rootfs partition size in MiB, 4096 by default.
   - `ROOTFS_MIN_FREE`: free MiB every finished rootfs must keep for later updates, 512 by default.
   - `COMPRESS_LEVEL`: xz level for compressed images. The builder menu's saved value overrides it.
   - `RELEASE_ASSET_LIMIT`: largest compressed image allowed, under GitHub's 2GiB.
@@ -490,9 +518,6 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   content goes in, or shrunk after specialisation. Shrinking uses `resize2fs -f`, because its minimum estimate is far
   too high on these filesystems (4.6GiB for 3.2GiB of data). A read-only `e2fsck` must pass afterwards or the build
   stops, and a test shrink matched every file of the original.
-- Measured on 2026-11-27, the finished RG35XX-H rootfs holds 3.2GiB. The default is 5120MiB, chosen over 4096MiB for
-  breathing room: about 1.9GiB free for later updates, and a 5.2GiB image that still fits an 8GB card with about 2GiB
-  for ROMS. Most devices also take a second card for content.
 - `release/update.sh` is the script an update runs on the device. Each `update` action copies it into the payload.
 
 ### The workspace
@@ -578,9 +603,10 @@ each, twice over, with the CPU held at full speed. Best times:
 What Roux does with this:
 
 - The aarch64 baseline is `-O2 -march=armv8-a+crc -mtune=cortex-a53`. zlib and others use the CRC32 instructions for
-  checksums. They are mandatory on the Cortex-A55 (RK3566) and present on the H700, which reports `crc32` in
-  `/proc/cpuinfo`. They are optional on the Cortex-A53 and A35, so A133 and RK3326 devices must be checked the same way
-  before a Roux rootfs ships for them. Without them, a binary built this way stops with an illegal instruction.
+  checksums. They are optional on the Cortex-A53 and A35, but every MustardOS device reports `crc32` in
+  `/proc/cpuinfo` (confirmed by the user on 2026-11-28 across H700, A133, RK3326 and RK3576), so the baseline is safe on
+  every platform. A future device without them would need its own architecture config, as a binary built this way
+  stops there with an illegal instruction.
 - `optimise = speed` in a recipe builds it with `-O3`, and `lto = yes` adds link-time optimisation. They are for
   CPU-bound code (interpreters, codecs, compression), because they make code about 5% larger and link-time optimisation
   breaks some packages. Lua uses both and zlib uses `-O3`.

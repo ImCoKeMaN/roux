@@ -53,14 +53,23 @@ ROUX_FINISH_TARGET() {
 	(cd "$PKG" && find . ! -type d | LC_ALL=C sort) >"$STAMP.files"
 }
 
+ROUX_PLATFORM_DEPS() (
+	for ROUX_PSR_DEP in "$@"; do
+		ROUX_IS_VARIANT "$ROUX_PSR_DEP" || continue
+		ROUX_LOAD_RECIPE "$ROUX_PSR_DEP"
+		ROUX_PLATFORM_DEPS $DEPENDS
+		[ "${NO_SYSROOT:-0}" = 1 ] || printf '%s\n' "$ROUX_PSR_DEP"
+	done
+)
+
 ROUX_PLATFORM_SYSROOT() {
 	rm -rf "$ROUX_SYSROOT"
 	mkdir -p "$ROUX_SYSROOT"
 	cp -al "$ROUX_ARCH_SYSROOT/." "$ROUX_SYSROOT/"
-	for ROUX_PSR_FILES in "$ROUX_PLATFORM_OUT"/stamp/*.files; do
-		[ -s "$ROUX_PSR_FILES" ] || continue
-		ROUX_PSR_NAME=$(basename "$ROUX_PSR_FILES" .files)
-		[ "$ROUX_PSR_NAME" != "$NAME" ] || continue
+	# Only declared dependencies have finished installing when builds run in parallel.
+	ROUX_PSR_PACKAGES=$(ROUX_PLATFORM_DEPS $DEPENDS)
+	for ROUX_PSR_NAME in $(printf '%s\n' "$ROUX_PSR_PACKAGES" | awk '!seen[$0]++'); do
+		[ -s "$ROUX_PLATFORM_OUT/stamp/$ROUX_PSR_NAME.files" ] || continue
 		cp -a --remove-destination "$ROUX_PLATFORM_OUT/pkg/$ROUX_PSR_NAME/." "$ROUX_SYSROOT/"
 	done
 }

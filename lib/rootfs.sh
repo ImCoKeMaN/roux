@@ -39,17 +39,30 @@ ROUX_CHECK_ROOT() {
 		ROUX_DIE "root's password in $1 is not root, which every MustardOS rootfs needs"
 }
 
-ROUX_ROOTFS_COPY() {
+ROUX_ROOTFS_COPY() (
+	ROUX_RC_STAGE=$(mktemp -d "$2.stage.XXXXXX")
+	trap 'rm -rf "$ROUX_RC_STAGE"' EXIT
 	for ROUX_RC_PKG in $(ROUX_SET_PACKAGES "$1"); do
 		(
 			ROUX_LOAD_RECIPE "$ROUX_RC_PKG"
-			[ "${NO_STRIP:-0}" = "$3" ] || exit 0
 			[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
 			[ -d "$PKG" ] || exit 0
-			cp -a --remove-destination "$PKG/." "$2/"
+			if [ "${NO_STRIP:-0}" = 1 ]; then
+				cp -a --remove-destination "$PKG/." "$2/"
+			else
+				# Strip a private copy so overlays always land in set order and
+				# neither the install tree nor its sysroot hardlinks are changed.
+				cp -a --reflink=auto "$PKG" "$ROUX_RC_STAGE/pkg"
+				ROUX_PRUNE_RUNTIME "$ROUX_RC_STAGE/pkg"
+				if [ -d "$ROUX_RC_STAGE/pkg" ]; then
+					ROUX_STRIP_RUNTIME "$ROUX_RC_STAGE/pkg"
+					cp -a --remove-destination "$ROUX_RC_STAGE/pkg/." "$2/"
+					rm -rf "$ROUX_RC_STAGE/pkg"
+				fi
+			fi
 		)
 	done
-}
+)
 
 ROUX_CHECK_SET() {
 	ROUX_CS_LIST=$(ROUX_SET_PACKAGES "$1" | tr '\n' ' ')
@@ -84,10 +97,7 @@ ROUX_ROOTFS() {
 	rm -rf "$ROUX_RF_ROOT"
 	mkdir -p "$ROUX_RF_ROOT"
 
-	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT" 0
-	ROUX_PRUNE_RUNTIME "$ROUX_RF_ROOT"
-	ROUX_STRIP_RUNTIME "$ROUX_RF_ROOT"
-	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT" 1
+	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT"
 	if [ -f "$ROUX_RF_ROOT/etc/inittab" ]; then
 		for ROUX_RF_DIR in dev proc sys run; do mkdir -p "$ROUX_RF_ROOT/$ROUX_RF_DIR"; done
 		install -d -m 1777 "$ROUX_RF_ROOT/tmp"

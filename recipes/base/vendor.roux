@@ -11,3 +11,6 @@ notes = Each platform's vendor parts (GPU drivers and their GL and GBM front lib
 [ -r "$FILES/$ROUX_PLATFORM/overlay.tar.xz" ] || ROUX_DIE "No vendor overlay for $ROUX_PLATFORM in files/vendor"
 mkdir -p "$PKG"
 xz -dc "$FILES/$ROUX_PLATFORM/overlay.tar.xz" | tar -C "$PKG" -xf -
+if [ "$ROUX_PLATFORM" = h700 ]; then
+	install -D -m 0644 "$FILES/h700/61-muos-h700-audio.conf" "$PKG/usr/share/wireplumber/wireplumber.conf.d/61-muos-h700-audio.conf"
+fi

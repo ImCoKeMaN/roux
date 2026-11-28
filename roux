@@ -13,6 +13,7 @@ export ROUX_ROOT
 . "$ROUX_ROOT/lib/release.sh"
 . "$ROUX_ROOT/lib/menu.sh"
 . "$ROUX_ROOT/lib/xtool.sh"
+. "$ROUX_ROOT/lib/image.sh"
 
 USAGE() {
 	cat <<USAGE_TEXT
@@ -22,6 +23,17 @@ Usage: roux [-a ARCH] [-p PLATFORM] COMMAND [ARGUMENT]...
   ARCH is aarch64 (default) or x86_64, from config/arch
   PLATFORM is h700, a133, vita, pixel2, g350 or qemu, from config/platform, and sets ARCH
 
+Release images:
+  devices               List the devices, their platforms and rootfs partitions
+  image DEVICE...|all   Build complete device images into workspace/device: the Roux userland, internal, the
+                        frontend, emulators and the latest signed cores, signed and sized by config/settings.conf
+  verify DEVICE...|all  Check every signature and checksum in device images
+  compress DEVICE...|all
+                        Compress device images into workspace/compress for release
+  release DEVICE...|all Build, verify and compress in one go, stopping at the first failure
+  test-image            The same as image RG35XX-H
+
+Building:
   build PACKAGE...      Build packages and everything they depend on
   rebuild PACKAGE...    Build packages again, ignoring what was built before
   toolchain             Build the cross toolchain
@@ -29,14 +41,13 @@ Usage: roux [-a ARCH] [-p PLATFORM] COMMAND [ARGUMENT]...
   fetch-all             Download and check every source the recipes name
   mirror                List the source files to publish on the mirror
   rootfs SET            Assemble a runtime tree from a package set in sets/
-  test-image            Build the RG35XX-H boot test image (with -p h700)
   xtool [DIR]           Write h700, a133p and rk3326 toolchain environments for the emulator builds (default output/<arch>/xtool)
   overlay SET           Assemble a set and pack it as a tarball to lay over a rootfs
   list                  List every recipe with its version
   clean PACKAGE...      Remove the build, install tree and stamp of packages
   workspace-init FOLDER Copy release data (settings, base images, rootfs images, cores, update tree)
                         from an existing release folder into the workspace, reading it only
-  release [ARGUMENT]... Run the release builder against the workspace, such as: release run rootfs-all
+  release run ACTION... Run the older release builder directly, such as: release run maintenance base-cores
   repos                 Clone or fast-forward the MustardOS repositories in config/repos.list
   images-export [NAME]  Pack workspace base and userdata images into images/ for the repository (default all)
   cores [ARCH]          Download the latest signed core release from the extra repository into workspace/core
@@ -85,18 +96,23 @@ case "$COMMAND" in
 	fetch-all) ROUX_FETCH_ALL ;;
 	mirror) ROUX_MIRROR_LIST ;;
 	rootfs) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1" ;;
-	test-image)
-		[ "$#" -eq 0 ] && [ "$ROUX_PLATFORM" = h700 ] || USAGE
-		ROUX_ROOTFS mustardos
-		sh "$ROUX_ROOT/tools/h700-test-image.sh" "$(ROUX_ROOTFS_DIR mustardos)" "$ROUX_PLATFORM_OUT" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT"
-		;;
+	devices) ROUX_DEVICE_LIST ;;
+	image) ROUX_IMAGE "$@" ;;
+	verify) ROUX_VERIFY "$@" ;;
+	compress) ROUX_COMPRESS "$@" ;;
+	test-image) [ "$#" -eq 0 ] || USAGE; ROUX_IMAGE RG35XX-H ;;
 	overlay) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1"; ROUX_OVERLAY "$1" ;;
 	xtool) [ $# -le 1 ] || USAGE; ROUX_XTOOL_ALL "${1:-}" ;;
 	xtool-one) [ $# -eq 3 ] || USAGE; ROUX_XTOOL_ONE "$@" ;;
 	list) ROUX_LIST ;;
 	clean) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done ;;
 	workspace-init) [ $# -eq 1 ] || USAGE; ROUX_WORKSPACE_INIT "$1" ;;
-	release) ROUX_RELEASE "$@" ;;
+	release)
+		case "${1:-}" in
+			'' | help | -h | --help | list | run | bulk) ROUX_RELEASE "$@" ;;
+			*) ROUX_RELEASE_IMAGES "$@" ;;
+		esac
+		;;
 	repos) ROUX_REPOS ;;
 	images-export) [ $# -le 1 ] || USAGE; ROUX_EXPORT_IMAGES "${1:-all}" ;;
 	cores) [ $# -le 1 ] || USAGE; ROUX_RELEASE run maintenance base-cores "${1:-$ROUX_ARCH}" ;;

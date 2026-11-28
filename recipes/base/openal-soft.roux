@@ -1,0 +1,16 @@
+version = 1.24.3
+url = https://openal-soft.org/openal-releases/openal-soft-{version}.tar.bz2
+sha256 = cb5e6197a1c0da0edcf2a81024953cc8fa8545c3b9474e48c852af709d587892
+style = cmake
+host_depends = host-ninja
+depends = toolchain pipewire alsa-lib
+
+[options]
+-DALSOFT_REQUIRE_PIPEWIRE=ON
+-DALSOFT_REQUIRE_ALSA=ON
+-DALSOFT_BACKEND_PULSEAUDIO=OFF
+-DALSOFT_BACKEND_OSS=OFF
+-DALSOFT_BACKEND_JACK=OFF
+-DALSOFT_RTKIT=OFF
+-DALSOFT_UTILS=OFF
+-DALSOFT_EXAMPLES=OFF

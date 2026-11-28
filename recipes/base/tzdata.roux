@@ -1,0 +1,14 @@
+version = 2026f
+url = https://data.iana.org/time-zones/releases/tzdata{version}.tar.gz
+sha256 = 01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d
+style = custom
+strip = no
+sysroot = no
+
+[install]
+ROUX_ZONEINFO=$PKG/usr/share/zoneinfo
+mkdir -p "$ROUX_ZONEINFO" "$PKG/etc"
+cd "$SRC"
+zic -d "$ROUX_ZONEINFO" africa antarctica asia australasia europe northamerica southamerica etcetera factory backward
+install -m 0644 iso3166.tab zone.tab zone1970.tab "$ROUX_ZONEINFO/"
+ln -s /usr/share/zoneinfo/Australia/Brisbane "$PKG/etc/localtime"

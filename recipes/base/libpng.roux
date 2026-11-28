@@ -6,4 +6,6 @@ depends = toolchain zlib
 
 [options]
 --disable-tools
+
+[options@aarch64]
 --enable-arm-neon=yes

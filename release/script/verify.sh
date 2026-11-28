@@ -17,6 +17,8 @@ CLEAN_UP() {
 	trap - EXIT HUP INT TERM
 	if [ "$MOUNTED" -eq 1 ]; then
 		umount "$MOUNT_POINT" >/dev/null 2>&1 || true
+	elif [ "$MOUNTED" -eq 2 ]; then
+		fusermount -u "$MOUNT_POINT" >/dev/null 2>&1 || true
 	fi
 	[ -z "$LOOP_DEVICE" ] || losetup -d "$LOOP_DEVICE" >/dev/null 2>&1 || true
 	[ -z "$MOUNT_POINT" ] || rmdir "$MOUNT_POINT" >/dev/null 2>&1 || true
@@ -71,14 +73,19 @@ VERIFY_IMAGE() {
 	OFFSET=${LAYOUT%% *}
 	PARTITION_SIZE=${LAYOUT##* }
 	[ "$(stat -c '%s' "$IMAGE")" -eq "$(python3 "$IMAGE_TOOL" size "$IMAGE")" ] || FAIL "$(basename "$IMAGE") is not a complete disk image"
-	ASSOCIATED_LOOPS=$(losetup --associated "$IMAGE" --noheadings --output NAME)
-	[ -z "$ASSOCIATED_LOOPS" ] || FAIL "image is already mapped by $(printf '%s' "$ASSOCIATED_LOOPS" | tr '\n' ' ')"
-
 	MOUNT_POINT=$(mktemp -d)
-	LOOP_DEVICE=$(losetup --find --show --nooverlap --read-only --offset "$OFFSET" --sizelimit "$PARTITION_SIZE" "$IMAGE") ||
-		FAIL "unable to map $(basename "$IMAGE") partition $PARTITION"
-	mount -o ro "$LOOP_DEVICE" "$MOUNT_POINT" || FAIL "unable to mount $(basename "$IMAGE")"
-	MOUNTED=1
+	if [ "$(id -u)" -ne 0 ]; then
+		command -v fuse2fs >/dev/null 2>&1 || FAIL "verifying without root needs fuse2fs"
+		fuse2fs -o ro,fakeroot,offset="$OFFSET" "$IMAGE" "$MOUNT_POINT" >/dev/null 2>&1 || FAIL "unable to mount $(basename "$IMAGE")"
+		MOUNTED=2
+	else
+		ASSOCIATED_LOOPS=$(losetup --associated "$IMAGE" --noheadings --output NAME)
+		[ -z "$ASSOCIATED_LOOPS" ] || FAIL "image is already mapped by $(printf '%s' "$ASSOCIATED_LOOPS" | tr '\n' ' ')"
+		LOOP_DEVICE=$(losetup --find --show --nooverlap --read-only --offset "$OFFSET" --sizelimit "$PARTITION_SIZE" "$IMAGE") ||
+			FAIL "unable to map $(basename "$IMAGE") partition $PARTITION"
+		mount -o ro "$LOOP_DEVICE" "$MOUNT_POINT" || FAIL "unable to mount $(basename "$IMAGE")"
+		MOUNTED=1
+	fi
 
 	INTEGRITY_DIR=$MOUNT_POINT/opt/muos/share/info/integrity
 	MANIFEST=$INTEGRITY_DIR/manifest
@@ -122,9 +129,13 @@ VERIFY_IMAGE() {
 		FAIL "device package signature is invalid in $(basename "$IMAGE")"
 
 	VERIFY_SCRIPT_HASHES
-	umount "$MOUNT_POINT"
+	if [ "$MOUNTED" -eq 2 ]; then
+		fusermount -u "$MOUNT_POINT"
+	else
+		umount "$MOUNT_POINT"
+		losetup -d "$LOOP_DEVICE"
+	fi
 	MOUNTED=0
-	losetup -d "$LOOP_DEVICE"
 	LOOP_DEVICE=
 	rmdir "$MOUNT_POINT"
 	MOUNT_POINT=
@@ -135,14 +146,16 @@ VERIFY_IMAGE() {
 [ -x "$TREE_TOOL" ] || FAIL "tree verifier is missing: $TREE_TOOL"
 command -v awk >/dev/null 2>&1 || FAIL "awk is required"
 command -v dd >/dev/null 2>&1 || FAIL "dd is required"
-command -v losetup >/dev/null 2>&1 || FAIL "losetup is required"
-command -v mount >/dev/null 2>&1 || FAIL "mount is required"
+if [ "$(id -u)" -eq 0 ]; then
+	command -v losetup >/dev/null 2>&1 || FAIL "losetup is required"
+	command -v mount >/dev/null 2>&1 || FAIL "mount is required"
+fi
 command -v openssl >/dev/null 2>&1 || FAIL "openssl is required"
 command -v python3 >/dev/null 2>&1 || FAIL "python3 is required"
 command -v stat >/dev/null 2>&1 || FAIL "stat is required"
 command -v sha256sum >/dev/null 2>&1 || FAIL "sha256sum is required"
 command -v strings >/dev/null 2>&1 || FAIL "strings is required"
-command -v umount >/dev/null 2>&1 || FAIL "umount is required"
+[ "$(id -u)" -ne 0 ] || command -v umount >/dev/null 2>&1 || FAIL "umount is required"
 command -v xxhsum >/dev/null 2>&1 || FAIL "xxhsum is required"
 
 if [ "$#" -eq 0 ] || [ $(( $# % 2 )) -ne 0 ]; then

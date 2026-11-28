@@ -35,6 +35,13 @@ Run `./roux` on its own in a terminal for a menu of the common tasks. Everything
 - Output goes to `output/<arch>/`, platform variants to `output/<arch>/platform/<platform>/`.
 - Host tools to `output/host/`.
 
+## RG35XX-H test image
+
+Run `./roux -p h700 test-image` with an initialized release workspace and the release signing keys.
+It builds the `mustardos` set, combines it with the RG35XX-H boot image and userdata template, and writes
+`output/aarch64/platform/h700/Roux_RG35XX-H_test.img`. The ext4 filesystem is created with fakeroot.
+Use a spare card for first boot. The device expands and formats its ROMS partition during setup.
+
 ## Building a release
 
 ```sh

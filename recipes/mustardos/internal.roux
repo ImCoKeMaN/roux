@@ -13,6 +13,3 @@ for ROUX_INTERNAL_DIR in config device frontend kiosk script share update; do
 	rsync -a --delete-delay --exclude='.git/' --exclude='.gitmodules' --exclude='LICENSE' --exclude='README.md' \
 		--exclude='**/.gitkeep' --exclude='device/common/pack/' --exclude='/share/runtime/love/' "$SRC/$ROUX_INTERNAL_DIR" "$PKG/opt/muos/"
 done
-# S10udev starts the daemon at its historical absolute path.
-mkdir -p "$PKG/sbin"
-ln -sf ../usr/sbin/udevd "$PKG/sbin/udevd"

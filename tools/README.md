@@ -11,7 +11,7 @@ replaced by Roux on 2026-11-28, so that repository is no longer needed.
 | `rootfs/` | `grow_rootfs.sh`, `grow_all.sh` and `expand_rootfs.sh` for resizing rootfs images by hand |
 | `theme/` | Glyph tools for themes: `gen_glyph.sh`, `svg2png.sh`, `check_csv.sh` and `glyph.csv` |
 | `collect.py`, `inventory.py` | The rootfs inventory (see `docs/inventory`) |
-| `h700-test-image.sh` | The RG35XX-H boot test image behind `./roux -p h700 test-image` |
+| `device-image.sh` | Builds one complete device image, behind `./roux image DEVICE` |
 
 ## Where the rest of the tool repository went
 

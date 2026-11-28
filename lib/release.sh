@@ -72,6 +72,17 @@ ROUX_RELEASE() {
 		builder) ;;
 		*) ROUX_DIE "ROUX_RELEASE_TOOLCHAIN must be roux or builder" ;;
 	esac
+	case " $* " in
+		*" rootfs"*)
+			for ROUX_RL_PLATFORM in $(sed -e 's/#.*//' -e 's/|.*//' "$ROUX_ROOT/config/release/image.conf" | tr '[:upper:]' '[:lower:]' | grep -v '^$' | sort -u); do
+				ROUX_LOG "Building the emulators for $ROUX_RL_PLATFORM"
+				"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_RL_PLATFORM" build retroarch ppsspp scummvm mupen64plus gliden64 ||
+					ROUX_DIE "The $ROUX_RL_PLATFORM emulators did not build"
+			done
+			;;
+	esac
+	MUOS_ROUX_OUT=$ROUX_OUT
+	export MUOS_ROUX_OUT
 	MUOS_RELEASE_ROOT=$ROUX_WORKSPACE exec sh "$ROUX_ROOT/release/build.sh" "$@"
 }
 

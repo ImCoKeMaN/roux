@@ -1,0 +1,15 @@
+version = 3bfb8fa4ab970b36d42d108ead04e92341c49998
+url = https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/{version}
+file = luajit-{version}.tar.gz
+sha256 = f0e00513033fce2bc2b7b8b7d14c47ed5ea079e1dd11031583b8b908f676a1e8
+depends = toolchain
+
+[build]
+# GitHub archives omit the commit timestamp used by LuaJIT's rolling version.
+printf '%s\n' 1795687819 > "$SRC/.relver"
+make -C "$SRC" -j"$ROUX_JOBS" PREFIX=/usr BUILDMODE=dynamic HOST_CC=cc \
+	STATIC_CC="$CC" DYNAMIC_CC="$CC -fPIC" TARGET_LD="$CC" TARGET_AR="$AR rcus" TARGET_STRIP=true \
+	CFLAGS= LDFLAGS= TARGET_CFLAGS="$CFLAGS" TARGET_LDFLAGS="$LDFLAGS"
+
+[install]
+make -C "$SRC" PREFIX=/usr DESTDIR="$PKG" BUILDMODE=dynamic LDCONFIG=true install
