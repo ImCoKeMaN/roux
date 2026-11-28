@@ -1,0 +1,13 @@
+The deflate hash table alias is unused in gzip.c and collides with
+declarations in newer Linux headers included later in this file.
+
+--- a/gzip.c
++++ b/gzip.c
+@@ -59,6 +59,7 @@
+ #include "tailor.h"
+ 
+ #include "gzip.h"
++#undef head
+ #include "lzw.h"
+ #include "revision.h"
+ #include "version.h"

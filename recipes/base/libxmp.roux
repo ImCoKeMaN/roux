@@ -1,0 +1,10 @@
+version = 4.6.3
+url = https://github.com/libxmp/libxmp/releases/download/libxmp-{version}/libxmp-{version}.tar.gz
+sha256 = b189a2ff3f3eef0008512e0fb27c2cdc27480bc1066b82590a84d02548fab96d
+style = cmake
+host_depends = host-ninja
+depends = toolchain
+
+[options]
+-DBUILD_SHARED=ON
+-DBUILD_STATIC=OFF

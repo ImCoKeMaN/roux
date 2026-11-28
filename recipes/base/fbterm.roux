@@ -1,0 +1,19 @@
+version = 1.7.0
+url = https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/fbterm/fbterm-{version}.tar.gz
+sha256 = 720f600817217257aa4c822e67814495dcb6c8d6326cdde5fe3ba1e457d9915d
+style = autotools
+depends = toolchain fontconfig freetype
+
+[options]
+--disable-gpm
+
+[configure]
+CPPFLAGS="$CPPFLAGS -I$SRC/src/lib"
+CXXFLAGS="$CXXFLAGS -std=gnu++98"
+default_configure
+
+[install]
+make -C "$OBJ/src" DESTDIR="$PKG" install
+make -C "$OBJ/im" DESTDIR="$PKG" install
+mkdir -p "$PKG/usr/share/terminfo"
+tic -o "$PKG/usr/share/terminfo" "$SRC/terminfo/fbterm"

@@ -1,0 +1,12 @@
+version = 1.26
+url = https://download.savannah.gnu.org/releases/lzip/lzip-{version}.tar.gz
+sha256 = 641cf30961525cbe3b340cc883436c8854e9f5032f459f444de4782b621e6572
+depends = toolchain
+
+[build]
+cd "$SRC"
+./configure --prefix=/usr CXX="$CXX" CXXFLAGS="$CXXFLAGS" LDFLAGS="$LDFLAGS"
+make -j"$ROUX_JOBS"
+
+[install]
+make -C "$SRC" DESTDIR="$PKG" install

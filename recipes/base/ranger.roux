@@ -1,0 +1,12 @@
+version = 1.9.4
+url = https://ranger.github.io/ranger-{version}.tar.gz
+sha256 = 7ad75e0d1b29087335fbb1691b05a800f777f4ec9cba84faa19355075d7f0f89
+depends = toolchain python3
+
+[install]
+site=$("$ROUX_HOST/bin/python3" -c 'import sys; print("python%d.%d" % sys.version_info[:2])')
+install -d "$PKG/usr/lib/$site/site-packages"
+cp -R "$SRC/ranger" "$PKG/usr/lib/$site/site-packages/"
+install -Dm755 "$SRC/ranger.py" "$PKG/usr/bin/ranger"
+install -Dm755 "$SRC/ranger/ext/rifle.py" "$PKG/usr/bin/rifle"
+sed -i '1c#!/usr/bin/python3' "$PKG/usr/bin/ranger" "$PKG/usr/bin/rifle"

@@ -1,0 +1,10 @@
+version = 1.17
+url = https://github.com/emikulic/darkhttpd/archive/v{version}/darkhttpd-{version}.tar.gz
+sha256 = 4fee9927e2d8bb0a302f0dd62f9ff1e075748fa9f5162c9481a7a58b41462b56
+depends = toolchain
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" 
+
+[install]
+install -Dm755 "$SRC/darkhttpd" "$PKG/usr/bin/darkhttpd"

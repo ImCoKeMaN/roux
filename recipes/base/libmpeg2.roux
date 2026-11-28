@@ -1,0 +1,15 @@
+version = 0.5.1
+url = https://code.videolan.org/videolan/libmpeg2/-/archive/41f78cf4d30d0da0a24c8ecbc38b0c9dfd43f871/libmpeg2-v41f78cf4d30d0da0a24c8ecbc38b0c9dfd43f871.tar.gz
+sha256 = 1b3adfb73e7d34ce9259130683d884b0b1af67572c9fd8229d45f55794b6dc0c
+style = autotools
+host_depends = host-libtool
+depends = toolchain
+
+[options]
+--without-x
+--disable-directx
+
+[configure]
+(cd "$SRC" && ACLOCAL_PATH="$ROUX_HOST/share/aclocal" autoreconf -fi)
+CFLAGS="$CFLAGS -std=gnu89"
+default_configure

@@ -1,0 +1,16 @@
+version = 2022.02
+url = https://git.kernel.org/pub/scm/linux/kernel/git/abelloni/rtc-tools.git/snapshot/rtc-tools-{version}.tar.gz
+file = rtc-tools-{version}.tar.gz
+sha256 = fc9b2c4e469f4d5b140fad7b5dd700661d1269b5e783b0e544c33d0e614ba39f
+notes = kernel.org's snapshot of the v2022.02 tag. No checksum is published, so this is the snapshot as downloaded on 2026-11-29.
+depends = toolchain
+
+[build]
+for tool in rtc rtc-range rtc-sync; do
+    $CC $CFLAGS $LDFLAGS "$SRC/$tool.c" -o "$SRC/$tool" -pthread
+done
+
+[install]
+for tool in rtc rtc-range rtc-sync; do
+    install -Dm755 "$SRC/$tool" "$PKG/usr/bin/$tool"
+done

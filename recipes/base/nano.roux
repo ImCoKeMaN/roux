@@ -1,0 +1,7 @@
+version = 9.2
+url = https://www.nano-editor.org/dist/v9/nano-{version}.tar.xz
+sha256 = 05ecb99247b782e8a5b3a25ed4101dd034b0236902f7449bc9795b717642f7e9
+depends = toolchain ncurses
+
+[options]
+--enable-utf8

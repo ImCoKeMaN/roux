@@ -1,0 +1,4 @@
+version = 1.9
+url = https://ftp.gnu.org/gnu/time/time-{version}.tar.gz
+sha256 = fbacf0c81e62429df3e33bda4cee38756604f18e01d977338e23306a3e3b521e
+depends = toolchain

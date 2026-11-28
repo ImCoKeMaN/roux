@@ -1,0 +1,28 @@
+version = 0.8
+url = https://github.com/avahi/avahi/releases/download/v{version}/avahi-{version}.tar.gz
+sha256 = 060309d7a333d38d951bc27598c677af1796934dbd98e1024e7ad8de798fedda
+depends = toolchain libdaemon expat dbus
+
+[options]
+--disable-gdbm
+--disable-dbm
+--disable-manpages
+--disable-libevent
+--disable-xmltoman
+--disable-gtk
+--disable-gtk3
+--disable-qt3
+--disable-qt4
+--disable-qt5
+--disable-mono
+--disable-python
+--disable-doxygen-doc
+--disable-manpages
+--disable-libevent
+--disable-autoipd
+--disable-libsystemd
+--disable-glib
+--disable-gobject
+--disable-xmltoman
+--with-distro=none
+--with-xml=expat

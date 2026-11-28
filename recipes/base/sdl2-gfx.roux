@@ -1,0 +1,14 @@
+version = 1.0.4
+url = http://www.ferzkopp.net/Software/SDL2_gfx/SDL2_gfx-{version}.tar.gz
+sha256 = 63e0e01addedc9df2f85b93a248f06e8a04affa014a835c2ea34bfe34e576262
+style = autotools
+depends = toolchain sdl2
+
+[options]
+--disable-sdltest
+--disable-mmx
+--with-sdl-prefix=$ROUX_SYSROOT/usr
+
+[configure]
+cp "$(automake --print-libdir)/config.sub" "$SRC/config.sub"
+default_configure

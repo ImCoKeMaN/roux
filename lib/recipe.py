@@ -208,6 +208,8 @@ def parse(path):
         values["NO_STRIP"] = "1"
     if recipe.get("per_platform", "no") not in ("yes", "no"):
         fail(path, "per_platform must be yes or no")
+    if "buildroot.net" in url or "buildroot.org" in url:
+        fail(path, "sources come from upstream, never Buildroot's mirror")
     banned = [item for item in [name] + values["DEPENDS"].split() + values["HOST_DEPENDS"].split() if "systemd" in item]
     if banned:
         fail(path, "systemd is never part of MustardOS")

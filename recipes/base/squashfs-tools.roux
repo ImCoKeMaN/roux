@@ -1,0 +1,12 @@
+version = 4.7.5
+url = https://github.com/plougher/squashfs-tools/releases/download/{version}/squashfs-tools-{version}.tar.gz
+sha256 = 547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
+depends = toolchain zlib xz zstd lz4
+
+[build]
+make -C "$SRC/squashfs-tools" -j"$ROUX_JOBS" CC="$CC" EXTRA_CFLAGS="$CFLAGS" EXTRA_LDFLAGS="$LDFLAGS" XZ_SUPPORT=1 LZ4_SUPPORT=1 ZSTD_SUPPORT=1 LZO_SUPPORT=0
+
+[install]
+for tool in mksquashfs unsquashfs; do
+    install -Dm755 "$SRC/squashfs-tools/$tool" "$PKG/usr/bin/$tool"
+done

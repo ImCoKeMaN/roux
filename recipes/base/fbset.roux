@@ -1,0 +1,10 @@
+version = 2.1
+url = http://g33rt.be/migrated/Linux/fbdev/fbset-{version}.tar.gz
+sha256 = 40ff4ab0247b75138a0887ed40f81c1a6184f340b77126c16d074b1075b41c20
+depends = toolchain
+
+[build]
+make -C "$SRC" CC="$CC" CFLAGS="$CFLAGS -std=gnu89 -fcommon" fbset
+
+[install]
+install -Dm755 "$SRC/fbset" "$PKG/usr/sbin/fbset"

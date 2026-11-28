@@ -1,0 +1,9 @@
+version = 2.2.0
+url = http://www.libsdl.org/projects/SDL_net/release/SDL2_net-{version}.tar.gz
+sha256 = 4e4a891988316271974ff4e9585ed1ef729a123d22c08bd473129179dc857feb
+style = cmake
+depends = toolchain sdl2
+host_depends = host-ninja
+
+[options]
+-DSDL2NET_SAMPLES=OFF

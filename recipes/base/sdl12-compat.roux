@@ -1,0 +1,9 @@
+version = 1.2.78
+url = https://github.com/libsdl-org/sdl12-compat/releases/download/release-{version}/sdl12-compat-{version}.tar.gz
+sha256 = bdc5277cf3a8ae18c7493a7d4d0867c53439a9e5a661133dcf1f2eb0b9ddca4d
+style = cmake
+depends = toolchain sdl2
+host_depends = host-ninja
+
+[options]
+-DSDL12TESTS=OFF

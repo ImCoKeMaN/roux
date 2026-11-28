@@ -1,0 +1,12 @@
+version = 0.1.3
+url = https://github.com/gandro/input-event-daemon/archive/v{version}/input-event-daemon-{version}.tar.gz
+sha256 = 1d9a44160aead88080093f74be9d709fbbc2637f982958e2673d80aedacd0a65
+depends = toolchain
+
+[build]
+touch "$SRC/input-event-table.h"
+make -C "$SRC" CC="$CC" CFLAGS="$CFLAGS -std=gnu99"
+
+[install]
+install -Dm755 "$SRC/input-event-daemon" "$PKG/usr/bin/input-event-daemon"
+install -Dm644 "$SRC/docs/sample.conf" "$PKG/etc/input-event-daemon.conf"

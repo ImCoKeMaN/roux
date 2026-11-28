@@ -1,0 +1,8 @@
+version = 5d792dde2f764daf15dc48521774a3354330db69
+url = https://github.com/libsdl-org/SDL_image/archive/{version}/sdl_image-{version}.tar.gz
+sha256 = abaf55f6c3bbd7c7271b523767f360317f1fbb2a79e74c38c0523a123970ac89
+depends = toolchain sdl12-compat libpng jpeg-turbo
+
+[options]
+--disable-sdltest
+SDL_CONFIG=$ROUX_SYSROOT/usr/bin/sdl-config

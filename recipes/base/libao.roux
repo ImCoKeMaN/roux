@@ -1,0 +1,16 @@
+version = 1.2.2
+url = https://gitlab.xiph.org/xiph/libao/-/archive/{version}/libao-{version}.tar.gz
+sha256 = df8a6d0e238feeccb26a783e778716fb41a801536fe7b6fce068e313c0e2bf4d
+style = autotools
+host_depends = host-libtool
+depends = toolchain alsa-lib
+
+[options]
+--enable-alsa
+--disable-esd
+--disable-arts
+--disable-pulse
+
+[configure]
+(cd "$SRC" && ACLOCAL_PATH="$ROUX_HOST/share/aclocal" autoreconf -fi)
+default_configure

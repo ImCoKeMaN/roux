@@ -1,0 +1,20 @@
+version = 5.1.2
+url = https://codeload.github.com/FrodeSolheim/capsimg/tar.gz/refs/tags/v{version}
+sha256 = f69bed0302bb1255dbd878ed243a9c24369d6e2141838f1d577e53945ed4e8b4
+depends = toolchain
+file = capsimage-{version}.tar.gz
+
+[configure]
+cd "$SRC/CAPSImg"
+autoheader
+autoconf
+cp "$(automake --print-libdir)/config.sub" config.sub
+./configure --prefix=/usr --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET"
+
+[build]
+make -C "$SRC/CAPSImg" -j"$ROUX_JOBS"
+
+[install]
+make -C "$SRC/CAPSImg" DESTDIR="$PKG" install
+ln -s libcapsimage.so.5.1 "$PKG/usr/lib/libcapsimage.so.5"
+ln -s libcapsimage.so.5.1 "$PKG/usr/lib/libCAPSImage.so.5.2"

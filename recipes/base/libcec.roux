@@ -1,0 +1,10 @@
+version = 8.1.7
+url = https://github.com/Pulse-Eight/libcec/archive/libcec-{version}/libcec-{version}.tar.gz
+sha256 = e4ac4d1dd3559cf83189d29ab40fc5537b5a2beceb82916ef173dac7e50dbfa0
+style = cmake
+depends = toolchain eudev
+host_depends = host-ninja
+
+[options]
+-DHAVE_LINUX_API=OFF
+-DSKIP_PYTHON_WRAPPER=ON

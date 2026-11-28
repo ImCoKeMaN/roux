@@ -1,0 +1,16 @@
+version = 2.5.7
+url = https://github.com/FluidSynth/fluidsynth/archive/v{version}/fluidsynth-{version}.tar.gz
+sha256 = ce27840221ab00dd59bf27e85ecbba480c6c2a7c9fbec4243658f68f59c07f4a
+style = cmake
+depends = toolchain glib2 alsa-lib libsndfile readline
+host_depends = host-ninja
+extra = gcem
+
+[options]
+-DGCEM_INCLUDE_DIR=$SRC/gcem/include
+-Denable-alsa=ON
+-Denable-pulseaudio=OFF
+-Denable-pipewire=OFF
+-Denable-sdl2=OFF
+-Denable-dbus=OFF
+-Denable-network=OFF

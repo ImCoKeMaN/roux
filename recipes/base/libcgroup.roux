@@ -1,0 +1,9 @@
+version = 2.0.3
+url = https://github.com/libcgroup/libcgroup/releases/download/v{version}/libcgroup-{version}.tar.gz
+sha256 = b29b5704de3d0fadf199fe4e17eeeaecba7f0dd1b85569c96eec37c7672e3026
+depends = toolchain
+
+[options]
+--disable-pam
+--disable-daemon
+--disable-initscript-install

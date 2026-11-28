@@ -1,0 +1,14 @@
+version = 1.83.0
+url = https://archives.boost.io/release/{version}/source/boost_1_83_0.tar.bz2
+sha256 = 6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e
+depends = toolchain
+
+[configure]
+mkdir -p "$OBJ"
+cd "$SRC"
+./bootstrap.sh --with-toolset=gcc
+printf 'using gcc : roux : %s : <compileflags>"%s" <linkflags>"%s" ;\n' "$CXX" "$CXXFLAGS" "$LDFLAGS" > "$OBJ/user-config.jam"
+
+[install]
+cd "$SRC"
+./b2 -j"$ROUX_JOBS" --user-config="$OBJ/user-config.jam" toolset=gcc-roux target-os=linux link=shared variant=release --with-atomic --with-chrono --with-date_time --with-filesystem --with-locale --with-system --with-thread boost.locale.icu=off --prefix="$PKG/usr" install

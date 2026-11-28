@@ -1,0 +1,9 @@
+version = 7c2000804226ca860ca80f3baa993582e29aa1a2
+url = https://github.com/amadvance/fbv/archive/{version}/fbv-{version}.tar.gz
+sha256 = d18505f95546adb8175652e971d9ab3f2bece6ed21d72ff8e62881caa286a22b
+style = autotools
+depends = toolchain libpng jpeg-turbo
+
+[configure]
+(cd "$SRC" && autoreconf -fi)
+default_configure

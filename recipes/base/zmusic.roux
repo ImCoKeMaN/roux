@@ -1,0 +1,10 @@
+version = 1.1.14
+url = https://codeload.github.com/ZDoom/ZMusic/tar.gz/refs/tags/{version}
+sha256 = f04410fe4ea08136f37703e7715c27df4c8532ace1e721cf40c6f303a93acc54
+style = cmake
+depends = toolchain zlib libsndfile alsa-lib
+host_depends = host-ninja
+file = zmusic-{version}.tar.gz
+
+[options]
+-DBUILD_SHARED_LIBS=ON

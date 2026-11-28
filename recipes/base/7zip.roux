@@ -1,0 +1,12 @@
+version = 26.06
+url = https://github.com/ip7z/7zip/releases/download/{version}/7z2606-src.tar.xz
+sha256 = a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4
+depends = toolchain
+
+[build]
+make -C "$SRC/CPP/7zip/Bundles/Alone2" -f makefile.gcc -j"$ROUX_JOBS" O="$OBJ" CC="$CC" CXX="$CXX" CFLAGS_BASE2="$CFLAGS" CXXFLAGS_BASE2="$CXXFLAGS"
+
+[install]
+install -Dm755 "$OBJ/7zz" "$PKG/usr/bin/7zz"
+ln -s 7zz "$PKG/usr/bin/7z"
+ln -s 7zz "$PKG/usr/bin/7zr"

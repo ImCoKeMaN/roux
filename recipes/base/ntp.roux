@@ -1,0 +1,13 @@
+version = 4.2.8p18
+url = https://www.eecis.udel.edu/~ntp/ntp_spool/ntp4/ntp-4.2/ntp-{version}.tar.gz
+sha256 = cf84c5f3fb1a295284942624d823fffa634144e096cfc4f9969ac98ef5f468e5
+depends = toolchain openssl
+
+[options]
+CFLAGS=$CFLAGS -std=gnu17
+--disable-debugging
+--with-yielding-select=yes
+--disable-linuxcaps
+--with-crypto
+ac_cv_lib_md5_MD5Init=no
+ol_cv_func_pthread_detach=yes

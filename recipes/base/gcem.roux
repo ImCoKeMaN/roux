@@ -1,0 +1,5 @@
+version = 012ae73c6d0a2cb09ffe86475f5c6fba3926e200
+url = https://github.com/kthohr/gcem/archive/{version}.tar.gz
+file = gcem-{version}.tar.gz
+sha256 = 34ab0ee87a9eb26d3087fa9b49c2572ea8ee03db0c9705b83648301a3a3fc172
+kind = source
