@@ -1,4 +1,4 @@
-# Roux design
+# Roux Design
 
 ## Goals
 

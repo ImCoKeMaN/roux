@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/roux-logo.png" alt="Roux" width="640"></p>
+<p align="center"><img src="assets/logo.png" alt="Roux" width="640"></p>
 
 This is the typical MustardOS source (_sauce?_) for building the rootfs from source.  It is a small, self contained build system that is generally POSIX safe!  Trying to keep this as minimal as possible to keep it easy to maintain so we have:
 - One recipe per package
@@ -9,7 +9,8 @@ This is the typical MustardOS source (_sauce?_) for building the rootfs from sou
 
 - The kernel, the modules and boot files stay with each device's original BSP kernel.
 - Of which of course we modify and customise to our liking, and come from the device packages in the internal repository.
-- Systemd is never part of MustardOS, and Roux refuses any recipe or build that would bring it in.  _Keep that far away!_
+- Systemd is never part of MustardOS, and Roux refuses any recipe or build that would bring it in.
+  - _Keep that far away from this project!_
 
 ## Requirements
 
