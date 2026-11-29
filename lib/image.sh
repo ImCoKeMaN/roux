@@ -45,10 +45,8 @@ ROUX_DEVICE_TARGETS() {
 }
 
 ROUX_IMAGE_SETUP() {
-	[ -d "$ROUX_WORKSPACE/base" ] || ROUX_DIE "No workspace at $ROUX_WORKSPACE, run ./roux workspace-init FOLDER first"
 	[ -n "$ROUX_REPO_ROOT" ] || ROUX_DIE "Set ROUX_REPO_ROOT in config/local.conf"
-	mkdir -p "$ROUX_WORKSPACE/var"
-	ROUX_SYNC_IMAGES
+	ROUX_PREPARE_WORKSPACE
 	ROUX_LOG "Fetching the latest signed cores"
 	"$ROUX_ROOT/roux" -a "$ROUX_ARCH" cores || ROUX_DIE "The cores could not be fetched"
 }
@@ -88,7 +86,7 @@ ROUX_VERIFY() {
 	ROUX_CHECK_DEVICES "$@"
 	. "$ROUX_ROOT/config/release/release.conf"
 	set -- $(ROUX_DEVICE_TARGETS "$@")
-	ROUX_VF_KEYS=$(sed -n "s/^MUOS_SIGNING_ROOT='\(.*\)'$/\1/p" "$ROUX_ROOT/config/local/builder.conf" 2>/dev/null)
+	ROUX_VF_KEYS=$(sed -n "s/^MUOS_SIGNING_ROOT='\(.*\)'$/\1/p" "$ROUX_ROOT/config/local/builder.conf" 2>/dev/null || :)
 	for ROUX_VF_D in "$@"; do
 		ROUX_VF_IMAGE=$ROUX_WORKSPACE/device/MustardOS_${ROUX_VF_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 		[ -f "$ROUX_VF_IMAGE" ] || ROUX_DIE "No image for $ROUX_VF_D, so run ./roux image $ROUX_VF_D"

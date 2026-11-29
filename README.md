@@ -37,19 +37,17 @@ Run `./roux` on its own in a terminal for a menu of the common tasks. Everything
 
 ## RG35XX-H test image
 
-Run `./roux -p h700 test-image` with an initialized release workspace and the release signing keys.
+Run `./roux -p h700 test-image` with the release signing keys configured. Roux creates the workspace on first use.
 It builds the `mustardos` set, combines it with the RG35XX-H boot image and userdata template, and writes
-`output/aarch64/platform/h700/Roux_RG35XX-H_test.img`. The ext4 filesystem is created with fakeroot.
+`workspace/device/MustardOS_RG35XX-H_<version>_<codename>.img`. The ext4 filesystem is created with fakeroot.
 Use a spare card for first boot. The device expands and formats its ROMS partition during setup.
 
 ## Building a release
 
 ```sh
 ./roux repos                                      # clone or update frontend, internal, tool and language
-./roux workspace-init /path/to/existing/release   # bring in rootfs images, cores and settings
-./roux cores                                      # download the latest signed cores from the extra repository
-./roux release run rootfs-all                     # build every device image
-./roux release run compress-all                   # compress them for download
+./roux release RG35XX-H                           # build, verify and compress one device
+./roux release all                                # build, verify and compress every device
 ```
 
 - The release builder lives in `release/`, with all its important docs in `docs/release/`.

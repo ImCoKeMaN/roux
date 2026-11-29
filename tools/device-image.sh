@@ -74,22 +74,17 @@ case "$ROOTFS_PLATFORM" in
 	*) rm -rf "$OPT/share/wasabi/cedar" ;;
 esac
 
-[ ! -f "$WORKSPACE/var/build.id" ] || cp "$WORKSPACE/var/build.id" "$OPT/config/system/build"
+git -C "$INTERNAL_REPO" rev-parse --short HEAD >"$STAGE/build.id"
+cp "$STAGE/build.id" "$OPT/config/system/build"
 PREPARE_KERNEL_MODULES
 UPDATE_DEVICE_HEAD
 python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$((SIZE * 1048576))" >/dev/null
 MUOS_RELEASE_KEYS=$MUOS_RELEASE_KEYS sh "$SCRIPT_ROOT/stamp.sh" "$DEVICE_IMAGE" "$MOUNT_POINT" "$DEVICE_PACKAGE"
 
-truncate -s "${SIZE}M" "$EXT4"
-FAKEROOT=$(command -v fakeroot-sysv || command -v fakeroot)
-"$FAKEROOT" -- sh -eu -c '
-	chown -hR 0:0 "$1"
-	mknod -m 600 "$1/dev/console" c 5 1
-	mknod -m 666 "$1/dev/null" c 1 3
-	mke2fs -q -F -t ext4 -b 4096 -L ROOTFS -O ^64bit,^orphan_file,^metadata_csum_seed -d "$1" "$2"
-' sh "$MOUNT_POINT" "$EXT4"
-e2fsck -fn "$EXT4" >/dev/null
+sh "$ROUX_ROOT/tools/rootfs-ext4.sh" "$MOUNT_POINT" "$EXT4" "$SIZE"
 CHECK_ROOTFS_FREE "$EXT4" "$MIN_FREE"
 python3 "$IMAGE_TOOL" assemble "$DEVICE_IMAGE" "$EXT4" "$WORKSPACE/user/userdata.img" "$STAGE/$IMAGE_NAME" >/dev/null
 mv -f "$STAGE/$IMAGE_NAME" "$OUTPUT_DIR/$IMAGE_NAME"
+chmod 600 "$STAGE/build.id"
+mv -f "$STAGE/build.id" "$WORKSPACE/var/build.id"
 printf '\t- Wrote %s/%s\n' "$OUTPUT_DIR" "$IMAGE_NAME"

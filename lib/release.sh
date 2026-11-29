@@ -3,6 +3,13 @@
 ROUX_RELEASE_DATA="rootfs core update"
 ROUX_RELEASE_OUTPUT="device compress torrent log"
 
+ROUX_PREPARE_WORKSPACE() {
+	for ROUX_WS_DIR in $ROUX_RELEASE_DATA $ROUX_RELEASE_OUTPUT var; do
+		mkdir -p "$ROUX_WORKSPACE/$ROUX_WS_DIR"
+	done
+	ROUX_SYNC_IMAGES
+}
+
 ROUX_LEGACY_NAME() {
 	case "$1" in
 		update) printf 'UPDATE' ;;
@@ -18,7 +25,7 @@ ROUX_WORKSPACE_INIT() {
 
 	mkdir -p "$ROUX_WORKSPACE"
 	for ROUX_WI_ITEM in $ROUX_RELEASE_DATA; do
-		if [ -e "$ROUX_WORKSPACE/$ROUX_WI_ITEM" ]; then
+		if [ -e "$ROUX_WORKSPACE/$ROUX_WI_ITEM" ] && [ -n "$(ls -A "$ROUX_WORKSPACE/$ROUX_WI_ITEM")" ]; then
 			ROUX_LOG "Keeping the workspace's own $ROUX_WI_ITEM"
 			continue
 		fi
@@ -26,7 +33,8 @@ ROUX_WORKSPACE_INIT() {
 		[ -e "$ROUX_WI_FROM" ] || ROUX_WI_FROM=$ROUX_WI_SOURCE/$(ROUX_LEGACY_NAME "$ROUX_WI_ITEM")
 		[ -e "$ROUX_WI_FROM" ] || continue
 		ROUX_LOG "Copying $ROUX_WI_ITEM"
-		cp -a --reflink=auto "$ROUX_WI_FROM" "$ROUX_WORKSPACE/$ROUX_WI_ITEM"
+		mkdir -p "$ROUX_WORKSPACE/$ROUX_WI_ITEM"
+		cp -a --reflink=auto "$ROUX_WI_FROM/." "$ROUX_WORKSPACE/$ROUX_WI_ITEM/"
 	done
 	for ROUX_WI_ITEM in $ROUX_RELEASE_OUTPUT; do
 		mkdir -p "$ROUX_WORKSPACE/$ROUX_WI_ITEM"
@@ -52,14 +60,13 @@ ROUX_WORKSPACE_INIT() {
 }
 
 ROUX_RELEASE() {
-	[ -d "$ROUX_WORKSPACE/rootfs" ] || ROUX_DIE "No workspace at $ROUX_WORKSPACE, run ./roux workspace-init FOLDER first"
 	[ -r "$ROUX_ROOT/config/release/release.conf" ] || ROUX_DIE "No release settings in config/release"
-	mkdir -p "$ROUX_WORKSPACE/var"
-	ROUX_SYNC_IMAGES
-	ROUX_RL_REPO=$(sed -n "s/^MUOS_REPO_ROOT='\(.*\)'$/\1/p" "$ROUX_ROOT/config/local/builder.conf" 2>/dev/null)
+	ROUX_PREPARE_WORKSPACE
+	ROUX_RL_REPO=$(sed -n "s/^MUOS_REPO_ROOT='\(.*\)'$/\1/p" "$ROUX_ROOT/config/local/builder.conf" 2>/dev/null || :)
 	if [ -n "$ROUX_REPO_ROOT" ] && [ -n "$ROUX_RL_REPO" ] && [ "$ROUX_RL_REPO" != "$ROUX_REPO_ROOT" ]; then
 		ROUX_LOG "The workspace builds from $ROUX_RL_REPO, not ROUX_REPO_ROOT ($ROUX_REPO_ROOT)"
 	fi
+	[ -n "$ROUX_RL_REPO" ] || export MUOS_REPO_ROOT="${MUOS_REPO_ROOT:-$ROUX_REPO_ROOT}"
 	case "${ROUX_RELEASE_TOOLCHAIN:-roux}" in
 		roux)
 			[ -x "$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-gcc" ] ||
@@ -72,19 +79,23 @@ ROUX_RELEASE() {
 		builder) ;;
 		*) ROUX_DIE "ROUX_RELEASE_TOOLCHAIN must be roux or builder" ;;
 	esac
-	case " $* " in
-		*" rootfs"*)
-			for ROUX_RL_PLATFORM in $(sed -e 's/#.*//' -e 's/|.*//' "$ROUX_ROOT/config/release/image.conf" | tr '[:upper:]' '[:lower:]' | grep -v '^$' | sort -u); do
-				ROUX_LOG "Building the emulators for $ROUX_RL_PLATFORM"
-				"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_RL_PLATFORM" build retroarch ppsspp scummvm mupen64plus gliden64 ||
-					ROUX_DIE "The $ROUX_RL_PLATFORM emulators did not build"
-			done
-			;;
-	esac
 	MUOS_ROUX_OUT=$ROUX_OUT
 	export MUOS_ROUX_OUT
 	MUOS_RELEASE_ROOT=$ROUX_WORKSPACE exec sh "$ROUX_ROOT/release/build.sh" "$@"
 }
+
+ROUX_CORES() (
+	mkdir -p "$ROUX_WORKSPACE"
+	BUILDER_ROOT=$ROUX_ROOT/release
+	SCRIPT_ROOT=$BUILDER_ROOT/script
+	MUOS_RELEASE_ROOT=$ROUX_WORKSPACE
+	. "$SCRIPT_ROOT/config.sh"
+	MUOS_REPO_ROOT=${MUOS_REPO_ROOT:-$ROUX_REPO_ROOT}
+	APPLY_PATHS
+	. "$SCRIPT_ROOT/common.sh"
+	. "$SCRIPT_ROOT/action.sh"
+	PREPARE_BASE_CORES "$1"
+)
 
 ROUX_REPOS() {
 	[ -n "$ROUX_REPO_ROOT" ] || ROUX_DIE "Set ROUX_REPO_ROOT in config/local.conf to the folder holding the MustardOS repositories"
@@ -104,9 +115,11 @@ ROUX_REPOS() {
 	done
 }
 
-ROUX_SYNC_IMAGES() {
+ROUX_SYNC_IMAGES() (
 	ROUX_SI_RECORD=$ROUX_WORKSPACE/var/images.sha256
 	mkdir -p "$ROUX_WORKSPACE/var" "$ROUX_WORKSPACE/base" "$ROUX_WORKSPACE/user"
+	exec 9>"$ROUX_WORKSPACE/var/images.lock"
+	flock -x 9
 	touch "$ROUX_SI_RECORD"
 	for ROUX_SI_FILE in "$ROUX_ROOT"/images/base/*.img.xz "$ROUX_ROOT"/images/user/*.img.xz; do
 		[ -f "$ROUX_SI_FILE" ] || continue
@@ -118,13 +131,13 @@ ROUX_SYNC_IMAGES() {
 			continue
 		fi
 		ROUX_LOG "Unpacking $ROUX_SI_GROUP/$ROUX_SI_NAME"
-		xz -dc "$ROUX_SI_FILE" | dd of="$ROUX_SI_TARGET.new" bs=1M conv=sparse status=none
+		xz -dc "$ROUX_SI_FILE" >"$ROUX_SI_TARGET.new" || { rm -f "$ROUX_SI_TARGET.new"; return 1; }
 		mv -f "$ROUX_SI_TARGET.new" "$ROUX_SI_TARGET"
 		grep -vx ".*  $ROUX_SI_GROUP/$ROUX_SI_NAME" "$ROUX_SI_RECORD" >"$ROUX_SI_RECORD.new" || :
 		printf '%s  %s\n' "$ROUX_SI_SUM" "$ROUX_SI_GROUP/$ROUX_SI_NAME" >>"$ROUX_SI_RECORD.new"
 		mv -f "$ROUX_SI_RECORD.new" "$ROUX_SI_RECORD"
 	done
-}
+)
 
 ROUX_EXPORT_IMAGES() {
 	ROUX_EI_WANT=${1:-all}

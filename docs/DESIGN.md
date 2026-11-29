@@ -38,7 +38,7 @@ and service-file options turned off, and stray systemd unit folders are removed 
 ./roux fetch-all                 # download every source, for an offline build
 ./roux clean pipewire            # remove a package's build, install tree and stamp
 ./roux repos                     # clone or update the MustardOS repositories
-./roux workspace-init FOLDER     # copy release data from an existing release folder
+./roux image RG35XX-H            # create the workspace and build one device image
 ./roux release run rootfs-all    # run the release builder against the workspace
 ```
 
@@ -511,7 +511,8 @@ Applications can invoke `/usr/bin/love` or use the existing `/opt/muos/share/run
   `user` (the shared userdata image), `rootfs` (platform rootfs images such as `h700.img`), `core` (the core cache),
   `update` (the update payload), `var` (the build identifier), and the builder's output in `device`, `compress`,
   `torrent` and `log`.
-- `./roux workspace-init <folder>` fills it from an existing release folder, reading that folder only. It accepts the
+- Image and release commands create the workspace on demand. The older release builder creates missing platform rootfs images from the Roux `mustardos` tree when building images.
+- `./roux workspace-init <folder>` optionally imports an existing release folder, reading that folder only. It accepts the
   older layout with `.var`, `.rootfs`, `DEVICE` and similar names, and moves settings into `config/release` and
   `config/local` when those are empty. Copies are reflinks on btrfs and similar filesystems, so they are instant and
   share disk space until changed.

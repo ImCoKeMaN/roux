@@ -20,7 +20,6 @@ PLATFORM_DETAILS() {
 		MAP_ROOTFS_PATH=$RELEASE_ROOT/rootfs/$(printf '%s' "$MAP_NAME" | tr '[:upper:]' '[:lower:]').img
 		MAP_IMAGE_PATH=$RELEASE_ROOT/device/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 		MAP_BASE_PATH=$RELEASE_ROOT/base/$(printf '%s' "$MAP_DEVICE" | tr '[:upper:]' '[:lower:]').img
-		[ -f "$MAP_ROOTFS_PATH" ] || { printf "Rootfs image not found: %s\n" "$MAP_ROOTFS_PATH" >&2; return 1; }
 		[ -f "$MAP_BASE_PATH" ] || { printf "Base image not found: %s\n" "$MAP_BASE_PATH" >&2; return 1; }
 		if [ "$PLATFORM_REQUEST" != ALL ]; then
 			if [ -n "$PLATFORM_ROOTFS" ] && { [ "$PLATFORM_ROOTFS" != "$MAP_ROOTFS_PATH" ] || [ "$PLATFORM_PARTITION" != "$MAP_PARTITION" ]; }; then
@@ -80,7 +79,6 @@ DEVICE_DETAILS() {
 		printf "Available devices: %s\n" "$(DEVICE_LIST)" >&2
 		return 1
 	}
-	[ -f "$DEVICE_ROOTFS" ] || { printf "Rootfs image not found: %s\n" "$DEVICE_ROOTFS" >&2; return 1; }
 	[ -f "$DEVICE_BASE" ] || { printf "Base image not found: %s\n" "$DEVICE_BASE" >&2; return 1; }
 }
 
@@ -159,6 +157,20 @@ PARSE_ROOTFS_REUSE_OPTION() {
 	return 1
 }
 
+PREPARE_PLATFORM_INPUT() (
+	platform=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+	image=$RELEASE_ROOT/rootfs/$platform.img
+	if [ "$REUSE_PREPARED_ROOTFS" -eq 1 ]; then
+		[ -f "$image" ] || { printf 'No prepared rootfs to reuse: %s\n' "$image" >&2; return 1; }
+	elif [ -z "${ROUX_ROOT:-}" ]; then
+		[ -f "$image" ] || { printf 'Missing platform rootfs: %s\n' "$image" >&2; return 1; }
+	elif [ ! -f "$image" ]; then
+		RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$ROUX_ROOT/tools/workspace-rootfs.sh" "$platform" "$image"
+	else
+		RUN_WORKER "$RELEASE_ROOT" "$ROUX_ROOT/roux" -p "$platform" build retroarch ppsspp scummvm mupen64plus gliden64
+	fi
+)
+
 PREPARE_ROOTFS_INPUTS() {
 	if [ "$REUSE_PREPARED_ROOTFS" -eq 1 ]; then
 		printf '\nReusing the existing prepared rootfs image\n'
@@ -173,6 +185,7 @@ ACTION_ROOTFS() {
 	shift
 	PARSE_ROOTFS_REUSE_OPTION "$@" || return 1
 	PLATFORM_DETAILS "$ROOTFS_PLATFORM" || return 1
+	PREPARE_PLATFORM_INPUT "$PLATFORM_NAME" || return 1
 	PREPARE_ROOTFS_INPUTS || return 1
 	IMAGE_OLD_IFS=$IFS
 	IFS='
@@ -193,6 +206,7 @@ ACTION_ROOTFS_SINGLE() {
 	shift
 	PARSE_ROOTFS_REUSE_OPTION "$@" || return 1
 	DEVICE_DETAILS "$ROOTFS_DEVICE" || return 1
+	PREPARE_PLATFORM_INPUT "$DEVICE_PLATFORM" || return 1
 	PREPARE_ROOTFS_INPUTS || return 1
 	printf 'Updating %s from the %s rootfs\n' "$DEVICE_NAME" "$DEVICE_PLATFORM"
 	RUN_IMAGE_TASK "$ENV_COMMAND" "ROOTFS_SKIP_PREPARE=$REUSE_PREPARED_ROOTFS" \
@@ -207,6 +221,9 @@ ACTION_ROOTFS_ALL() {
 		REUSE_PREPARED_ROOTFS=1
 		shift
 	fi
+	for platform_name in $(PLATFORM_LIST | tr '|' ' '); do
+		PREPARE_PLATFORM_INPUT "$platform_name" || return 1
+	done
 	PREPARE_ROOTFS_INPUTS || return 1
 	RUN_IMAGE_TASK "$ENV_COMMAND" "ROOTFS_REUSE_PREPARED=$REUSE_PREPARED_ROOTFS" \
 		"$SH_COMMAND" "$SCRIPT_ROOT/batch.sh" "$@"
@@ -277,7 +294,13 @@ ACTION_PACKAGES() {
 
 ACTION_UPDATE() {
 	UPDATE_ARCHITECTURE=$(CORE_ARCHITECTURE_FOR_FRONTEND) || return 1
-	mkdir -p "$RELEASE_ROOT/update/opt"
+	update_system=$RELEASE_ROOT/update/opt/muos/config/system
+	mkdir -p "$update_system"
+	[ -f "$update_system/version" ] || printf '%s_%s\n' "$MUOS_VERSION" "$MUOS_CODENAME" >"$update_system/version"
+	if [ ! -f "$update_system/build" ]; then
+		update_build=$(git -C "$MUOS_REPO_ROOT/internal" rev-parse --short HEAD) || return 1
+		printf '%s\n' "$update_build" >"$update_system/build"
+	fi
 	cp "$BUILDER_ROOT/update.sh" "$RELEASE_ROOT/update/opt/update.sh"
 	chmod 755 "$RELEASE_ROOT/update/opt/update.sh"
 	RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/update.sh" \
