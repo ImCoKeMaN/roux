@@ -7,7 +7,12 @@ notes = Only OpenSSH's sftp-server, which Dropbear hands SFTP sessions to. Insta
 
 [configure]
 mkdir -p "$OBJ"
-cd "$OBJ" && LDFLAGS="$LDFLAGS -static" "$SRC/configure" --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" --prefix=/usr --sysconfdir=/etc/ssh 	--libexecdir=/usr/libexec --disable-strip --without-openssl --without-zlib --without-pam --without-selinux --without-kerberos5 --without-libedit
+cd "$OBJ"
+# Use OpenSSH's bundled SHA-2 even when libmd headers are in the shared sysroot.
+ac_cv_header_sha2_h=no ac_cv_search_SHA256Update=no LDFLAGS="$LDFLAGS -static" \
+	"$SRC/configure" --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" \
+	--prefix=/usr --sysconfdir=/etc/ssh --libexecdir=/usr/libexec --disable-strip \
+	--without-openssl --without-zlib --without-pam --without-selinux --without-kerberos5 --without-libedit
 
 [build]
 make -C "$OBJ" -j"$ROUX_JOBS" sftp-server
