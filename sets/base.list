@@ -110,7 +110,6 @@ openal
 luajit
 libmodplug
 vendor
-openal-soft
 tzdata
 file
 7zip

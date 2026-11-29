@@ -1,0 +1,15 @@
+SNTP's separate config.h does not define HAVE_MEMCHR. Recent glibc
+headers can expose memchr as a type-generic macro, which expands inside
+the fallback declaration and makes it invalid.
+
+--- a/include/l_stdlib.h
++++ b/include/l_stdlib.h
+@@ -221,7 +221,7 @@
+ extern	int	h_errno;
+ #endif
+ 
+-#ifndef HAVE_MEMCHR
++#if !defined(HAVE_MEMCHR) && !defined(memchr)
+ extern void *memchr(const void *s, int c, size_t n);
+ #endif
+ 

@@ -5,7 +5,7 @@ depends = gcc
 mkdir -p "$PKG/usr/lib"
 for DIR in "$ROUX_TOOLCHAIN/$ROUX_TARGET/lib64" "$ROUX_TOOLCHAIN/$ROUX_TARGET/lib"; do
 	[ -d "$DIR" ] || continue
-	for LIB in libgcc_s libstdc++ libatomic libgomp; do
+	for LIB in libgcc_s libstdc++ libatomic libgomp libssp; do
 		find "$DIR" -maxdepth 1 -name "$LIB.so.*" ! -name '*.py' -exec cp -a {} "$PKG/usr/lib/" \;
 	done
 done

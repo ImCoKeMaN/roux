@@ -3,7 +3,7 @@
 ## Goals
 
 - Build the whole MustardOS userland from source with one tool that MustardOS owns.
-- Give every platform the same package versions, so H700, A133, VITA, PIXEL2, G350 and x86_64 behave alike.
+- Use one base package list and one version per package across H700, A133, VITA, PIXEL2, G350 and x86_64. The stock inventories guide package selection for that shared list.
 - Never depend on an upstream site at build time. Sources come from our own mirror and are checked by SHA256.
 - NEVER include systemd or similar dependencies.
 - Keep the system minimal. A package is only in a rootfs when something MustardOS ships needs it.
@@ -84,7 +84,7 @@ rootfs image today, and always belongs to one architecture.
 3. `gcc-initial` is a C-only compiler without a C library, enough to build glibc.
 4. `glibc` is built and installed into the sysroot.
 5. `gcc` is the final C and C++ compiler, built against glibc.
-6. `gcc-runtime` collects `libgcc_s`, `libstdc++`, `libatomic` and `libgomp` for the rootfs.
+6. `gcc-runtime` collects `libgcc_s`, `libstdc++`, `libatomic`, `libgomp` and `libssp` for the rootfs.
 
 - GCC 14 was chosen over 15, because GCC 15 defaults to C23, which breaks many older packages.
 - GMP, MPFR and MPC are built inside the GCC tree from their own pinned sources.
