@@ -232,7 +232,8 @@ def refresh(cache, root, depends):
     os.makedirs(cache, exist_ok=True)
     newest = max([os.path.getmtime(__file__)] + [os.path.getmtime(item) for item in depends if os.path.exists(item)])
     seen = {}
-    for group in sorted(os.listdir(os.path.join(root, "recipes"))):
+    groups = os.listdir(os.path.join(root, "recipes"))
+    for group in sorted(groups, key=lambda group: (group != "custom", group)):
         folder = os.path.join(root, "recipes", group)
         if not os.path.isdir(folder):
             continue
@@ -242,16 +243,23 @@ def refresh(cache, root, depends):
             name = entry[:-5]
             path = os.path.join(folder, entry)
             if name in seen:
+                if os.path.basename(os.path.dirname(seen[name])) == "custom":
+                    continue
                 raise RecipeError(f"{path}: another recipe is already named {name} ({seen[name]})")
             seen[name] = path
-            target = os.path.join(cache, name + ".sh")
-            if os.path.exists(target) and os.path.getmtime(target) >= max(newest, os.path.getmtime(path)):
-                continue
-            text = parse(path)
-            temporary = f"{target}.{os.getpid()}"
-            with open(temporary, "w", encoding="utf-8") as handle:
-                handle.write(text)
-            os.replace(temporary, target)
+    for name, path in seen.items():
+        target = os.path.join(cache, name + ".sh")
+        relative = os.path.relpath(path, root)
+        origin = 'RECIPE="$ROUX_ROOT"/' + shlex.quote(relative) + "\n"
+        if os.path.exists(target) and os.path.getmtime(target) >= max(newest, os.path.getmtime(path)):
+            with open(target, encoding="utf-8") as handle:
+                if handle.readline() == origin:
+                    continue
+        text = parse(path)
+        temporary = f"{target}.{os.getpid()}"
+        with open(temporary, "w", encoding="utf-8") as handle:
+            handle.write(origin + text)
+        os.replace(temporary, target)
     for entry in os.listdir(cache):
         if entry.endswith(".sh") and entry[:-3] not in seen:
             os.remove(os.path.join(cache, entry))

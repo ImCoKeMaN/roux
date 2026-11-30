@@ -39,6 +39,22 @@ ROUX_CHECK_ROOT() {
 		ROUX_DIE "root's password in $1 is not root, which every MustardOS rootfs needs"
 }
 
+ROUX_COPY_RUNTIME() {
+	if [ "${NO_STRIP:-0}" = 1 ]; then
+		cp -a --remove-destination "$PKG/." "$1/"
+	else
+		# Strip a private copy so overlays always land in set order and
+		# neither the install tree nor its sysroot hardlinks are changed.
+		cp -a --reflink=auto "$PKG" "$2/pkg"
+		ROUX_PRUNE_RUNTIME "$2/pkg"
+		if [ -d "$2/pkg" ]; then
+			ROUX_STRIP_RUNTIME "$2/pkg"
+			cp -a --remove-destination "$2/pkg/." "$1/"
+			rm -rf "$2/pkg"
+		fi
+	fi
+}
+
 ROUX_ROOTFS_COPY() (
 	ROUX_RC_STAGE=$(mktemp -d "$2.stage.XXXXXX")
 	trap 'rm -rf "$ROUX_RC_STAGE"' EXIT
@@ -47,19 +63,7 @@ ROUX_ROOTFS_COPY() (
 			ROUX_LOAD_RECIPE "$ROUX_RC_PKG"
 			[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
 			[ -d "$PKG" ] || exit 0
-			if [ "${NO_STRIP:-0}" = 1 ]; then
-				cp -a --remove-destination "$PKG/." "$2/"
-			else
-				# Strip a private copy so overlays always land in set order and
-				# neither the install tree nor its sysroot hardlinks are changed.
-				cp -a --reflink=auto "$PKG" "$ROUX_RC_STAGE/pkg"
-				ROUX_PRUNE_RUNTIME "$ROUX_RC_STAGE/pkg"
-				if [ -d "$ROUX_RC_STAGE/pkg" ]; then
-					ROUX_STRIP_RUNTIME "$ROUX_RC_STAGE/pkg"
-					cp -a --remove-destination "$ROUX_RC_STAGE/pkg/." "$2/"
-					rm -rf "$ROUX_RC_STAGE/pkg"
-				fi
-			fi
+			ROUX_COPY_RUNTIME "$2" "$ROUX_RC_STAGE"
 		)
 	done
 )
@@ -121,3 +125,50 @@ ROUX_OVERLAY() {
 	tar -C "$(ROUX_ROOTFS_DIR "$ROUX_OV_SET")" --owner=0 --group=0 -czf "$ROUX_OV_TAR" .
 	ROUX_LOG "Packed $ROUX_OV_TAR"
 }
+
+# Walk runtime dependencies in installation order. A stock MustardOS image
+# already provides the built-in members of its set.
+ROUX_PACKAGE_MEMBERS() (
+	grep -Fxq -- "$1" "$ROUX_PK_STAGE/visited" && return 0
+	printf '%s\n' "$1" >>"$ROUX_PK_STAGE/visited"
+	ROUX_LOAD_RECIPE "$1"
+	[ "$KIND" = target ] && [ "${BUILD_ONLY:-0}" = 0 ] || return 0
+	for ROUX_PK_DEP in $DEPENDS; do
+		ROUX_PACKAGE_MEMBERS "$ROUX_PK_DEP"
+	done
+	if [ "$1" != "$ROUX_PK_NAME" ]; then
+		case "$RECIPE" in
+			*/recipes/custom/*) ;;
+			*) grep -Fxq -- "$1" "$ROUX_PK_STAGE/stock" && return 0 ;;
+		esac
+	fi
+	printf '%s\n' "$1" >>"$ROUX_PK_STAGE/members"
+)
+
+ROUX_PACKAGE() (
+	ROUX_PK_NAME=$1
+	case "$1" in '' | */*) ROUX_DIE "Expected a package name" ;; esac
+	ROUX_LOAD_RECIPE "$1"
+	[ "$KIND" = target ] && [ "${BUILD_ONLY:-0}" = 0 ] || ROUX_DIE "$1 has no target runtime payload"
+	ROUX_BUILD_MANY "$1"
+	ROUX_PK_DIR=${ROUX_PLATFORM_OUT:-$ROUX_OUT}/packages
+	mkdir -p "$ROUX_PK_DIR"
+	ROUX_PK_DIR=$(CDPATH='' cd -- "$ROUX_PK_DIR" && pwd)
+	ROUX_PK_STAGE=$(mktemp -d "$ROUX_PK_DIR/.stage.XXXXXX")
+	trap 'rm -rf "$ROUX_PK_STAGE"' EXIT
+	mkdir "$ROUX_PK_STAGE/root"
+	: >"$ROUX_PK_STAGE/visited"
+	ROUX_SET_PACKAGES mustardos >"$ROUX_PK_STAGE/stock"
+	ROUX_PACKAGE_MEMBERS "$1"
+	while IFS= read -r ROUX_PK_MEMBER; do
+		ROUX_LOAD_RECIPE "$ROUX_PK_MEMBER"
+		ROUX_COPY_RUNTIME "$ROUX_PK_STAGE/root" "$ROUX_PK_STAGE"
+	done <"$ROUX_PK_STAGE/members"
+	cd "$ROUX_PK_STAGE/root"
+	find . -mindepth 1 -maxdepth 1 -print0 >"$ROUX_PK_STAGE/entries"
+	[ -s "$ROUX_PK_STAGE/entries" ] || ROUX_DIE "$1 produced an empty runtime package"
+	ROUX_PK_FILE="$ROUX_PK_NAME-${ROUX_PLATFORM:-$ROUX_ARCH}.tar.gz"
+	tar --owner=0 --group=0 -czf "$ROUX_PK_STAGE/archive" --null -T "$ROUX_PK_STAGE/entries"
+	mv -f "$ROUX_PK_STAGE/archive" "$ROUX_PK_DIR/$ROUX_PK_FILE"
+	ROUX_LOG "Packed $ROUX_PK_DIR/$ROUX_PK_FILE"
+)

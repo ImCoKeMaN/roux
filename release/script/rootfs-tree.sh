@@ -212,7 +212,7 @@ UPDATE_DEVICE_HEAD() {
 	esac
 
 	# The Vita Pro boots the kernel and its second device-tree copy from a FAT
-	# partition. Keep those files aligned with the signed device package as part
+	# partition. Keep those files aligned with the device package as part
 	# of normal image specialisation rather than relying on a hand-updated image.
 	if [ "$DEVICE_PACKAGE" = rg-vita-pro ]; then
 		VITA_PACKAGE=$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package

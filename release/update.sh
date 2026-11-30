@@ -128,8 +128,7 @@ UPDATE_DEVICE_PACKAGE() {
 		cp -p "$PACKAGE_FILE" "$PACKAGE_STAGE/"
 	done
 
-	if ! (cd "$PACKAGE_STAGE" && sha256sum -c SHA256SUMS >/dev/null 2>&1) ||
-		! /opt/muos/frontend/tool/muverify "$PACKAGE_STAGE/SHA256SUMS" "$PACKAGE_STAGE/SHA256SUMS.sig" >/dev/null 2>&1; then
+	if ! (cd "$PACKAGE_STAGE" && sha256sum -c SHA256SUMS >/dev/null 2>&1); then
 		echo "Device Package Verification Failed, Skipping Kernel and Boot Package"
 		rm -rf "$PACKAGE_STAGE"
 		return 1

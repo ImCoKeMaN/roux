@@ -54,17 +54,11 @@ ROUX_LOAD_CONFIG() {
 	export PATH
 }
 
-ROUX_RECIPE_FILE() {
-	for ROUX_RF in "$ROUX_ROOT"/recipes/*/"$1".roux; do
-		printf '%s' "$ROUX_RF"
-		return 0
-	done
-}
-
 ROUX_ALL_RECIPES() {
-	for ROUX_AR_FILE in "$ROUX_ROOT"/recipes/*/*.roux; do
+	for ROUX_AR_FILE in "$ROUX_RECIPE_CACHE"/*.sh; do
 		[ -f "$ROUX_AR_FILE" ] || continue
-		basename "$ROUX_AR_FILE" .roux
+		ROUX_AR_NAME=${ROUX_AR_FILE##*/}
+		printf '%s\n' "${ROUX_AR_NAME%.sh}"
 	done
 }
 
@@ -74,7 +68,6 @@ ROUX_LOAD_RECIPE() {
 
 	ROUX_PARSED_FILE=$ROUX_RECIPE_CACHE/$1.sh
 	[ -r "$ROUX_PARSED_FILE" ] || ROUX_DIE "No recipe named $1"
-	RECIPE=$(ROUX_RECIPE_FILE "$1")
 	. "$ROUX_PARSED_FILE"
 	FILES=$ROUX_ROOT/files/$1
 	PATCH_DIRS="$ROUX_ROOT/patches/$1 $ROUX_ROOT/patches/$1/$ROUX_ARCH"
@@ -106,7 +99,6 @@ ROUX_LOAD_RECIPE() {
 	BLD=$ROUX_KIND_OUT/build/$NAME
 	SRC=$BLD/src
 	if [ -n "${REPO:-}" ]; then
-		[ -n "$ROUX_REPO_ROOT" ] || ROUX_DIE "$NAME builds from the $REPO repository, so set ROUX_REPO_ROOT in config/local.conf"
 		SRC=$ROUX_REPO_ROOT/$REPO
 	fi
 	OBJ=$BLD/obj
@@ -134,7 +126,8 @@ ROUX_RECIPE_HASH() {
 		[ "$KIND" = host ] || cat "$ROUX_ARCH_CONF"
 		[ "$PLATFORM_VARIANT" -eq 0 ] || cat "$ROUX_PLATFORM_CONF"
 		[ "$KIND" = host ] || printf '%s\n' "$ROUX_OPT_FLAGS" "$ROUX_SPEED_FLAGS" "$ROUX_LTO_FLAGS" "$ROUX_LINK_FLAGS"
-		cat "$ROUX_PARSED_FILE"
+		# Hash the recipe body, independent of the selected file location.
+		tail -n +2 "$ROUX_PARSED_FILE"
 		ROUX_PATCHES | while read -r ROUX_HASH_FILE; do
 			cat "$ROUX_HASH_FILE"
 		done

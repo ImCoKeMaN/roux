@@ -505,11 +505,7 @@ RUN_IMAGE_TASK() {
 		"MUOS_REPO_ROOT=$MUOS_REPO_ROOT" \
 		"MUOS_VERSION=$MUOS_VERSION" \
 		"MUOS_CODENAME=$MUOS_CODENAME" \
-		"MUOS_SIGNING_ROOT=$MUOS_SIGNING_ROOT" \
 		"MUOS_TOOLCHAIN_ROOT=$MUOS_TOOLCHAIN_ROOT" \
-		"MUOS_RELEASE_KEYS=$MUOS_SIGNING_ROOT" \
-		"MUOS_SIGNING_KEY=$SIGNING_KEY" \
-		"MUOS_PUBLIC_KEY=$PUBLIC_KEY" \
 		"MUOS_ROUX_OUT=${MUOS_ROUX_OUT:-}" \
 		"ROOTFS_SIZE=$ENV_ROOTFS_SIZE" \
 		"ROOTFS_MIN_FREE=$ENV_ROOTFS_MIN_FREE" "$@"
@@ -567,7 +563,6 @@ VALIDATE_PATH() {
 
 VALIDATE_SETTINGS() {
 	VALIDATE_PATH MUOS_REPO_ROOT "$MUOS_REPO_ROOT"
-	VALIDATE_PATH MUOS_SIGNING_ROOT "$MUOS_SIGNING_ROOT"
 	VALIDATE_PATH MUOS_TOOLCHAIN_ROOT "$MUOS_TOOLCHAIN_ROOT"
 	for REQUIRED_REPOSITORY in frontend internal tool; do
 		[ -d "$MUOS_REPO_ROOT/$REQUIRED_REPOSITORY" ] || {
@@ -585,7 +580,7 @@ VALIDATE_SETTINGS() {
 
 CHECK_PREREQUISITES() {
 	PREREQUISITE_MISSING=
-	for PREREQUISITE in awk basename cat chmod chgrp chown cp curl cut date dd depmod dirname e2fsck env fallocate find git grep head id jq ln make md5sum mkdir mktemp mount mv openssl pkgconf pv python3 readlink rm rmdir rsync sed seq sh sha256sum sleep sort stat stdbuf strings tail tee touch tr transmission-create umount unzip xxhsum xz zip; do
+	for PREREQUISITE in awk basename cat chmod chgrp chown cp curl cut date dd depmod dirname e2fsck env fallocate find git grep head id jq ln make md5sum mkdir mktemp mount mv openssl pkgconf pv python3 readlink rm rmdir rsync sed seq sh sha256sum sleep sort stat stdbuf strings tail tee touch tr transmission-create umount unzip xz zip; do
 		command -v "$PREREQUISITE" >/dev/null 2>&1 || PREREQUISITE_MISSING="${PREREQUISITE_MISSING}${PREREQUISITE_MISSING:+
 }$PREREQUISITE"
 	done
@@ -593,10 +588,6 @@ CHECK_PREREQUISITES() {
 		PREREQUISITE_MISSING="${PREREQUISITE_MISSING}${PREREQUISITE_MISSING:+
 }$SUDO_COMMAND"
 	fi
-	[ -f "$SIGNING_KEY" ] || PREREQUISITE_MISSING="${PREREQUISITE_MISSING}${PREREQUISITE_MISSING:+
-}$SIGNING_KEY"
-	[ -f "$PUBLIC_KEY" ] || PREREQUISITE_MISSING="${PREREQUISITE_MISSING}${PREREQUISITE_MISSING:+
-}$PUBLIC_KEY"
 
 	if [ -n "$PREREQUISITE_MISSING" ]; then
 		UI_MESSAGE 'Missing Prerequisites' "The following required tools or files were not found:\n\n$PREREQUISITE_MISSING"
@@ -613,7 +604,6 @@ SAVE_SETTINGS() {
 	{
 		printf '# MustardOS Builder settings.\n'
 		printf "MUOS_REPO_ROOT='%s'\n" "$(printf '%s' "$MUOS_REPO_ROOT" | sed "s/'/'\\\\''/g")"
-		printf "MUOS_SIGNING_ROOT='%s'\n" "$(printf '%s' "$MUOS_SIGNING_ROOT" | sed "s/'/'\\\\''/g")"
 		printf "MUOS_TOOLCHAIN_ROOT='%s'\n" "$(printf '%s' "$MUOS_TOOLCHAIN_ROOT" | sed "s/'/'\\\\''/g")"
 		printf "BUILDER_JOBS='%s'\n" "$BUILDER_JOBS"
 		printf "FRONTEND_DEVICE='%s'\n" "$FRONTEND_DEVICE"
@@ -628,13 +618,11 @@ SAVE_SETTINGS() {
 }
 
 SETUP_WIZARD() {
-	UI_MESSAGE 'First Start' 'Choose where the MustardOS repositories and release signing files are centralised. These choices are stored in var/builder.conf.'
+	UI_MESSAGE 'First Start' 'Choose where the MustardOS repositories are located. These choices are stored in var/builder.conf.'
 	SETUP_REPO_DEFAULT=$HOME/Repo/MustardOS
 	SETUP_REPO=$(UI_INPUT 'Repository Root' 'Directory containing frontend, internal, and tool' "$SETUP_REPO_DEFAULT") || return 1
-	SETUP_SIGNING=$(UI_INPUT 'Signing Root' 'Directory containing the release signing keys' "$SETUP_REPO/signing") || return 1
 	SETUP_TOOLCHAIN=$(UI_INPUT 'Toolchain Root' 'Directory containing cross-compilation toolchains' "$HOME/x-tools") || return 1
 	MUOS_REPO_ROOT=$SETUP_REPO
-	MUOS_SIGNING_ROOT=$SETUP_SIGNING
 	MUOS_TOOLCHAIN_ROOT=$SETUP_TOOLCHAIN
 	SAVE_SETTINGS || return 1
 	APPLY_PATHS

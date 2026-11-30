@@ -5,8 +5,10 @@ sha256 = 6485a6178a4a1554a30d7f7f68b55c3af4d2a52daea489bb09d3b479626c4d1a
 style = autotools
 per_platform = yes
 optimise = speed
+host_depends = host-ninja
 depends = toolchain sdl2 alsa-lib eudev
-notes = The SDL2 video driver each platform needs. Platforms whose config sets ROUX_SDL2_VIDEO=mali-fbdev (H700 and A133) get the mali-fbdev SDL2 fork with rotation, which replaces the stock library under the same name. Other platforms keep stock SDL2 with KMSDRM and this installs nothing. The options follow the fork's own build.sh. The checksum is of GitHub's archive of the rg28xx commit, checked against the local checkout on 2026-11-27.
+extra = sdl2
+notes = The SDL2 video driver each platform needs, replacing the stock library under the same name. ROUX_SDL2_VIDEO=mali-fbdev (H700) gets the mali-fbdev fork with rotation, which drives Mali through ION buffers and Mali pixmaps. ROUX_SDL2_VIDEO=mali (A133) gets the sdl2 recipe's SDL with only the plain MaliFB EGL fbdev driver added (patches/sdl2-video/a133), as stock muOS shipped for the A133. The fork's Mali-only paths hang the A133's PowerVR GPU, found on a TUI-BRICK-PRO on 2026-11-30. Other platforms use the stock library.
 
 [options]
 --enable-arm-neon
@@ -37,15 +39,39 @@ notes = The SDL2 video driver each platform needs. Platforms whose config sets R
 --disable-libsamplerate
 
 [configure]
-[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
-default_configure
+case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
+	mali-fbdev) default_configure ;;
+	mali)
+		mkdir -p "$OBJ"
+		cmake -S "$SRC/sdl2" -B "$OBJ" -G Ninja \
+			-DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" \
+			-DCMAKE_INSTALL_PREFIX=/usr \
+			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DSDL_STATIC=OFF -DSDL_TEST=OFF -DSDL_TESTS=OFF -DSDL_RPATH=OFF \
+			-DSDL_MALI=ON -DSDL_KMSDRM=OFF -DSDL_VIVANTE=OFF -DSDL_RPI=OFF -DSDL_DIRECTFB=OFF \
+			-DSDL_OFFSCREEN=OFF -DSDL_DUMMYVIDEO=OFF -DSDL_X11=OFF -DSDL_WAYLAND=OFF \
+			-DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_VULKAN=OFF \
+			-DSDL_ALSA=ON -DSDL_ALSA_SHARED=ON -DSDL_PIPEWIRE=OFF -DSDL_PULSEAUDIO=OFF -DSDL_JACK=OFF \
+			-DSDL_SNDIO=OFF -DSDL_OSS=OFF -DSDL_DISKAUDIO=OFF -DSDL_DUMMYAUDIO=OFF -DSDL_LIBSAMPLERATE=OFF \
+			-DSDL_DBUS=OFF -DSDL_IBUS=OFF -DSDL_LIBUDEV=ON -DSDL_HIDAPI_JOYSTICK=OFF -DSDL_HIDAPI_LIBUSB=OFF \
+			-DSDL_VIRTUAL_JOYSTICK=OFF
+		;;
+	*) return 0 ;;
+esac
 
 [build]
-[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
-default_build
+case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
+	mali-fbdev) default_build ;;
+	mali) ninja -C "$OBJ" -j "$ROUX_JOBS" ;;
+	*) return 0 ;;
+esac
 
 [install]
-[ "${ROUX_SDL2_VIDEO:-kmsdrm}" = mali-fbdev ] || return 0
-make -C "$OBJ" DESTDIR="$OBJ/install" install
+case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
+	mali-fbdev) make -C "$OBJ" DESTDIR="$OBJ/install" install ;;
+	mali) DESTDIR="$OBJ/install" ninja -C "$OBJ" install ;;
+	*) return 0 ;;
+esac
 mkdir -p "$PKG/usr/lib"
 cp -a "$OBJ"/install/usr/lib/libSDL2-2.0.so.0* "$PKG/usr/lib/"

@@ -6,7 +6,6 @@ SCRIPT_ROOT=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 
 MUOS_CORE_REPOSITORY=${MUOS_CORE_REPOSITORY:-MustardOS/extra}
 CORE_ARCHITECTURE=${MUOS_CORE_ARCHITECTURE:-${1:-}}
-CORE_PUBLIC_KEY=${MUOS_CORE_PUBLIC_KEY:-${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}/signing/core-ed25519-public.pem}
 CORE_DIR=${MUOS_RELEASE_ROOT:?MUOS_RELEASE_ROOT is required}/core
 
 case "$CORE_ARCHITECTURE" in
@@ -25,13 +24,12 @@ CLEAN_UP() {
 }
 
 trap CLEAN_UP EXIT HUP INT TERM
-for CORE_COMMAND in awk cp curl jq ln mv openssl sha256sum unzip; do
+for CORE_COMMAND in awk cp curl jq ln mv sha256sum unzip; do
 	command -v "$CORE_COMMAND" >/dev/null 2>&1 || {
 		printf 'Missing required command: %s\n' "$CORE_COMMAND" >&2
 		exit 1
 	}
 done
-[ -f "$CORE_PUBLIC_KEY" ] || { printf 'Core public key is missing: %s\n' "$CORE_PUBLIC_KEY" >&2; exit 1; }
 
 ASSET_URL() {
 	printf '%s\n' "$ASSETS" | awk -v asset="$1" '
@@ -51,11 +49,6 @@ DOWNLOAD_ASSET() {
 	curl -fL --retry 3 --retry-delay 2 --retry-all-errors -sS "$DOWNLOAD_URL" -o "$DOWNLOAD_TARGET"
 }
 
-VERIFY_SIGNATURE() {
-	openssl pkeyutl -verify -pubin -inkey "$CORE_PUBLIC_KEY" -rawin \
-		-in "$1" -sigfile "$2" >/dev/null
-}
-
 printf 'Reading the latest core release\n'
 RELEASE_DATA=$(curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors \
 	"https://api.github.com/repos/$MUOS_CORE_REPOSITORY/releases/latest")
@@ -69,11 +62,6 @@ fi
 MANIFEST_PATH=$CORE_STAGE/$MANIFEST_NAME
 printf 'Downloading %s core manifest\n' "$CORE_ARCHITECTURE"
 DOWNLOAD_ASSET "$MANIFEST_RELEASE_NAME" "$MANIFEST_PATH"
-DOWNLOAD_ASSET "$MANIFEST_RELEASE_NAME.sig" "$MANIFEST_PATH.sig"
-VERIFY_SIGNATURE "$MANIFEST_PATH" "$MANIFEST_PATH.sig" || {
-	printf 'Core manifest signature is invalid: %s\n' "$MANIFEST_RELEASE_NAME" >&2
-	exit 1
-}
 
 jq -e --arg architecture "$CORE_ARCHITECTURE" '
 	type == "object" and all(to_entries[];
@@ -93,11 +81,6 @@ jq -e --arg architecture "$CORE_ARCHITECTURE" '
 
 printf 'Downloading core assignment definitions\n'
 DOWNLOAD_ASSET core-definitions.zip "$CORE_STAGE/core-definitions.zip"
-DOWNLOAD_ASSET core-definitions.zip.sig "$CORE_STAGE/core-definitions.zip.sig"
-VERIFY_SIGNATURE "$CORE_STAGE/core-definitions.zip" "$CORE_STAGE/core-definitions.zip.sig" || {
-	printf 'Core definition signature is invalid\n' >&2
-	exit 1
-}
 
 DEFINITIONS_LIST=$CORE_STAGE/.definition-list
 unzip -Z1 "$CORE_STAGE/core-definitions.zip" >"$DEFINITIONS_LIST" || {

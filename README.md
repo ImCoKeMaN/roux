@@ -36,9 +36,33 @@ Run `./roux` on its own in a terminal for a menu of the common tasks. Everything
 - Output goes to `output/<arch>/`, platform variants to `output/<arch>/platform/<platform>/`.
 - Host tools to `output/host/`.
 
+## Optional packages
+
+Put a normal `.roux` recipe in `recipes/custom/`. Its filename determines the package name. A custom recipe replaces the complete built-in recipe of the same name for all commands, including dependency builds and rootfs assembly. Remove the custom file to select the built-in again. A new name is available to build on demand without adding it to a package set.
+
+For example, with `recipes/custom/my-tool.roux`, build a runtime archive for the RG35XX-H with:
+
+```sh
+./roux -p h700 package my-tool
+```
+
+Copy `output/aarch64/platform/h700/packages/my-tool-h700.tar.gz` to a matching handheld. From its root shell, in the directory containing the archive, run:
+
+```sh
+tar -xzf my-tool-h700.tar.gz -C /
+```
+
+The archive uses root-relative paths and preserves executable modes and symbolic links. Installing it replaces files at the same paths. It includes runtime dependencies outside the stock MustardOS set and custom overrides anywhere in the runtime dependency chain. Build for the same platform and release as the device.
+
+## Moving the builder
+
+After moving the checkout, run `./roux relocate` from its new location before starting a build. For an older checkout without a recorded location or a default cross-toolchain file, pass the old absolute path with `./roux relocate /old/path/to/roux`.
+
+Roux updates absolute paths in the machine-local build and release settings. Generated host and architecture trees contain tools with embedded installation paths, so Roux keeps those trees under `before-relocate-*` in the output directory. The next build recreates the tools it needs. Downloads, compiler cache and release workspace remain available.
+
 ## RG35XX-H test image
 
-Run `./roux -p h700 test-image` with the release signing keys configured. Roux creates the workspace on first use.
+Run `./roux -p h700 test-image`. Roux creates the workspace on first use.
 It builds the `mustardos` set, combines it with the RG35XX-H boot image and userdata template, and writes
 `workspace/device/MustardOS_RG35XX-H_<version>_<codename>.img`. The ext4 filesystem is created with fakeroot.
 Use a spare card for first boot. The device expands and formats its ROMS partition during setup.

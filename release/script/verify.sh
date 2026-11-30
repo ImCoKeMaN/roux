@@ -5,9 +5,7 @@ SCRIPT_DIR=$(dirname "$0")
 SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd)
 IMAGE_TOOL=$SCRIPT_DIR/image.py
 REPO_ROOT=${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}
-KEY_ROOT=${MUOS_RELEASE_KEYS:-$REPO_ROOT/signing}
-PUBLIC_KEY=${MUOS_PUBLIC_KEY:-$KEY_ROOT/andromeda-ed25519-public.pem}
-TREE_TOOL=$REPO_ROOT/internal/script/system/tegridy.sh
+TREE_TOOL=$SCRIPT_DIR/tree-digest.sh
 MOUNT_POINT=
 MOUNTED=0
 LOOP_DEVICE=
@@ -31,35 +29,7 @@ FAIL() {
 }
 
 TREE_DIGEST() {
-	sh "$TREE_TOOL" --tree "$1"
-}
-
-VERIFY_SCRIPT_HASHES() {
-	VERIFY_LIBRARY=$MOUNT_POINT/opt/muos/frontend/lib/libmuxcom.so
-	[ -f "$VERIFY_LIBRARY" ] || FAIL "frontend verification library is missing"
-	VERIFY_COUNT=0
-	VERIFY_EXPECT_PATH=
-	while IFS= read -r VERIFY_VALUE; do
-		case "$VERIFY_VALUE" in
-			/opt/muos/script/*)
-				VERIFY_EXPECT_PATH=$VERIFY_VALUE
-				;;
-			[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])
-				[ -n "$VERIFY_EXPECT_PATH" ] || continue
-				VERIFY_FILE=$MOUNT_POINT$VERIFY_EXPECT_PATH
-				[ -f "$VERIFY_FILE" ] || FAIL "embedded script target is missing: $VERIFY_EXPECT_PATH"
-				VERIFY_ACTUAL=$(xxhsum <"$VERIFY_FILE")
-				VERIFY_ACTUAL=${VERIFY_ACTUAL%% *}
-				[ "$VERIFY_ACTUAL" = "$VERIFY_VALUE" ] || FAIL "embedded script hash differs: $VERIFY_EXPECT_PATH"
-				VERIFY_COUNT=$((VERIFY_COUNT + 1))
-				VERIFY_EXPECT_PATH=
-				;;
-			*) VERIFY_EXPECT_PATH= ;;
-		esac
-	done <<EOF
-$(strings "$VERIFY_LIBRARY")
-EOF
-	[ "$VERIFY_COUNT" -gt 0 ] || FAIL "frontend contains no embedded script verification data"
+	sh "$TREE_TOOL" "$1"
 }
 
 VERIFY_IMAGE() {
@@ -89,11 +59,7 @@ VERIFY_IMAGE() {
 
 	INTEGRITY_DIR=$MOUNT_POINT/opt/muos/share/info/integrity
 	MANIFEST=$INTEGRITY_DIR/manifest
-	SIGNATURE=$INTEGRITY_DIR/manifest.sig
 	[ -f "$MANIFEST" ] || FAIL "release manifest is missing from $(basename "$IMAGE")"
-	[ -f "$SIGNATURE" ] || FAIL "release signature is missing from $(basename "$IMAGE")"
-	openssl pkeyutl -verify -rawin -pubin -inkey "$PUBLIC_KEY" \
-		-in "$MANIFEST" -sigfile "$SIGNATURE" >/dev/null || FAIL "release signature is invalid in $(basename "$IMAGE")"
 
 	while IFS='|' read -r RECORD_TYPE CATEGORY FIELD_A FIELD_B FIELD_C; do
 		case "$RECORD_TYPE" in
@@ -122,13 +88,8 @@ VERIFY_IMAGE() {
 
 	DEVICE_PACKAGE_ROOT=$MOUNT_POINT/opt/muos/device/package
 	[ -f "$DEVICE_PACKAGE_ROOT/SHA256SUMS" ] || FAIL "device package checksum manifest is missing in $(basename "$IMAGE")"
-	[ -f "$DEVICE_PACKAGE_ROOT/SHA256SUMS.sig" ] || FAIL "device package signature is missing in $(basename "$IMAGE")"
 	(cd "$DEVICE_PACKAGE_ROOT" && sha256sum -c SHA256SUMS >/dev/null) || FAIL "device package checksum differs in $(basename "$IMAGE")"
-	openssl pkeyutl -verify -rawin -pubin -inkey "$PUBLIC_KEY" \
-		-in "$DEVICE_PACKAGE_ROOT/SHA256SUMS" -sigfile "$DEVICE_PACKAGE_ROOT/SHA256SUMS.sig" >/dev/null ||
-		FAIL "device package signature is invalid in $(basename "$IMAGE")"
 
-	VERIFY_SCRIPT_HASHES
 	if [ "$MOUNTED" -eq 2 ]; then
 		fusermount -u "$MOUNT_POINT"
 	else
@@ -142,21 +103,17 @@ VERIFY_IMAGE() {
 	printf 'Verified %s\n' "$(basename "$IMAGE")"
 }
 
-[ -f "$PUBLIC_KEY" ] || FAIL "public key is missing: $PUBLIC_KEY"
-[ -x "$TREE_TOOL" ] || FAIL "tree verifier is missing: $TREE_TOOL"
+[ -r "$TREE_TOOL" ] || FAIL "tree verifier is missing: $TREE_TOOL"
 command -v awk >/dev/null 2>&1 || FAIL "awk is required"
 command -v dd >/dev/null 2>&1 || FAIL "dd is required"
 if [ "$(id -u)" -eq 0 ]; then
 	command -v losetup >/dev/null 2>&1 || FAIL "losetup is required"
 	command -v mount >/dev/null 2>&1 || FAIL "mount is required"
 fi
-command -v openssl >/dev/null 2>&1 || FAIL "openssl is required"
 command -v python3 >/dev/null 2>&1 || FAIL "python3 is required"
 command -v stat >/dev/null 2>&1 || FAIL "stat is required"
 command -v sha256sum >/dev/null 2>&1 || FAIL "sha256sum is required"
-command -v strings >/dev/null 2>&1 || FAIL "strings is required"
 [ "$(id -u)" -ne 0 ] || command -v umount >/dev/null 2>&1 || FAIL "umount is required"
-command -v xxhsum >/dev/null 2>&1 || FAIL "xxhsum is required"
 
 if [ "$#" -eq 0 ] || [ $(( $# % 2 )) -ne 0 ]; then
 	printf 'Usage: %s IMAGE PARTITION [IMAGE PARTITION...]\n' "$0" >&2

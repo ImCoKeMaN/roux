@@ -96,14 +96,8 @@ ACTION_FRONTEND() {
 }
 
 PREPARE_PACKAGES() {
-	printf '\nUpdating and signing device packages\n'
+	printf '\nUpdating device package checksums\n'
 	RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/package.sh"
-}
-
-PREPARE_SIGNATURES() {
-	printf '\nRebuilding frontend verification data\n'
-	ACTION_FRONTEND || return 1
-	PREPARE_PACKAGES
 }
 
 CORE_ARCHITECTURE_FOR_FRONTEND() {
@@ -140,7 +134,6 @@ PREPARE_BASE_CORES() {
 	printf '\nDownloading and verifying %s release cores and assignments\n' "$CORE_ARCHITECTURE"
 	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" \
 		"MUOS_CORE_ARCHITECTURE=$CORE_ARCHITECTURE" \
-		"MUOS_CORE_PUBLIC_KEY=$MUOS_SIGNING_ROOT/core-ed25519-public.pem" \
 		"MUOS_REPO_ROOT=$MUOS_REPO_ROOT" \
 		"MUOS_RELEASE_ROOT=$RELEASE_ROOT" \
 		"$SH_COMMAND" "$SCRIPT_ROOT/core.sh"
@@ -176,7 +169,8 @@ PREPARE_ROOTFS_INPUTS() {
 		printf '\nReusing the existing prepared rootfs image\n'
 		return 0
 	fi
-	PREPARE_SIGNATURES
+	ACTION_FRONTEND || return 1
+	PREPARE_PACKAGES || return 1
 	PREPARE_BASE_CORES
 }
 
@@ -289,7 +283,7 @@ ACTION_COMPRESS_SELECTED() {
 }
 
 ACTION_PACKAGES() {
-	PREPARE_SIGNATURES
+	PREPARE_PACKAGES
 }
 
 ACTION_UPDATE() {
@@ -572,7 +566,7 @@ RUN_ACTION_ELEVATED() {
 		rootfs|rootfs-single|rootfs-all) ACTION_TITLE='Building Release Images' ;;
 		compress|compress-single|compress-all) ACTION_TITLE='Compressing Release Images' ;;
 		base-clean) ACTION_TITLE='Cleaning Base Images' ;;
-		packages) ACTION_TITLE='Preparing Release Signatures' ;;
+		packages) ACTION_TITLE='Preparing Device Checksums' ;;
 		update) ACTION_TITLE='Creating Update Archive' ;;
 		verify-single|verify-all) ACTION_TITLE='Verifying Release Images' ;;
 		maintenance) ACTION_TITLE='Updating Release Data' ;;

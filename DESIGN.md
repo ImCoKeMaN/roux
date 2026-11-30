@@ -292,9 +292,18 @@ package.
 
 - `sdl2` is stock SDL2 with KMSDRM, OpenGL ES, ALSA, PipeWire and PulseAudio, all loaded at run time. Everything
   else, the frontend included, builds against it.
-- H700 and A133 need the mali-fbdev SDL2 fork with rotation. Their platform configs set `ROUX_SDL2_VIDEO=mali-fbdev`,
-  and `sdl2-video` builds the fork at its pinned commit and installs its library over stock SDL2 under the same name.
-  On the Rockchip platforms it installs nothing.
+- H700 uses the mali-fbdev SDL2 fork with rotation (`ROUX_SDL2_VIDEO=mali-fbdev`). `sdl2-video` builds the fork at
+  its pinned commit and installs its library over stock SDL2 under the same name. On the Rockchip platforms and the
+  VITA it installs nothing.
+- The A133 has a PowerVR GPU and uses `ROUX_SDL2_VIDEO=mali`. The fork drives Mali through ION buffers and Mali
+  pixmaps, and on a TUI-BRICK-PRO it hung the first-boot warning screen, leaving the boot logo up (2026-11-30). For the
+  A133, `sdl2-video` builds the `sdl2` recipe's own SDL 2.32.10 source (`extra = sdl2`) with Knulli's plain MaliFB EGL
+  fbdev driver (`patches/sdl2-video/a133`). Like stock muOS's A133 build, it loads EGL at run time and uses ALSA for
+  audio.
+- The A133 codec driver reports an unbounded sample rate, and PipeWire 1.6 can't agree a format with it. The A133
+  WirePlumber configs in `internal` pin the card to S16LE, stereo, 44100 Hz. They also turn ACP off for this card only,
+  as stock ran it, because ACP rewrote the codec's DAC and line-out controls. Its sink is
+  `alsa_output.platform-sndcodec.playback.0.0`.
 - `libglvnd` and `gbm-headers` give the sysroot what SDL2 and the frontend link against. The vendor overlay supplies
   the real `libEGL.so.1`, `libGLESv2.so.2` and `libgbm.so.1` on the device.
 
@@ -350,7 +359,7 @@ platform is given.
   vendor overlay, `internal`, the frontend and the emulator recipes). It then runs `tools/device-image.sh` for each
   device:
   1. Lay in the device's own files.
-  2. Install the rootfs configuration, the archives and the latest signed cores (`./roux cores`, less
+  2. Install the rootfs configuration, the archives and the latest cores (`./roux cores`, less
      `core-download-only`), plus the library pack and the Cedar configuration on H700 and A133.
   3. Run depmod.
   4. Update the head's kernel, boot package, Rockchip and VITA boot files and device trees, and set its rootfs size.
@@ -389,7 +398,7 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
 
 - `./roux cores [arch]` downloads the latest release of the `MustardOS/extra` repository from GitHub into
   `workspace/core`: the core manifest, the core definitions and one archive per core. Every file is checked against
-  the release's manifest, which is verified with the core signing key in the signing repository. Archives already in
+  the release's checksum manifest. Archives already in
   the cache with the right checksum are reused rather than downloaded again.
 - The release builder does the same at the start of every rootfs build, so a release always carries the latest
   published cores. `config/release/core-download-only` names cores that stay in the manifest but are left out of the
@@ -399,7 +408,7 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   `ROUX_LIBRETRO_EXCLUDE` choose them, in `config/roux.conf` or the environment.
 - It runs on a copy in `output/<arch>/libretro/extra`, with its own clones and build cache, so the extra repository
   is never changed. extra's builder takes the toolchain from `CROSS_PREFIX`, added for Roux.
-- The built cores install into `/opt/muos/share/core` for Roux rootfs builds. Releases still use the signed
+- The built cores install into `/opt/muos/share/core` for Roux rootfs builds. Releases still use the published
   published cores.
 
 ### No /opt/muos/bin
@@ -484,7 +493,7 @@ Applications can invoke `/usr/bin/love` or use the existing `/opt/muos/share/run
 - `config/release/` holds the release's project settings and is committed: `release.conf` (version and codename),
   `image.conf` (each device's platform and rootfs partition), `core-download-only` (cores left out of the images) and
   `tracker.txt` (torrent trackers).
-- `config/local/` holds personal settings and is never committed: `builder.conf` (repository, signing and toolchain
+- `config/local/` holds personal settings and is never committed: `builder.conf` (repository and toolchain
   locations) and the upload credentials `gofile.conf` and `mega.conf`.
 - `config/settings.conf` holds the image settings, each documented with its default. A value can be set for one
   platform with a `_<PLATFORM>` suffix where the file says so, for this machine in `config/local/settings.conf`, or for
@@ -546,8 +555,9 @@ Roux must stay a normal GitHub repository without Git LFS, which means no file o
 
 ## Optional packages
 
-Packages outside a platform's set can be built and packed on their own, for users who want extra tools without
-rebuilding the rootfs. The packing format is still to be decided.
+`./roux package NAME` builds a root-relative runtime tarball for installation on an existing MustardOS system.
+Recipes in `recipes/custom/` take priority over built-in recipes with the same filename. Packaging uses the same
+runtime pruning and stripping rules as rootfs assembly. See the optional package instructions in README.md.
 
 ## Performance
 

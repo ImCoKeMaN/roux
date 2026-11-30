@@ -59,11 +59,11 @@ BUILD_MENU() {
 
 IMAGE_MENU() {
 	IMAGE_CHOICE=$(UI_MENU 'Images' 'Select an image operation.' \
-		rootfs 'Update and sign one image family' \
-		rootfs-single 'Update and sign a single device image' \
-		rootfs-all 'Update and sign every image family' \
-		verify-single 'Verify every signature in one device image' \
-		verify-all 'Verify every signature in every device image' \
+		rootfs 'Update one image family' \
+		rootfs-single 'Update a single device image' \
+		rootfs-all 'Update every image family' \
+		verify-single 'Verify checksums in one device image' \
+		verify-all 'Verify checksums in every device image' \
 		compress 'Compress one image family' \
 		compress-single 'Compress a single device image' \
 		compress-all 'Compress every mapped image' \
@@ -89,7 +89,7 @@ IMAGE_MENU() {
 			fi
 			;;
 		verify-single) IMAGE_DEVICE=$(SELECT_DEVICE) || return 0; RUN_ACTION verify-single "$IMAGE_DEVICE" ;;
-		verify-all) UI_CONFIRM 'Confirm Image Verification' 'Verify every signature and integrity record in every mapped device image?' && RUN_ACTION verify-all ;;
+		verify-all) UI_CONFIRM 'Confirm Image Verification' 'Verify every checksum in every mapped device image?' && RUN_ACTION verify-all ;;
 		compress) IMAGE_PLATFORM=$(SELECT_PLATFORM) || return 0; RUN_ACTION compress "$IMAGE_PLATFORM" ;;
 		compress-single) IMAGE_DEVICE=$(SELECT_DEVICE) || return 0; RUN_ACTION compress-single "$IMAGE_DEVICE" ;;
 		compress-all) RUN_ACTION compress-all ;;
@@ -172,7 +172,6 @@ BULK_MENU() {
 
 SETTINGS_MENU() {
 	SETTINGS_REPO=$(UI_INPUT 'Repository Root' 'Absolute MustardOS repository root' "$MUOS_REPO_ROOT") || return 0
-	SETTINGS_SIGNING=$(UI_INPUT 'Signing Root' 'Absolute signing-key directory' "$MUOS_SIGNING_ROOT") || return 0
 	SETTINGS_TOOLCHAIN=$(UI_INPUT 'Toolchain Root' 'Absolute cross-compilation toolchain directory' "$MUOS_TOOLCHAIN_ROOT") || return 0
 	SETTINGS_JOBS=$(UI_INPUT 'Parallel Jobs' 'Compilation job count' "$BUILDER_JOBS") || return 0
 	SETTINGS_DEVICE=$(UI_INPUT 'Frontend Device' 'Frontend target such as ARM64_A53' "$FRONTEND_DEVICE") || return 0
@@ -181,7 +180,6 @@ SETTINGS_MENU() {
 	SETTINGS_COMPRESS=$(UI_INPUT 'Compression Level' 'xz compression level from 1 to 9' "$COMPRESS_LEVEL") || return 0
 
 	MUOS_REPO_ROOT=$SETTINGS_REPO
-	MUOS_SIGNING_ROOT=$SETTINGS_SIGNING
 	MUOS_TOOLCHAIN_ROOT=$SETTINGS_TOOLCHAIN
 	BUILDER_JOBS=$SETTINGS_JOBS
 	FRONTEND_DEVICE=$SETTINGS_DEVICE
@@ -200,11 +198,11 @@ $BUILDER_SETTINGS"
 BUILDER_MENU() {
 	UI_FROM_MENU=1
 	while :; do
-		MAIN_CHOICE=$(UI_MENU 'MustardOS Builder' 'Build, create, sign, and maintain MustardOS releases.' \
+		MAIN_CHOICE=$(UI_MENU 'MustardOS Builder' 'Build, create and maintain MustardOS releases.' \
 			build 'Build source components' \
 			images 'Create and update release images' \
 			bulk 'Update, compress, and upload all images' \
-			packages 'Rebuild and verify release signatures' \
+			packages 'Refresh device package checksums' \
 			update 'Create the update archive' \
 			maintenance 'Update maintained release data' \
 			tools 'Build emulator and system tools' \
@@ -215,7 +213,7 @@ BUILDER_MENU() {
 			build) BUILD_MENU ;;
 			images) IMAGE_MENU ;;
 			bulk) BULK_MENU ;;
-			packages) UI_CONFIRM 'Confirm Signature Refresh' 'Rebuild frontend verification data, then refresh and verify every device package signature?' && RUN_ACTION packages ;;
+			packages) UI_CONFIRM 'Confirm Checksum Refresh' 'Refresh and verify device package checksums?' && RUN_ACTION packages ;;
 			update) UI_CONFIRM 'Confirm Update Archive' 'Refresh the update device information, then create and verify a new update archive?' && RUN_ACTION update ;;
 			maintenance) MAINTENANCE_MENU ;;
 			tools) TOOL_MENU ;;

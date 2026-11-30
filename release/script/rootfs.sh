@@ -10,9 +10,6 @@ RELEASE_ROOT=${MUOS_RELEASE_ROOT:-$(CDPATH='' cd "$SCRIPT_ROOT/.." && pwd)}
 MUOS_REPO_ROOT=${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
 MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
-MUOS_RELEASE_KEYS=${MUOS_RELEASE_KEYS:-$MUOS_REPO_ROOT/signing}
-MUOS_SIGNING_KEY=${MUOS_SIGNING_KEY:-$MUOS_RELEASE_KEYS/andromeda-ed25519-private.pem}
-MUOS_PUBLIC_KEY=${MUOS_PUBLIC_KEY:-$MUOS_RELEASE_KEYS/andromeda-ed25519-public.pem}
 INTERNAL_REPO=$MUOS_REPO_ROOT/internal
 FRONTEND_REPO=$MUOS_REPO_ROOT/frontend
 SH_COMMAND=${SH_COMMAND:-$(command -v sh)}
@@ -287,9 +284,6 @@ SPECIALISE_ROOTFS() {
 
 	MUOS_TREE_CACHE=$TREE_CACHE \
 	MUOS_REPO_ROOT=$MUOS_REPO_ROOT \
-	MUOS_RELEASE_KEYS=$MUOS_RELEASE_KEYS \
-	MUOS_SIGNING_KEY=$MUOS_SIGNING_KEY \
-	MUOS_PUBLIC_KEY=$MUOS_PUBLIC_KEY \
 		"$STAMP_SCRIPT" "$DEVICE_IMAGE" "$MOUNT_POINT" "$DEVICE_PACKAGE"
 
 	NORMALISE_ROOTFS_OWNERSHIP
@@ -363,7 +357,7 @@ ROOTFS_PLATFORM=${ROOTFS_PLATFORM%.img}
 ROOTFS_SIZE_BYTES=$(($(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM") * 1048576))
 ROOTFS_MIN_FREE_MIB=$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")
 
-REQUIRE_CMDS awk chgrp chown cmp cp cut debugfs depmod dumpe2fs e2fsck find git grep mcopy mksquashfs mount openssl python3 resize2fs rsync sed sha256sum sort stat strings touch tr truncate umount unzip xxhsum zip
+REQUIRE_CMDS awk chgrp chown cmp cp cut debugfs depmod dumpe2fs e2fsck find git grep mcopy mksquashfs mount openssl python3 resize2fs rsync sed sha256sum sort stat strings touch tr truncate umount unzip zip
 [ -x "$STAMP_SCRIPT" ] || { printf "Stamp worker is not executable: %s\n" "$STAMP_SCRIPT" >&2; exit 1; }
 [ -x "$IMAGE_TOOL" ] || { printf "Image tool is not executable: %s\n" "$IMAGE_TOOL" >&2; exit 1; }
 [ -x "$SCRIPT_ROOT/verify.sh" ] || { printf "Image verifier is not executable: %s\n" "$SCRIPT_ROOT/verify.sh" >&2; exit 1; }
@@ -377,8 +371,6 @@ if [ "$ROOTFS_PREPARE_ONLY" -eq 0 ]; then
 	done
 	[ -f "$USERDATA_IMAGE" ] || { printf "Userdata image not found: %s\n" "$USERDATA_IMAGE" >&2; exit 1; }
 fi
-[ -f "$MUOS_SIGNING_KEY" ] || { printf "Signing key not found: %s\n" "$MUOS_SIGNING_KEY" >&2; exit 1; }
-[ -f "$MUOS_PUBLIC_KEY" ] || { printf "Public key not found: %s\n" "$MUOS_PUBLIC_KEY" >&2; exit 1; }
 
 BUILD_ID=$(git -c safe.directory="$INTERNAL_REPO" -C "$INTERNAL_REPO" rev-parse --short HEAD)
 [ -n "$BUILD_ID" ] || { printf 'Unable to determine build ID\n' >&2; exit 1; }

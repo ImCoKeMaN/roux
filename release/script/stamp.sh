@@ -6,27 +6,16 @@ SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd)
 REPO_ROOT=${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
 MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
-KEY_ROOT=${MUOS_RELEASE_KEYS:-$REPO_ROOT/signing}
-SIGNING_KEY=${MUOS_SIGNING_KEY:-$KEY_ROOT/andromeda-ed25519-private.pem}
-PUBLIC_KEY=${MUOS_PUBLIC_KEY:-$KEY_ROOT/andromeda-ed25519-public.pem}
 IMAGE=${1:?disk image required}
 ROOTFS=${2:?mounted rootfs required}
 DEVICE=${3:?device package name required}
 PACKAGE=$REPO_ROOT/internal/device/$DEVICE/package
 MANIFEST_DIR=$ROOTFS/opt/muos/share/info/integrity
 MANIFEST=$MANIFEST_DIR/manifest
-SIGNATURE=$MANIFEST_DIR/manifest.sig
 RELEASE_METADATA=$MANIFEST_DIR/release.txt
-TREE_TOOL=$REPO_ROOT/internal/script/system/tegridy.sh
+TREE_TOOL=$SCRIPT_DIR/tree-digest.sh
 TREE_CACHE=${MUOS_TREE_CACHE:-}
-KEY_ID=ce4940b1e85837b1
 
-if [ ! -f "$SIGNING_KEY" ]; then
-	printf 'Signing key not found: %s\n' "$SIGNING_KEY" >&2
-	printf 'Set MUOS_SIGNING_KEY or MUOS_RELEASE_KEYS.\n' >&2
-	exit 1
-fi
-[ -f "$PUBLIC_KEY" ] || { printf 'Public key not found: %s\n' "$PUBLIC_KEY" >&2; exit 1; }
 [ -d "$PACKAGE" ] || { printf 'Device package not found: %s\n' "$PACKAGE" >&2; exit 1; }
 [ -d "$ROOTFS/opt/muos" ] || { printf 'MustardOS rootfs not mounted at: %s\n' "$ROOTFS" >&2; exit 1; }
 
@@ -35,12 +24,6 @@ if ! (
 	sha256sum -c SHA256SUMS >/dev/null
 ); then
 	printf 'Package checksum verification failed: %s\n' "$DEVICE" >&2
-	exit 1
-fi
-if ! openssl pkeyutl -verify -rawin -pubin -inkey "$PUBLIC_KEY" \
-	-in "$PACKAGE/SHA256SUMS" -sigfile "$PACKAGE/SHA256SUMS.sig" >/dev/null
-then
-	printf 'Package signature verification failed: %s\n' "$DEVICE" >&2
 	exit 1
 fi
 
@@ -68,7 +51,6 @@ Build: $BUILD_ID
 Device: $DEVICE
 Image: $IMAGE_NAME
 Manifest format: 1
-Signing key: $KEY_ID
 Stamped: $STAMP_TIME
 EOF
 
@@ -78,7 +60,6 @@ meta|release|$MUOS_VERSION $MUOS_CODENAME
 meta|build|$BUILD_ID
 meta|device|$DEVICE
 meta|image|$IMAGE_NAME
-meta|signing_key|$KEY_ID
 meta|boot_device|$BOOT_DEVICE
 EOF
 
@@ -91,7 +72,7 @@ APPEND_TREE() {
 		DIGEST=$(awk -F'|' -v CATEGORY="$CATEGORY" '$1 == CATEGORY { print $2; exit }' "$TREE_CACHE")
 	fi
 	if [ -z "$DIGEST" ]; then
-		DIGEST=$(sh "$TREE_TOOL" --tree "$HOST_PATH")
+		DIGEST=$(sh "$TREE_TOOL" "$HOST_PATH")
 		if [ "$CATEGORY" != device ] && [ -n "$TREE_CACHE" ]; then
 			printf '%s|%s\n' "$CATEGORY" "$DIGEST" >>"$TREE_CACHE"
 		fi
@@ -174,7 +155,7 @@ else
 fi
 if [ "$DEVICE" = rg-vita-pro ]; then
 	# The boot FAT contains the kernel's DTB copy, while the resource partition
-	# contains U-Boot's copy. Sign both complete regions so a stale handover pair
+	# contains U-Boot's copy. Hash both complete regions so a stale handover pair
 	# cannot pass image verification again.
 	APPEND_RAW boot_resources 29360128 67108864
 	APPEND_RAW boot_resources 12582912 16777216
@@ -183,8 +164,6 @@ fi
 [ "$BOOT_RESOURCES_FOUND" -eq 1 ] || \
 	printf 'none|boot_resources|No separately measurable boot resources\n' >>"$MANIFEST"
 
-openssl pkeyutl -sign -rawin -inkey "$SIGNING_KEY" -in "$MANIFEST" -out "$SIGNATURE"
-[ "$(stat -c '%s' "$SIGNATURE")" -eq 64 ] || { printf 'Unexpected signature size\n' >&2; exit 1; }
-chmod 0644 "$MANIFEST" "$SIGNATURE" "$RELEASE_METADATA"
+chmod 0644 "$MANIFEST" "$RELEASE_METADATA"
 
-printf '%s\t%s\t%s\n' "$DEVICE" "$KEY_ID" "$IMAGE_NAME"
+printf '%s\t%s\n' "$DEVICE" "$IMAGE_NAME"

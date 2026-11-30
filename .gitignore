@@ -1,5 +1,6 @@
 sources/
 output/
+/ffbuild/
 workspace/
 config/local.conf
 config/local/*
