@@ -37,7 +37,16 @@ From inside a clone of Roux:
 
 ## Usage
 
-Run `./roux` on its own for a menu, or:
+Run `./roux` on its own for the menu:
+
+- Arrow keys move, Enter chooses, Esc goes back.
+- `/` filters a long list as you type.
+- Recipes lists every recipe; Enter on one shows its details, checks upstream, updates its version and checksum, or builds it.
+- Running work shows its log live; logs stay in `workspace/log/roux/`.
+- Settings edits `config/local.conf`.
+- `ROUX_TUI=plain ./roux` uses numbered prompts instead.
+
+Or run commands directly:
 
 ```sh
 ./roux toolchain               # cross toolchain for aarch64
@@ -47,6 +56,8 @@ Run `./roux` on its own for a menu, or:
 ./roux -a x86_64 toolchain     # another architecture
 ./roux -p h700 overlay audio   # one platform, with its own patches and options
 ./roux check-cores             # check the libretro core recipes
+./roux list                    # every recipe, with any update the last check found
+./roux updates                 # check upstream for newer releases and commits
 ```
 
 - `ROUX_PARALLEL` sets parallel package jobs (four by default).

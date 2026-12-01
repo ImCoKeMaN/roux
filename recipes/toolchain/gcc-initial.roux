@@ -4,6 +4,7 @@ sha256 = 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9
 kind = toolchain
 depends = binutils linux-headers
 extra = gmp mpfr mpc
+upstream = release-monitoring gcc
 
 [configure]
 mkdir -p "$ROUX_SYSROOT/lib" "$ROUX_SYSROOT/usr/lib" "$OBJ"

@@ -42,6 +42,21 @@ and service-file options turned off, and stray systemd unit folders are removed 
 ./roux release run rootfs-all    # run the release builder against the workspace
 ```
 
+## Interface
+
+- `lib/tui.py` draws every menu, checklist, prompt, settings form, log viewer and live log, for Roux's menu and the
+  release builder alike. It talks to the terminal directly (raw keys and ANSI), so it needs no `dialog`, `whiptail`
+  or curses.
+- Shell code calls it through `lib/ui.sh` (`UI_MENU`, `UI_CHECKLIST`, `UI_INPUT`, `UI_CONFIRM`, `UI_MESSAGE`,
+  `UI_TEXT_FILE`, `UI_FORM`). The screen prints to the terminal and the answer goes to standard output.
+- `UI_RUN_ACTION` runs work in the background, timestamps its output into a log, and shows it live with a progress bar
+  taken from percentages in the output. Ctrl+C cancels and waits for cleanup, and a failure opens the log.
+- A menu session holds the terminal's alternate screen from start to finish, so moving between screens never shows
+  the shell.
+- Each menu remembers its last highlighted item for the session, so backing out of a screen lands on the entry that
+  opened it. Positions clear when the menu quits.
+- Without a terminal, or with `ROUX_TUI=plain`, the same calls fall back to numbered prompts and plain log output.
+
 ## Architectures and platforms
 
 An architecture is a CPU target with its own toolchain and sysroot. A platform is a group of devices that share one
@@ -153,6 +168,7 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 | `sysroot` | `no` keeps a package out of the sysroot, for large runtime-only trees such as `internal` |
 | `repo` | Build from `ROUX_REPO_ROOT/<repo>` instead of an archive, such as `frontend`. These always run, their own build being incremental, and are never patched |
 | `notes` | Free text for maintainers |
+| `upstream` | Where `./roux updates` checks for newer releases when the URL does not say: a git URL with an optional tag prefix (`https://github.com/libsdl-org/SDL_image release-2.`) or, for commit pins, the branch followed (`branch:SDL-1.2`), `release-monitoring NAME`, or `none`. Never part of the build hash |
 
 Blank lines and lines starting with `#` are ignored in the settings. Unknown keys and sections are errors.
 
@@ -244,6 +260,18 @@ package.
   rebuilt against Roux's sysroot.
 - Sources always come from the project itself, never Buildroot's mirror (`sources.buildroot.net`). The recipe parser
   refuses a recipe whose URL points there.
+- `./roux updates [PACKAGE]...` checks each recipe against upstream and saves the result in `output/updates.json`,
+  which `./roux list` and the menu show:
+  - Git-hosted sources (GitHub, GitLab) are checked against the repository's release tags, read over HTTPS without
+    git. Commit pins, such as the libretro cores, are checked against the repository's HEAD.
+  - Other sources go through release-monitoring.org, preferring the project whose homepage matches the source.
+  - New major versions are listed apart, since they may break what depends on them.
+  - Sources pinned by another recipe (core submodules, Cargo crates) are skipped.
+- The menu's Recipes screen lists every recipe with its version and any known update; `/` filters it. A recipe's
+  screen shows its source, needs, notes and upstream state, and can check it, update it or build it.
+- Updating a recipe downloads the newer source into `sources/`, then rewrites `version` and `sha256` (and a core
+  manifest's `commit`). The checksum is the download's own, so compare it with anything upstream publishes. A URL
+  without `{version}` is left for a person to change.
 
 ## The complete userland
 
@@ -333,6 +361,12 @@ makes the package a platform variant, as described above.
 
 Every package logs to `output/<arch>/log/<name>.log`, and a failure shows the end of that log.
 
+- Before scheduling, one pass marks every package that is already current, so the scheduler starts a process only for
+  work that remains. Child processes share the session, so nothing is hashed twice.
+- Each package is locked while it builds or is cleaned. A second Roux building the same package waits, then uses the
+  result.
+- Emulator recipes are tuned per platform, so they refuse to build without `-p`.
+
 ## Rootfs assembly
 
 `roux rootfs <set>` copies the install trees of every package in `sets/<set>.list` except build-only ones, removes
@@ -404,7 +438,7 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   build.
 - A core's submodules are source-only recipes in the same folder, named `<core>-<repository>`, such as
   `chailove-chaiscript`. Where one core uses the same repository at two commits, the names come from the submodule
-  path instead (`chailove-vendor-libretro-common`). The core unpacks them with `extra = <recipe>@<path>`. Each core owns
+  path instead (`chailove-libretro-common`). The core unpacks them with `extra = <recipe>@<path>`. Each core owns
   all of its sources, even one another core uses at the same commit (a shared folder was dropped on 2026-12-01 as
   likely to confuse); identical archives are still only downloaded once. The pinned commit is in each recipe's
   `version`.

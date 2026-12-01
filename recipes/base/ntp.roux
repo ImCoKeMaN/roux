@@ -2,6 +2,7 @@ version = 4.2.8p18
 url = https://www.eecis.udel.edu/~ntp/ntp_spool/ntp4/ntp-4.2/ntp-{version}.tar.gz
 sha256 = cf84c5f3fb1a295284942624d823fffa634144e096cfc4f9969ac98ef5f468e5
 depends = toolchain openssl
+upstream = release-monitoring ntp
 
 [options]
 CFLAGS=$CFLAGS -std=gnu17

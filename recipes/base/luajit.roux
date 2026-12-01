@@ -1,8 +1,9 @@
-version = 3bfb8fa4ab970b36d42d108ead04e92341c49998
+version = b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
 url = https://codeload.github.com/LuaJIT/LuaJIT/tar.gz/{version}
 file = luajit-{version}.tar.gz
-sha256 = f0e00513033fce2bc2b7b8b7d14c47ed5ea079e1dd11031583b8b908f676a1e8
+sha256 = f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e
 depends = toolchain
+upstream = https://github.com/LuaJIT/LuaJIT branch:v2.1
 
 [build]
 # GitHub archives omit the commit timestamp used by LuaJIT's rolling version.

@@ -495,7 +495,7 @@ RUN_ACTION() {
 }
 
 RUN_ACTION_ELEVATED() {
-	if [ "$UI_COMMAND" = terminal ] || [ "$BUILDER_DRY_RUN" -eq 1 ]; then
+	if [ "$BUILDER_DRY_RUN" -eq 1 ]; then
 		RUN_ACTION_DISPATCH "$@"
 		return $?
 	fi

@@ -179,13 +179,15 @@ ROUX_IS_VARIANT() {
 }
 
 ROUX_LIST() {
-	for ROUX_LIST_NAME in $(ROUX_ALL_RECIPES); do
-		(
-			ROUX_LOAD_RECIPE "$ROUX_LIST_NAME"
-			ROUX_LIST_GROUP=$(basename "$(dirname "$RECIPE")")
-			printf '%-10s %-22s %-12s %s\n' "$ROUX_LIST_GROUP" "$NAME" "${VERSION:--}" "$KIND"
-		)
-	done
+	python3 -I "$ROUX_ROOT/lib/recipes.py" list "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json"
+}
+
+ROUX_UPDATES_REPORT() {
+	python3 -I "$ROUX_ROOT/lib/recipes.py" report "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json"
+}
+
+ROUX_UPDATES() {
+	python3 -I "$ROUX_ROOT/lib/recipes.py" check "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$@"
 }
 
 ROUX_TARGET_ENV() {

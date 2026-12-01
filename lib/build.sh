@@ -122,16 +122,33 @@ ROUX_BUILD() {
 		: >"$ROUX_SESSION/$1"
 		return 0
 	fi
+	case "$RECIPE" in
+		*/recipes/emulator/*) [ -n "$ROUX_PLATFORM" ] || ROUX_DIE "$NAME is tuned for each platform, so build it with -p PLATFORM, such as ./roux -p h700 build $NAME" ;;
+	esac
+
+	mkdir -p "${STAMP%/*}"
+	exec 7>"$STAMP.lock"
+	if ! flock -n 7; then
+		ROUX_LOG "Waiting for another Roux to finish building $NAME"
+		flock 7
+	fi
+	if ROUX_STAMP_CURRENT; then
+		exec 7>&-
+		: >"$ROUX_SESSION/$1"
+		return 0
+	fi
 
 	case "$KIND" in
 		meta)
 			ROUX_RECIPE_HASH >"$STAMP"
+			exec 7>&-
 			: >"$ROUX_SESSION/$1"
 			return 0
 			;;
 		source)
 			ROUX_FETCH
 			ROUX_RECIPE_HASH >"$STAMP"
+			exec 7>&-
 			: >"$ROUX_SESSION/$1"
 			return 0
 			;;
@@ -142,7 +159,7 @@ ROUX_BUILD() {
 	ROUX_LOG_FILE=$LOG
 	ROUX_STARTED=$(date +%s)
 
-	(set -e; ROUX_RUN_PHASES) >"$ROUX_LOG_FILE" 2>&1 &
+	(exec 7>&-; set -e; ROUX_RUN_PHASES) >"$ROUX_LOG_FILE" 2>&1 &
 	ROUX_RC=0
 	wait "$!" || ROUX_RC=$?
 	if [ "$ROUX_RC" -ne 0 ]; then
@@ -151,12 +168,16 @@ ROUX_BUILD() {
 	fi
 
 	ROUX_RECIPE_HASH >"$STAMP"
+	exec 7>&-
 	: >"$ROUX_SESSION/$1"
 	ROUX_LOG "Built $NAME in $(($(date +%s) - ROUX_STARTED))s"
 }
 
 ROUX_CLEAN() {
 	ROUX_LOAD_RECIPE "$1"
+	mkdir -p "${STAMP%/*}"
+	exec 7>"$STAMP.lock"
+	flock 7
 	if [ "$KIND" = target ] && [ -r "$STAMP.files" ]; then
 		while IFS= read -r ROUX_CL_FILE; do
 			rm -f "$ROUX_SYSROOT/${ROUX_CL_FILE#./}"
@@ -164,9 +185,37 @@ ROUX_CLEAN() {
 	fi
 	[ ! -d "$BLD" ] || chmod -R u+w "$BLD"
 	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files"
+	exec 7>&-
+}
+
+ROUX_MARK_CURRENT() {
+	[ ! -e "$ROUX_SESSION/$1" ] || return 0
+	[ ! -e "$ROUX_SESSION/$1.stale" ] || return 1
+	case " ${ROUX_CHAIN:-} " in
+		*" $1 "*) return 1 ;;
+	esac
+	ROUX_LOAD_RECIPE "$1"
+	ROUX_MC_FRESH=1
+	for ROUX_MC_DEP in $HOST_DEPENDS $DEPENDS; do
+		(
+			ROUX_CHAIN="${ROUX_CHAIN:-} $1"
+			ROUX_MARK_CURRENT "$ROUX_MC_DEP"
+		) || ROUX_MC_FRESH=0
+	done
+	ROUX_LOAD_RECIPE "$1"
+	if [ "$ROUX_MC_FRESH" -eq 1 ] && ROUX_STAMP_CURRENT; then
+		: >"$ROUX_SESSION/$1"
+		return 0
+	fi
+	: >"$ROUX_SESSION/$1.stale"
+	return 1
 }
 
 ROUX_BUILD_MANY() {
+	(
+		for ROUX_BM in "$@"; do ROUX_MARK_CURRENT "$ROUX_BM" || :; done
+	)
+	find "$ROUX_SESSION" -name '*.stale' -delete
 	if [ "${ROUX_PARALLEL:-1}" -le 1 ]; then
 		for ROUX_BM in "$@"; do ROUX_BUILD "$ROUX_BM"; done
 		return

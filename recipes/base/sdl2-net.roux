@@ -4,6 +4,7 @@ sha256 = 4e4a891988316271974ff4e9585ed1ef729a123d22c08bd473129179dc857feb
 style = cmake
 depends = toolchain sdl2
 host_depends = host-ninja
+upstream = https://github.com/libsdl-org/SDL_net release-2.
 
 [options]
 -DSDL2NET_SAMPLES=OFF

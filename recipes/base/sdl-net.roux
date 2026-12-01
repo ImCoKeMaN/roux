@@ -2,6 +2,7 @@ version = 620b0ba7dd84a0fdbd4cc8ef1b2be1cc10f90ae3
 url = https://github.com/libsdl-org/SDL_net/archive/{version}/SDL_net-{version}.tar.gz
 sha256 = 7549dbc91813c37986300e7f34e63a068b42fd91abb41cabcaca63b4c7404ea5
 depends = toolchain sdl12-compat
+upstream = https://github.com/libsdl-org/SDL_net branch:SDL-1.2
 
 [options]
 --disable-sdltest

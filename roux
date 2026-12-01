@@ -11,6 +11,7 @@ export ROUX_ROOT
 . "$ROUX_ROOT/lib/build.sh"
 . "$ROUX_ROOT/lib/rootfs.sh"
 . "$ROUX_ROOT/lib/release.sh"
+. "$ROUX_ROOT/lib/ui.sh"
 . "$ROUX_ROOT/lib/menu.sh"
 . "$ROUX_ROOT/lib/xtool.sh"
 . "$ROUX_ROOT/lib/image.sh"
@@ -45,7 +46,8 @@ Building:
   rootfs SET            Assemble a runtime tree from a package set in sets/
   xtool [DIR]           Write h700, a133p and rk3326 toolchain environments for the emulator builds (default output/<arch>/xtool)
   overlay SET           Assemble a set and pack it as a tarball to lay over a rootfs
-  list                  List every recipe with its version
+  list                  List every recipe with its version, and any update the last check found
+  updates [PACKAGE]...  Check upstream for newer releases or commits than the recipes pin
   check-cores [CORE]... Check that libretro cores are laid out as recipes/libretro/README.md describes
   clean PACKAGE...      Remove the build, install tree and stamp of packages
   relocate [PREV_DIR]   Update local paths after moving the builder
@@ -98,13 +100,19 @@ ROUX_MAIN() {
 	fi
 
 	ROUX_LOAD_CONFIG
-	ROUX_SESSION=$(mktemp -d "$ROUX_OUT/.session.XXXXXX")
-	export ROUX_SESSION
-	trap 'rm -rf "$ROUX_SESSION"' EXIT INT TERM
+	if [ -z "${ROUX_SESSION:-}" ] || [ ! -d "$ROUX_SESSION" ] || [ "${ROUX_SESSION_KEY:-}" != "$ROUX_ARCH/$ROUX_PLATFORM" ]; then
+		ROUX_SESSION=$(mktemp -d "$ROUX_OUT/.session.XXXXXX")
+		ROUX_SESSION_KEY=$ROUX_ARCH/$ROUX_PLATFORM
+		export ROUX_SESSION ROUX_SESSION_KEY
+		trap 'rm -rf "$ROUX_SESSION"' EXIT INT TERM
+	fi
 	[ -z "$ROUX_PLATFORM_OUT" ] || rm -f "$ROUX_PLATFORM_OUT/variants"
 
 	if [ $# -eq 0 ]; then
 		[ -t 0 ] && [ -t 1 ] || USAGE
+		UI_HOLD
+		trap 'UI_RELEASE; rm -rf "$ROUX_SESSION"' EXIT
+		trap 'exit 130' INT TERM
 		ROUX_MENU
 		exit 0
 	fi
@@ -134,6 +142,7 @@ ROUX_MAIN() {
 		xtool) [ $# -le 1 ] || USAGE; ROUX_XTOOL_ALL "${1:-}" ;;
 		xtool-one) [ $# -eq 3 ] || USAGE; ROUX_XTOOL_ONE "$@" ;;
 		list) ROUX_LIST ;;
+		updates) ROUX_UPDATES "$@" ;;
 		check-cores) python3 -I "$ROUX_ROOT/tools/check-cores.py" "$ROUX_ROOT" "${ROUX_REPO_ROOT:-}" "$@" ;;
 		clean) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done ;;
 		release)

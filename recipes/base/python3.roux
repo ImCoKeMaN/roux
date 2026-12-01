@@ -5,6 +5,7 @@ style = autotools
 host_depends = host-python
 depends = toolchain zlib libffi openssl expat bzip2 xz sqlite ncurses ca-certificates
 notes = Python on every platform at one version, with the modules the stock images had (SSL, SQLite, bz2, lzma, ctypes, curses, expat and the rest). pip is pre-installed from Python's own bundled wheel and precompiled, with pip and pip3 commands. Users can still make virtual environments, which keep packages off the rootfs.
+upstream = https://github.com/python/cpython v3.
 
 [options]
 --with-build-python=$ROUX_HOST/bin/python3

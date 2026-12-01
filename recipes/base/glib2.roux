@@ -4,6 +4,7 @@ sha256 = 25fd169f3b2f91fe2391ad297883ce0fcf30c69fc789ffd1c9672d1332b1c5a8
 style = meson
 host_depends = host-meson host-ninja
 depends = toolchain zlib libffi pcre2
+upstream = release-monitoring glib
 
 [options]
 -Dtests=false

@@ -170,28 +170,38 @@ BULK_MENU() {
 }
 
 SETTINGS_MENU() {
-	SETTINGS_REPO=$(UI_INPUT 'Repository Root' 'Absolute MustardOS repository root' "$MUOS_REPO_ROOT") || return 0
-	SETTINGS_TOOLCHAIN=$(UI_INPUT 'Toolchain Root' 'Absolute cross-compilation toolchain directory' "$MUOS_TOOLCHAIN_ROOT") || return 0
-	SETTINGS_JOBS=$(UI_INPUT 'Parallel Jobs' 'Compilation job count' "$BUILDER_JOBS") || return 0
-	SETTINGS_DEVICE=$(UI_INPUT 'Frontend Device' 'Frontend target such as ARM64_A53' "$FRONTEND_DEVICE") || return 0
-	SETTINGS_BUILD=$(UI_MENU 'Frontend Build' 'Select the frontend build type.' release 'Production build' test 'Development build') || return 0
-	SETTINGS_DEBUG=$(UI_MENU 'Frontend Output' 'Select build output detail.' 1 'Normal' 0 'Quiet' 2 'Verbose') || return 0
-	SETTINGS_COMPRESS=$(UI_INPUT 'Compression Level' 'xz compression level from 1 to 9' "$COMPRESS_LEVEL") || return 0
-
-	MUOS_REPO_ROOT=$SETTINGS_REPO
-	MUOS_TOOLCHAIN_ROOT=$SETTINGS_TOOLCHAIN
-	BUILDER_JOBS=$SETTINGS_JOBS
-	FRONTEND_DEVICE=$SETTINGS_DEVICE
-	FRONTEND_BUILD=$SETTINGS_BUILD
-	FRONTEND_DEBUG=$SETTINGS_DEBUG
-	COMPRESS_LEVEL=$SETTINGS_COMPRESS
-	if SAVE_SETTINGS; then
+	SETTINGS_RESULT=$(UI_FORM 'Builder Settings' "Saved to $BUILDER_SETTINGS" \
+		MUOS_REPO_ROOT 'Repository root' "$MUOS_REPO_ROOT" '' \
+		MUOS_TOOLCHAIN_ROOT 'Toolchain root' "$MUOS_TOOLCHAIN_ROOT" '' \
+		BUILDER_JOBS 'Parallel jobs' "$BUILDER_JOBS" '#' \
+		FRONTEND_DEVICE 'Frontend target' "$FRONTEND_DEVICE" '' \
+		FRONTEND_BUILD 'Frontend build' "$FRONTEND_BUILD" 'release:Production|test:Development' \
+		FRONTEND_DEBUG 'Frontend output' "$FRONTEND_DEBUG" '0:Quiet|1:Normal|2:Verbose' \
+		COMPRESS_LEVEL 'xz compression level' "$COMPRESS_LEVEL" '1|2|3|4|5|6|7|8|9') || return 0
+	SETTINGS_OLD_IFS=$IFS
+	IFS='
+'
+	for SETTINGS_LINE in $SETTINGS_RESULT; do
+		SETTINGS_VALUE=${SETTINGS_LINE#*=}
+		case "${SETTINGS_LINE%%=*}" in
+			MUOS_REPO_ROOT) MUOS_REPO_ROOT=$SETTINGS_VALUE ;;
+			MUOS_TOOLCHAIN_ROOT) MUOS_TOOLCHAIN_ROOT=$SETTINGS_VALUE ;;
+			BUILDER_JOBS) BUILDER_JOBS=$SETTINGS_VALUE ;;
+			FRONTEND_DEVICE) FRONTEND_DEVICE=$SETTINGS_VALUE ;;
+			FRONTEND_BUILD) FRONTEND_BUILD=$SETTINGS_VALUE ;;
+			FRONTEND_DEBUG) FRONTEND_DEBUG=$SETTINGS_VALUE ;;
+			COMPRESS_LEVEL) COMPRESS_LEVEL=$SETTINGS_VALUE ;;
+		esac
+	done
+	IFS=$SETTINGS_OLD_IFS
+	mkdir -p "$VAR_ROOT"
+	if SAVE_SETTINGS 2>"$VAR_ROOT/settings.err"; then
 		APPLY_PATHS
-		UI_MESSAGE 'Settings Saved' "Builder settings were written to:
-$BUILDER_SETTINGS"
+		UI_MESSAGE 'Settings Saved' "Builder settings were written to $BUILDER_SETTINGS"
 	else
-		UI_MESSAGE 'Invalid Settings' 'The settings were not saved. Review the terminal output.'
+		UI_MESSAGE 'Settings Not Saved' "$(cat "$VAR_ROOT/settings.err")"
 	fi
+	rm -f "$VAR_ROOT/settings.err"
 }
 
 BUILDER_MENU() {

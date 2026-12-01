@@ -15,6 +15,9 @@ done
 
 case "${1:-menu}" in
 	menu)
+		UI_HOLD
+		trap 'UI_RELEASE' EXIT
+		trap 'exit 130' INT TERM
 		ENSURE_SETUP
 		CHECK_PREREQUISITES
 		BUILDER_MENU

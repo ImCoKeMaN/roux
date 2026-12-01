@@ -3,3 +3,4 @@ url = https://static.rust-lang.org/dist/2026-11-27/rust-std-{version}-aarch64-un
 sha256 = 0d3133492cb063e54073458f05dc59d7ec05a944f6942f47854b6aef74b6ec26
 kind = source
 notes = The aarch64 standard library for host-rust, so Rust cores can be cross-compiled. Checksum from Rust's release manifest (channel-rust-stable.toml, 2026-11-27).
+upstream = none

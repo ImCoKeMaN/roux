@@ -38,7 +38,9 @@ def main():
     targets, command = command[separator + 1:], command[:separator]
     graph = closure(cache, targets)
 
-    done, running, failed = set(), {}, []
+    session = os.environ.get("ROUX_SESSION", "")
+    done = {name for name in graph if session and os.path.exists(os.path.join(session, name))}
+    running, failed = {}, []
     while len(done) < len(graph):
         if not failed:
             ready = sorted(name for name, needs in graph.items()

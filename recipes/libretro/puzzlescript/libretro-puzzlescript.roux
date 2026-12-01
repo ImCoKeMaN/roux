@@ -7,5 +7,5 @@ depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = puzzlescript_libretro.so
-extra = puzzlescript-src-quickjs@src/quickjs puzzlescript-libretro-common@src/libretro puzzlescript-src-quickjs-ng@src/quickjs-ng puzzlescript-puzzlescript@data/PuzzleScript puzzlescript-puzzlescriptplus@data/PuzzleScriptPlus
+extra = puzzlescript-quickjs@src/quickjs puzzlescript-libretro-common@src/libretro puzzlescript-quickjs-ng@src/quickjs-ng puzzlescript-puzzlescript@data/PuzzleScript puzzlescript-puzzlescriptplus@data/PuzzleScriptPlus
 notes = The puzzlescript libretro core from https://github.com/nwhitehead/pzretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

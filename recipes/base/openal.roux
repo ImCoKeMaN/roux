@@ -6,6 +6,7 @@ optimise = speed
 host_depends = host-ninja
 depends = toolchain alsa-lib pipewire pulseaudio sdl2
 notes = OpenAL Soft, as on every stock platform, with PipeWire, PulseAudio, ALSA and SDL2 output. No checksum or signature is published, so this is the archive as downloaded from openal-soft.org on 2026-11-29.
+upstream = release-monitoring openal-soft
 
 [options]
 -DALSOFT_UTILS=OFF

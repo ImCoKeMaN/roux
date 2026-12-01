@@ -3,6 +3,7 @@ url = http://www.ferzkopp.net/Software/SDL2_gfx/SDL2_gfx-{version}.tar.gz
 sha256 = 63e0e01addedc9df2f85b93a248f06e8a04affa014a835c2ea34bfe34e576262
 style = autotools
 depends = toolchain sdl2
+upstream = release-monitoring SDL2_gfx
 
 [options]
 --disable-sdltest
