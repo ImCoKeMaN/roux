@@ -1,0 +1,5 @@
+version = 12.2.0
+url = https://github.com/harfbuzz/harfbuzz/archive/{version}/harfbuzz-{version}.tar.gz
+sha256 = f63fc519f150465bd0bdafcdf3d0e9c23474f4c474171cd515ea1b3a72c081fb
+kind = source
+notes = harfbuzz for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

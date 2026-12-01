@@ -13,7 +13,7 @@ notes = The dirksimple libretro core from https://github.com/icculus/DirkSimple,
 set +u
 cd "$SRC"
 libretro_phase <<'LIBRETRO'
-cmake -B cmake-build -DCMAKE_TOOLCHAIN_FILE="$H700_TOOLCHAIN_FILE" && cmake --build cmake-build
+cmake -B cmake-build -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" && cmake --build cmake-build
 LIBRETRO
 
 [install]

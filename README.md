@@ -28,9 +28,12 @@ From inside a clone of Roux:
 
 ## Requirements
 
-- A Linux host with `gcc`, `g++`, `make`, `python3` (with `packaging`), `perl`, `bison`, `flex`, `gawk`, `patch`, `curl`, `git`, `tar`, `xz`, `bzip2`, `cmake`, `pkg-config`, `rsync`, `zip`, `unzip`, `e2fsprogs`, `fakeroot` and `mtools`.
-- `./roux setup` reports anything missing.
-- Roux builds Meson, Ninja and `gperf` itself.
+- A Linux host with `gcc`, `g++`, `make`, `python3`, `perl`, `awk`, `patch`, `curl`, `git`, `tar`, `gzip`, `xz`, `bzip2` and `cmake`.
+- `./roux setup` reports anything missing, then builds the rest into `output/host`:
+  - `curl`, `zip`, `unzip`, `rsync`, `patch`, `file`, `pkg-config`
+  - `m4`, `bison`, `flex`, `gawk`, Meson, Ninja, `gperf`, Python
+  - `e2fsprogs`, `mtools`, `fakeroot`
+- Roux uses its own copies first, so an older host only needs to bootstrap them.
 
 ## Usage
 

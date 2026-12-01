@@ -1,0 +1,5 @@
+version = 0.0.7
+url = https://github.com/sammycage/plutosvg/archive/v{version}/plutosvg-{version}.tar.gz
+sha256 = 78561b571ac224030cdc450ca2986b4de915c2ba7616004a6d71a379bffd15f3
+kind = source
+notes = plutosvg for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

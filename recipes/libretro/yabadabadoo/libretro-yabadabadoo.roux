@@ -11,9 +11,9 @@ notes = The yabadabadoo libretro core from https://github.com/ProRapSuperstarOri
 
 [options]
 platform=aarch64-unix
-CC=aarch64-linux-gcc
-CXX=aarch64-linux-g++
-AR=aarch64-linux-ar
+CC=aarch64-roux-linux-gnu-gcc
+CXX=aarch64-roux-linux-gnu-g++
+AR=aarch64-roux-linux-gnu-ar
 
 [configure]
 set +u

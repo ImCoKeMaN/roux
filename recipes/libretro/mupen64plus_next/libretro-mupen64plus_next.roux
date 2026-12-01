@@ -15,7 +15,7 @@ WITH_DYNAREC=aarch64
 HAVE_NEON=1
 HAVE_LTCG=1
 FORCE_GLES3=1
-CC=aarch64-linux-gcc -march=armv8-a+crc+crypto -mtune=cortex-a53
-CXX=aarch64-linux-g++ -march=armv8-a+crc+crypto -mtune=cortex-a53
-AR=aarch64-linux-ar
-STRIP=aarch64-linux-strip
+CC=aarch64-roux-linux-gnu-gcc -march=armv8-a+crc+crypto -mtune=cortex-a53
+CXX=aarch64-roux-linux-gnu-g++ -march=armv8-a+crc+crypto -mtune=cortex-a53
+AR=aarch64-roux-linux-gnu-ar
+STRIP=aarch64-roux-linux-gnu-strip

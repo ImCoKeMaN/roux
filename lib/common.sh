@@ -124,7 +124,7 @@ ROUX_STAMP_OF() {
 ROUX_PATCHES() {
 	for ROUX_PD in $PATCH_DIRS; do
 		[ -d "$ROUX_PD" ] || continue
-		find "$ROUX_PD" -maxdepth 1 -type f -name '*.patch' | LC_ALL=C sort
+		find "$ROUX_PD/" -maxdepth 1 -type f -name '*.patch' | LC_ALL=C sort
 	done
 }
 

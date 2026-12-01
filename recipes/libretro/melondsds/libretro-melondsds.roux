@@ -15,5 +15,5 @@ notes = The melonDS DS libretro core from https://github.com/JesseTG/melonds-ds,
 set +u
 cd "$SRC"
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_BASE_DIR="$SRC/_deps" -DFETCHCONTENT_SOURCE_DIR_MELONDS="$SRC/_deps/melonds-src" -DFETCHCONTENT_SOURCE_DIR_LIBRETRO-COMMON="$SRC/_deps/libretro-common-src" -DFETCHCONTENT_SOURCE_DIR_EMBED-BINARIES="$SRC/_deps/embed-binaries-src" -DFETCHCONTENT_SOURCE_DIR_GLM="$SRC/_deps/glm-src" -DFETCHCONTENT_SOURCE_DIR_LIBSLIRP="$SRC/_deps/libslirp-src" -DFETCHCONTENT_SOURCE_DIR_PNTR="$SRC/_deps/pntr-src" -DFETCHCONTENT_SOURCE_DIR_FMT="$SRC/_deps/fmt-src" -DFETCHCONTENT_SOURCE_DIR_YAMC="$SRC/_deps/yamc-src" -DFETCHCONTENT_SOURCE_DIR_SPAN-LITE="$SRC/_deps/span-lite-src" -DFETCHCONTENT_SOURCE_DIR_DATE="$SRC/_deps/date-src" -DFETCHCONTENT_SOURCE_DIR_ZLIB="$SRC/_deps/zlib-src"
-cmake --build build --parallel "$MAKE_CORES"
+cmake --build build --parallel "$ROUX_JOBS"
 find build -name melondsds_libretro.so -exec cp {} . \;

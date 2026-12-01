@@ -1,0 +1,5 @@
+version = 1.6.51
+url = https://downloads.sourceforge.net/project/libpng/libpng16/{version}/libpng-{version}.tar.xz
+sha256 = a050a892d3b4a7bb010c3a95c7301e49656d72a64f1fc709a90b8aded192bed2
+kind = source
+notes = libpng for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

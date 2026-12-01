@@ -1,0 +1,5 @@
+version = 1.10.5
+url = https://github.com/the-tcpdump-group/libpcap/archive/libpcap-{version}/libpcap-{version}.tar.gz
+sha256 = 6cd9835338ca334b699b1217e2aee2b873463c76aafd19b8b9d4710554f025ac
+kind = source
+notes = libpcap for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

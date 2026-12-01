@@ -1,0 +1,22 @@
+version = 23.1.6
+url = https://github.com/llvm/llvm-project/releases/download/llvmorg-{version}/llvm-project-{version}.src.tar.xz
+sha256 = d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da
+style = custom
+kind = host
+host_depends = host-ninja host-python host-zlib
+notes = clang and lld for the few cores that need clang-only features, such as libretro-armsx2 (preserve_most). AArch64 code generation only; it links against Roux's sysroot and GCC runtime through --gcc-toolchain, so cores built with it use the same libstdc++ as everything else. Checksum from the release's GitHub asset digest.
+
+[configure]
+cmake -S "$SRC/llvm" -B "$OBJ" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$ROUX_HOST" \
+	-DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_TARGETS_TO_BUILD=AArch64 -DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-roux-linux-gnu \
+	-DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_DOCS=OFF \
+	-DCLANG_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_DOCS=OFF -DLLVM_ENABLE_ZLIB=FORCE_ON -DZLIB_ROOT="$ROUX_HOST" \
+	-DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_TERMINFO=OFF -DLLVM_ENABLE_BINDINGS=OFF \
+	-DLLVM_BUILD_LLVM_DYLIB=OFF -DLLVM_LINK_LLVM_DYLIB=OFF -DLLVM_INSTALL_TOOLCHAIN_ONLY=ON \
+	-DCLANG_ENABLE_ARCMT=OFF -DCLANG_ENABLE_STATIC_ANALYZER=OFF -DLLVM_PARALLEL_LINK_JOBS=4
+
+[build]
+cmake --build "$OBJ" --parallel "$ROUX_JOBS"
+
+[install]
+cmake --install "$OBJ" --strip

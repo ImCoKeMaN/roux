@@ -1,0 +1,5 @@
+version = 3.2.26
+url = https://libsdl.org/release/SDL3-{version}.tar.gz
+sha256 = dad488474a51a0b01d547cd2834893d6299328d2e30f479a3564088b5476bae2
+kind = source
+notes = sdl3 for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

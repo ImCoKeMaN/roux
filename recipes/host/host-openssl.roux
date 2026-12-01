@@ -1,0 +1,19 @@
+version = 4.1.0
+url = https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz
+sha256 = 50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd
+style = custom
+kind = host
+host_depends = host-zlib
+notes = OpenSSL for host-curl, kept static so nothing else on the host links it.
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ" && "$SRC/Configure" --prefix="$ROUX_HOST" --openssldir="$ROUX_HOST/etc/ssl" --libdir=lib \
+	no-shared zlib --with-zlib-include="$ROUX_HOST/include" --with-zlib-lib="$ROUX_HOST/lib" \
+	no-tests no-docs no-fuzz-libfuzzer no-fuzz-afl no-afalgeng no-rc5
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" install_sw

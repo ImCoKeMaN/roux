@@ -1,0 +1,16 @@
+version = 3.5.2
+url = https://rsync.samba.org/ftp/rsync/src/rsync-{version}.tar.gz
+sha256 = a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
+kind = host
+host_depends = host-zlib
+
+[options]
+--disable-xxhash
+--disable-zstd
+--disable-lz4
+--disable-openssl
+--disable-md2man
+--disable-idn
+--with-included-popt
+--disable-acl-support
+--disable-xattr-support

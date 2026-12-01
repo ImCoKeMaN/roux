@@ -13,7 +13,7 @@ notes = The bennugd libretro core from https://github.com/diekleinekuh/BennuGD_l
 set +u
 cd "$SRC"
 libretro_phase <<'LIBRETRO'
-cmake -B build -DCMAKE_TOOLCHAIN_FILE="$H700_TOOLCHAIN_FILE" && cmake --build build
+cmake -B build -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" && cmake --build build
 LIBRETRO
 
 [install]

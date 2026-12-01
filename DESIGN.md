@@ -412,11 +412,14 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   the standalone emulators' `patches/ppsspp` and the like. A core's own files (its manifest) are likewise in
   `files/libretro/<core>/`. libretro recipes apply them with `patch --binary`, as
   extra did.
-- Recipes use `style = libretro`, which reproduces extra's `build.sh`: plain cross tools with `--sysroot` (no Roux
-  compiler flags), extra's make-argument rewrites (`CC=`, `WITH_DYNAREC=`, `HAVE_NEON=` and the like), the tool
-  names its commands expect (`aarch64-linux-gcc`, `$TARGET_ARCH`, `$MAKE_CORES`, `$H700_TOOLCHAIN_FILE`), and
-  `makefile`, `target` and `outputs` keys. extra's pre-make commands are `[configure]` and its post-make commands open
-  `[install]`; both run in one shell, so a `cd` carries through as it did in extra.
+- Recipes use `style = libretro`: plain cross tools with `--sysroot` and no Roux compiler flags, extra's make
+  argument rewrites (`CC=`, `WITH_DYNAREC=`, `HAVE_NEON=` and the like), Roux's toolchain folder on `PATH`, and
+  `makefile`, `target` and `outputs` keys. Commands use Roux's own names: `aarch64-roux-linux-gnu-gcc`,
+  `$ROUX_CMAKE_CROSS`, `$ROUX_JOBS` and `$ROUX_ARCH`.
+- Recipes carried over from extra wrap its pre-make and post-make commands in `libretro_phase`, which runs them as
+  extra's `build.sh` did: in a subshell, carrying forward only lines that start with `cd`.
+- GCC 14 errors that older compilers only warned about (implicit declarations, incompatible pointers, int conversion)
+  are warnings again for C in the libretro environment.
 - Each core carries a manifest, `files/libretro/<core>/manifest.json`: its source, commit, outputs and its entry in
   every system it runs, with systems grouped under their namespace (`"Nintendo": {"Nintendo Game Boy Color": …}`).
   The system's own information (catalogue name, lookup, default, friendly names, BIOS, runtime
@@ -668,6 +671,12 @@ What Roux does with this:
 - Options may use `$` variables such as `$ROUX_HOST`, which are filled in when the step runs. Each option line stays
   one argument even when it contains spaces or quotes.
 - Host tools get a run path to `output/host/usr/lib`, so they find their own libraries without extra environment.
+- `host-tools` builds what Roux runs itself: `curl`, `zip`, `unzip`, `rsync`, `patch`, `pkg-config`, `m4`, `bison`,
+  `flex`, `gawk`, `e2fsprogs`, `mtools`, `fakeroot`, Meson, Ninja, `gperf`, `file` and Python. Every command that builds
+  or writes images builds it first, and `output/host/usr/bin` comes first on `PATH`.
+- The host still bootstraps them: a compiler, `make`, `perl`, `python3`, `awk`, `patch`, `tar` and its compressors, and
+  `curl` for the first downloads, including curl's own source.
+- `host-zip` and `host-unzip` reuse the target patches through symlinked patch folders.
 - BusyBox `tar` on the devices has no `-z`, so device-side scripts unpack with `gzip -dc | tar -xf -`.
 
 ## Plan

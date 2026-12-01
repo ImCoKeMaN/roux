@@ -1,0 +1,13 @@
+version = 3.0
+url = https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/{version}/zip30.tar.gz
+file = zip30.tar.gz
+sha256 = f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369
+style = custom
+kind = host
+notes = Info-ZIP zip with the target recipe's patches (patches/host-zip links to patches/zip).
+
+[build]
+make -C "$SRC" -f unix/Makefile generic CC="gcc -std=gnu89" CFLAGS="-O2 -I. -DUNIX -DUIDGID_NOT_16BIT" LDFLAGS=
+
+[install]
+make -C "$SRC" -f unix/Makefile install prefix="$ROUX_HOST"

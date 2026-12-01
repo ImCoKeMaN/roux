@@ -1,0 +1,9 @@
+version = 2.7.14
+url = https://github.com/westes/flex/releases/download/v{version}/flex-{version}.tar.gz
+sha256 = 54dac3d7ae3852a0eb863e28beb14d7e9125b53c830dd4d60b1e5b42c62d9acc
+kind = host
+host_depends = host-m4 host-bison
+
+[options]
+--disable-nls
+--disable-shared

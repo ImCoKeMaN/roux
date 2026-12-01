@@ -1,0 +1,5 @@
+version = 1.10.0
+url = https://github.com/lz4/lz4/releases/download/v{version}/lz4-{version}.tar.gz
+sha256 = 537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b
+kind = source
+notes = lz4 for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

@@ -1,0 +1,53 @@
+version = c727c2d13c973a8144cf5abfb553b060d0c90d01
+url = https://codeload.github.com/ARMSX2/ARMSX2/tar.gz/{version}
+file = ARMSX2-c727c2d13c97.tar.gz
+sha256 = 2c563b263de6da40b1927148edc2d26d1376dfdb715a1b969e91fd7ab6c2252e
+style = libretro
+host_depends = host-ninja host-clang
+depends = toolchain zlib curl fontconfig dbus eudev libglvnd
+sysroot = no
+makefile = none
+outputs = armsx2_libretro.so
+extra = armsx2-freetype@deps/freetype armsx2-harfbuzz@deps/harfbuzz armsx2-libpng@deps/libpng armsx2-libpng-apng@deps/libpng-apng armsx2-libwebp@deps/libwebp armsx2-sdl3@deps/sdl3 armsx2-lz4@deps/lz4 armsx2-zstd@deps/zstd armsx2-plutovg@deps/plutovg armsx2-plutosvg@deps/plutosvg armsx2-libjpeg-turbo@deps/libjpeg-turbo armsx2-libpcap@deps/libpcap
+notes = ArmSX2, the PlayStation 2 emulator for ARM64 forked from PCSX2 (https://github.com/ARMSX2/ARMSX2), built as its libretro core. Its dependencies are the versions and checksums its own dependency script pins, built statically into a private prefix the way that script's static mode does; shaderc and libbacktrace are left out with the Vulkan renderer and backtraces, as upstream's libretro build does. The core itself needs clang (its ARM64 memory handlers use preserve_most), so it builds with host-clang against Roux's sysroot and GCC runtime. The user asked for it on 2026-12-02 knowing PS2 games may not run well on current devices.
+
+[configure]
+set +u
+cd "$SRC"
+LIBRETRO_DEPS=$BLD/deps
+rm -rf "$LIBRETRO_DEPS"
+mkdir -p "$LIBRETRO_DEPS"
+printf 'include("%s")\nset(CMAKE_FIND_ROOT_PATH "%s" ${CMAKE_FIND_ROOT_PATH})\n' "$ROUX_CMAKE_CROSS" "$LIBRETRO_DEPS" >"$BLD/armsx2.cmake"
+armsx2_dep() {
+	armsx2_dir=$1
+	shift
+	cmake -S "$SRC/deps/$armsx2_dir" -B "$BLD/deps-build/$armsx2_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$BLD/armsx2.cmake" \
+		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=OFF "$@"
+	cmake --build "$BLD/deps-build/$armsx2_dir" --parallel "$ROUX_JOBS"
+	DESTDIR="$LIBRETRO_DEPS" cmake --install "$BLD/deps-build/$armsx2_dir"
+}
+gzip -dc deps/libpng-apng/libpng-1.6.51-apng.patch.gz | patch -d deps/libpng -p1
+armsx2_dep libpng -DPNG_TESTS=OFF -DPNG_STATIC=ON -DPNG_SHARED=OFF -DPNG_TOOLS=OFF
+armsx2_dep lz4/build/cmake -DBUILD_STATIC_LIBS=ON -DLZ4_BUILD_CLI=OFF -DLZ4_BUILD_LEGACY_LZ4C=OFF
+armsx2_dep zstd/build/cmake -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_PROGRAMS=OFF
+armsx2_dep freetype -DFT_REQUIRE_ZLIB=ON -DFT_REQUIRE_PNG=ON -DFT_DISABLE_BZIP2=TRUE -DFT_DISABLE_BROTLI=TRUE -DFT_DISABLE_HARFBUZZ=TRUE
+armsx2_dep harfbuzz -DHB_BUILD_UTILS=OFF -DHB_HAVE_FREETYPE=ON
+armsx2_dep libwebp -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF -DWEBP_BUILD_GIF2WEBP=OFF \
+	-DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF
+rm -rf "$BLD/deps-build/freetype"
+armsx2_dep freetype -DFT_REQUIRE_ZLIB=ON -DFT_REQUIRE_PNG=ON -DFT_DISABLE_BZIP2=TRUE -DFT_DISABLE_BROTLI=TRUE -DFT_REQUIRE_HARFBUZZ=TRUE -DFT_DYNAMIC_HARFBUZZ=OFF
+armsx2_dep sdl3 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_VIDEO=OFF -DSDL_POWER=OFF -DSDL_SENSOR=OFF -DSDL_DIALOG=OFF -DSDL_TRAY=OFF \
+	-DSDL_TEST_LIBRARY=OFF -DSDL_UNIX_CONSOLE_BUILD=ON
+armsx2_dep plutovg -DPLUTOVG_BUILD_EXAMPLES=OFF
+armsx2_dep plutosvg -DPLUTOSVG_ENABLE_FREETYPE=ON -DPLUTOSVG_BUILD_EXAMPLES=OFF
+armsx2_dep libjpeg-turbo -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DWITH_TURBOJPEG=OFF
+armsx2_dep libpcap -DDISABLE_DBUS=ON -DDISABLE_RDMA=ON -DDISABLE_DAG=ON -DDISABLE_SEPTEL=ON -DDISABLE_SNF=ON -DDISABLE_TC=ON \
+	-DDISABLE_NETMAP=ON -DDISABLE_DPDK=ON -DDISABLE_BLUETOOTH=ON -DDISABLE_LINUX_USBMON=ON -DBUILD_WITH_LIBNL=OFF -DENABLE_REMOTE=OFF
+printf 'include("%s")\nset(CMAKE_C_COMPILER "%s/bin/clang")\nset(CMAKE_CXX_COMPILER "%s/bin/clang++")\nset(CMAKE_C_COMPILER_TARGET aarch64-roux-linux-gnu)\nset(CMAKE_CXX_COMPILER_TARGET aarch64-roux-linux-gnu)\nset(CMAKE_C_FLAGS_INIT "--gcc-toolchain=%s -O2 -march=armv8-a -mtune=cortex-a53")\nset(CMAKE_CXX_FLAGS_INIT "--gcc-toolchain=%s -O2 -march=armv8-a -mtune=cortex-a53")\nset(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")\n' \
+	"$BLD/armsx2.cmake" "$ROUX_HOST" "$ROUX_HOST" "$ROUX_TOOLCHAIN" "$ROUX_TOOLCHAIN" >"$BLD/armsx2-clang.cmake"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$BLD/armsx2-clang.cmake" -DCMAKE_BUILD_TYPE=Release \
+	-DENABLE_QT_UI=OFF -DENABLE_SDL_FRONTEND=OFF -DENABLE_LIBRETRO=ON -DENABLE_GSRUNNER=OFF -DENABLE_TESTS=OFF \
+	-DENABLE_RECOMPILER_TEST_HOOKS=OFF -DENABLE_SETCAP=OFF -DUSE_BACKTRACE=OFF -DUSE_VULKAN=OFF -DX11_API=OFF -DWAYLAND_API=OFF \
+	-DDISABLE_ADVANCE_SIMD=TRUE -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+cmake --build build --parallel "$ROUX_JOBS" --target pcsx2-libretro
+find build -name armsx2_libretro.so -exec cp {} . \;

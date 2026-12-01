@@ -37,17 +37,17 @@ ROUX_RELEASE() {
 
 ROUX_SETUP() {
 	ROUX_SU_MISSING=
-	for ROUX_SU_TOOL in gcc g++ make python3 perl bison flex gawk patch curl git tar xz bzip2 cmake pkg-config rsync \
-		zip unzip mke2fs debugfs e2fsck fakeroot mcopy mtype mdir sha256sum flock file dd; do
+	for ROUX_SU_TOOL in gcc g++ make python3 perl awk patch curl git tar gzip xz bzip2 cmake sha256sum flock dd; do
 		command -v "$ROUX_SU_TOOL" >/dev/null 2>&1 || ROUX_SU_MISSING="$ROUX_SU_MISSING $ROUX_SU_TOOL"
 	done
-	python3 -c 'import packaging' 2>/dev/null || ROUX_SU_MISSING="$ROUX_SU_MISSING python3-packaging"
 	ROUX_SU_OPTIONAL=
 	for ROUX_SU_TOOL in ccache fuse2fs unsquashfs setfacl transmission-create; do
 		command -v "$ROUX_SU_TOOL" >/dev/null 2>&1 || ROUX_SU_OPTIONAL="$ROUX_SU_OPTIONAL $ROUX_SU_TOOL"
 	done
-	[ -z "$ROUX_SU_MISSING" ] || ROUX_DIE "Install these first:$ROUX_SU_MISSING (mke2fs, debugfs and e2fsck come with e2fsprogs; mcopy, mtype and mdir with mtools)"
+	[ -z "$ROUX_SU_MISSING" ] || ROUX_DIE "Install these first:$ROUX_SU_MISSING"
 	[ -z "$ROUX_SU_OPTIONAL" ] || ROUX_LOG "Optional, not installed:$ROUX_SU_OPTIONAL (ccache speeds up rebuilds, fuse2fs lets ./roux verify run without root, unsquashfs and setfacl help ./roux base rip, transmission-create makes release torrents)"
+	ROUX_LOG "Building Roux's own host tools into $ROUX_HOST"
+	ROUX_BUILD host-tools
 	ROUX_LOG "The MustardOS repositories go in $ROUX_REPO_ROOT"
 	ROUX_REPOS
 	ROUX_LOG "Ready. Build and check an image with ./roux release RG35XX-H (./roux devices lists every device)"

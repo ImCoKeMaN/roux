@@ -1,0 +1,40 @@
+{
+  "source": "https://github.com/ARMSX2/ARMSX2",
+  "commit": "c727c2d13c973a8144cf5abfb553b060d0c90d01",
+  "outputs": [
+    "armsx2_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation 2": {
+        "catalogue": "Sony PlayStation 2",
+        "lookup": 0,
+        "default": "armsx2",
+        "friendly": [
+          "ps2"
+        ],
+        "bios": [
+          {
+            "file": "ps2-0230a-20080220.bin",
+            "hash": "21038400dc633070a78ad53090c53017"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "armsx2": {
+            "name": "ArmSX2",
+            "core": "armsx2_libretro.so",
+            "config": "armsx2",
+            "require": {
+              "device": [
+                "rg-vita-pro"
+              ]
+            },
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}
