@@ -1,0 +1,6 @@
+version = 0.5.1
+url = https://static.crates.io/crates/petgraph/petgraph-{version}.crate
+file = petgraph-{version}.tar.gz
+sha256 = 467d164a6de56270bd7c4d070df81d07beace25012d5103ced4e9ff08d6afdb7
+kind = source
+notes = The petgraph crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

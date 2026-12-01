@@ -24,3 +24,4 @@ ln -sf libmupen64plus.so.2.0.0 "$ROUX_EMU_DIR/libmupen64plus.so.2"
 for ROUX_MP_PART in audio-sdl input-sdl rsp-hle video-glide64mk2 video-rice; do
 	"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/plugins/mupen64plus-$ROUX_MP_PART.so" "$SRC/source/mupen64plus-$ROUX_MP_PART/projects/unix/mupen64plus-$ROUX_MP_PART.so"
 done
+install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/mupen64plus/manifest.json"

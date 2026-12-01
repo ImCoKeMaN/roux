@@ -1,0 +1,6 @@
+version = 5f82799f2c8cad1e9cd26d39a0f8d36369a5534b
+url = https://codeload.github.com/flyinghead/libchdr/tar.gz/{version}
+file = libchdr-5f82799f2c8c.tar.gz
+sha256 = 11b01f5d376128c78100e48ad5db34edd0d33510fd047a5a22c03aa8e35cfd00
+kind = source
+notes = flyinghead/libchdr at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

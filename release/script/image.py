@@ -11,7 +11,8 @@
     image.py clean HEAD
     image.py journal ROOTFS
 
-A head image holds everything before the rootfs partition. The rootfs comes
+A head image holds everything before the rootfs partition. GPT heads find the rootfs by
+its name; MBR heads have no names, so the rootfs is the partition before userdata. The rootfs comes
 from the specialised rootfs image, the last partition from the shared
 userdata image, and the backup GPT is rebuilt from the primary table.
 """
@@ -34,12 +35,30 @@ class LayoutError(Exception):
     pass
 
 
+def read_mbr(path):
+    with open(path, "rb") as image:
+        mbr = image.read(SECTOR)
+    if mbr[510:512] != b"\x55\xaa":
+        raise LayoutError(f"{path} has neither a GPT nor an MBR")
+    partitions = []
+    for index in range(4):
+        entry = mbr[446 + 16 * index:462 + 16 * index]
+        first, count = struct.unpack_from("<II", entry, 8)
+        if entry[4] and count:
+            partitions.append({"number": index + 1, "first": first, "last": first + count - 1, "label": "",
+                               "offset": first * SECTOR, "size": count * SECTOR})
+    ordered = sorted(partitions, key=lambda partition: partition["first"])
+    if len(ordered) >= 2:
+        ordered[-2]["label"] = "rootfs"
+    return {"scheme": "mbr", "mbr": mbr, "partitions": partitions}
+
+
 def read_gpt(path):
     with open(path, "rb") as image:
         image.seek(SECTOR)
         header = image.read(SECTOR)
         if header[:8] != b"EFI PART":
-            raise LayoutError(f"{path} has no GPT header")
+            return read_mbr(path)
         header_size = struct.unpack_from("<I", header, 12)[0]
         alternate_lba = struct.unpack_from("<Q", header, 32)[0]
         entries_lba, count, entry_size = struct.unpack_from("<QII", header, 72)
@@ -56,7 +75,7 @@ def read_gpt(path):
         label = entry[56:128].decode("utf-16-le", "replace").split("\0")[0]
         partitions.append({"number": index + 1, "first": first, "last": last, "label": label,
                            "offset": first * SECTOR, "size": (last - first + 1) * SECTOR})
-    return {"header": header[:header_size], "entries": entries, "alternate": alternate_lba,
+    return {"scheme": "gpt", "header": header[:header_size], "entries": entries, "alternate": alternate_lba,
             "entry_sectors": -(-len(entries) // SECTOR), "partitions": partitions}
 
 
@@ -75,6 +94,11 @@ def layout(head_path):
     last = max(gpt["partitions"], key=lambda partition: partition["first"])
     if last is rootfs:
         raise LayoutError("rootfs is the last partition, there is no userdata partition")
+    if gpt["scheme"] == "mbr":
+        disk_size = last["offset"] + last["size"]
+        if rootfs["offset"] + rootfs["size"] > last["offset"]:
+            raise LayoutError("the rootfs overlaps the userdata partition")
+        return gpt, rootfs, last, disk_size, disk_size
     disk_size = (gpt["alternate"] + 1) * SECTOR
     backup_entries = (gpt["alternate"] - gpt["entry_sectors"]) * SECTOR
     if rootfs["offset"] + rootfs["size"] > last["offset"] or last["offset"] + last["size"] > backup_entries:
@@ -92,6 +116,17 @@ def resize(head_path, rootfs_bytes):
     delta = rootfs_bytes // SECTOR - (rootfs["last"] - rootfs["first"] + 1)
     if delta == 0:
         return 0
+    if gpt["scheme"] == "mbr":
+        mbr = bytearray(gpt["mbr"])
+        for partition, first_shift in ((rootfs, 0), (last, delta)):
+            base = 446 + 16 * (partition["number"] - 1)
+            first, count = struct.unpack_from("<II", mbr, base + 8)
+            struct.pack_into("<II", mbr, base + 8, first + first_shift, count + (delta if partition is rootfs else 0))
+        with open(head_path, "r+b") as image:
+            image.write(bytes(mbr))
+            image.flush()
+            os.fsync(image.fileno())
+        return delta * SECTOR
     header = bytearray(gpt["header"])
     entries = bytearray(gpt["entries"])
     entry_size = struct.unpack_from("<I", header, 84)[0]
@@ -175,8 +210,9 @@ def stream(head_path, rootfs_path, userdata_path, output, rootfs_offset=0):
     copy(userdata_path, 0, userdata_size, output)
     zeros(last["size"] - userdata_size, output)
     zeros(backup_entries - last["offset"] - last["size"], output)
-    output.write(gpt["entries"] + b"\0" * (gpt["entry_sectors"] * SECTOR - len(gpt["entries"])))
-    output.write(backup_header(gpt))
+    if gpt["scheme"] == "gpt":
+        output.write(gpt["entries"] + b"\0" * (gpt["entry_sectors"] * SECTOR - len(gpt["entries"])))
+        output.write(backup_header(gpt))
     return disk_size
 
 
@@ -312,9 +348,10 @@ def assemble(head_path, rootfs_path, userdata_path, output_path):
         clone(rootfs_path, 0, rootfs["size"], output, rootfs["offset"])
         output.seek(last["offset"])
         copy(userdata_path, 0, os.path.getsize(userdata_path), output)
-        output.seek(backup_entries)
-        output.write(gpt["entries"] + b"\0" * (gpt["entry_sectors"] * SECTOR - len(gpt["entries"])))
-        output.write(backup_header(gpt))
+        if gpt["scheme"] == "gpt":
+            output.seek(backup_entries)
+            output.write(gpt["entries"] + b"\0" * (gpt["entry_sectors"] * SECTOR - len(gpt["entries"])))
+            output.write(backup_header(gpt))
         output.flush()
         os.fsync(output.fileno())
     os.replace(temporary, output_path)

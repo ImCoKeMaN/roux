@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/Mesen-S",
+  "commit": "d4fca31a6004041d99b02199688f84c009c55967",
+  "outputs": [
+    "mesen-s_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "mesen-s": {
+            "name": "Mesen-S",
+            "core": "mesen-s_libretro.so",
+            "config": "Mesen-S",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

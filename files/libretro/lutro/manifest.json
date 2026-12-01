@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/libretro-lutro",
+  "commit": "b84d0605e847e07657a44a1a11374a03a6e8a489",
+  "outputs": [
+    "lutro_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Lua Engine": {
+        "catalogue": "Lua Engine",
+        "lookup": 0,
+        "default": "lutro",
+        "friendly": [
+          "luaengine",
+          "lua"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "lutro": {
+            "name": "Lutro",
+            "core": "lutro_libretro.so",
+            "config": "lutro"
+          }
+        }
+      }
+    }
+  }
+}

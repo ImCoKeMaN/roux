@@ -94,6 +94,9 @@ ROUX_ROOTFS() {
 	ROUX_RF_ROOT=$(ROUX_ROOTFS_DIR "$ROUX_RF_SET")
 
 	ROUX_CHECK_SET "$ROUX_RF_SET"
+	if ROUX_SET_PACKAGES "$ROUX_RF_SET" | grep -q '^libretro-'; then
+		python3 -I "$ROUX_ROOT/tools/check-cores.py" "$ROUX_ROOT" "${ROUX_REPO_ROOT:-}" || ROUX_DIE "Fix the libretro cores above first"
+	fi
 	# shellcheck disable=SC2046
 	ROUX_BUILD_MANY $(ROUX_SET_PACKAGES "$ROUX_RF_SET")
 
@@ -102,6 +105,7 @@ ROUX_ROOTFS() {
 	mkdir -p "$ROUX_RF_ROOT"
 
 	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT"
+	python3 -I "$ROUX_ROOT/tools/catalogue.py" "$ROUX_RF_ROOT" || ROUX_DIE "The core catalogue for $ROUX_RF_SET did not build"
 	if [ -f "$ROUX_RF_ROOT/etc/inittab" ]; then
 		for ROUX_RF_DIR in dev proc sys run; do mkdir -p "$ROUX_RF_ROOT/$ROUX_RF_DIR"; done
 		install -d -m 1777 "$ROUX_RF_ROOT/tmp"

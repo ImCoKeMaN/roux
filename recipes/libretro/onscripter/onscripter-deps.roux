@@ -1,0 +1,5 @@
+version = 20240118
+url = https://github.com/iyzsong/onscripter-libretro/releases/download/v0.2/libretro-onscripter-deps-{version}.tar.xz
+sha256 = 09269ef2262c00d479ac602cb73820081a69d38e2145337c74d23775efde20f2
+kind = source
+notes = The dependency bundle (bzip2, FreeType, libogg, libvorbis, libmad, SDL 1.2, SDL_image, SDL_mixer, SDL_ttf and ONScripter itself) that onscripter-libretro's update-deps.sh unpacks into deps. It comes from the project's v0.2 GitHub release, which publishes no checksum, so this is the archive as downloaded on 2026-12-01.

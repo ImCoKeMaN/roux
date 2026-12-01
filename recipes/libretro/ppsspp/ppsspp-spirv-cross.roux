@@ -1,0 +1,6 @@
+version = 4212eef67ed0ca048cb726a6767185504e7695e5
+url = https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/{version}
+file = SPIRV-Cross-4212eef67ed0.tar.gz
+sha256 = a7adf77b5680795302aee160309c6cb81b0da341d92bd7face01f9a156b65aeb
+kind = source
+notes = KhronosGroup/SPIRV-Cross at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

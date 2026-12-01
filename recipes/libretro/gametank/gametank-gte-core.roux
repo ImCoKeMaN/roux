@@ -1,0 +1,6 @@
+version = 0.1.2
+url = https://static.crates.io/crates/gte-core/gte-core-{version}.crate
+file = gte-core-{version}.tar.gz
+sha256 = cc9f2c69167a79edb96944019c7124d6b02c2541aa28ced3e07927f568f7811b
+kind = source
+notes = The gte-core crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

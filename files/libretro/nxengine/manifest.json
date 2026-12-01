@@ -1,0 +1,35 @@
+{
+  "source": "https://github.com/libretro/nxengine-libretro",
+  "commit": "9adc032a5f6aa913d71d22042bb72cb11cf0f4a2",
+  "outputs": [
+    "nxengine_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Cave Story": {
+        "catalogue": "Cave Story",
+        "lookup": 0,
+        "default": "nxengine",
+        "friendly": [
+          "cavestory"
+        ],
+        "bios": [
+          {
+            "file": "Cave Story (En).zip",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "nxengine": {
+            "name": "NXEngine",
+            "core": "nxengine_libretro.so",
+            "config": "NXEngine",
+            "launcher": "nxengine.sh",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

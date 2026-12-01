@@ -1,0 +1,6 @@
+version = d81acaca8e037d9514f3211045c77e7467bcb814
+url = https://codeload.github.com/libjxl/testdata/tar.gz/{version}
+file = testdata-d81acaca8e03.tar.gz
+sha256 = 1a4d4be37f9a4dd69134832665fda8a772eeb95cbcdaa79d9b1850c23ae50521
+kind = source
+notes = libjxl/testdata at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

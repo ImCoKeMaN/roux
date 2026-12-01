@@ -1,0 +1,6 @@
+version = fa8a1b572a444fcb552007019f8caf68281108aa
+url = https://codeload.github.com/libretro/libretro-common/tar.gz/{version}
+file = libretro-common-fa8a1b572a44.tar.gz
+sha256 = 26cb350798e94d4d947514a2344291053f151c34ba9ead7064ca57d9bae243d1
+kind = source
+notes = libretro/libretro-common at fa8a1b5, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

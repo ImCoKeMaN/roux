@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/mame2003_midway",
+  "commit": "3a47c3d8b44d3ced80a8b4907cc7bc75d9a738fd",
+  "outputs": [
+    "mame2003_midway_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "mame 2003-midway": {
+            "name": "MAME 2003-Midway",
+            "core": "mame2003_midway_libretro.so",
+            "config": "MAME 2003 Midway"
+          }
+        }
+      }
+    }
+  }
+}

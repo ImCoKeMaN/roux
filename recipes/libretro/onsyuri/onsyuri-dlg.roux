@@ -1,0 +1,6 @@
+version = 72dfcc858c040c54a6a0b88fcb7e70ee186d3167
+url = https://codeload.github.com/nyorain/dlg/tar.gz/{version}
+file = dlg-72dfcc858c04.tar.gz
+sha256 = f46472bea5854cf3c738f0e7aea90d7b0645629ec78fdf7a67bf7696955e7446
+kind = source
+notes = nyorain/dlg at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

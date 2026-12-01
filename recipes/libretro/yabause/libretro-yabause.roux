@@ -1,0 +1,20 @@
+version = 8926b0c6c347f8c5c755911ddb0ac695420ffbf8
+url = https://codeload.github.com/libretro/yabause/tar.gz/{version}
+file = yabause-8926b0c6c347.tar.gz
+sha256 = 50a41fcec0ccc38a20942891922609d09cbd6d67e057c82677912a171ab2e83c
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = yabause_libretro.so
+notes = The yabause libretro core from https://github.com/libretro/yabause. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix
+arch=arm64
+HAVE_SSE=0
+
+[configure]
+set +u
+cd "$SRC"
+cd yabause/src/libretro

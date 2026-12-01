@@ -1,0 +1,41 @@
+{
+  "source": "https://github.com/libretro/mupen64plus-libretro-nx",
+  "commit": "15bada85906593376e8fd697f1b0b3af3a20f512",
+  "outputs": [
+    "mupen64plus_next_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "catalogue": "Nintendo N64",
+        "lookup": 0,
+        "default": "mupen64plus next",
+        "friendly": [
+          "nintendonintendo64dd",
+          "nintendonintendo64",
+          "nintendon64",
+          "nintendo64",
+          "n64hacks",
+          "n64dd",
+          "n64",
+          "64dd",
+          "64"
+        ],
+        "bios": [
+          {
+            "file": "64DD_IPL.bin",
+            "hash": "8d3d9f294b6e174bc7b1d2fd1c727530"
+          }
+        ],
+        "runtime": "pickles",
+        "libretro": {
+          "mupen64plus next": {
+            "name": "Mupen64Plus Next",
+            "core": "mupen64plus_next_libretro.so",
+            "config": "Mupen64Plus-Next"
+          }
+        }
+      }
+    }
+  }
+}

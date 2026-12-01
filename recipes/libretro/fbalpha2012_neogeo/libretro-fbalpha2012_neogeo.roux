@@ -1,0 +1,10 @@
+version = fa3bf50bae471a960f7ed1d7a9fea2191cb345fb
+url = https://codeload.github.com/libretro/fbalpha2012_neogeo/tar.gz/{version}
+file = fbalpha2012_neogeo-fa3bf50bae47.tar.gz
+sha256 = 0fbf2e980f4d6400e437e433d5441a13ba98b6513dc197a824aebdaabd84f5b1
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = makefile.libretro
+outputs = fbalpha2012_neogeo_libretro.so
+notes = The fbalpha2012_neogeo libretro core from https://github.com/libretro/fbalpha2012_neogeo, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

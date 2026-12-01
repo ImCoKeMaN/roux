@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/dwbrite/gametank-sdk",
+  "commit": "e4b3b7e0e3b83efc0dac561bc35888cc54efe91d",
+  "outputs": [
+    "gametank_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "Game Tank": {
+        "catalogue": "Game Tank",
+        "lookup": 0,
+        "default": "game tank",
+        "friendly": [
+          "libgametank",
+          "gametank"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "game tank": {
+            "name": "Game Tank",
+            "core": "gametank_libretro.so",
+            "config": "GameTank Rust!"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 5f695cfa9fcbf30668a4d3ac4b4abf1cd89a1302
+url = https://codeload.github.com/erkkah/naett/tar.gz/{version}
+file = naett-5f695cfa9fcb.tar.gz
+sha256 = 65b68d645290ecd7478747d52feebf73b390021137a10897cc2a692bf6446afe
+kind = source
+notes = erkkah/naett at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

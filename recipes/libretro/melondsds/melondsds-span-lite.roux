@@ -1,0 +1,6 @@
+version = f63fe2974943b5f555b928b10d910e457fbb93d4
+url = https://codeload.github.com/martinmoene/span-lite/tar.gz/{version}
+file = span-lite-f63fe2974943.tar.gz
+sha256 = 49757a282ece23d101d2f6c7bcedc85c1197e4fd13bb92ee77cfd4994950dee0
+kind = source
+notes = martinmoene/span-lite at f63fe29, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

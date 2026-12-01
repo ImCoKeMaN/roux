@@ -1,0 +1,6 @@
+version = 0.11.0
+url = https://static.crates.io/crates/dasp_frame/dasp_frame-{version}.crate
+file = dasp_frame-{version}.tar.gz
+sha256 = b2a3937f5fe2135702897535c8d4a5553f8b116f76c1529088797f2eee7c5cd6
+kind = source
+notes = The dasp_frame crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

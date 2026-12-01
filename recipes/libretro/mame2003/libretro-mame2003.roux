@@ -1,0 +1,10 @@
+version = 3570605767a447c13b087a5946189bcbafe11e1d
+url = https://codeload.github.com/libretro/mame2003-libretro/tar.gz/{version}
+file = mame2003-libretro-3570605767a4.tar.gz
+sha256 = 0c0518ae3dbea9479353c0f11b3a674113f6064923d5383e9055e28de88d555f
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mame2003_libretro.so
+notes = The mame2003 libretro core from https://github.com/libretro/mame2003-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

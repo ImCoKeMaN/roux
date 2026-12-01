@@ -1,0 +1,6 @@
+version = 8bba7745d758627258b315997a860039244cedaf
+url = https://codeload.github.com/rtissera/libchdr/tar.gz/{version}
+file = libchdr-8bba7745d758.tar.gz
+sha256 = 169e3d2edf86d5501434301fa2505319ebd40aae83d4a5eedf05f6becbf13a3b
+kind = source
+notes = rtissera/libchdr at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

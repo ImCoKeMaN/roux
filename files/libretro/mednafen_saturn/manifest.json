@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/beetle-saturn-libretro",
+  "commit": "ccba5265f60f8e64a1984c9d14d383606193ea6a",
+  "outputs": [
+    "mednafen_saturn_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Saturn": {
+        "libretro": {
+          "beetle saturn": {
+            "name": "Beetle Saturn",
+            "core": "mednafen_saturn_libretro.so",
+            "config": "Beetle Saturn",
+            "extra": 1,
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

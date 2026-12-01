@@ -1,0 +1,10 @@
+version = 2ec60f6e1078cf9ba173e80432cc28fd4eea200f
+url = https://codeload.github.com/libretro/mame2000-libretro/tar.gz/{version}
+file = mame2000-libretro-2ec60f6e1078.tar.gz
+sha256 = e9e39e0153970729a2b81898af140749118db56be2920600bcff29fe13c59658
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mame2000_libretro.so
+notes = The mame2000 libretro core from https://github.com/libretro/mame2000-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

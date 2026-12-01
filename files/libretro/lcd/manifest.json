@@ -1,0 +1,34 @@
+{
+  "source": "https://github.com/MustardOS/lcd-libretro",
+  "commit": "70de187655fc6834915be1c5e2de716e48640292",
+  "outputs": [
+    "lcd_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Handheld Electronic - Game and Watch": {
+        "catalogue": "Handheld Electronic - Game and Watch",
+        "lookup": 0,
+        "default": "lcd lab",
+        "friendly": [
+          "nintendogw",
+          "nintendogameandwatch",
+          "ngw",
+          "handheldelectronic",
+          "gamenwatch",
+          "gameandwatch",
+          "gw"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "lcd lab": {
+            "name": "LCD Lab",
+            "core": "lcd_libretro.so",
+            "config": "LCD Lab"
+          }
+        }
+      }
+    }
+  }
+}

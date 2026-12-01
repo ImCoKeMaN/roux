@@ -1,0 +1,6 @@
+version = a294d5827dd0bf13e6f972d6441c96f1b752cc6d
+url = https://codeload.github.com/libsdl-org/SDL_mixer/tar.gz/{version}
+file = SDL_mixer-a294d5827dd0.tar.gz
+sha256 = 3e87f2b482ad416487095ec79f7e5f8a3c5ec46887af7ac3611baeb5fdb3ba92
+kind = source
+notes = libsdl-org/SDL_mixer at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

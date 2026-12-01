@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/vice-libretro",
+  "commit": "e9f8ac034ddef3025f0567768f7af8219f7cfdb8",
+  "outputs": [
+    "vice_xplus4_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore Plus-4": {
+        "catalogue": "Commodore Plus-4",
+        "lookup": 0,
+        "default": "vice xplus4",
+        "friendly": [
+          "commodoreplus4",
+          "plus4"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "vice xplus4": {
+            "name": "VICE xplus4",
+            "core": "vice_xplus4_libretro.so",
+            "config": "VICE xplus4",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

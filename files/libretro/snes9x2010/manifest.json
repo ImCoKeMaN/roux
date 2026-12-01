@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/snes9x2010",
+  "commit": "f9ae8fd28b13070a945a829ccf41cbf90a21d0f7",
+  "outputs": [
+    "snes9x2010_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "snes9x 2010": {
+            "name": "Snes9x 2010",
+            "core": "snes9x2010_libretro.so",
+            "config": "Snes9x 2010",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

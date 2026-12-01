@@ -1,0 +1,13 @@
+version = 602512d7c687acb84cd56265cbcf2d7b7c75fb37
+url = https://codeload.github.com/libretro/gpsp/tar.gz/{version}
+file = gpsp-602512d7c687.tar.gz
+sha256 = 03f0407fab1bcf0a387500ae0725a2712a05ff93ad6d23e6de222495d389ff1a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = gpsp_libretro.so
+notes = The gpsp libretro core from https://github.com/libretro/gpsp, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+platform=arm64

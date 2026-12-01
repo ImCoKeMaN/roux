@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/beetle-gba-libretro",
+  "commit": "6cee80685f735ea6c2373db2622a1f1ee9f39d39",
+  "outputs": [
+    "mednafen_gba_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "libretro": {
+          "beetle gba": {
+            "name": "Beetle GBA",
+            "core": "mednafen_gba_libretro.so",
+            "config": "Beetle GBA",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

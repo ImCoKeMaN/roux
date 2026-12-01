@@ -1,0 +1,6 @@
+version = aab6948fa863bc1cbe5d0850bc46b9ef02ed4c1a
+url = https://codeload.github.com/arsenm/sanitizers-cmake/tar.gz/{version}
+file = sanitizers-cmake-aab6948fa863.tar.gz
+sha256 = 9f5b073625375322236a94ce8d2d803cdedad321c91e63845f487b9ebfb2c433
+kind = source
+notes = The sanitizers-cmake source libretro-snes9x unpacks at external/cubeb/cmake/sanitizers-cmake, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

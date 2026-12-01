@@ -1,0 +1,15 @@
+version = 1.10.18
+url = https://archive.apache.org/dist/ant/binaries/apache-ant-{version}-bin.tar.gz
+sha256 = b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59
+kind = host
+style = custom
+host_depends = host-jdk
+notes = Apache Ant for the build host, only to build freej2me's jar. The archive matches the SHA-512 Apache publishes beside it.
+
+[build]
+:
+
+[install]
+rm -rf "$ROUX_HOST/lib/ant"
+mkdir -p "$ROUX_HOST/lib"
+cp -a "$SRC" "$ROUX_HOST/lib/ant"

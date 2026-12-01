@@ -1,0 +1,6 @@
+version = 1.0.41
+url = https://static.crates.io/crates/quote/quote-{version}.crate
+file = quote-{version}.tar.gz
+sha256 = ce25767e7b499d1b604768e7cde645d14cc8584231ea6b295e9c9eb22c02e1d1
+kind = source
+notes = The quote crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

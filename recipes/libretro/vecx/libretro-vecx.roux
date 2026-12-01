@@ -1,0 +1,13 @@
+version = 841229a6a81a0461d08af6488f252dcec5266c6a
+url = https://codeload.github.com/libretro/libretro-vecx/tar.gz/{version}
+file = libretro-vecx-841229a6a81a.tar.gz
+sha256 = d564413e9611b16e49e076cadd719587b6712c3cb435eaf90597c2db157546f4
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = vecx_libretro.so
+notes = The vecx libretro core from https://github.com/libretro/libretro-vecx, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+HAS_GLES=1

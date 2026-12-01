@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/hrydgard/ppsspp",
+  "commit": "fa50bb1976065c4f8b1b47af227d367fe9771555",
+  "outputs": [
+    "ppsspp_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation Portable": {
+        "catalogue": "Sony PlayStation Portable",
+        "lookup": 0,
+        "default": "ppsspp",
+        "friendly": [
+          "sonypsp",
+          "sonyplaystationportable",
+          "psp",
+          "ppsspp",
+          "playstationportable"
+        ],
+        "bios": [],
+        "runtime": "external",
+        "libretro": {
+          "ppsspp": {
+            "name": "PPSSPP",
+            "core": "ppsspp_libretro.so",
+            "config": "PPSSPP"
+          }
+        }
+      }
+    }
+  }
+}

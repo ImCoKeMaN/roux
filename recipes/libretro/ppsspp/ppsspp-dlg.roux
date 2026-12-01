@@ -1,0 +1,6 @@
+version = 395ccad2c1e0daae535c4d20bb0a3f2424648e17
+url = https://codeload.github.com/nyorain/dlg/tar.gz/{version}
+file = dlg-395ccad2c1e0.tar.gz
+sha256 = 263a4a3777d9839e34cd41db988310659e0c00eab37beb7aedd30511a460133b
+kind = source
+notes = nyorain/dlg at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

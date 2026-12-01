@@ -1,0 +1,10 @@
+version = dfdae65c0ab5cf5d459155e8fefe796105229959
+url = https://codeload.github.com/libretro/tyrquake/tar.gz/{version}
+file = tyrquake-dfdae65c0ab5.tar.gz
+sha256 = 9c4b07794357293b874ac46e18f3929a16baf8b958cbb41e47dbe55bb151c671
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = tyrquake_libretro.so
+notes = The tyrquake libretro core from https://github.com/libretro/tyrquake, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

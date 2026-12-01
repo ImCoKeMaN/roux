@@ -1,0 +1,49 @@
+{
+  "source": "https://github.com/schellingb/dosbox-pure",
+  "commit": "b9f8bc681c55301b7430070b1c2057b3744ad480",
+  "outputs": [
+    "dosbox_pure_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "PC DOS": {
+        "catalogue": "PC DOS",
+        "lookup": 0,
+        "default": "dosbox-pure",
+        "friendly": [
+          "pc",
+          "msdos",
+          "microsoftdos",
+          "dosbox",
+          "dos"
+        ],
+        "bios": [
+          {
+            "file": "MT32_CONTROL.ROM",
+            "hash": "5626206284b22c2734f3e9efefcd2675"
+          },
+          {
+            "file": "MT32_PCM.ROM",
+            "hash": "89e42e386e82e0cacb4a2704a03706ca"
+          },
+          {
+            "file": "CM32L_CONTROL.ROM",
+            "hash": "bfff32b6144c1d706109accb6e6b1113"
+          },
+          {
+            "file": "CM32L_PCM.ROM",
+            "hash": "08cdcfa0ed93e9cb16afa76e6ac5f0a4"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "dosbox-pure": {
+            "name": "DOSBox-Pure",
+            "core": "dosbox_pure_libretro.so",
+            "config": "DOSBox-pure"
+          }
+        }
+      }
+    }
+  }
+}

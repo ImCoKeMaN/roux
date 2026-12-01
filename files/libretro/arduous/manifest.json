@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/arduous",
+  "commit": "2273b485628790a2ce954941341b5b071c3fb30e",
+  "outputs": [
+    "arduous_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "Arduboy": {
+        "libretro": {
+          "arduous": {
+            "name": "Arduous",
+            "core": "arduous_libretro.so",
+            "config": "arduous",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 1.15.0
+url = https://static.crates.io/crates/either/either-{version}.crate
+file = either-{version}.tar.gz
+sha256 = 48c757948c5ede0e46177b7add2e67155f70e33c07fea8284df6576da70b3719
+kind = source
+notes = The either crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

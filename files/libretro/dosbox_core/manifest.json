@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/realnc/dosbox-core",
+  "commit": "7bcf083e8309660e2c598d6f7d5982d3851f2178",
+  "outputs": [
+    "dosbox_core_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "PC DOS": {
+        "libretro": {
+          "dosbox-core": {
+            "name": "DOSBox-core",
+            "core": "dosbox_core_libretro.so",
+            "config": "DOSBox-core",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/KMFDManic/mame2003-xtreme",
+  "commit": "9382b943f6a8a197d9fc8bd136d2c4a252c39b54",
+  "outputs": [
+    "km_mame2003_xtreme_amped_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "mame 2003-xtreme": {
+            "name": "MAME 2003-Xtreme",
+            "core": "km_mame2003_xtreme_amped_libretro.so",
+            "config": "MAME 2003-Xtreme"
+          }
+        }
+      }
+    }
+  }
+}

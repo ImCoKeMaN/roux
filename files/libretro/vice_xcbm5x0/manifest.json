@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/vice-libretro",
+  "commit": "e9f8ac034ddef3025f0567768f7af8219f7cfdb8",
+  "outputs": [
+    "vice_xcbm5x0_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore CBM-II": {
+        "libretro": {
+          "vice xcmb5x0": {
+            "name": "VICE xcmb5x0",
+            "core": "vice_xcbm5x0_libretro.so",
+            "config": "VICE xcbm5x0"
+          }
+        }
+      }
+    }
+  }
+}

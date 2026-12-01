@@ -1,0 +1,37 @@
+{
+  "source": "https://github.com/libretro/beetle-ngp-libretro",
+  "commit": "139fe34c8dfc5585d6ee1793a7902bca79d544de",
+  "outputs": [
+    "mednafen_ngp_libretro.so"
+  ],
+  "systems": {
+    "SNK": {
+      "SNK Neo Geo Pocket - Color": {
+        "catalogue": "SNK Neo Geo Pocket - Color",
+        "lookup": 0,
+        "default": "beetle neopop",
+        "friendly": [
+          "snkngpc",
+          "snkngp",
+          "snkneogeopocketcolor",
+          "snkneogeopocket",
+          "ngpocketcolor",
+          "ngpocket",
+          "ngpc",
+          "ngp",
+          "neogeopocketcolor",
+          "neogeopocket"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "beetle neopop": {
+            "name": "Beetle NeoPop",
+            "core": "mednafen_ngp_libretro.so",
+            "config": "Beetle NeoPop"
+          }
+        }
+      }
+    }
+  }
+}

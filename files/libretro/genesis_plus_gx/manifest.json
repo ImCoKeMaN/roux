@@ -1,0 +1,99 @@
+{
+  "source": "https://github.com/libretro/Genesis-Plus-GX",
+  "commit": "46a55214d0dab654e5a525ae0c54921ca9716872",
+  "outputs": [
+    "genesis_plus_gx_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Game Gear": {
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      },
+      "Sega Master System": {
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      },
+      "Sega Mega CD - Sega CD": {
+        "catalogue": "Sega Mega CD - Sega CD",
+        "lookup": 0,
+        "default": "genesis plus gx",
+        "friendly": [
+          "segasegacd",
+          "segascd",
+          "segamegacd",
+          "segamcd",
+          "segacd",
+          "scd",
+          "megadrivecd",
+          "megacd",
+          "mdsegacd",
+          "mdcd",
+          "gensegacd",
+          "genesiscd",
+          "gencd"
+        ],
+        "bios": [
+          {
+            "file": "bios_CD_E.bin",
+            "hash": "e66fa1dc5820d254611fdcdba0662372"
+          },
+          {
+            "file": "bios_CD_U.bin",
+            "hash": "854b9150240a198070150e4566ae1290"
+          },
+          {
+            "file": "bios_CD_J.bin",
+            "hash": "278a9397d192149e84e820ac621a8edd"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX",
+            "bios_required": 1
+          }
+        }
+      },
+      "Sega Mega Drive - Genesis": {
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      },
+      "Sega Pico": {
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      },
+      "Sega SG-1000": {
+        "libretro": {
+          "genesis plus gx": {
+            "name": "Genesis Plus GX",
+            "core": "genesis_plus_gx_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      }
+    }
+  }
+}

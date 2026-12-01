@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/nwhitehead/pzretro",
+  "commit": "18b527180939775734a433fb8e96f7666c140416",
+  "outputs": [
+    "puzzlescript_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "PuzzleScript": {
+        "catalogue": "PuzzleScript",
+        "lookup": 0,
+        "default": "puzzlescript",
+        "friendly": [
+          "puzzlescript"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "puzzlescript": {
+            "name": "PuzzleScript",
+            "core": "puzzlescript_libretro.so",
+            "config": "PuzzleScript",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

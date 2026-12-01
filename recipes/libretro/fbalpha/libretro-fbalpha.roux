@@ -1,0 +1,10 @@
+version = 0581797db6fdffd826086b053ced4b6b29bb6678
+url = https://codeload.github.com/libretro/fbalpha/tar.gz/{version}
+file = fbalpha-0581797db6fd.tar.gz
+sha256 = 8309b4af12c532e4454f07e46632a6c9bcd42ec54417e724948bfe2a5e83cf00
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = makefile.libretro
+outputs = fbalpha_libretro.so
+notes = The fbalpha libretro core from https://github.com/libretro/fbalpha, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

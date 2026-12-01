@@ -1,0 +1,6 @@
+version = ad9124f1ecc5d0092fd285cbf9c4ffac317b1a65
+url = https://codeload.github.com/libretro/libretro-common/tar.gz/{version}
+file = libretro-common-ad9124f1ecc5.tar.gz
+sha256 = e8261fb72c107351d433f921e6a383df5f1e7fe6936fb53c8c0e439821dbf175
+kind = source
+notes = libretro/libretro-common at a pinned commit, unpacked as a submodule by libretro-puzzlescript. The archive is GitHub's for that commit; its embedded commit id was checked.

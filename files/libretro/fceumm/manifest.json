@@ -1,0 +1,67 @@
+{
+  "source": "https://github.com/libretro/libretro-fceumm",
+  "commit": "5cd4a43e16a7f3cd35628d481c347a0a98cfdfa2",
+  "outputs": [
+    "fceumm_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Famicom Disk System": {
+        "catalogue": "Nintendo Famicom Disk System",
+        "lookup": 0,
+        "default": "fceumm",
+        "friendly": [
+          "nintendofamicomdisksystem",
+          "fds",
+          "fcds",
+          "famicomdisksystem",
+          "famicomds"
+        ],
+        "bios": [
+          {
+            "file": "disksys.rom",
+            "hash": "ca30b50f880eb660a320674ed365ef7a"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "fceumm": {
+            "name": "FCEUmm",
+            "core": "fceumm_libretro.so",
+            "config": "FCEUmm",
+            "bios_required": 1
+          }
+        }
+      },
+      "Nintendo NES - Famicom": {
+        "catalogue": "Nintendo NES - Famicom",
+        "lookup": 0,
+        "default": "fceumm",
+        "friendly": [
+          "nintendonintendoentertainmentsystem",
+          "nintendones",
+          "nintendofamicom",
+          "nintendoentertainmentsystem",
+          "ninnes",
+          "neshacks",
+          "nesfc",
+          "nesds",
+          "nescd",
+          "nes",
+          "fcnes",
+          "fc",
+          "famicom"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "fceumm": {
+            "name": "FCEUmm",
+            "core": "fceumm_libretro.so",
+            "config": "FCEUmm"
+          }
+        }
+      }
+    }
+  }
+}

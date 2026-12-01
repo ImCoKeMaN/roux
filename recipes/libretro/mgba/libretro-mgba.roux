@@ -1,0 +1,17 @@
+version = affc86e4c07b6e1e8363e0bc1c5ffb813a2e32c9
+url = https://codeload.github.com/libretro/mgba/tar.gz/{version}
+file = mgba-affc86e4c07b.tar.gz
+sha256 = 5a0f2736eb278e7596fa4b1fc8a32ab310f4af4a53171748d71e1c6793f8d186
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = mgba_libretro.so
+notes = The mgba libretro core from https://github.com/libretro/mgba, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+if [ "$TARGET_ARCH" = aarch64 ]; then mkdir -p build; cd build; cmake .. -DBUILD_LIBRETRO=ON -DCMAKE_BUILD_TYPE=Release -DSKIP_LIBRARY=ON -DBUILD_QT=OFF -DBUILD_SDL=ON -DUSE_DISCORD_RPC=OFF -DUSE_EDITLINE=OFF -DUSE_EPOXY=OFF -DBUILD_GL=ON -DBUILD_GLES3=OFF -DBUILD_GLES2=ON -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_C_FLAGS='-O3 -mcpu=cortex-a53 -ftree-vectorize -fomit-frame-pointer' -DCMAKE_CXX_FLAGS='-O3 -mcpu=cortex-a53 -ftree-vectorize -fomit-frame-pointer'; fi
+LIBRETRO

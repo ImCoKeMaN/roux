@@ -1,0 +1,10 @@
+version = 13b7af780e9893ae62cc24d567591b5eb6a6dd72
+url = https://codeload.github.com/libretro/gambatte-libretro/tar.gz/{version}
+file = gambatte-libretro-13b7af780e98.tar.gz
+sha256 = 3ae6b0ab77d4774768b5e09058759c3c0695eef13c263498573549ae806c5db9
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = gambatte_libretro.so
+notes = The gambatte libretro core from https://github.com/libretro/gambatte-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

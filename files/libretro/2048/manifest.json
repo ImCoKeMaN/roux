@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/libretro-2048",
+  "commit": "e70c3f82d2b861c64943aaff7fcc29a63013997d",
+  "outputs": [
+    "2048_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "2048": {
+        "catalogue": "2048",
+        "lookup": 0,
+        "default": "2048",
+        "friendly": [
+          "2048"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "2048": {
+            "name": "2048",
+            "core": "2048_libretro.so",
+            "config": "2048",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

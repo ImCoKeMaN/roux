@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/RapidEdwin08/Genesis-Plus-GX-Expanded-Rom-Size",
+  "commit": "258749423d02e9cba34ef4221c91ea3e01cef126",
+  "outputs": [
+    "genesis_plus_gx_expanded_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Mega Drive - Genesis": {
+        "libretro": {
+          "genesis plus gx expanded": {
+            "name": "Genesis Plus GX Expanded",
+            "core": "genesis_plus_gx_expanded_libretro.so",
+            "config": "Genesis Plus GX"
+          }
+        }
+      }
+    }
+  }
+}

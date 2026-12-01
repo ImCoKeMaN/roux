@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/fmsx-libretro",
+  "commit": "fbe4dfc4c3e3f7eb27089def3d663a905b181845",
+  "outputs": [
+    "fmsx_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Microsoft MSX": {
+        "libretro": {
+          "fmsx": {
+            "name": "fMSX",
+            "core": "fmsx_libretro.so",
+            "config": "fMSX"
+          }
+        }
+      }
+    }
+  }
+}

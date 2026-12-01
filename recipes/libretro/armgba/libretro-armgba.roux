@@ -1,0 +1,19 @@
+version = a70182ade0ff4e8eef3f0c987627739e0aa12401
+url = https://codeload.github.com/MagnominusGit/armGBA/tar.gz/{version}
+file = armGBA-a70182ade0ff.tar.gz
+sha256 = dc922d6c39c32d7da1fea96da6a3de09deae20b565dccb23e50e41484a53c3ab
+style = libretro
+host_depends = host-ninja
+depends = toolchain
+sysroot = no
+makefile = none
+outputs = armgba_libretro.so
+extra = armgba-armulators@armulators
+notes = armGBA, MagnominusGit's libretro core for ARM handhelds (https://github.com/MagnominusGit/armGBA), pinned to the main branch's commit current on 2026-12-01. Built with CMake for GLES, without the optional Vulkan renderer or the standalone app.
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMGBA_JIT=ON -DARMGBA_SDL=OFF
+cmake --build build --parallel "$ROUX_JOBS" --target armgba_libretro
+find build \( -name armgba_libretro.so \) -exec cp {} . \;

@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/vice-libretro",
+  "commit": "e9f8ac034ddef3025f0567768f7af8219f7cfdb8",
+  "outputs": [
+    "vice_x64sc_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore C64": {
+        "libretro": {
+          "vice x64sc accurate": {
+            "name": "VICE x64sc accurate",
+            "core": "vice_x64sc_libretro.so",
+            "config": "VICE x64sc"
+          }
+        }
+      }
+    }
+  }
+}

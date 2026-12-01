@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/sronsse/emux",
+  "commit": "df144399221f0c5ac710a555883dc95dd8755806",
+  "outputs": [
+    "emux_nes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "emux nes": {
+            "name": "Emux NES",
+            "core": "emux_nes_libretro.so",
+            "config": "emux (nes)",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

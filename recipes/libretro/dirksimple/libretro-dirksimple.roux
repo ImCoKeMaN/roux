@@ -1,0 +1,24 @@
+version = 5aea3e2951ed641908a7bd2ca09019614003b5e3
+url = https://codeload.github.com/icculus/DirkSimple/tar.gz/{version}
+file = DirkSimple-5aea3e2951ed.tar.gz
+sha256 = f459895b865f10db03bc67c726fa13e79036918b6383774dfc78e2a262f43cbc
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = none
+outputs = dirksimple_libretro.so
+notes = The dirksimple libretro core from https://github.com/icculus/DirkSimple, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+cmake -B cmake-build -DCMAKE_TOOLCHAIN_FILE="$H700_TOOLCHAIN_FILE" && cmake --build cmake-build
+LIBRETRO
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+[ -f dirksimple_libretro.so ] || mv cmake-build/dirksimple_libretro.so .
+LIBRETRO
+libretro_install

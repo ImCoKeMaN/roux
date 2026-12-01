@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/nesbox/TIC-80",
+  "commit": "9ebada57ed7556c1f49727ead56149981a4de5bd",
+  "outputs": [
+    "tic80_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "TIC-80": {
+        "catalogue": "TIC-80",
+        "lookup": 0,
+        "default": "tic-80",
+        "friendly": [
+          "tic80",
+          "t80"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "tic-80": {
+            "name": "TIC-80",
+            "core": "tic80_libretro.so",
+            "config": "TIC-80"
+          }
+        }
+      }
+    }
+  }
+}

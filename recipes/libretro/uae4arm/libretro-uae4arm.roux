@@ -1,0 +1,13 @@
+version = b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61
+url = https://codeload.github.com/libretro/uae4arm-libretro/tar.gz/{version}
+file = uae4arm-libretro-b4bbaf6483dc.tar.gz
+sha256 = 7d00000a7ac1500fe98100d467a731a0b3c5de6248619eba9bc9f30cd05e8252
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = uae4arm_libretro.so
+notes = The uae4arm libretro core from https://github.com/libretro/uae4arm-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix-aarch64

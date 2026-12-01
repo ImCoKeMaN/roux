@@ -1,0 +1,6 @@
+version = cc7cdccae657b0f81a1e234eb9d4ed4c458bda0f
+url = https://codeload.github.com/pocketpy/dmath/tar.gz/{version}
+file = dmath-cc7cdccae657.tar.gz
+sha256 = 367ca6d2a2f20296ab68ac16031a0c040017abcd4b691e662587c34cf0d4b8ba
+kind = source
+notes = pocketpy/dmath at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

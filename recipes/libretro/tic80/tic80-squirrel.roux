@@ -1,0 +1,6 @@
+version = c02bf2dfd599a0b99b814d486512a3ee934667f1
+url = https://codeload.github.com/albertodemichelis/squirrel/tar.gz/{version}
+file = squirrel-c02bf2dfd599.tar.gz
+sha256 = f433ad83bf567b93a74923bad608c49c9d47fa9b320812387bc3596a6f2ac410
+kind = source
+notes = albertodemichelis/squirrel at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

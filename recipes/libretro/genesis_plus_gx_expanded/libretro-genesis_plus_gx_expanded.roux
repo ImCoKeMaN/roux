@@ -1,0 +1,17 @@
+version = 258749423d02e9cba34ef4221c91ea3e01cef126
+url = https://codeload.github.com/RapidEdwin08/Genesis-Plus-GX-Expanded-Rom-Size/tar.gz/{version}
+file = Genesis-Plus-GX-Expanded-Rom-Size-258749423d02.tar.gz
+sha256 = 357fe43f7a2acbe45b2a0a3687ece4d3279b65821e429a958f9a6eb5c2c0047a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = genesis_plus_gx_expanded_libretro.so
+notes = The genesis_plus_gx_expanded libretro core from https://github.com/RapidEdwin08/Genesis-Plus-GX-Expanded-Rom-Size, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv genesis_plus_gx_libretro.so genesis_plus_gx_expanded_libretro.so
+LIBRETRO
+libretro_install

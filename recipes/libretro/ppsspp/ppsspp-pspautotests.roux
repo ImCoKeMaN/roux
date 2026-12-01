@@ -1,0 +1,6 @@
+version = 4374348477b425f48f99c8fd58a853c439f78acd
+url = https://codeload.github.com/hrydgard/pspautotests/tar.gz/{version}
+file = pspautotests-4374348477b4.tar.gz
+sha256 = 8a7aca07e49230fa876f6f5ff50bd669edc9749a0efe9b90e0a161896da8f47d
+kind = source
+notes = hrydgard/pspautotests at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

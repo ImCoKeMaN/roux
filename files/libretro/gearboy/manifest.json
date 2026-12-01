@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/drhelius/Gearboy",
+  "commit": "e75db8a3d1bf00dae33e3050aaba3fc47fbceb66",
+  "outputs": [
+    "gearboy_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "gearboy": {
+            "name": "Gearboy",
+            "core": "gearboy_libretro.so",
+            "config": "Gearboy"
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "gearboy": {
+            "name": "Gearboy",
+            "core": "gearboy_libretro.so",
+            "config": "Gearboy"
+          }
+        }
+      }
+    }
+  }
+}

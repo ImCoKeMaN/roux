@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/diekleinekuh/BennuGD_libretro",
+  "commit": "a78319991d62520bed4e873d3538657ad0ae2ca7",
+  "outputs": [
+    "bennugd_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "BennuGD": {
+        "catalogue": "BennuGD",
+        "lookup": 0,
+        "default": "bennugd",
+        "friendly": [
+          "bennugd",
+          "BennuGD"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "bennugd": {
+            "name": "BennuGD",
+            "core": "bennugd_libretro.so",
+            "config": "BennuGD"
+          }
+        }
+      }
+    }
+  }
+}

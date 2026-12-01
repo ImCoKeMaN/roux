@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/ProRapSuperstarOriginalMaster/Yabadabadoo",
+  "commit": "f4572c9c1f67c243134e019836d621b6957fd5bb",
+  "outputs": [
+    "yabadabadoo_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Saturn": {
+        "catalogue": "Sega Saturn",
+        "lookup": 0,
+        "default": "yabadabadoo",
+        "friendly": [
+          "ss",
+          "segasaturn",
+          "segasat",
+          "saturn",
+          "satourne",
+          "sat"
+        ],
+        "bios": [
+          {
+            "file": "saturn_bios.bin",
+            "hash": "af5828fdff51384f99b3c4926be27762"
+          },
+          {
+            "file": "sega_101.bin",
+            "hash": "85ec9ca47d8f6807718151cbcca8b964"
+          },
+          {
+            "file": "mpr-17933.bin",
+            "hash": "3240872c70984b6cbfda1586cab68dbe"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "yabadabadoo": {
+            "name": "Yabadabadoo",
+            "core": "yabadabadoo_libretro.so",
+            "config": "Yabadabadoo",
+            "extra": 0,
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

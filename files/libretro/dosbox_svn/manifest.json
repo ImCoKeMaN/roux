@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/dosbox-svn",
+  "commit": "53ca2f6303a652d129321cfc521f000cd7ec5531",
+  "outputs": [
+    "dosbox_svn_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "PC DOS": {
+        "libretro": {
+          "dosbox-svn": {
+            "name": "DOSBox-SVN",
+            "core": "dosbox_svn_libretro.so",
+            "config": "DOSBox-SVN",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

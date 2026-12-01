@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/visualboyadvance-m/visualboyadvance-m",
+  "commit": "1f9e10f636c4d719f21a426e6fd7235822c16909",
+  "outputs": [
+    "vbam_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "libretro": {
+          "vba-m": {
+            "name": "VBA-M",
+            "core": "vbam_libretro.so",
+            "config": "VBA-M",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "vba-m": {
+            "name": "VBA-M",
+            "core": "vbam_libretro.so",
+            "config": "VBA-M",
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "vba-m": {
+            "name": "VBA-M",
+            "core": "vbam_libretro.so",
+            "config": "VBA-M",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

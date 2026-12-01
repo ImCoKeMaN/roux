@@ -1,0 +1,10 @@
+version = 5dbc8c9a27f7bc717cc2f4264db8d29446270340
+url = https://codeload.github.com/TimOelrichs/doublecherryGB-libretro/tar.gz/{version}
+file = doublecherryGB-libretro-5dbc8c9a27f7.tar.gz
+sha256 = 3a2617e0696180514f11fea7b97fb11a7aeef14c8ab50ced74d65f8e34f2d8ad
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = DoubleCherryGB_libretro.so
+notes = The doublecherryGB libretro core from https://github.com/TimOelrichs/doublecherryGB-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

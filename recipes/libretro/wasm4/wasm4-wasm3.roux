@@ -1,0 +1,6 @@
+version = dc9fa49340b8d066a479cf36f7412208ff91a0ee
+url = https://codeload.github.com/wasm3/wasm3/tar.gz/{version}
+file = wasm3-dc9fa49340b8.tar.gz
+sha256 = 253c42d8afd6f940872d7bd10345b9e42dba0b97b5817de1e0d21654db06f2ff
+kind = source
+notes = wasm3/wasm3 at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

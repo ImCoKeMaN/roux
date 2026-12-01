@@ -1,0 +1,6 @@
+version = 296ff2421b6bdb82575dd943fb8b5d7d5d443903
+url = https://codeload.github.com/kuba--/zip/tar.gz/{version}
+file = zip-296ff2421b6b.tar.gz
+sha256 = 62d9fde7c175654d9d10f76460aae441b355b37cbec2263ef63dc9d149449269
+kind = source
+notes = kuba--/zip at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

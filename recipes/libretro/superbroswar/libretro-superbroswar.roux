@@ -1,0 +1,14 @@
+version = 7f94e03163e1641ecd2a5703eb9ca7e1312b5e8d
+url = https://codeload.github.com/libretro/superbroswar-libretro/tar.gz/{version}
+file = superbroswar-libretro-7f94e03163e1.tar.gz
+sha256 = d792412026d4a973dc2dab6032587c730a1b084432a36f60b2fc856dabd327f6
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = superbroswar_libretro.so
+extra = superbroswar-yaml-cpp@dependencies/yaml-cpp-noboost superbroswar-enet@dependencies/enet superbroswar-sdl_mixer@dependencies/SDL_mixer superbroswar-sdl_image@dependencies/SDL_image
+notes = The superbroswar libretro core from https://github.com/libretro/superbroswar-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix

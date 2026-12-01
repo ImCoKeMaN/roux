@@ -1,0 +1,6 @@
+version = ac10768495837eb98da27d01fe706073d6d251c2
+url = https://codeload.github.com/glfw/glfw/tar.gz/{version}
+file = glfw-ac1076849583.tar.gz
+sha256 = e69d3be552bc1f26c64b078f7f9d10b3a99de7b9164560df35d275610b2431ff
+kind = source
+notes = glfw/glfw at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

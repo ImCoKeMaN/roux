@@ -1,0 +1,6 @@
+version = a47fe167703b0ac3bfad00785b20b0dce6712509
+url = https://codeload.github.com/robloach/pntr/tar.gz/{version}
+file = pntr-a47fe167703b.tar.gz
+sha256 = 5e2d36529b872850aa3888024ccee5bfbc4d028412b75631412e173930acea47
+kind = source
+notes = robloach/pntr at a47fe16, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

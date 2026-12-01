@@ -1,0 +1,6 @@
+version = a2b96a055f06083bbfe06a75a87f91385bae9606
+url = https://codeload.github.com/libsdl-org/jpeg/tar.gz/{version}
+file = jpeg-a2b96a055f06.tar.gz
+sha256 = 45cd0c809b96034d7856ad0edbf2786dc693e3317cb8cf4de7f40b2b145cc3cd
+kind = source
+notes = libsdl-org/jpeg at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

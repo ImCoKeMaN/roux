@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/vitaquake2",
+  "commit": "1fc6922632fe4c5cf44c1a9514fa0d4ef64489c3",
+  "outputs": [
+    "vitaquake2-zaero_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Quake II": {
+        "libretro": {
+          "vitaquake2 - zaero": {
+            "name": "VitaQuake2 - Zaero Mission Pack",
+            "core": "vitaquake2-zaero_libretro.so",
+            "config": "vitaQuakeII"
+          }
+        }
+      }
+    }
+  }
+}

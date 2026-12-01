@@ -1,0 +1,17 @@
+{
+  "systems": {
+    "Sony": {
+      "Sony PlayStation Portable": {
+        "external": {
+          "ppsspp": {
+            "name": "PPSSPP",
+            "core": "ext-ppsspp",
+            "launcher": "ppsspp.sh",
+            "control": "modern",
+            "stage_overlay": 1
+          }
+        }
+      }
+    }
+  }
+}

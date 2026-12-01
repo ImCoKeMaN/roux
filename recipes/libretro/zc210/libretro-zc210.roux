@@ -1,0 +1,14 @@
+version = b6426da40b074245fda097fd345fa7c9cdbf152a
+url = https://codeload.github.com/netux79/zc210-libretro/tar.gz/{version}
+file = zc210-libretro-b6426da40b07.tar.gz
+sha256 = 821493c628c22683919ffbd1e13abed53693b3141e668c1f18d3ed6c6a1bff1b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = zc210_libretro.so
+extra = zc210-libralport@alport
+notes = The zc210 libretro core from https://github.com/netux79/zc210-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix

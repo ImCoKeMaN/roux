@@ -1,0 +1,10 @@
+version = cd6004ea143435cfdb6b12e7c6779dab499f7829
+url = https://codeload.github.com/libretro/libretro-uzem/tar.gz/{version}
+file = libretro-uzem-cd6004ea1434.tar.gz
+sha256 = 338c6bff624e9c822f9d20f497e62080588b42cc3eb94c1bd52137b3e8cae977
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = uzem_libretro.so
+notes = The uzem libretro core from https://github.com/libretro/libretro-uzem, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

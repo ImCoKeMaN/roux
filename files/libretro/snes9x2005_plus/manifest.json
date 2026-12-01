@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/snes9x2005",
+  "commit": "74d871db9b4dba6dbe6c5ecebc88cbf255be5349",
+  "outputs": [
+    "snes9x2005_plus_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "snes9x 2005 plus": {
+            "name": "Snes9x 2005 Plus",
+            "core": "snes9x2005_plus_libretro.so",
+            "config": "Snes9x 2005 Plus",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

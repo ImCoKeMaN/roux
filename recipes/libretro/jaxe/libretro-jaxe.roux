@@ -1,0 +1,11 @@
+version = 4825aad24716f67924cd949354aae490a14b4d2d
+url = https://codeload.github.com/kurtjd/jaxe/tar.gz/{version}
+file = jaxe-4825aad24716.tar.gz
+sha256 = f34e0b4fd965e2fed1317279436b466aa980f8cec2bf96ac6ff36af10e6903dd
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = jaxe_libretro.so
+extra = jaxe-libretro-common@src/deps/libretro-common
+notes = The jaxe libretro core from https://github.com/kurtjd/jaxe, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -55,9 +55,7 @@ ROUX_MENU() {
 			"Build a package set" \
 			"Build an overlay to lay over a rootfs" \
 			"Open the release builder" \
-			"Import an existing release folder" \
 			"Update the MustardOS repositories" \
-			"Update the cores from the extra repository" \
 			"List every recipe" \
 			"Change architecture or platform" \
 			"Quit") || continue
@@ -73,12 +71,7 @@ ROUX_MENU() {
 				fi
 				;;
 			"Open the release builder") "$ROUX_ROOT/roux" release || : ;;
-			"Import an existing release folder")
-				ROUX_MN_DIR=$(ROUX_ASK "Release folder to copy from (it is only read):")
-				[ -z "$ROUX_MN_DIR" ] || ROUX_RUN_STEP workspace-init "$ROUX_MN_DIR"
-				;;
 			"Update the MustardOS repositories") ROUX_RUN_STEP repos ;;
-			"Update the cores from the extra repository") ROUX_RUN_STEP cores ;;
 			"List every recipe") ROUX_RUN_STEP list ;;
 			"Change architecture or platform")
 				ROUX_MN_TARGET=$(ROUX_TARGETS | {

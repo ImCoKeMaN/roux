@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/libretro/ecwolf",
+  "commit": "c57ad894d5942740b4896511e8554c9a776b04a6",
+  "outputs": [
+    "ecwolf_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Wolfenstein 3D": {
+        "catalogue": "Wolfenstein 3D",
+        "lookup": 0,
+        "default": "ecwolf",
+        "friendly": [
+          "wolfenstein3d",
+          "wolfenstein",
+          "wolf3d",
+          "wolf"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "ecwolf": {
+            "name": "ECWolf",
+            "core": "ecwolf_libretro.so",
+            "config": "ecwolf",
+            "launcher": "ecwolf.sh"
+          }
+        }
+      }
+    }
+  }
+}

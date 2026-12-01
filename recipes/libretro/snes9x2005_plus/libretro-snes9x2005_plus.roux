@@ -1,0 +1,13 @@
+version = 74d871db9b4dba6dbe6c5ecebc88cbf255be5349
+url = https://codeload.github.com/libretro/snes9x2005/tar.gz/{version}
+file = snes9x2005-74d871db9b4d.tar.gz
+sha256 = e8e659fe3ed3686823f77a07b22289bc36b367c39bacfbad4285cc822d7998f8
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = snes9x2005_plus_libretro.so
+notes = The snes9x2005_plus variant of the snes9x2005 libretro core, built from the same pinned source as libretro-snes9x2005. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+USE_BLARGG_APU=1

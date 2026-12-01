@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/LIJI32/SameBoy",
+  "commit": "f94e60770bcadd4bc4b252f9ec028a105e12d56d",
+  "outputs": [
+    "sameboy_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "sameboy": {
+            "name": "SameBoy",
+            "core": "sameboy_libretro.so",
+            "config": "SameBoy"
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "sameboy": {
+            "name": "SameBoy",
+            "core": "sameboy_libretro.so",
+            "config": "SameBoy"
+          }
+        }
+      }
+    }
+  }
+}

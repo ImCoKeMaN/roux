@@ -1,0 +1,6 @@
+version = 016146770762641fd6f2091c2ec5edfd62c9967a
+url = https://codeload.github.com/libsdl-org/libjxl/tar.gz/{version}
+file = libjxl-016146770762.tar.gz
+sha256 = 5f792b25f173afab58605a2e55bc10dd028955f8a8ea9591489f404a03622c80
+kind = source
+notes = libsdl-org/libjxl at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

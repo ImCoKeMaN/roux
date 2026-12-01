@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/libretro-uzem",
+  "commit": "cd6004ea143435cfdb6b12e7c6779dab499f7829",
+  "outputs": [
+    "uzem_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "Uzebox": {
+        "catalogue": "Uzebox",
+        "lookup": 0,
+        "default": "uzem",
+        "friendly": [
+          "uzebox"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "uzem": {
+            "name": "Uzem",
+            "core": "uzem_libretro.so",
+            "config": "Uzem"
+          }
+        }
+      }
+    }
+  }
+}

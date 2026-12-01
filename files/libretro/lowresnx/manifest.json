@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/timoinutilis/lowres-nx",
+  "commit": "85c80181d26bb5c2147ebc76bfc48bce9f8d73a8",
+  "outputs": [
+    "lowresnx_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "LowRes NX": {
+        "catalogue": "LowRes NX",
+        "lookup": 0,
+        "default": "lowres nx",
+        "friendly": [
+          "lowresnx"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "lowres nx": {
+            "name": "LowRes NX",
+            "core": "lowresnx_libretro.so",
+            "config": "LowRes NX"
+          }
+        }
+      }
+    }
+  }
+}

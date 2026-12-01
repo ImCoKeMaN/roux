@@ -1,0 +1,10 @@
+version = 435e5cfd4bf6aea03a84259e9b8dba3daf3ff5bd
+url = https://codeload.github.com/libretro/gw-libretro/tar.gz/{version}
+file = gw-libretro-435e5cfd4bf6.tar.gz
+sha256 = 610f613aedb6182b00bd4231e53d4350977b97e28f6f551cec138ef810cbb761
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = gw_libretro.so
+notes = The gw libretro core from https://github.com/libretro/gw-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/libretro/scummvm",
+  "commit": "c9e94a9d7417119c94f4a3b21f4284c3dda926e2",
+  "outputs": [
+    "scummvm_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "ScummVM": {
+        "catalogue": "ScummVM",
+        "lookup": 0,
+        "default": "scummvm",
+        "friendly": [
+          "lucasart",
+          "lucasarts",
+          "scummvm",
+          "scumm"
+        ],
+        "bios": [],
+        "runtime": "external",
+        "libretro": {
+          "scummvm": {
+            "name": "ScummVM",
+            "core": "scummvm_libretro.so",
+            "config": "ScummVM",
+            "launcher": "scummvm.sh",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 0d5f5d0745df14a3f373f7eed85bf524714f4524
+url = https://codeload.github.com/cofyc/argparse/tar.gz/{version}
+file = argparse-0d5f5d0745df.tar.gz
+sha256 = b14cfe4b95a4cd1cf148eeecf0dba94ebf5b4312de12f5f5254e7040017477f1
+kind = source
+notes = cofyc/argparse at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

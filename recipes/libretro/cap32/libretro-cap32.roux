@@ -1,0 +1,10 @@
+version = a5d96c5ebbda3bc89a3bd1c1691a20f5eacc232d
+url = https://codeload.github.com/libretro/libretro-cap32/tar.gz/{version}
+file = libretro-cap32-a5d96c5ebbda.tar.gz
+sha256 = c9010df18c86ab98ea77c1960b17ddde381f2ac57120792c266a87b518d0b86b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = cap32_libretro.so
+notes = The cap32 libretro core from https://github.com/libretro/libretro-cap32, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

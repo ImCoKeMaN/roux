@@ -1,0 +1,6 @@
+version = 07ebb9730761ee89a2b19873f5f6bf205574535c
+url = https://codeload.github.com/marcobambini/gravity/tar.gz/{version}
+file = gravity-07ebb9730761.tar.gz
+sha256 = 91f8e0a45ae0e35789240cd15b8a2273c57886749d29cc69d9790003bda47607
+kind = source
+notes = marcobambini/gravity at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,41 @@
+{
+  "source": "https://github.com/libretro/FreeIntv",
+  "commit": "1b51f41238ef9691d9fe16722f7d093bb6a6e379",
+  "outputs": [
+    "freeintv_libretro.so"
+  ],
+  "systems": {
+    "Early Consoles": {
+      "Mattel Intellivision": {
+        "catalogue": "Mattel Intellivision",
+        "lookup": 0,
+        "default": "freeintv",
+        "friendly": [
+          "mattelintellivision",
+          "intellivision",
+          "intv"
+        ],
+        "bios": [
+          {
+            "file": "exec.bin",
+            "hash": "62e761035cb657903761800f4437b8af"
+          },
+          {
+            "file": "grom.bin",
+            "hash": "0cd5946c6473e42e8e4c2137785e427f"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "freeintv": {
+            "name": "FreeIntv",
+            "core": "freeintv_libretro.so",
+            "config": "FreeIntv",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

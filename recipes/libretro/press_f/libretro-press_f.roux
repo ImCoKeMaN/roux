@@ -1,0 +1,11 @@
+version = 6e2858f17e7e83dc13b72d92f4517586322bb5e1
+url = https://codeload.github.com/celerizer/Press-F-libretro/tar.gz/{version}
+file = Press-F-libretro-6e2858f17e7e.tar.gz
+sha256 = c8cb6c0a5333d118c0ce4efed9721dac0bc6bf9bf2e1669679d144ac601dc87a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = press_f_libretro.so
+extra = press_f-libpressf@libpressf press_f-libretro-common@libretro-common
+notes = The press_f libretro core from https://github.com/celerizer/Press-F-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

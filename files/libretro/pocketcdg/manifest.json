@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/libretro-pocketcdg",
+  "commit": "c1fac9f7164e60e5c4b81705b65d65750abfe488",
+  "outputs": [
+    "pocketcdg_libretro.so"
+  ],
+  "systems": {
+    "Media": {
+      "Karaoke": {
+        "catalogue": "Karaoke",
+        "lookup": 0,
+        "default": "pocketcdg",
+        "friendly": [
+          "cdg",
+          "pocketcdg"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "pocketcdg": {
+            "name": "PocketCDG",
+            "core": "pocketcdg_libretro.so",
+            "config": "pocketcdg"
+          }
+        }
+      }
+    }
+  }
+}

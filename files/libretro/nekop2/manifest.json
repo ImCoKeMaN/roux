@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/libretro-meowPC98",
+  "commit": "dc905d4e10470ff65a38e8b9e1a75b43b9b12149",
+  "outputs": [
+    "nekop2_libretro.so"
+  ],
+  "systems": {
+    "NEC": {
+      "NEC PC98": {
+        "libretro": {
+          "neko project ii": {
+            "name": "Neko Project II",
+            "core": "nekop2_libretro.so",
+            "config": "Neko Project II"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 486dd8e4ef3bead482ea26de99770f4389e24e37
+url = https://codeload.github.com/vkedwardli/Syphon-Framework/tar.gz/{version}
+file = Syphon-Framework-486dd8e4ef3b.tar.gz
+sha256 = b5222d44986ad663bf53e7438f59ed758b20f61e2fe28fbe6401091a8ed9faee
+kind = source
+notes = vkedwardli/Syphon-Framework at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

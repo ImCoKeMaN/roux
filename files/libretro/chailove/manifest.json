@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/libretro-chailove",
+  "commit": "467cd453e3b1761c5c3611746b35e709328a2ced",
+  "outputs": [
+    "chailove_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "ChaiLove": {
+        "catalogue": "ChaiLove",
+        "lookup": 0,
+        "default": "chailove",
+        "friendly": [
+          "chailove"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "chailove": {
+            "name": "ChaiLove",
+            "core": "chailove_libretro.so",
+            "config": "ChaiLove",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

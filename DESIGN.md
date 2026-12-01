@@ -351,16 +351,16 @@ platform is given.
 ## Release images
 
 - `./roux devices` lists the devices in `config/release/image.conf`. `./roux image DEVICE...|all` builds complete
-  images into `workspace/device`, `./roux verify` checks them and `./roux compress` packs them into
+  images into `workspace/device`, `./roux verify` checks them and `./roux shrink` packs them into
   `workspace/compress` with torrents. `./roux release DEVICE...|all` does all three in one go and stops at the first
   failure, and `./roux test-image` is `./roux image RG35XX-H`. The older release builder is still reachable as
   `./roux release run ACTION...` (and `help`, `list`, `bulk`). Unknown device names stop every command before any work.
 - `image` builds the way the test image did, from the Roux `mustardos` tree for each platform (base userland,
-  vendor overlay, `internal`, the frontend and the emulator recipes). It then runs `tools/device-image.sh` for each
-  device:
+  vendor overlay, `internal`, the frontend, the emulator recipes and the libretro core recipes). It then runs
+  `tools/device-image.sh` for each device:
   1. Lay in the device's own files.
-  2. Install the rootfs configuration, the archives and the latest cores (`./roux cores`, less
-     `core-download-only`), plus the library pack and the Cedar configuration on H700 and A133.
+  2. Install the rootfs configuration and the archives, plus the library pack and the Cedar configuration on H700
+     and A133.
   3. Run depmod.
   4. Update the head's kernel, boot package, Rockchip and VITA boot files and device trees, and set its rootfs size.
   5. Sign the image.
@@ -382,34 +382,62 @@ Roux is the one place MustardOS is built from. The full pipeline, in order:
 4. `./roux release run frontend` builds the frontend from its repository.
 5. `./roux release run rootfs-all` prepares each platform rootfs image with the internal repository and cores, then
    specialises every device image onto its base image.
-6. `./roux release run verify-all`, `compress-all` and `update` check, compress and package the release.
+6. `./roux release run verify-all` and `compress-all` check and compress the release.
 
 Until the Roux userland covers everything in the current images, step 5 starts from the platform rootfs images that
 were brought into the workspace, and Roux sets can be laid over them as overlays.
 
 ### The release builder
 
-- The builder that produces device images, compressed downloads and update packages lives in `release/`, with its
+- The builder that produces device images and compressed downloads lives in `release/`, with its
   documentation in `docs/release/`. It came from the 2612 SUPERNOVA release folder, which was left untouched.
 - `./roux release ...` runs it, so `./roux release run rootfs-all` does what `./build.sh run rootfs-all` did.
 - The builder's code and its data are kept apart. The data lives in the workspace.
 
 ### Cores
 
-- `./roux cores [arch]` downloads the latest release of the `MustardOS/extra` repository from GitHub into
-  `workspace/core`: the core manifest, the core definitions and one archive per core. Every file is checked against
-  the release's checksum manifest. Archives already in
-  the cache with the right checksum are reused rather than downloaded again.
-- The release builder does the same at the start of every rootfs build, so a release always carries the latest
-  published cores. `config/release/core-download-only` names cores that stay in the manifest but are left out of the
-  images.
-- `./roux build cores` builds cores from source with the Roux toolchain, through the extra repository's own
-  `build.sh` and its definitions in `data/core.json`. `ROUX_LIBRETRO_CORES` (`all`, or a list of names) and
-  `ROUX_LIBRETRO_EXCLUDE` choose them, in `config/roux.conf` or the environment.
-- It runs on a copy in `output/<arch>/libretro/extra`, with its own clones and build cache, so the extra repository
-  is never changed. extra's builder takes the toolchain from `CROSS_PREFIX`, added for Roux.
-- The built cores install into `/opt/muos/share/core` for Roux rootfs builds. Releases still use the published
-  published cores.
+- Every libretro core is its own recipe in `recipes/libretro/<core>/libretro-<core>.roux`, moved from the extra
+  repository's `data/core.json` on 2026-12-01. Core downloads are gone from the frontend, so the cores a device has are
+  the ones its image was built with. The extra repository still hosts shaders and overlays.
+- Each core is pinned to an exact upstream commit (the one extra last built) and fetched as GitHub's archive for that
+  commit, checked against its recorded sha256 and the commit id embedded in the archive. Nothing runs git during a
+  build.
+- A core's submodules are source-only recipes in the same folder, named `<core>-<repository>`, such as
+  `chailove-chaiscript`. Where one core uses the same repository at two commits, the names come from the submodule
+  path instead (`chailove-vendor-libretro-common`). The core unpacks them with `extra = <recipe>@<path>`. Each core owns
+  all of its sources, even one another core uses at the same commit (a shared folder was dropped on 2026-12-01 as
+  likely to confuse); identical archives are still only downloaded once. The pinned commit is in each recipe's
+  `version`.
+- extra's patches moved to `patches/libretro/<core>/`, mirroring `recipes/libretro/<core>/`, so they never mix with
+  the standalone emulators' `patches/ppsspp` and the like. A core's own files (its manifest) are likewise in
+  `files/libretro/<core>/`. libretro recipes apply them with `patch --binary`, as
+  extra did.
+- Recipes use `style = libretro`, which reproduces extra's `build.sh`: plain cross tools with `--sysroot` (no Roux
+  compiler flags), extra's make-argument rewrites (`CC=`, `WITH_DYNAREC=`, `HAVE_NEON=` and the like), the tool
+  names its commands expect (`aarch64-linux-gcc`, `$TARGET_ARCH`, `$MAKE_CORES`, `$H700_TOOLCHAIN_FILE`), and
+  `makefile`, `target` and `outputs` keys. extra's pre-make commands are `[configure]` and its post-make commands open
+  `[install]`; both run in one shell, so a `cd` carries through as it did in extra.
+- Each core carries a manifest, `files/libretro/<core>/manifest.json`: its source, commit, outputs and its entry in
+  every system it runs, with systems grouped under their namespace (`"Nintendo": {"Nintendo Game Boy Color": …}`).
+  The system's own information (catalogue name, lookup, default, friendly names, BIOS, runtime
+  and extras) lives once, in the manifest of the system's default core, so there is nothing to keep in step anywhere
+  else. Standalone programs carry the same kind of manifest beside them, `share/emulator/<name>/manifest.json`, with
+  `external` entries: Roux's PPSSPP, ScummVM and mupen64plus install theirs from `files/<recipe>/`, and internal holds
+  the rest (DraStic, Azahar, OpenBOR, Pyxel, the media players and readers, ports). A program that is a system's
+  default defines that system, as DraStic does for Nintendo DS.
+- While a rootfs is assembled, `tools/catalogue.py` merges every installed manifest into `info/manifest/core`,
+  leaves out entries whose core is not installed, moves a system's default to an installed entry when needed, leaves
+  out systems with nothing installed, and
+  removes the manifests it merged.
+- `sets/libretro.list` names every core and is part of `mustardos`. Cores build once per architecture.
+- `recipes/libretro/README.md` is the guide for adding a core. `./roux check-cores [core...]` (`tools/check-cores.py`)
+  checks the layout, each core recipe, its sources, manifest, patches and set entry, and says what to fix. `rootfs`
+  runs it before building any set that holds cores.
+- 36 cores in earlier images were prebuilt binaries with no recorded source. Those with a findable upstream now build
+  from source, pinned to the commit current on 2026-12-01. Six were renamed copies of cores already built
+  (`pocketsnes`, `snes9x_next`, `mame0139`, `mame078plus`, `pcfx`, `vb`) and six have no source anywhere (Flycast
+  Xtreme, Flycast VL, Morpheuscast, Ludicrous N64 2K22 Xtreme Amped, mGBA Rumble and DuckStation), so they are gone.
+  The MAME core was download-only and is gone too.
 
 ### No /opt/muos/bin
 
@@ -491,8 +519,7 @@ Applications can invoke `/usr/bin/love` or use the existing `/opt/muos/share/run
 ### Settings
 
 - `config/release/` holds the release's project settings and is committed: `release.conf` (version and codename),
-  `image.conf` (each device's platform and rootfs partition), `core-download-only` (cores left out of the images) and
-  `tracker.txt` (torrent trackers).
+  `image.conf` (each device's platform and rootfs partition) and `tracker.txt` (torrent trackers).
 - `config/local/` holds personal settings and is never committed: `builder.conf` (repository and toolchain
   locations) and the upload credentials `gofile.conf` and `mega.conf`.
 - `config/settings.conf` holds the image settings, each documented with its default. A value can be set for one
@@ -512,21 +539,16 @@ Applications can invoke `/usr/bin/love` or use the existing `/opt/muos/share/run
   content goes in, or shrunk after specialisation. Shrinking uses `resize2fs -f`, because its minimum estimate is far
   too high on these filesystems (4.6GiB for 3.2GiB of data). A read-only `e2fsck` must pass afterwards or the build
   stops, and a test shrink matched every file of the original.
-- `release/update.sh` is the script an update runs on the device. Each `update` action copies it into the payload.
+- MustardOS ships full images only. The `.muxupd` update builder (`release/update.sh` and the `update` action) was
+  removed on 2026-12-01.
 
 ### The workspace
 
 - `workspace/` holds the release data and output, all in lowercase without leading dots: `base` (device base images),
-  `user` (the shared userdata image), `rootfs` (platform rootfs images such as `h700.img`), `core` (the core cache),
-  `update` (the update payload), `var` (the build identifier), and the builder's output in `device`, `compress`,
+  `user` (the shared userdata image), `rootfs` (platform rootfs images such as `h700.img`),
+  `var` (the build identifier), and the builder's output in `device`, `compress`,
   `torrent` and `log`.
 - Image and release commands create the workspace on demand. The older release builder creates missing platform rootfs images from the Roux `mustardos` tree when building images.
-- `./roux workspace-init <folder>` optionally imports an existing release folder, reading that folder only. It accepts the
-  older layout with `.var`, `.rootfs`, `DEVICE` and similar names, and moves settings into `config/release` and
-  `config/local` when those are empty. Copies are reflinks on btrfs and similar filesystems, so they are instant and
-  share disk space until changed.
-- The workspace is never committed. `ROUX_WORKSPACE` can point it elsewhere.
-- Roux warns when `config/local/builder.conf` names a different repository folder from `ROUX_REPO_ROOT`.
 
 ## Repository size
 
@@ -545,13 +567,41 @@ Roux must stay a normal GitHub repository without Git LFS, which means no file o
 
 ### Base and userdata images
 
-- Before the release builder runs, and at `workspace-init`, Roux unpacks any image in `images/` whose workspace copy
-  is missing or whose committed file has changed. Images are unpacked sparse, so the unused space takes no disk, and
-  what was unpacked is recorded in `workspace/var/images.sha256`. Unpacking all twenty-one takes about 13 seconds.
-- The builder writes boot files into the workspace copies on every run, never into the committed ones, so builds never
-  change tracked files.
-- `./roux images-export [name|all]` packs the workspace images back into `images/` when a base image is meant to
-  change, and warns if one ever reaches 100MB.
+- Each device's base image is a kit in `images/base/<device>/`: `layout.json` holds the partition table exactly
+  (every GPT field, GUID and name), `loader.img.xz` the bootloader area before the first partition, any other raw
+  region its own `gap-<offset>.img.xz`, and each partition before the rootfs its own `<number>-<name>.img.xz`. The
+  rootfs and userdata partitions are only described, as Roux builds the one and `images/user/userdata.img.xz` is
+  the other. `tools/basekit.py` splits and joins kits; joining regenerates the GPT and its checksums from
+  `layout.json`. The twenty kits made from the earlier single images (2026-12-01) join back byte for byte, which
+  `layout.json` records as `head_sha256`.
+- Changing one partition never touches the others: `./roux base unpack DEVICE` writes every part as a plain file in
+  `workspace/base-edit/<device>/`, and `./roux base pack DEVICE` recompresses only the parts that changed and checks
+  that the kit still joins. Changing a partition's size or place is an edit to `layout.json`; join refuses
+  overlapping partitions and parts larger than their partition.
+- `./roux base rip DEVICE SRC [ROOTFS]` starts a new device from its stock card or a full disk image:
+  - It reads the partition table (GPT or MBR), names what each partition holds, and finds the rootfs by its name,
+    by the `root=` the boot files ask for, or as the only Linux filesystem.
+  - It turns everything before the rootfs into a kit. An MBR card is converted to GPT when sectors 1 to 33 are free
+    (they are on Rockchip and Allwinner cards, whose loaders start later): the FAT partition becomes `BOOT`, the
+    rootfs `rootfs`, and a 4MiB `ROMS` partition follows it when the stock card ends with its rootfs. The protective
+    MBR keeps the original boot code, the formerly active partition gets the legacy BIOS bootable attribute, and the
+    GUIDs come from the MBR's disk signature, so the same card always gives the same kit. Only if those sectors hold
+    data does the kit stay MBR, which `image.py` also handles.
+  - It reads the stock rootfs (ext4 or squashfs) without mounting it, keeps the kernel modules, firmware, vendor GPU
+    and video libraries, and the `/etc` files that matter, and lists every module a stock script loads.
+  - It writes `workspace/rip/<device>/report.txt`: the boot files and their settings, the kernel and device trees,
+    how the bootloader finds the rootfs, the kernel modules, GPU, vendor libraries and architecture.
+  - When the stock boot files find the rootfs by `root=UUID=` or `root=LABEL=`, the kit's `layout.json` records it as
+    `rootfs_filesystem`, and `tools/device-image.sh` makes that device's ext4 rootfs with the same UUID or label, so
+    the stock bootloader boots MustardOS unchanged. `root=PARTUUID=` on a GPT card sets the rootfs partition's GUID
+    instead; an MBR partition id cannot survive the move to GPT, so the report says to change the boot files.
+  - A card the user cannot read is opened with a temporary ACL through `ROUX_SUDO` (default `sudo`), removed again
+    once copied. Copies are sparse, and the large ones are deleted after analysis.
+  - Parts over GitHub's 100MB limit are reported, to trim with `base unpack` and `base pack`.
+- `./roux base new DEVICE IMAGE [ROOTFS]` makes a kit from a full image without the rootfs analysis.
+- Before the release builder runs, Roux joins any kit whose files changed into `workspace/base/<device>.img`, and
+  unpacks the userdata image, recording what it did in `workspace/var/images.sha256`. The builder writes boot files
+  into those workspace copies only, so builds never change tracked files.
 
 ## Optional packages
 

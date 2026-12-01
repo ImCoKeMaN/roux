@@ -1,0 +1,6 @@
+version = 75ea9ccbea7c4886f30da147fb67b693b2624c26
+url = https://codeload.github.com/lua/lua/tar.gz/{version}
+file = lua-75ea9ccbea7c.tar.gz
+sha256 = 9f2f625653b8a6ce9e4489385370256831e71fe2fc15801d9b738aadde45e98d
+kind = source
+notes = The lua source libretro-onsyuri unpacks at src/onsyuri_libretro/deps/lua, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

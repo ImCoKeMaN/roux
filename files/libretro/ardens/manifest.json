@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/tiberiusbrown/Ardens",
+  "commit": "9a1c46ad7c564d5f0b0b1546cca47d1d3c2d83ef",
+  "outputs": [
+    "ardens_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "Arduboy": {
+        "catalogue": "Arduboy",
+        "lookup": 0,
+        "default": "ardens",
+        "friendly": [
+          "arduboy"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "ardens": {
+            "name": "Ardens",
+            "core": "ardens_libretro.so",
+            "config": "Ardens",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+version = 19095803f1434eb980db6e4004187a4b786e20b6
+url = https://codeload.github.com/libretro/PokeMini/tar.gz/{version}
+file = PokeMini-19095803f143.tar.gz
+sha256 = ddc19868e876ed4f6edff5e9f5b3801c0d77cf53885f404bdf250c2173ee8126
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = pokemini_libretro.so
+notes = The pokemini libretro core from https://github.com/libretro/PokeMini, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

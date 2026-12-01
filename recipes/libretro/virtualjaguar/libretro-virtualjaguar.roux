@@ -1,0 +1,10 @@
+version = 48096c1f6f8b98cfff048a5cb4e6a86686631072
+url = https://codeload.github.com/libretro/virtualjaguar-libretro/tar.gz/{version}
+file = virtualjaguar-libretro-48096c1f6f8b.tar.gz
+sha256 = 2192ff7d093a76420b5dea2c694e7681ec6d388f7dd5b3df62ddec5a700afbe2
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = virtualjaguar_libretro.so
+notes = The virtualjaguar libretro core from https://github.com/libretro/virtualjaguar-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

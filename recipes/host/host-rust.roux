@@ -1,0 +1,15 @@
+version = 1.100.1
+url = https://static.rust-lang.org/dist/2026-11-27/rust-{version}-x86_64-unknown-linux-gnu.tar.xz
+sha256 = cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
+kind = host
+style = custom
+extra = host-rust-std-aarch64@std
+notes = Rust for the build host, with the aarch64 standard library, only to build Rust cores such as gametank. Their crates are pinned source recipes, so builds run offline. Checksum from Rust's release manifest (channel-rust-stable.toml, 2026-11-27).
+
+[build]
+:
+
+[install]
+rm -rf "$ROUX_HOST/lib/rust"
+sh "$SRC/install.sh" --prefix="$ROUX_HOST/lib/rust" --disable-ldconfig --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu
+sh "$SRC/std/install.sh" --prefix="$ROUX_HOST/lib/rust" --disable-ldconfig

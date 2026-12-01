@@ -1,0 +1,6 @@
+version = ed217e3e601d8e462f7fd1e04bed43ac42212429
+url = https://codeload.github.com/glennrp/libpng/tar.gz/{version}
+file = libpng-ed217e3e601d.tar.gz
+sha256 = 3179215477e554acc3630b8a508488ade049a359c75253e377e136add1252c9d
+kind = source
+notes = glennrp/libpng at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

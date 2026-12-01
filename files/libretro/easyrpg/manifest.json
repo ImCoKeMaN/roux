@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/EasyRPG/Player",
+  "commit": "df4e1eedfdcb5634a2fab0f6ea5138c5de19cc6c",
+  "outputs": [
+    "easyrpg_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "RPG Maker 2000 - 2003": {
+        "catalogue": "RPG Maker 2000 - 2003",
+        "lookup": 0,
+        "default": "easyrpg",
+        "friendly": [
+          "rpgmaker",
+          "easyrpg"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "easyrpg": {
+            "name": "EasyRPG",
+            "core": "easyrpg_libretro.so",
+            "config": "EasyRPG Player",
+            "launcher": "easyrpg.sh"
+          }
+        }
+      }
+    }
+  }
+}

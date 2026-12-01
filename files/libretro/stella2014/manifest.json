@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/libretro/stella2014-libretro",
+  "commit": "3cc89f0d316d6c924a5e3f4011d17421df58e615",
+  "outputs": [
+    "stella2014_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari 2600": {
+        "catalogue": "Atari 2600",
+        "lookup": 0,
+        "default": "stella 2014",
+        "friendly": [
+          "twentysixhundred",
+          "atari",
+          "atari2600",
+          "a2600",
+          "2600"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "stella 2014": {
+            "name": "Stella 2014",
+            "core": "stella2014_libretro.so",
+            "config": "Stella 2014",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

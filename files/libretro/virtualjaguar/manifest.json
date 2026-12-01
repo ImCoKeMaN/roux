@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/virtualjaguar-libretro",
+  "commit": "48096c1f6f8b98cfff048a5cb4e6a86686631072",
+  "outputs": [
+    "virtualjaguar_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari Jaguar": {
+        "catalogue": "Atari Jaguar",
+        "lookup": 0,
+        "default": "virtual jaguar",
+        "friendly": [
+          "atarijaguar",
+          "jaguar"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "virtual jaguar": {
+            "name": "Virtual Jaguar",
+            "core": "virtualjaguar_libretro.so",
+            "config": "Virtual Jaguar",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

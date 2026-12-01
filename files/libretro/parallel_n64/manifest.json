@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/parallel-n64",
+  "commit": "1da824e13e725a7144f3245324f43d59623974f8",
+  "outputs": [
+    "parallel_n64_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "libretro": {
+          "parallel n64": {
+            "name": "ParaLLel N64",
+            "core": "parallel_n64_libretro.so",
+            "config": "ParaLLEl N64",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

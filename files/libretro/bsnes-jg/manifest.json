@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/bsnes-jg",
+  "commit": "a3bd780d306136f5c8011cc93e8dae718b64113e",
+  "outputs": [
+    "bsnes-jg_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "bsnes-jg": {
+            "name": "bsnes-jg",
+            "core": "bsnes-jg_libretro.so",
+            "config": "bsnes-jg",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

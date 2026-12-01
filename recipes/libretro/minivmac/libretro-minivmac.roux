@@ -1,0 +1,11 @@
+version = 2eb65cd5ca80174435867d2453d702390e5aab45
+url = https://codeload.github.com/libretro/libretro-minivmac/tar.gz/{version}
+file = libretro-minivmac-2eb65cd5ca80.tar.gz
+sha256 = 6a04963104bdfe629068a088142fd1418f208b1dae0552d84a889c5638b202ea
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = minivmac_libretro.so
+extra = minivmac-libretro-common@libretro-common
+notes = The minivmac libretro core from https://github.com/libretro/libretro-minivmac, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

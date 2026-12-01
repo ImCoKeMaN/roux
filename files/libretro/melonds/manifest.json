@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/melonDS",
+  "commit": "4081e8358e66f1ea11879560be6b813dfeaab75a",
+  "outputs": [
+    "melonds_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo DS": {
+        "libretro": {
+          "melonds": {
+            "name": "melonDS",
+            "core": "melonds_libretro.so",
+            "config": "melonDS",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/tgbdual-libretro",
+  "commit": "933707c0ba8f12360f6d79712f735a917713709a",
+  "outputs": [
+    "tgbdual_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "tgb dual": {
+            "name": "TGB Dual",
+            "core": "tgbdual_libretro.so",
+            "config": "TGB Dual",
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "tgb dual": {
+            "name": "TGB Dual",
+            "core": "tgbdual_libretro.so",
+            "config": "TGB Dual",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,15 +23,12 @@ SIZE=$(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM")
 MIN_FREE=$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")
 
 INTERNAL_REPO=$MUOS_REPO_ROOT/internal
-CORE_DIR=$WORKSPACE/core
-CORE_DOWNLOAD_ONLY=$MUOS_PROJECT_CONF/core-download-only
 LIBPACK_STORE=$INTERNAL_REPO/device/common/pack
 ROOTFS_IMAGE=$ROOTFS_PLATFORM.img
 DEVICE_PACKAGE=$(printf '%s' "$DEVICE_NAME" | tr '[:upper:]' '[:lower:]')
 IMAGE_NAME=MustardOS_${DEVICE_NAME}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 
 [ -f "$WORKSPACE/base/$DEVICE_PACKAGE.img" ] || { echo "No base image for $DEVICE_NAME in $WORKSPACE/base" >&2; exit 1; }
-[ -r "$CORE_DIR/architecture" ] || { echo "No cores in $CORE_DIR, so run ./roux cores" >&2; exit 1; }
 
 mkdir -p "$OUTPUT_DIR"
 STAGE=$(mktemp -d "$OUTPUT_DIR/.image.XXXXXX")
@@ -54,7 +51,6 @@ sh "$OPT/script/system/rootfs.sh" install "$MOUNT_POINT"
 CREATE_ARCHIVE 'initial user data' init "$INTERNAL_REPO" "$OPT/share/archive/muos.init.zip"
 CREATE_ARCHIVE 'RetroArch configuration' config "$OPT/share/info" "$OPT/share/archive/ra.config.zip"
 CREATE_ARCHIVE 'name configuration' name "$OPT/share/info" "$OPT/share/archive/muos.name.zip"
-INSTALL_CORES "$OPT"
 
 LIBPACK_LIST=$INTERNAL_REPO/share/conf/libpack.list
 if [ -f "$LIBPACK_LIST" ]; then
@@ -79,7 +75,8 @@ UPDATE_DEVICE_HEAD
 python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$((SIZE * 1048576))" >/dev/null
 sh "$SCRIPT_ROOT/stamp.sh" "$DEVICE_IMAGE" "$MOUNT_POINT" "$DEVICE_PACKAGE"
 
-sh "$ROUX_ROOT/tools/rootfs-ext4.sh" "$MOUNT_POINT" "$EXT4" "$SIZE"
+ROOTFS_FS=$(python3 -I -c 'import json, sys; fs = json.load(open(sys.argv[1])).get("rootfs_filesystem", {}); print(fs.get("uuid", ""), fs.get("label", "ROOTFS"))' "$ROUX_ROOT/images/base/$DEVICE_PACKAGE/layout.json")
+sh "$ROUX_ROOT/tools/rootfs-ext4.sh" "$MOUNT_POINT" "$EXT4" "$SIZE" "${ROOTFS_FS%% *}" "${ROOTFS_FS#* }"
 CHECK_ROOTFS_FREE "$EXT4" "$MIN_FREE"
 python3 "$IMAGE_TOOL" assemble "$DEVICE_IMAGE" "$EXT4" "$WORKSPACE/user/userdata.img" "$STAGE/$IMAGE_NAME" >/dev/null
 mv -f "$STAGE/$IMAGE_NAME" "$OUTPUT_DIR/$IMAGE_NAME"

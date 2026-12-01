@@ -1,0 +1,6 @@
+version = 611ab51f8dd7ec583543815b0de693495045fbf8
+url = https://codeload.github.com/benhoyt/inih/tar.gz/{version}
+file = inih-611ab51f8dd7.tar.gz
+sha256 = 335de1a0303c9c23e72132d20ea1e70ae5f35a7475312b0047bf809ac8f97f3f
+kind = source
+notes = benhoyt/inih, which easyrpg's build used to clone from its default branch during the build. Pinned to the commit extra's easyrpg checkout held. The archive is GitHub's for that commit; its embedded commit id was checked.

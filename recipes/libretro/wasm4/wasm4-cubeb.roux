@@ -1,0 +1,6 @@
+version = 9e29d728b0025c674904f83f5a13a88d1a6a5edc
+url = https://codeload.github.com/mozilla/cubeb/tar.gz/{version}
+file = cubeb-9e29d728b002.tar.gz
+sha256 = 9e5571bab70101a4a3ade1f886246a5e2cd4d4c6289498a78f418e92dbe499b0
+kind = source
+notes = mozilla/cubeb at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

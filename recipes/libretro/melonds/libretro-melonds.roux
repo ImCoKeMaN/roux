@@ -1,0 +1,14 @@
+version = 4081e8358e66f1ea11879560be6b813dfeaab75a
+url = https://codeload.github.com/libretro/melonDS/tar.gz/{version}
+file = melonDS-4081e8358e66.tar.gz
+sha256 = 0ccff11ae16d7419b554f7ba6db1d2843771b451d671acb37887f6d89cb7caa5
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = melonds_libretro.so
+notes = The melonds libretro core from https://github.com/libretro/melonDS. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+ARCH=arm64
+platform=unix

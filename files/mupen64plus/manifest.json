@@ -1,0 +1,46 @@
+{
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "external": {
+          "mupen64plus - standalone - glide": {
+            "name": "Mupen64Plus - Standalone - Glide",
+            "core": "ext-mupen64plus-gliden64",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          },
+          "mupen64plus - standalone - glide - full": {
+            "name": "Mupen64Plus - Standalone - Glide - Full",
+            "core": "ext-mupen64plus-gliden64-full",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          },
+          "mupen64plus - standalone - glidemk2": {
+            "name": "Mupen64Plus - Standalone - GlideMk2",
+            "core": "ext-mupen64plus-glidemk2",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          },
+          "mupen64plus - standalone - glidemk2 - full": {
+            "name": "Mupen64Plus - Standalone - GlideMk2 - Full",
+            "core": "ext-mupen64plus-glidemk2-full",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          },
+          "mupen64plus - standalone - rice": {
+            "name": "Mupen64Plus - Standalone - Rice",
+            "core": "ext-mupen64plus-rice",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          },
+          "mupen64plus - standalone - rice - full": {
+            "name": "Mupen64Plus - Standalone - Rice - Full",
+            "core": "ext-mupen64plus-rice-full",
+            "launcher": "mupen64plus.sh",
+            "stage_overlay": 1
+          }
+        }
+      }
+    }
+  }
+}

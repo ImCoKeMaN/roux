@@ -1,0 +1,10 @@
+version = 9382b943f6a8a197d9fc8bd136d2c4a252c39b54
+url = https://codeload.github.com/KMFDManic/mame2003-xtreme/tar.gz/{version}
+file = mame2003-xtreme-9382b943f6a8.tar.gz
+sha256 = 5fd17a0061166a91128364fe3b31144a1015132ef77b530aeb56734c6c0dd587
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = km_mame2003_xtreme_amped_libretro.so
+notes = The km_mame2003_xtreme_amped libretro core from https://github.com/KMFDManic/mame2003-xtreme, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

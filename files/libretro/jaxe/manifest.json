@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/kurtjd/jaxe",
+  "commit": "4825aad24716f67924cd949354aae490a14b4d2d",
+  "outputs": [
+    "jaxe_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "CHIP-8": {
+        "catalogue": "CHIP-8",
+        "lookup": 0,
+        "default": "jaxe",
+        "friendly": [
+          "superchip",
+          "megachip8",
+          "chipeight",
+          "chip8"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "jaxe": {
+            "name": "JAXE",
+            "core": "jaxe_libretro.so",
+            "config": "JAXE",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

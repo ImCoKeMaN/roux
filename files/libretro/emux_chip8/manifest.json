@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/sronsse/emux",
+  "commit": "df144399221f0c5ac710a555883dc95dd8755806",
+  "outputs": [
+    "emux_chip8_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "CHIP-8": {
+        "libretro": {
+          "emux chip8": {
+            "name": "Emux CHIP-8",
+            "core": "emux_chip8_libretro.so",
+            "config": "emux (chip8)",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

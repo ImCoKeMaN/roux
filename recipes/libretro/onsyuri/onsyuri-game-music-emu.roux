@@ -1,0 +1,6 @@
+version = ba75ba1541d3b608af68a898f6d9f6ca7de126e6
+url = https://codeload.github.com/libsdl-org/game-music-emu/tar.gz/{version}
+file = game-music-emu-ba75ba1541d3.tar.gz
+sha256 = 41360832dbde3aeac52f52960d5c4ad115f37f8cea778ec5232ebc0f296f4ccf
+kind = source
+notes = libsdl-org/game-music-emu at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

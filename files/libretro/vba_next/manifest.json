@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/vba-next",
+  "commit": "d0ec7f3e209a91b903bb9d2c2397fef2bb3cca32",
+  "outputs": [
+    "vba_next_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "libretro": {
+          "vba-next": {
+            "name": "VBA-Next",
+            "core": "vba_next_libretro.so",
+            "config": "VBA Next",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

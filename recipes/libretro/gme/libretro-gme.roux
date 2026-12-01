@@ -1,0 +1,10 @@
+version = de22a26ae9ed8f0eb739bce8990fe175677edcf8
+url = https://codeload.github.com/libretro/libretro-gme/tar.gz/{version}
+file = libretro-gme-de22a26ae9ed.tar.gz
+sha256 = 4974eff7d22f599e1f1780f31da96a713850c697d6b24b7c34e4c510ddcc2859
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = gme_libretro.so
+notes = The gme libretro core from https://github.com/libretro/libretro-gme, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

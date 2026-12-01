@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/fixGB",
+  "commit": "983a7d5f0572fe16d0438ca9a89b43a8916245c5",
+  "outputs": [
+    "fixgb_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "fixgb": {
+            "name": "FixGB",
+            "core": "fixgb_libretro.so",
+            "config": "fixGB",
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "fixgb": {
+            "name": "FixGB",
+            "core": "fixgb_libretro.so",
+            "config": "fixGB",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

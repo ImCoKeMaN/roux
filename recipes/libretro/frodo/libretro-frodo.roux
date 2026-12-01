@@ -1,0 +1,10 @@
+version = 9d10e7adede62b7ef2732433533aeefeff9d8aa0
+url = https://codeload.github.com/libretro/frodo-libretro/tar.gz/{version}
+file = frodo-libretro-9d10e7adede6.tar.gz
+sha256 = 6402ba2675c651dd13bcd90a3533dbe4f80eb6562e2a777258cad33060a0716a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = frodo_libretro.so
+notes = The frodo libretro core from https://github.com/libretro/frodo-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = 90e46fae4e012235c6cf480d50580f7278e1792c
+url = https://codeload.github.com/JustEnoughLinuxOS/embedded_sdl/tar.gz/{version}
+file = embedded_sdl-90e46fae4e01.tar.gz
+sha256 = b2905cc876e942e68dd24bca8a50089c6fc156898fa65cf5aac85c5b93dc0990
+kind = source
+notes = JustEnoughLinuxOS/embedded_sdl at a pinned commit, unpacked as a submodule by libretro-dosbox_svn. The archive is GitHub's for that commit; its embedded commit id was checked.

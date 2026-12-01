@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/netux79/zc250x-libretro",
+  "commit": "cfe8da6aa8714f2a77dba81026a5a5560bc70ad6",
+  "outputs": [
+    "zc250x_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Zelda Classic": {
+        "catalogue": "Zelda Classic",
+        "lookup": 0,
+        "default": "zc250x",
+        "friendly": [
+          "zeldaclassic",
+          "zeldac"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "zc250x": {
+            "name": "Zelda Classic 2.50x",
+            "core": "zc250x_libretro.so",
+            "config": "Zelda Classic v2.50.x",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/iyzsong/onscripter-libretro",
+  "commit": "ec4ff1842d498faaa844d570becf561d088deea0",
+  "outputs": [
+    "onscripter_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Onscripter": {
+        "catalogue": "Onscripter",
+        "lookup": 0,
+        "default": "onscripter",
+        "friendly": [
+          "story",
+          "visualstory"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "onscripter": {
+            "name": "Onscripter",
+            "core": "onscripter_libretro.so",
+            "config": "onscripter"
+          }
+        }
+      }
+    }
+  }
+}

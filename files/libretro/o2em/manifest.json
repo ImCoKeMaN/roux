@@ -1,0 +1,53 @@
+{
+  "source": "https://github.com/libretro/libretro-o2em",
+  "commit": "3ba4231c1dc8dcdf487428712856b790d2e4b8f3",
+  "outputs": [
+    "o2em_libretro.so"
+  ],
+  "systems": {
+    "Early Consoles": {
+      "Magnavox Odyssey - VideoPac": {
+        "catalogue": "Magnavox Odyssey - VideoPac",
+        "lookup": 0,
+        "default": "odyssey2",
+        "friendly": [
+          "magnavox",
+          "magnavoxodyssey",
+          "magnavoxodyssey2",
+          "magnavoxvideopac",
+          "videopac",
+          "odyssey",
+          "odyssey2"
+        ],
+        "bios": [
+          {
+            "file": "c52.bin",
+            "hash": ""
+          },
+          {
+            "file": "g7400.bin",
+            "hash": ""
+          },
+          {
+            "file": "jopac.bin",
+            "hash": ""
+          },
+          {
+            "file": "o2rom.bin",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "odyssey2": {
+            "name": "Odyssey2",
+            "core": "o2em_libretro.so",
+            "config": "O2EM",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

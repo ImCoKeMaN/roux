@@ -1,0 +1,6 @@
+version = d7be4d6f214b2eea2631428375b1dc851824ea80
+url = https://codeload.github.com/Auroriax/PuzzleScriptPlus/tar.gz/{version}
+file = PuzzleScriptPlus-d7be4d6f214b.tar.gz
+sha256 = 28308c92bcfaef58d026d831094074b8c304a90b1ca84e4d81bd01d255726b6a
+kind = source
+notes = Auroriax/PuzzleScriptPlus at a pinned commit, unpacked as a submodule by libretro-puzzlescript. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,10 @@
+version = 3ba4231c1dc8dcdf487428712856b790d2e4b8f3
+url = https://codeload.github.com/libretro/libretro-o2em/tar.gz/{version}
+file = libretro-o2em-3ba4231c1dc8.tar.gz
+sha256 = a2aff1f017600eb3478a0e78b68d6bcf576c86164f75c0fdd05cae4b2af55eae
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = o2em_libretro.so
+notes = The o2em libretro core from https://github.com/libretro/libretro-o2em, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

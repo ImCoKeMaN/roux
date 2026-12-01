@@ -1,0 +1,6 @@
+version = 1.5.0
+url = https://static.crates.io/crates/autocfg/autocfg-{version}.crate
+file = autocfg-{version}.tar.gz
+sha256 = c08606f8c3cbf4ce6ec8e28fb0014a2c086708fe954eaa885384a6165172e7e8
+kind = source
+notes = The autocfg crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

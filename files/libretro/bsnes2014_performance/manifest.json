@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/bsnes2014",
+  "commit": "3beff8ebfa91d6faaf8b854140fbcb7542a3c516",
+  "outputs": [
+    "bsnes2014_performance_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "bsnes 2014 performance": {
+            "name": "BSNES 2014 Performance",
+            "core": "bsnes2014_performance_libretro.so",
+            "config": "bsnes2014",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

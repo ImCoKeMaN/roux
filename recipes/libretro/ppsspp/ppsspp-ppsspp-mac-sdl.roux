@@ -1,0 +1,6 @@
+version = c387d93ab5910b5a6be78b4840a5bbbc452f3ac8
+url = https://codeload.github.com/hrydgard/ppsspp-mac-sdl/tar.gz/{version}
+file = ppsspp-mac-sdl-c387d93ab591.tar.gz
+sha256 = b640dcc950219b6f02e8e65d991cc2e67cb450071de6eb1383039823f12906b1
+kind = source
+notes = hrydgard/ppsspp-mac-sdl at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

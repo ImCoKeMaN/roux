@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/81-libretro",
+  "commit": "ffc99f27f092addc9ddd34dd0e3a3d4d1c053cbf",
+  "outputs": [
+    "81_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Sinclair ZX 81": {
+        "catalogue": "Sinclair ZX 81",
+        "lookup": 0,
+        "default": "eightyone",
+        "friendly": [
+          "zx81",
+          "sinclairzx81"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "eightyone": {
+            "name": "EightyOne",
+            "core": "81_libretro.so",
+            "config": "EightyOne"
+          }
+        }
+      }
+    }
+  }
+}

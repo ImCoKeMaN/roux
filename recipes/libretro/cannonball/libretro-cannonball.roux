@@ -1,0 +1,10 @@
+version = 5137a791d229a5b9c7c089cf1edcce4db3c57d64
+url = https://codeload.github.com/libretro/cannonball/tar.gz/{version}
+file = cannonball-5137a791d229.tar.gz
+sha256 = f066944897cde7bbf3df365ac75c2cc1ef5114059d1a0c51782f12bff5bcfa73
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = cannonball_libretro.so
+notes = The cannonball libretro core from https://github.com/libretro/cannonball, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

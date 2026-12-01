@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/QuickNES_Core",
+  "commit": "dbf19f73e3eb9701d1c7f5898f57c097e05c9fbd",
+  "outputs": [
+    "quicknes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "quicknes": {
+            "name": "QuickNES",
+            "core": "quicknes_libretro.so",
+            "config": "QuickNES"
+          }
+        }
+      }
+    }
+  }
+}

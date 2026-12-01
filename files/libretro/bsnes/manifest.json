@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/bsnes",
+  "commit": "63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7",
+  "outputs": [
+    "bsnes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "bsnes": {
+            "name": "BSNES",
+            "core": "bsnes_libretro.so",
+            "config": "bsnes",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

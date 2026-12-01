@@ -5,10 +5,10 @@ import shlex
 import sys
 
 KINDS = {"target", "host", "toolchain", "source", "meta"}
-STYLES = {"autotools", "meson", "cmake", "make", "custom"}
+STYLES = {"autotools", "meson", "cmake", "make", "custom", "libretro"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot"}
+KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_]+))?\]$")
 SHA_FOR = re.compile(r"^sha256@([0-9A-Za-z.+_-]+)$")
@@ -85,8 +85,8 @@ def read_roux(path):
         while lines and not lines[0].strip():
             lines.pop(0)
 
-    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot") if key in fields}
-    for key in ("depends", "host_depends", "extra"):
+    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target") if key in fields}
+    for key in ("depends", "host_depends", "extra", "outputs"):
         if key in fields:
             recipe[key] = fields[key].split()
     source = {key: fields[key] for key in ("url", "file", "sha256") if key in fields}
@@ -206,6 +206,21 @@ def parse(path):
         fail(path, "strip must be yes or no")
     if recipe.get("strip") == "no":
         values["NO_STRIP"] = "1"
+    if style == "libretro":
+        values["MAKEFILE"] = recipe.get("makefile", "")
+        values["MAKE_TARGET"] = recipe.get("target", "")
+        values["OUTPUTS"] = " ".join(words(path, recipe.get("outputs"), "outputs"))
+        if not recipe.get("makefile"):
+            fail(path, "a libretro recipe names its makefile, or none when its own steps build it")
+        if not recipe.get("outputs"):
+            fail(path, "a libretro recipe lists its outputs")
+    elif any(key in recipe for key in ("makefile", "target", "outputs")):
+        fail(path, "makefile, target and outputs belong to libretro recipes")
+    for word in words(path, recipe.get("extra"), "extra"):
+        if "@" in word and not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9._/+-]+", word):
+            fail(path, f"extra {word} must be recipe@path")
+        if "@" in word and (".." in word.split("@", 1)[1].split("/") or word.split("@", 1)[1].startswith("/")):
+            fail(path, f"extra {word} must unpack inside the source")
     if recipe.get("per_platform", "no") not in ("yes", "no"):
         fail(path, "per_platform must be yes or no")
     if "buildroot.net" in url or "buildroot.org" in url:
@@ -237,13 +252,14 @@ def refresh(cache, root, depends):
         folder = os.path.join(root, "recipes", group)
         if not os.path.isdir(folder):
             continue
-        for entry in sorted(os.listdir(folder)):
-            if not entry.endswith(".roux"):
-                continue
-            name = entry[:-5]
-            path = os.path.join(folder, entry)
+        entries = []
+        for directory, folders, files in os.walk(folder):
+            folders.sort()
+            entries += [os.path.join(directory, entry) for entry in files if entry.endswith(".roux")]
+        for path in sorted(entries):
+            name = os.path.basename(path)[:-5]
             if name in seen:
-                if os.path.basename(os.path.dirname(seen[name])) == "custom":
+                if os.path.relpath(seen[name], os.path.join(root, "recipes")).split(os.sep)[0] == "custom":
                     continue
                 raise RecipeError(f"{path}: another recipe is already named {name} ({seen[name]})")
             seen[name] = path
@@ -275,4 +291,5 @@ def main():
         sys.exit(str(error))
 
 
-main()
+if __name__ == "__main__":
+    main()

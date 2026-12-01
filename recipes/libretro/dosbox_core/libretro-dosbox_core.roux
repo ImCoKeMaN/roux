@@ -1,0 +1,30 @@
+version = 7bcf083e8309660e2c598d6f7d5982d3851f2178
+url = https://codeload.github.com/realnc/dosbox-core/tar.gz/{version}
+file = dosbox-core-7bcf083e8309.tar.gz
+sha256 = adf88f729b3240d9dc979cc41f0f111559663a86e5e3be200e8b0d36d166eb79
+style = libretro
+host_depends = host-libtool
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = libretro/dosbox_core_libretro.so
+notes = The dosbox_core libretro core from https://github.com/realnc/dosbox-core, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+BUNDLED_AUDIO_CODECS=1
+BUNDLED_LIBSNDFILE=1
+BUNDLED_SDL=1
+WITH_DYNAREC=aarch64
+
+[configure]
+set +u
+unset PKG_CONFIG_SYSROOT_DIR PKG_CONFIG_LIBDIR
+PATH="$ROUX_HOST/bin:$PATH"
+ACLOCAL_PATH="$ROUX_HOST/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+export PATH ACLOCAL_PATH
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+CC=gcc CXX=g++ AR=ar RANLIB=ranlib TARGET_TRIPLET=$ROUX_TARGET make -C libretro BUNDLED_AUDIO_CODECS=1 BUNDLED_LIBSNDFILE=1 BUNDLED_SDL=1 WITH_DYNAREC=aarch64 deps
+LIBRETRO

@@ -1,0 +1,10 @@
+version = f95d929c8eca6c85075cd5c56a08aac9c58f3802
+url = https://codeload.github.com/libretro/bk-emulator/tar.gz/{version}
+file = bk-emulator-f95d929c8eca.tar.gz
+sha256 = 7ed9976abe5c235061a44884346426509231d1237c9b7ff23e8a7aa6894fcf5d
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = bk_libretro.so
+notes = The bk libretro core from https://github.com/libretro/bk-emulator, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

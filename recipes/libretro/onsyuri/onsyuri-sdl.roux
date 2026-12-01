@@ -1,0 +1,6 @@
+version = da19244f7f529c9a4bfe3f1d62d2c002afd91f1e
+url = https://codeload.github.com/libsdl-org/SDL/tar.gz/{version}
+file = SDL-da19244f7f52.tar.gz
+sha256 = 7edf645716e121366051647b68839a05c2d79d7ae8f4a391afcd705b2e5d0f82
+kind = source
+notes = libsdl-org/SDL at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

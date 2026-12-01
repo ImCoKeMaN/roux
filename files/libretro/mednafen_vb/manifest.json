@@ -1,0 +1,34 @@
+{
+  "source": "https://github.com/libretro/beetle-vb-libretro",
+  "commit": "8f837ebc077afdd6652efb2827fd8308a07113ca",
+  "outputs": [
+    "mednafen_vb_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Virtual Boy": {
+        "catalogue": "Nintendo Virtual Boy",
+        "lookup": 0,
+        "default": "beetle vb",
+        "friendly": [
+          "virtualboy",
+          "virtuaboy",
+          "virtboy",
+          "vb",
+          "nvb",
+          "nintendovitrualboy",
+          "nintendovb"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "beetle vb": {
+            "name": "Beetle VB",
+            "core": "mednafen_vb_libretro.so",
+            "config": "Beetle VB"
+          }
+        }
+      }
+    }
+  }
+}

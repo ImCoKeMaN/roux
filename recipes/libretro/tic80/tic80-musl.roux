@@ -1,0 +1,6 @@
+version = 0784374d561435f7c787a555aeab8ede699ed298
+url = https://codeload.github.com/kraj/musl/tar.gz/{version}
+file = musl-0784374d5614.tar.gz
+sha256 = 6ad0ee58d5be7b0d8c0f1d8e9773e1d83c761f87c1f527a3e8cdf77128696964
+kind = source
+notes = kraj/musl at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

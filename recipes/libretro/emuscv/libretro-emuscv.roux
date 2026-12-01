@@ -1,0 +1,13 @@
+version = 6d6e4594d79862dd5c2ff7f725c109e4266f0b03
+url = https://codeload.github.com/wzcwzc/emuscv/tar.gz/{version}
+file = emuscv-6d6e4594d798.tar.gz
+sha256 = 51f4d3c13f026dd4cc744c2a7fba7ea8d16aa5e10ecfeaad8dbf8dcc3c32e2e6
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = emuscv_libretro.so
+notes = The EmuSCV libretro core (Epoch Super Cassette Vision), a port of eSCV from the Common Source Code Project by Maxime Marconato. Its GitLab home (MaaaX-EmuSCV/libretro-emuscv) now asks for a sign-in, so this builds the public GitHub copy wzcwzc/emuscv, last changed in September 2022. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source.
+
+[options]
+platform=unix

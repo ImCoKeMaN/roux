@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/aduros/wasm4",
+  "commit": "68cbe429fcbab3e80537282d2c21566f5ea216ea",
+  "outputs": [
+    "wasm4_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "WASM-4": {
+        "catalogue": "WASM-4",
+        "lookup": 0,
+        "default": "wasm-4",
+        "friendly": [
+          "wasm4"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "wasm-4": {
+            "name": "WASM-4",
+            "core": "wasm4_libretro.so",
+            "config": "WASM-4"
+          }
+        }
+      }
+    }
+  }
+}

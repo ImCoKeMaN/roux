@@ -1,0 +1,6 @@
+version = c7f414d19d837921b8762656e53e7f1b8f892179
+url = https://codeload.github.com/libretro-rs/libretro-rs/tar.gz/{version}
+file = libretro-rs-c7f414d19d83.tar.gz
+sha256 = e41420f300f417b0a987fce3979fcc5d7a59f9c3253a8d63adcb299eeb0f74cd
+kind = source
+notes = libretro-rs/libretro-rs at the commit gametank's Cargo.lock pins; it provides the libretro-rs and libretro-rs-ffi crates. The archive is GitHub's for that commit; its embedded commit id was checked.

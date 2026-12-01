@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/MagnominusGit/armSNES",
+  "commit": "dc6cb12c78bcbbb48c81893f486a5e060daa22ef",
+  "outputs": [
+    "armsnes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "armsnes": {
+            "name": "armSNES",
+            "core": "armsnes_libretro.so",
+            "config": "armSNES",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

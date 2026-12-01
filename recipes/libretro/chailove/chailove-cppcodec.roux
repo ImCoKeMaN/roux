@@ -1,0 +1,6 @@
+version = 8019b8b580f8573c33c50372baec7039dfe5a8ce
+url = https://codeload.github.com/tplgy/cppcodec/tar.gz/{version}
+file = cppcodec-8019b8b580f8.tar.gz
+sha256 = 2547d492dfc32bdd3e12674114d52f054efa0b6acbf3bbff679f94ef1cbcf844
+kind = source
+notes = tplgy/cppcodec at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

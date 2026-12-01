@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/MustardOS/picante8",
+  "commit": "86236842fd65500544fba0cf705ca35a379604d3",
+  "outputs": [
+    "picante8_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "PICO-8": {
+        "catalogue": "PICO-8",
+        "lookup": 0,
+        "default": "picante8",
+        "friendly": [
+          "pico8",
+          "pico"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "picante8": {
+            "name": "Picante8",
+            "core": "picante8_libretro.so",
+            "config": "Picante8"
+          }
+        }
+      }
+    }
+  }
+}

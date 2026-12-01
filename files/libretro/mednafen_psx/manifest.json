@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/beetle-psx-libretro",
+  "commit": "d6383bff89a93e02aad10a586e804829861c3de1",
+  "outputs": [
+    "mednafen_psx_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation": {
+        "libretro": {
+          "beetle psx": {
+            "name": "Beetle PSX",
+            "core": "mednafen_psx_libretro.so",
+            "config": "Beetle PSX",
+            "bios_required": 1,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

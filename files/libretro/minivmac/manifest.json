@@ -1,0 +1,37 @@
+{
+  "source": "https://github.com/libretro/libretro-minivmac",
+  "commit": "2eb65cd5ca80174435867d2453d702390e5aab45",
+  "outputs": [
+    "minivmac_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Apple Macintosh": {
+        "catalogue": "Apple Macintosh",
+        "lookup": 0,
+        "default": "minivmac",
+        "friendly": [
+          "applemacintosh",
+          "macintosh",
+          "minivmac"
+        ],
+        "bios": [
+          {
+            "file": "MacII.ROM",
+            "hash": "66223be1497460f1e60885eeb35e03cc"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "minivmac": {
+            "name": "Mini vMac",
+            "core": "minivmac_libretro.so",
+            "config": "Mini vMac",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/OpenLara",
+  "commit": "e4ce52edec5a9a6ad22b69d08c687bf070e68876",
+  "outputs": [
+    "openlara_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "OpenLara": {
+        "catalogue": "OpenLara",
+        "lookup": 0,
+        "default": "openlara",
+        "friendly": [
+          "openlara",
+          "tombraider"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "openlara": {
+            "name": "OpenLara",
+            "core": "openlara_libretro.so",
+            "config": "OpenLara",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

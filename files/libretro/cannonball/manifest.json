@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/cannonball",
+  "commit": "5137a791d229a5b9c7c089cf1edcce4db3c57d64",
+  "outputs": [
+    "cannonball_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Cannonball": {
+        "catalogue": "Cannonball",
+        "lookup": 0,
+        "default": "cannonball",
+        "friendly": [
+          "cannonball",
+          "outrun"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "cannonball": {
+            "name": "Cannonball",
+            "core": "cannonball_libretro.so",
+            "config": "Cannonball",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

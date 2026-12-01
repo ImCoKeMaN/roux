@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/beetle-lynx-libretro",
+  "commit": "efd1797c7aa5a83c354507b1b61ac24222ebaa58",
+  "outputs": [
+    "mednafen_lynx_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari Lynx": {
+        "libretro": {
+          "beetle lynx": {
+            "name": "Beetle Lynx",
+            "core": "mednafen_lynx_libretro.so",
+            "config": "Beetle Lynx",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

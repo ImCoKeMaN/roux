@@ -47,8 +47,6 @@ ROUX_DEVICE_TARGETS() {
 ROUX_IMAGE_SETUP() {
 	[ -n "$ROUX_REPO_ROOT" ] || ROUX_DIE "Set ROUX_REPO_ROOT in config/local.conf"
 	ROUX_PREPARE_WORKSPACE
-	ROUX_LOG "Fetching the latest cores"
-	"$ROUX_ROOT/roux" -a "$ROUX_ARCH" cores || ROUX_DIE "The cores could not be fetched"
 }
 
 ROUX_IMAGE() {
@@ -72,13 +70,13 @@ ROUX_IMAGE() {
 ROUX_RELEASE_IMAGES() {
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_RI_DEVICES=$(ROUX_DEVICE_TARGETS "$@" | tr '\n' ' ')
-	ROUX_LOG "Building, verifying and compressing: $ROUX_RI_DEVICES"
+	ROUX_LOG "Building, verifying and shrinking: $ROUX_RI_DEVICES"
 	# shellcheck disable=SC2086
 	ROUX_IMAGE $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
 	ROUX_VERIFY $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
-	ROUX_COMPRESS $ROUX_RI_DEVICES
+	ROUX_SHRINK $ROUX_RI_DEVICES
 	ROUX_LOG "Release files for $ROUX_RI_DEVICES are in $ROUX_WORKSPACE/compress and $ROUX_WORKSPACE/torrent"
 }
 
@@ -95,7 +93,7 @@ ROUX_VERIFY() {
 	done
 }
 
-ROUX_COMPRESS() {
+ROUX_SHRINK() {
 	ROUX_CHECK_DEVICES "$@"
 	set -- $(ROUX_DEVICE_TARGETS "$@")
 	(

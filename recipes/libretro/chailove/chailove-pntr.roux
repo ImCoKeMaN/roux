@@ -1,0 +1,6 @@
+version = 6fff5d43d401f48967fc449c75702f73e67c9154
+url = https://codeload.github.com/RobLoach/pntr/tar.gz/{version}
+file = pntr-6fff5d43d401.tar.gz
+sha256 = c9ba477ba3e55602fd4f4a05d715d550d1da7aac0767e06f10ff8d54e43f08c1
+kind = source
+notes = RobLoach/pntr at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,19 @@
+version = 37f029aff7194036845fbd4fc505a36719d63a7b
+url = https://codeload.github.com/MagnominusGit/armNES/tar.gz/{version}
+file = armNES-37f029aff719.tar.gz
+sha256 = 2f13979276a0b653d785223cdeb0fa3158a9a491200951117001ae055e8af798
+style = libretro
+host_depends = host-ninja
+depends = toolchain
+sysroot = no
+makefile = none
+outputs = armnes_libretro.so armnes_arcade_libretro.so
+extra = armnes-armulators@armulators
+notes = armNES, MagnominusGit's libretro cores for ARM handhelds (https://github.com/MagnominusGit/armNES), pinned to the main branch's commit current on 2026-12-01. Built with CMake for GLES, without the optional Vulkan renderer or the standalone app.
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMNES_APP=OFF
+cmake --build build --parallel "$ROUX_JOBS" --target armnes_libretro armnes_arcade_libretro
+find build \( -name armnes_libretro.so -o -name armnes_arcade_libretro.so \) -exec cp {} . \;

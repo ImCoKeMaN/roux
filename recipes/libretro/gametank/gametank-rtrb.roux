@@ -1,0 +1,6 @@
+version = 0.3.2
+url = https://static.crates.io/crates/rtrb/rtrb-{version}.crate
+file = rtrb-{version}.tar.gz
+sha256 = ad8388ea1a9e0ea807e442e8263a699e7edcb320ecbcd21b4fa8ff859acce3ba
+kind = source
+notes = The rtrb crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

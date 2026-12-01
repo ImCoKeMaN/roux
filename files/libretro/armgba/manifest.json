@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/MagnominusGit/armGBA",
+  "commit": "a70182ade0ff4e8eef3f0c987627739e0aa12401",
+  "outputs": [
+    "armgba_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "libretro": {
+          "armgba": {
+            "name": "armGBA",
+            "core": "armgba_libretro.so",
+            "config": "armGBA",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

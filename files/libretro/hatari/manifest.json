@@ -1,0 +1,43 @@
+{
+  "source": "https://github.com/libretro/hatari",
+  "commit": "7008194d3f951a157997f67a820578f56f7feee0",
+  "outputs": [
+    "hatari_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari ST-STE-TT-Falcon": {
+        "catalogue": "Atari ST-STE-TT-Falcon",
+        "lookup": 0,
+        "default": "hatari",
+        "friendly": [
+          "atarist",
+          "atariste",
+          "ast",
+          "aste",
+          "atarifalcon",
+          "falcon",
+          "tt",
+          "ataritt",
+          "st",
+          "ste"
+        ],
+        "bios": [
+          {
+            "file": "tos.img",
+            "hash": "c1c57ce48e8ee4135885cee9e63a68a2"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "hatari": {
+            "name": "Hatari",
+            "core": "hatari_libretro.so",
+            "config": "Hatari",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

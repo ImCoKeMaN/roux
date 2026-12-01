@@ -1,0 +1,33 @@
+version = f94e60770bcadd4bc4b252f9ec028a105e12d56d
+url = https://codeload.github.com/LIJI32/SameBoy/tar.gz/{version}
+file = SameBoy-f94e60770bca.tar.gz
+sha256 = d106f65c6148221a721de5103b41b3458059cab883e5c2278a2325bf6e2ebba0
+style = libretro
+host_depends = host-rgbds
+depends = toolchain
+sysroot = no
+makefile = Makefile
+target = libretro
+outputs = sameboy_libretro.so
+notes = The sameboy libretro core from https://github.com/LIJI32/SameBoy, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+CONF=release
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+make clean
+PATH="$ROUX_HOST/bin:$PATH" make bootroms
+mkdir -p build/bin
+ln -snf ../../../BootROMs build/bin/BootROMs
+LIBRETRO
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+printf 'Moving sameboy_libretro.so'
+if [ -f build/bin/sameboy_libretro.so ]; then mv build/bin/sameboy_libretro.so .; elif [ -f libretro/sameboy_libretro.so ]; then mv libretro/sameboy_libretro.so .; else echo 'sameboy_libretro.so not found' >&2; find . -maxdepth 3 -name 'sameboy_libretro.so' -print; exit 1; fi
+LIBRETRO
+libretro_install

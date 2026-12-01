@@ -100,45 +100,6 @@ PREPARE_PACKAGES() {
 	RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/package.sh"
 }
 
-CORE_ARCHITECTURE_FOR_FRONTEND() {
-	case "$FRONTEND_DEVICE" in
-		ARM64*) printf 'aarch64' ;;
-		ARM32*) printf 'armhf' ;;
-		X86_64) printf 'x86_64' ;;
-		RISCV64) printf 'riscv64' ;;
-		NATIVE)
-			case "$(uname -m)" in
-				aarch64 | arm64) printf 'aarch64' ;;
-				armv7* | armv6*) printf 'armhf' ;;
-				x86_64 | amd64) printf 'x86_64' ;;
-				i?86) printf 'x86' ;;
-				riscv64) printf 'riscv64' ;;
-				*) printf 'Unsupported native core architecture: %s\n' "$(uname -m)" >&2; return 1 ;;
-			esac
-			;;
-		*)
-			printf 'Cannot select release cores for frontend target: %s\n' "$FRONTEND_DEVICE" >&2
-			return 1
-			;;
-	esac
-}
-
-PREPARE_BASE_CORES() {
-	CORE_ARCHITECTURE=${1:-}
-	[ -n "$CORE_ARCHITECTURE" ] || CORE_ARCHITECTURE=$(CORE_ARCHITECTURE_FOR_FRONTEND) || return 1
-	case "$CORE_ARCHITECTURE" in
-		aarch64 | armhf | x86_64 | x86 | riscv64) ;;
-		*) printf 'Unsupported core architecture: %s\n' "$CORE_ARCHITECTURE" >&2; return 1 ;;
-	esac
-
-	printf '\nDownloading and verifying %s release cores and assignments\n' "$CORE_ARCHITECTURE"
-	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" \
-		"MUOS_CORE_ARCHITECTURE=$CORE_ARCHITECTURE" \
-		"MUOS_REPO_ROOT=$MUOS_REPO_ROOT" \
-		"MUOS_RELEASE_ROOT=$RELEASE_ROOT" \
-		"$SH_COMMAND" "$SCRIPT_ROOT/core.sh"
-}
-
 PARSE_ROOTFS_REUSE_OPTION() {
 	REUSE_PREPARED_ROOTFS=0
 	[ "$#" -eq 0 ] && return 0
@@ -170,8 +131,7 @@ PREPARE_ROOTFS_INPUTS() {
 		return 0
 	fi
 	ACTION_FRONTEND || return 1
-	PREPARE_PACKAGES || return 1
-	PREPARE_BASE_CORES
+	PREPARE_PACKAGES
 }
 
 ACTION_ROOTFS() {
@@ -286,21 +246,6 @@ ACTION_PACKAGES() {
 	PREPARE_PACKAGES
 }
 
-ACTION_UPDATE() {
-	UPDATE_ARCHITECTURE=$(CORE_ARCHITECTURE_FOR_FRONTEND) || return 1
-	update_system=$RELEASE_ROOT/update/opt/muos/config/system
-	mkdir -p "$update_system"
-	[ -f "$update_system/version" ] || printf '%s_%s\n' "$MUOS_VERSION" "$MUOS_CODENAME" >"$update_system/version"
-	if [ ! -f "$update_system/build" ]; then
-		update_build=$(git -C "$MUOS_REPO_ROOT/internal" rev-parse --short HEAD) || return 1
-		printf '%s\n' "$update_build" >"$update_system/build"
-	fi
-	cp "$BUILDER_ROOT/update.sh" "$RELEASE_ROOT/update/opt/update.sh"
-	chmod 755 "$RELEASE_ROOT/update/opt/update.sh"
-	RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/update.sh" \
-		"$RELEASE_ROOT/update" "$MUOS_REPO_ROOT/internal" "$MUOS_REPO_ROOT/extra" "$UPDATE_ARCHITECTURE"
-}
-
 ACTION_VERIFY_SINGLE() {
 	DEVICE_DETAILS "$1" || return 1
 	RUN_IMAGE_TASK "$SH_COMMAND" "$SCRIPT_ROOT/verify.sh" "$DEVICE_IMAGE" "$DEVICE_PARTITION"
@@ -344,10 +289,6 @@ ACTION_MAINTENANCE() {
 	case "$MAINTENANCE_ACTION" in
 		translations) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/translation.sh" "$@" ;;
 		language-source) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/language.sh" "$@" ;;
-		base-cores)
-			[ "$#" -le 1 ] || { printf 'Usage: maintenance base-cores [ARCHITECTURE]\n' >&2; return 1; }
-			PREPARE_BASE_CORES "${1:-}"
-			;;
 		cheats) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/cheat.sh" "$@" ;;
 		portmaster) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/portmaster.sh" "$@" ;;
 		*) printf "Unknown maintenance action: %s\n" "$MAINTENANCE_ACTION" >&2; return 1 ;;
@@ -533,7 +474,6 @@ RUN_ACTION_DISPATCH() {
 		compress-all) [ "$#" -eq 0 ] || { printf 'Usage: compress-all\n' >&2; return 1; }; ACTION_COMPRESS_ALL ;;
 		base-clean) [ "$#" -eq 0 ] || { printf 'Usage: base-clean\n' >&2; return 1; }; ACTION_BASE_CLEAN ;;
 		packages) [ "$#" -eq 0 ] || { printf 'Usage: packages\n' >&2; return 1; }; ACTION_PACKAGES ;;
-		update) [ "$#" -eq 0 ] || { printf 'Usage: update\n' >&2; return 1; }; ACTION_UPDATE ;;
 		verify-single) [ "$#" -eq 1 ] || { printf 'Usage: verify-single DEVICE\n' >&2; return 1; }; ACTION_VERIFY_SINGLE "$1" ;;
 		verify-all) [ "$#" -eq 0 ] || { printf 'Usage: verify-all\n' >&2; return 1; }; ACTION_VERIFY_ALL ;;
 		maintenance) [ "$#" -gt 0 ] || { printf 'Usage: maintenance ACTION [arguments]\n' >&2; return 1; }; ACTION_MAINTENANCE "$@" ;;
@@ -567,7 +507,6 @@ RUN_ACTION_ELEVATED() {
 		compress|compress-single|compress-all) ACTION_TITLE='Compressing Release Images' ;;
 		base-clean) ACTION_TITLE='Cleaning Base Images' ;;
 		packages) ACTION_TITLE='Preparing Device Checksums' ;;
-		update) ACTION_TITLE='Creating Update Archive' ;;
 		verify-single|verify-all) ACTION_TITLE='Verifying Release Images' ;;
 		maintenance) ACTION_TITLE='Updating Release Data' ;;
 		tool) ACTION_TITLE='Building System Tool' ;;
@@ -591,10 +530,9 @@ compress-single $ACTION_DEVICES
 compress-all
 base-clean
 packages
-update
 verify-single $ACTION_DEVICES
 verify-all
-maintenance translations|language-source|base-cores [ARCHITECTURE]|cheats|portmaster
+maintenance translations|language-source|cheats|portmaster
 tool retroarch|ppsspp|scummvm|mupen64plus DEVICE
 tool mke2fs
 upload gofile|mega

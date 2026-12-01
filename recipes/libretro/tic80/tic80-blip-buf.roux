@@ -1,0 +1,6 @@
+version = 330226d9b55ecbeea644e17b5e0f096a165ca07e
+url = https://codeload.github.com/nesbox/blip-buf/tar.gz/{version}
+file = blip-buf-330226d9b55e.tar.gz
+sha256 = e86870ecb4b7c3feac6afbf5ddd0aff809e14b2d16d9bde251b712fd4ecd6d99
+kind = source
+notes = nesbox/blip-buf at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

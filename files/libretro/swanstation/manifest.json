@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/swanstation",
+  "commit": "4d309c05fd7bdc503d91d267bd542edb8d192b09",
+  "outputs": [
+    "swanstation_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation": {
+        "libretro": {
+          "swanstation": {
+            "name": "SwanStation",
+            "core": "swanstation_libretro.so",
+            "config": "SwanStation",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/smsplus-gx",
+  "commit": "c642bbd0680b5959180a420036108893d0aec961",
+  "outputs": [
+    "smsplus_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Game Gear": {
+        "libretro": {
+          "sms plus gx": {
+            "name": "SMS Plus GX",
+            "core": "smsplus_libretro.so",
+            "config": "SMS Plus GX"
+          }
+        }
+      },
+      "Sega Master System": {
+        "libretro": {
+          "sms plus gx": {
+            "name": "SMS Plus GX",
+            "core": "smsplus_libretro.so",
+            "config": "SMS Plus GX"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 0.3.3
+url = https://static.crates.io/crates/glob/glob-{version}.crate
+file = glob-{version}.tar.gz
+sha256 = 0cc23270f6e1808e30a928bdc84dea0b9b4136a8bc82338574f23baf47bbd280
+kind = source
+notes = The glob crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

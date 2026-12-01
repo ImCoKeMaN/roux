@@ -1,0 +1,10 @@
+version = 9dfa6abc25ddd6e597790f7a535cd0a1d7f9c385
+url = https://codeload.github.com/libretro/px68k-libretro/tar.gz/{version}
+file = px68k-libretro-9dfa6abc25dd.tar.gz
+sha256 = c03c89d350ec4b2c73b61a517fb4450eccd2307961f30c3b94eefc14dfd855ef
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = px68k_libretro.so
+notes = The px68k libretro core from https://github.com/libretro/px68k-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = ae07a3615925f252f54fecb84aee2e3cfd4f0676
+url = https://codeload.github.com/richgel999/miniz/tar.gz/{version}
+file = miniz-ae07a3615925.tar.gz
+sha256 = eeec640853dc23db1223cf47e95b3eee028cf6fadc5c8bc444f33866d91f77ab
+kind = source
+notes = richgel999/miniz at a pinned commit, unpacked as a submodule by libretro-ardens. The archive is GitHub's for that commit; its embedded commit id was checked.

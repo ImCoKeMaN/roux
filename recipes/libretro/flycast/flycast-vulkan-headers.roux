@@ -1,0 +1,6 @@
+version = 85c2334e92e215cce34e8e0ed8b2dce4700f4a50
+url = https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/{version}
+file = Vulkan-Headers-85c2334e92e2.tar.gz
+sha256 = 9b85bd804cfc0012bae60f5b540947fc2071603b547ce64674fb8c24a9f6aa25
+kind = source
+notes = KhronosGroup/Vulkan-Headers at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

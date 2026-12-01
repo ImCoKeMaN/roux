@@ -1,0 +1,13 @@
+version = 0.8.0
+url = https://github.com/gbdev/rgbds/releases/download/v{version}/rgbds-{version}.tar.gz
+sha256 = cc9340534f24b6b1ce8a6d8c4d4d92b2ef6c5dcf1c3e3709ea362626a3435a96
+kind = host
+style = custom
+notes = The Game Boy assembler SameBoy and SameDuck use to build their boot ROMs, at the version SameBoy's libretro build pinned (it used to clone it with git during the build). The release publishes no checksum, so this is the archive as downloaded on 2026-12-01.
+
+[build]
+make -C "$SRC" -j"$ROUX_JOBS" rgbasm rgblink rgbfix rgbgfx
+
+[install]
+mkdir -p "$ROUX_HOST/bin"
+install -m 755 "$SRC/rgbasm" "$SRC/rgblink" "$SRC/rgbfix" "$SRC/rgbgfx" "$ROUX_HOST/bin/"

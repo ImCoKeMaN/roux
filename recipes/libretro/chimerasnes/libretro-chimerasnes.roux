@@ -1,0 +1,10 @@
+version = 04c57c2902c25f36ae5a5d9c57aff851a772c868
+url = https://codeload.github.com/jamsilva/chimerasnes/tar.gz/{version}
+file = chimerasnes-04c57c2902c2.tar.gz
+sha256 = 02a9d08e4b40d720b746d8ebb2308c669d0c126d62205c5af6535d6c83bf04f7
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = chimerasnes_libretro.so
+notes = The chimerasnes libretro core from https://github.com/jamsilva/chimerasnes, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

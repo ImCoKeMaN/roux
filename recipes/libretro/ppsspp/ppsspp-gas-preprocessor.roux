@@ -1,0 +1,6 @@
+version = cbe88474ec196370161032a3863ec65050f70ba4
+url = https://codeload.github.com/FFmpeg/gas-preprocessor/tar.gz/{version}
+file = gas-preprocessor-cbe88474ec19.tar.gz
+sha256 = 21be073c30ad4ab1622ee4c122d6246da1cd1d72b3a9852583b42d6efff84f88
+kind = source
+notes = FFmpeg/gas-preprocessor at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,10 @@
+version = 2aeb47d3a58bf0360c686f842d9bb5bd201306fe
+url = https://codeload.github.com/libretro/beetle-wswan-libretro/tar.gz/{version}
+file = beetle-wswan-libretro-2aeb47d3a58b.tar.gz
+sha256 = 035c0ebdad6740511cc395199db134d20c29611b830cf11831d6ec8744a33d42
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_wswan_libretro.so
+notes = The mednafen_wswan libretro core from https://github.com/libretro/beetle-wswan-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

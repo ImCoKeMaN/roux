@@ -1,0 +1,6 @@
+version = adc31e130a3a506d9772e17022e5f81a2ab2dd2a
+url = https://codeload.github.com/netux79/libralport/tar.gz/{version}
+file = libralport-adc31e130a3a.tar.gz
+sha256 = b3b484644c06ef38c7fc2fb7c45f51988dd9bdedf6aa6b6645ddb115c497ab2b
+kind = source
+notes = netux79/libralport at a pinned commit, unpacked as the alport submodule by libretro-zc210. The archive is GitHub's for that commit; its embedded commit id was checked.

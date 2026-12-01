@@ -1,0 +1,192 @@
+{
+  "source": "https://github.com/MustardOS/karashi",
+  "commit": "693f860ba31b4a9a26779697822d1d3411887d97",
+  "outputs": [
+    "karashi_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega 32X": {
+        "catalogue": "Sega 32X",
+        "lookup": 0,
+        "default": "karashi",
+        "friendly": [
+          "thirtytwox",
+          "sega32x",
+          "sega32",
+          "s32x",
+          "md32x",
+          "gen32x",
+          "32x"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "karashi": {
+            "name": "Karashi",
+            "core": "karashi_libretro.so",
+            "config": "Karashi",
+            "extra": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Game Gear": {
+        "catalogue": "Sega Game Gear",
+        "lookup": 0,
+        "default": "karashi",
+        "friendly": [
+          "sgg",
+          "seggg",
+          "segagg",
+          "segagamegear",
+          "gg",
+          "gamegearhacks",
+          "gamegear"
+        ],
+        "bios": [
+          {
+            "file": "bios.gg",
+            "hash": "672e104c3be3a238301aceffc3b23fd6"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "karashi": {
+            "name": "Karashi",
+            "core": "karashi_libretro.so",
+            "config": "Karashi",
+            "extra": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Master System": {
+        "catalogue": "Sega Master System",
+        "lookup": 0,
+        "default": "karashi",
+        "friendly": [
+          "smsgg",
+          "sms",
+          "segms",
+          "segasms",
+          "segams",
+          "segamastersystem",
+          "ms",
+          "mastersystemhacks",
+          "mastersystem",
+          "ggsms"
+        ],
+        "bios": [
+          {
+            "file": "bios.sms",
+            "hash": "840481177270d5642a14ca71ee72844c"
+          },
+          {
+            "file": "bios_E.sms",
+            "hash": "840481177270d5642a14ca71ee72844c"
+          },
+          {
+            "file": "bios_U.sms",
+            "hash": "840481177270d5642a14ca71ee72844c"
+          },
+          {
+            "file": "bios_J.sms",
+            "hash": "24a519c53f67b00640d0048ef7089105"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "karashi": {
+            "name": "Karashi",
+            "core": "karashi_libretro.so",
+            "config": "Karashi",
+            "extra": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Mega Drive - Genesis": {
+        "catalogue": "Sega Mega Drive - Genesis",
+        "lookup": 0,
+        "default": "karashi",
+        "friendly": [
+          "segamegadrive",
+          "segamdmsu",
+          "segagenesismsu",
+          "segagenesis",
+          "megadrivehacks",
+          "megadrive",
+          "mdmsu1",
+          "mdmsu",
+          "mdgen",
+          "md",
+          "kega",
+          "gens",
+          "genmd",
+          "genesishacks",
+          "genesis",
+          "gen",
+          "nomad"
+        ],
+        "bios": [
+          {
+            "file": "bios_MD.bin",
+            "hash": "d3293ebaaa7f4eb2a6766b68a0fb4609"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "karashi": {
+            "name": "Karashi",
+            "core": "karashi_libretro.so",
+            "config": "Karashi",
+            "extra": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega SG-1000": {
+        "catalogue": "Sega SG-1000",
+        "lookup": 0,
+        "default": "karashi",
+        "friendly": [
+          "sg1000",
+          "segasgone",
+          "segasg1000"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "karashi": {
+            "name": "Karashi",
+            "core": "karashi_libretro.so",
+            "config": "Karashi",
+            "extra": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

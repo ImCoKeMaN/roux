@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/drhelius/Geargrafx",
+  "commit": "351c5449bc33427dc0062d2d8a11aca4d546839c",
+  "outputs": [
+    "geargrafx_libretro.so"
+  ],
+  "systems": {
+    "NEC": {
+      "NEC PC Engine SuperGrafx": {
+        "libretro": {
+          "geargrafx": {
+            "name": "Geargrafx",
+            "core": "geargrafx_libretro.so",
+            "config": "Geargrafx"
+          }
+        }
+      }
+    }
+  }
+}

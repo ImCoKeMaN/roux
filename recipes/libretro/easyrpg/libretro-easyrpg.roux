@@ -1,0 +1,34 @@
+version = df4e1eedfdcb5634a2fab0f6ea5138c5de19cc6c
+url = https://codeload.github.com/EasyRPG/Player/tar.gz/{version}
+file = Player-df4e1eedfdcb.tar.gz
+sha256 = cbd65ae9cd50c1f95846bbab0db6b6d76283f3c48d24ab592cb5ab48fccd15a4
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = none
+outputs = easyrpg_libretro.so
+extra = easyrpg-libretro-common@builds/libretro/libretro-common easyrpg-fmt@fmt easyrpg-inih@inih
+notes = The easyrpg libretro core from https://github.com/EasyRPG/Player, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+SYSROOT=$(aarch64-buildroot-linux-gnu-gcc -print-sysroot 2>/dev/null || true) PKG_CONFIG_SYSROOT_DIR=$SYSROOT PKG_CONFIG_DIR= PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig cmake -S fmt -B fmt/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=_prefix -DCMAKE_TOOLCHAIN_FILE="$H700_TOOLCHAIN_FILE"
+cmake --build fmt/build --parallel $MAKE_CORES
+cmake --install fmt/build
+PREFIX_ABS=$(pwd)/_prefix; mkdir -p "$PREFIX_ABS/include" "$PREFIX_ABS/lib"
+aarch64-buildroot-linux-gnu-gcc -fPIC -O2 -c inih/ini.c -o inih/ini.o
+aarch64-buildroot-linux-gnu-ar rcs "$(pwd)/_prefix/lib/libinih.a" inih/ini.o
+cp -f inih/ini.h "$(pwd)/_prefix/include/ini.h"
+test -f "$(pwd)/_prefix/lib/libinih.a" && test -f "$(pwd)/_prefix/include/ini.h"
+SYSROOT=$(aarch64-buildroot-linux-gnu-gcc -print-sysroot 2>/dev/null || true) PKG_CONFIG_SYSROOT_DIR=$SYSROOT PKG_CONFIG_DIR= PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPLAYER_TARGET_PLATFORM=libretro -DPLAYER_BUILD_LIBLCF=ON -DPLAYER_WITH_LHASA=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_PREFIX_PATH="$(pwd)/_prefix" -DLIBLCF_WITH_INI=ON -DINIH_INCLUDE_DIR="$(pwd)/_prefix/include" -DINIH_LIBRARY="$(pwd)/_prefix/lib/libinih.a" -Dfmt_DIR="$(pwd)/_prefix/lib/cmake/fmt" -DCMAKE_TOOLCHAIN_FILE="$H700_TOOLCHAIN_FILE"
+cmake --build build --parallel $MAKE_CORES
+LIBRETRO
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+[ -f easyrpg_libretro.so ] || mv build/easyrpg_libretro.so .
+LIBRETRO
+libretro_install

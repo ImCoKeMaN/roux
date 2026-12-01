@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/libretro/beetle-wswan-libretro",
+  "commit": "2aeb47d3a58bf0360c686f842d9bb5bd201306fe",
+  "outputs": [
+    "mednafen_wswan_libretro.so"
+  ],
+  "systems": {
+    "Portable Consoles": {
+      "Bandai WonderSwan Color": {
+        "catalogue": "Bandai WonderSwan Color",
+        "lookup": 0,
+        "default": "beetle cygne",
+        "friendly": [
+          "wsc",
+          "ws",
+          "wonderswancolor",
+          "wonderswan",
+          "bwsc",
+          "bws",
+          "bandaiwonderswancolor",
+          "bandaiwonderswan"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "beetle cygne": {
+            "name": "Beetle Cygne",
+            "core": "mednafen_wswan_libretro.so",
+            "config": "Beetle WonderSwan",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

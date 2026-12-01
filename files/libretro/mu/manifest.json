@@ -1,0 +1,52 @@
+{
+  "source": "https://github.com/libretro/Mu",
+  "commit": "d9766f139ece646703b5785097374a3a68dd07ad",
+  "outputs": [
+    "mu_libretro.so"
+  ],
+  "systems": {
+    "Mobile": {
+      "Palm OS": {
+        "catalogue": "Palm OS",
+        "lookup": 0,
+        "default": "mu",
+        "friendly": [
+          "palmos",
+          "palm"
+        ],
+        "bios": [
+          {
+            "file": "palmos41-en-m515.rom",
+            "hash": ""
+          },
+          {
+            "file": "palmos40-en-m500.rom",
+            "hash": "abed11421f47bbf3f654af618e0c6a8a"
+          },
+          {
+            "file": "palmos52-en-t3.rom",
+            "hash": "a46861541c63b20aba7bf172b0d853e1"
+          },
+          {
+            "file": "palmos60-en-t3.rom",
+            "hash": "c2fae3ff41cc4f94be0fdaed1523ea99"
+          },
+          {
+            "file": "bootloader-dbvz.rom",
+            "hash": "9da101cd2317830649a31f8fa46debec"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "mu": {
+            "name": "Mu",
+            "core": "mu_libretro.so",
+            "config": "Mu",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

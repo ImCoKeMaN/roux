@@ -1,0 +1,6 @@
+version = c62c34d37cd90b75187a1212e13ce4145bafbdd7
+url = https://codeload.github.com/harmonytf/discord-rpc/tar.gz/{version}
+file = discord-rpc-c62c34d37cd9.tar.gz
+sha256 = 9486bbc063792b095c97f9d01d65412086371b36b3323eafe7a3837f501b8185
+kind = source
+notes = harmonytf/discord-rpc at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/LIJI32/SameBoy",
+  "commit": "5619abdb01cee6bedb47599cdb5532c318443b52",
+  "outputs": [
+    "sameduck_libretro.so"
+  ],
+  "systems": {
+    "Portable Consoles": {
+      "Mega Duck - Cougar Boy": {
+        "catalogue": "Mega Duck - Cougar Boy",
+        "lookup": 0,
+        "default": "sameduck",
+        "friendly": [
+          "megaduck",
+          "cougarboy"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "sameduck": {
+            "name": "SameDuck",
+            "core": "sameduck_libretro.so",
+            "config": "SameDuck",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

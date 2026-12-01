@@ -1,0 +1,10 @@
+version = 74d871db9b4dba6dbe6c5ecebc88cbf255be5349
+url = https://codeload.github.com/libretro/snes9x2005/tar.gz/{version}
+file = snes9x2005-74d871db9b4d.tar.gz
+sha256 = e8e659fe3ed3686823f77a07b22289bc36b367c39bacfbad4285cc822d7998f8
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = snes9x2005_libretro.so
+notes = The snes9x2005 libretro core from https://github.com/libretro/snes9x2005, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

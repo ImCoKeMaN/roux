@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/MagnominusGit/armNES",
+  "commit": "37f029aff7194036845fbd4fc505a36719d63a7b",
+  "outputs": [
+    "armnes_arcade_libretro.so",
+    "armnes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "armnes": {
+            "name": "armNES",
+            "core": "armnes_libretro.so",
+            "config": "armNES",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          },
+          "armnes arcade": {
+            "name": "armNES Arcade",
+            "core": "armnes_arcade_libretro.so",
+            "config": "armNES Arcade",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

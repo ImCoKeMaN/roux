@@ -1,0 +1,37 @@
+{
+  "source": "https://github.com/wzcwzc/emuscv",
+  "commit": "6d6e4594d79862dd5c2ff7f725c109e4266f0b03",
+  "outputs": [
+    "emuscv_libretro.so"
+  ],
+  "systems": {
+    "Early Consoles": {
+      "Epoch Super Cassette Vision": {
+        "catalogue": "Epoch Super Cassette Vision",
+        "lookup": 0,
+        "default": "emuscv",
+        "friendly": [
+          "epochsupercassettevision",
+          "supercassettevision",
+          "scv"
+        ],
+        "bios": [
+          {
+            "file": "upd7801g.s01",
+            "hash": "635a978fd40db9a18ee44eff449fc126"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "emuscv": {
+            "name": "EmuSCV",
+            "core": "emuscv_libretro.so",
+            "config": "Libretro-EmuSCV",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

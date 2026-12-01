@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/daphne",
+  "commit": "6f1695dd1f376060666eec0a416ff56bb6c9cccc",
+  "outputs": [
+    "daphne_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "daphne": {
+            "name": "Daphne",
+            "core": "daphne_libretro.so",
+            "config": "Daphne",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

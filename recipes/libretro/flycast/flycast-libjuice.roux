@@ -1,0 +1,6 @@
+version = 77daa8befd828046169adbb012d8de928bfdcdd4
+url = https://codeload.github.com/paullouisageneau/libjuice/tar.gz/{version}
+file = libjuice-77daa8befd82.tar.gz
+sha256 = 2cf9d6e37974bdf330b92692229b0af72ca9fe2d767893c81a776cafb9369471
+kind = source
+notes = paullouisageneau/libjuice at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

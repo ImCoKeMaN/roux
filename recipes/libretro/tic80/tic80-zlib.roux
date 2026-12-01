@@ -1,0 +1,6 @@
+version = 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
+url = https://codeload.github.com/madler/zlib/tar.gz/{version}
+file = zlib-51b7f2abdade.tar.gz
+sha256 = d9e270d46252734aa49770fbc544125391617956266f220bd63216c834f3a522
+kind = source
+notes = madler/zlib at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

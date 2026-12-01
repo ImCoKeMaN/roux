@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/drhelius/Gearsystem",
+  "commit": "572693112ca3a59525f4161bc0b25e7f632319ca",
+  "outputs": [
+    "gearsystem_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Game Gear": {
+        "libretro": {
+          "gearsystem": {
+            "name": "Gearsystem",
+            "core": "gearsystem_libretro.so",
+            "config": "Gearsystem"
+          }
+        }
+      },
+      "Sega Master System": {
+        "libretro": {
+          "gearsystem": {
+            "name": "Gearsystem",
+            "core": "gearsystem_libretro.so",
+            "config": "Gearsystem"
+          }
+        }
+      },
+      "Sega SG-1000": {
+        "libretro": {
+          "gearsystem": {
+            "name": "Gearsystem",
+            "core": "gearsystem_libretro.so",
+            "config": "Gearsystem"
+          }
+        }
+      }
+    }
+  }
+}

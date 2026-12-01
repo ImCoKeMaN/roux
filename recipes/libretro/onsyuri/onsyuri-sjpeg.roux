@@ -1,0 +1,6 @@
+version = 868ab558fad70fcbe8863ba4e85179eeb81cc840
+url = https://codeload.github.com/webmproject/sjpeg/tar.gz/{version}
+file = sjpeg-868ab558fad7.tar.gz
+sha256 = 72279cd6d4089b62a49cb127353bf875cb35844eda42d90901dd32f08992060e
+kind = source
+notes = webmproject/sjpeg at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

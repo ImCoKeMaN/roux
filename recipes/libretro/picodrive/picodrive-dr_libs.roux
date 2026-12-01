@@ -1,0 +1,6 @@
+version = dd762b861ecadf5ddd5fb03e9ca1db6707b54fbb
+url = https://codeload.github.com/mackron/dr_libs/tar.gz/{version}
+file = dr_libs-dd762b861eca.tar.gz
+sha256 = 8f0be8a4aa27cd4ddaba41acbb845b1641964f2cc2f5a5f7b4b72f73368c1c12
+kind = source
+notes = mackron/dr_libs at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

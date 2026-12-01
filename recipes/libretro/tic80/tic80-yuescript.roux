@@ -1,0 +1,6 @@
+version = 4e3770ec50faf0b38c9bb4639191e4079df17155
+url = https://codeload.github.com/IppClub/YueScript/tar.gz/{version}
+file = YueScript-4e3770ec50fa.tar.gz
+sha256 = 2c31b3af29b263d391948226072f29b23473574579f553cd782314afd7a512e3
+kind = source
+notes = IppClub/YueScript at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

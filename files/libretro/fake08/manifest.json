@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/jtothebell/fake-08",
+  "commit": "0d26fd59103941e5f95e0ee665c6e0fb8c6b6f03",
+  "outputs": [
+    "fake08_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "PICO-8": {
+        "libretro": {
+          "fake-08": {
+            "name": "FAKE-08",
+            "core": "fake08_libretro.so",
+            "config": "fake-08"
+          }
+        }
+      }
+    }
+  }
+}

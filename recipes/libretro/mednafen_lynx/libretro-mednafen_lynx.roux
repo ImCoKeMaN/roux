@@ -1,0 +1,10 @@
+version = efd1797c7aa5a83c354507b1b61ac24222ebaa58
+url = https://codeload.github.com/libretro/beetle-lynx-libretro/tar.gz/{version}
+file = beetle-lynx-libretro-efd1797c7aa5.tar.gz
+sha256 = 51228c6b180bf784020e8b601bc26fe7ce5f813571693eb2e4590d7bf166248c
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_lynx_libretro.so
+notes = The mednafen_lynx libretro core from https://github.com/libretro/beetle-lynx-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

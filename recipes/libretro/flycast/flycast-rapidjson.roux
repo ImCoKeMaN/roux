@@ -1,0 +1,6 @@
+version = 8261c1ddf43f10de00fd8c9a67811d1486b2c784
+url = https://codeload.github.com/Tencent/rapidjson/tar.gz/{version}
+file = rapidjson-8261c1ddf43f.tar.gz
+sha256 = ce87a755fb21487530e91cb457e2eb4bee30f616c373988c34f11ee4adffbdb1
+kind = source
+notes = Tencent/rapidjson at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

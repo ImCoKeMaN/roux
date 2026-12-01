@@ -1,0 +1,6 @@
+version = 3106e6d3d274b63c59976cb07dda94a292ab45ca
+url = https://codeload.github.com/RetroAchievements/rcheevos/tar.gz/{version}
+file = rcheevos-3106e6d3d274.tar.gz
+sha256 = 97f94c416a24bb7965f2ce80af37b6c8001958bd5680b0535bbcf275d4d6654b
+kind = source
+notes = RetroAchievements/rcheevos at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/MagnominusGit/armSAT",
+  "commit": "350bd4d04ff83ce7cf7d92ffc66e8713e3eaf86e",
+  "outputs": [
+    "armsat_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Saturn": {
+        "libretro": {
+          "armsat": {
+            "name": "armSAT",
+            "core": "armsat_libretro.so",
+            "config": "armSAT",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

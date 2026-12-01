@@ -1,0 +1,6 @@
+version = 4a18fc489f9ea3d253b20dd40f4cdad0d6bb40eb
+url = https://codeload.github.com/wren-lang/wren/tar.gz/{version}
+file = wren-4a18fc489f9e.tar.gz
+sha256 = fb885f12767ea8b1101145b9d86735995e28c5298b712c1c3f71ed9bbf17f567
+kind = source
+notes = wren-lang/wren at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

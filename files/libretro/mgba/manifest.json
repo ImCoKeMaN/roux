@@ -1,0 +1,61 @@
+{
+  "source": "https://github.com/libretro/mgba",
+  "commit": "affc86e4c07b6e1e8363e0bc1c5ffb813a2e32c9",
+  "outputs": [
+    "mgba_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "catalogue": "Nintendo Game Boy Advance",
+        "lookup": 0,
+        "default": "mgba",
+        "friendly": [
+          "nintendogba",
+          "nintendogameboyadvance",
+          "ningba",
+          "ngba",
+          "mgba",
+          "gbsp",
+          "gbahacks",
+          "gbadvance",
+          "gba",
+          "gameboyadvance"
+        ],
+        "bios": [
+          {
+            "file": "gba_bios.bin",
+            "hash": "a860e8c0b6d573d191e4ec7db1b1e4f6"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "mgba": {
+            "name": "mGBA",
+            "core": "mgba_libretro.so",
+            "config": "mGBA",
+            "bios_required": 0
+          }
+        }
+      },
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "mgba": {
+            "name": "mGBA",
+            "core": "mgba_libretro.so",
+            "config": "mGBA"
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "mgba": {
+            "name": "mGBA",
+            "core": "mgba_libretro.so",
+            "config": "mGBA"
+          }
+        }
+      }
+    }
+  }
+}

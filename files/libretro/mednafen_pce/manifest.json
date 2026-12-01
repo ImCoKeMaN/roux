@@ -1,0 +1,40 @@
+{
+  "source": "https://github.com/libretro/beetle-pce-libretro",
+  "commit": "9a301c0773c53702a882bbaa42ee9cbc6d523787",
+  "outputs": [
+    "mednafen_pce_libretro.so"
+  ],
+  "systems": {
+    "NEC": {
+      "NEC PC Engine CD": {
+        "libretro": {
+          "beetle pce": {
+            "name": "Beetle PCE",
+            "core": "mednafen_pce_libretro.so",
+            "config": "Beetle PCE",
+            "bios_required": 1
+          }
+        }
+      },
+      "NEC PC Engine SuperGrafx": {
+        "libretro": {
+          "beetle pce": {
+            "name": "Beetle PCE",
+            "core": "mednafen_pce_libretro.so",
+            "config": "Beetle PCE"
+          }
+        }
+      },
+      "NEC PC Engine": {
+        "libretro": {
+          "beetle pce": {
+            "name": "Beetle PCE",
+            "core": "mednafen_pce_libretro.so",
+            "config": "Beetle PCE",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

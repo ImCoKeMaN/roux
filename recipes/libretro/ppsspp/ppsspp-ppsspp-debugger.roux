@@ -1,0 +1,6 @@
+version = 9776332f720c854ef26f325a0cf9e32c02115a9c
+url = https://codeload.github.com/unknownbrackets/ppsspp-debugger/tar.gz/{version}
+file = ppsspp-debugger-9776332f720c.tar.gz
+sha256 = 495db15fa9716d78c4958004df5a1487a94155694cceabd61fb40a2d0090fea3
+kind = source
+notes = unknownbrackets/ppsspp-debugger at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

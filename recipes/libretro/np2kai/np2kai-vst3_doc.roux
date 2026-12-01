@@ -1,0 +1,6 @@
+version = f799a2a9b49bc0b11a1db2366c4726bbd384065c
+url = https://codeload.github.com/steinbergmedia/vst3_doc/tar.gz/{version}
+file = vst3_doc-f799a2a9b49b.tar.gz
+sha256 = 944f8eda41075c887aeadfa9098c928cd62c56015ec1cc0636b66ab545642185
+kind = source
+notes = steinbergmedia/vst3_doc at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

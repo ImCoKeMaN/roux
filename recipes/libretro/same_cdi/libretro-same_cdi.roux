@@ -1,0 +1,13 @@
+version = 5c1e80d85b26d0ef91ab279a290a5dd07a2dc0ef
+url = https://codeload.github.com/libretro/same_cdi/tar.gz/{version}
+file = same_cdi-5c1e80d85b26.tar.gz
+sha256 = 72d96693fa5e28b8ee9e9942c2a4bc82420e0ef9eb701463a73341911bea2cd1
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = same_cdi_libretro.so
+notes = The same_cdi libretro core from https://github.com/libretro/same_cdi. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix

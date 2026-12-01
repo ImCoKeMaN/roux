@@ -1,0 +1,10 @@
+version = d0ec7f3e209a91b903bb9d2c2397fef2bb3cca32
+url = https://codeload.github.com/libretro/vba-next/tar.gz/{version}
+file = vba-next-d0ec7f3e209a.tar.gz
+sha256 = 380473c6c9d10f47dda27239ec0375f4e49b5b149e4466902a07380f57b8d77b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = vba_next_libretro.so
+notes = The vba_next libretro core from https://github.com/libretro/vba-next, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

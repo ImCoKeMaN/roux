@@ -1,0 +1,22 @@
+version = 53ca2f6303a652d129321cfc521f000cd7ec5531
+url = https://codeload.github.com/libretro/dosbox-svn/tar.gz/{version}
+file = dosbox-svn-53ca2f6303a6.tar.gz
+sha256 = 1ce950d07d848b7e067ab08607ad8874cba723c31b5f8da734de18b1b0bb2fc4
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = dosbox_svn_libretro.so
+extra = dosbox_svn-embedded_sdl@libretro/deps/embedded_sdl dosbox_svn-libretro-common@libretro/deps/common dosbox_svn-sdl@libretro/deps/sdl dosbox_svn-sdl_net@libretro/deps/sdl_net
+notes = The dosbox_svn libretro core from https://github.com/libretro/dosbox-svn, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv libretro/dosbox_svn_libretro.so .
+LIBRETRO
+libretro_install

@@ -26,8 +26,6 @@ IMAGE_TOOL=$SCRIPT_ROOT/image.py
 BASE_DIR=$RELEASE_ROOT/base
 USERDATA_IMAGE=$RELEASE_ROOT/user/userdata.img
 BUILD_ID_FILE=$RELEASE_ROOT/var/build.id
-CORE_DIR=$RELEASE_ROOT/core
-CORE_DOWNLOAD_ONLY=${MUOS_PROJECT_CONF:?MUOS_PROJECT_CONF is required}/core-download-only
 BUILD_OWNER=${BUILD_OWNER:-${SUDO_USER:-$(id -un)}}
 BUILD_GROUP=${BUILD_GROUP:-$(id -gn "$BUILD_OWNER")}
 MOUNT_POINT=
@@ -150,8 +148,6 @@ BUILD_OPT_STAGE() {
 	CREATE_ARCHIVE 'initial user data' init "$INTERNAL_REPO" "$OPT_ROOT/share/archive/muos.init.zip"
 	CREATE_ARCHIVE 'RetroArch configuration' config "$INFO_SHARE" "$OPT_ROOT/share/archive/ra.config.zip"
 	CREATE_ARCHIVE 'name configuration' name "$INFO_SHARE" "$OPT_ROOT/share/archive/muos.name.zip"
-
-	INSTALL_CORES "$OPT_ROOT" || return 1
 
 	case "${ROOTFS_IMAGE##*/}" in
 		h700.img | a133.img) ;;

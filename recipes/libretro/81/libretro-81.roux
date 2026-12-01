@@ -1,0 +1,10 @@
+version = ffc99f27f092addc9ddd34dd0e3a3d4d1c053cbf
+url = https://codeload.github.com/libretro/81-libretro/tar.gz/{version}
+file = 81-libretro-ffc99f27f092.tar.gz
+sha256 = 3db0e494cbd2afcc511cd7ba0e5eda104871301e26a74254bf4a08356d567181
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = 81_libretro.so
+notes = The 81 libretro core from https://github.com/libretro/81-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

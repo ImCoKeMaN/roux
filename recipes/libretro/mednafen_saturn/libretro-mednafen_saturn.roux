@@ -1,0 +1,10 @@
+version = ccba5265f60f8e64a1984c9d14d383606193ea6a
+url = https://codeload.github.com/libretro/beetle-saturn-libretro/tar.gz/{version}
+file = beetle-saturn-libretro-ccba5265f60f.tar.gz
+sha256 = f6d23a233a4b66038d20ba13f7b13666bab258478d9e62a4ebfac6dd8eefe2d8
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_saturn_libretro.so
+notes = The mednafen_saturn libretro core from https://github.com/libretro/beetle-saturn-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

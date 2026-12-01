@@ -1,0 +1,17 @@
+version = 4fb7ebdfa14d5de7df3076143f255d7d8bf0323c
+url = https://codeload.github.com/bbbradsmith/hatariB/tar.gz/{version}
+file = hatariB-4fb7ebdfa14d.tar.gz
+sha256 = 6d5a2a249340a5533468e08c5c72017d56e8063c8b35bb205a0cbb0fea3f915a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = makefile
+target = full
+outputs = hatarib_libretro.so
+extra = hatarib-zlib@zlib
+notes = The hatarib libretro core from https://github.com/bbbradsmith/hatariB, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+CMAKEFLAGS_EXTRA=-DCMAKE_TOOLCHAIN_FILE=$ROUX_CMAKE_CROSS
+COREFILE=hatarib_libretro
+COREDIR=.

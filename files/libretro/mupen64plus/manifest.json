@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/mupen64plus-libretro-nx",
+  "commit": "680e033fc8ed1a49df7b156d97164e0050ee13bc",
+  "outputs": [
+    "mupen64plus_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "libretro": {
+          "mupen64plus": {
+            "name": "Mupen64Plus",
+            "core": "mupen64plus_libretro.so",
+            "config": "Mupen64Plus GLES2",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

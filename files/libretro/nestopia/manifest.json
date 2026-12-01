@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/nestopia",
+  "commit": "5deada54077fae87e2873f5ad9ef77e3ab7af5e1",
+  "outputs": [
+    "nestopia_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Famicom Disk System": {
+        "libretro": {
+          "nestopia": {
+            "name": "Nestopia",
+            "core": "nestopia_libretro.so",
+            "config": "Nestopia",
+            "bios_required": 1
+          }
+        }
+      },
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "nestopia": {
+            "name": "Nestopia",
+            "core": "nestopia_libretro.so",
+            "config": "Nestopia"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+version = dd04cef9355286488a1d78ff18c4c848a1575540
+url = https://codeload.github.com/libretro/beetle-pcfx-libretro/tar.gz/{version}
+file = beetle-pcfx-libretro-dd04cef93552.tar.gz
+sha256 = 8f1153206479a25e925981076758698e0c5f6e7f826213b2b3598dc33a7d8ea0
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_pcfx_libretro.so
+notes = The mednafen_pcfx libretro core from https://github.com/libretro/beetle-pcfx-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

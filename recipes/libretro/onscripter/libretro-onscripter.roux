@@ -1,0 +1,24 @@
+version = ec4ff1842d498faaa844d570becf561d088deea0
+url = https://codeload.github.com/iyzsong/onscripter-libretro/tar.gz/{version}
+file = onscripter-libretro-ec4ff1842d49.tar.gz
+sha256 = 5ffd0353849281f1c8e3a0a7e0497c8b165abe7bf8c37226e67a65e94089477b
+style = libretro
+host_depends = host-ninja
+depends = toolchain
+sysroot = no
+makefile = none
+outputs = onscripter_libretro.so
+extra = onscripter-deps@deps onscripter-libretro-common@deps/libretro-common
+notes = The onscripter libretro core from https://github.com/iyzsong/onscripter-libretro, built with CMake. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[configure]
+set +u
+cd "$SRC"
+chmod -R u+w deps
+cp -r deps.overlay/* deps/
+sed -i 's#vf, char \*initial#vf, const char *initial#' deps/sdl-mixer/dynamic_ogg.h
+sed -i 's#^	return;#	return 0;#' deps/sdl-mixer/music_mad.c
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 
+cmake --build build --parallel "$MAKE_CORES"
+cd "$SRC"
+cp "build/onscripter_libretro.so" .

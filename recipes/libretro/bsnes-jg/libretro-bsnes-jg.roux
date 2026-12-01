@@ -1,0 +1,21 @@
+version = a3bd780d306136f5c8011cc93e8dae718b64113e
+url = https://codeload.github.com/libretro/bsnes-jg/tar.gz/{version}
+file = bsnes-jg-a3bd780d3061.tar.gz
+sha256 = d0ba572612a7ab43a2948b76a728e6c140f1128738dd46db7c1d7d037794cf5a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = bsnes-jg_libretro.so
+notes = The bsnes-jg libretro core from https://github.com/libretro/bsnes-jg, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv libretro/bsnes-jg_libretro.so .
+LIBRETRO
+libretro_install

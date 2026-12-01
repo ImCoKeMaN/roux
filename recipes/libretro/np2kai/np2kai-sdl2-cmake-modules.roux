@@ -1,0 +1,6 @@
+version = ad006a3daae65a612ed87415037e32188b81071e
+url = https://codeload.github.com/aminosbh/sdl2-cmake-modules/tar.gz/{version}
+file = sdl2-cmake-modules-ad006a3daae6.tar.gz
+sha256 = f9273a5b3d0e3b325b327f582cf4625343902b03ee9e2b22bdffd01803392390
+kind = source
+notes = aminosbh/sdl2-cmake-modules at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/uae4arm-libretro",
+  "commit": "b4bbaf6483dc6eb150ff455cd8c49456eb2dcb61",
+  "outputs": [
+    "uae4arm_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore Amiga": {
+        "libretro": {
+          "uae4arm": {
+            "name": "UAE4ARM",
+            "core": "uae4arm_libretro.so",
+            "config": "uae4arm",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+version = 5deada54077fae87e2873f5ad9ef77e3ab7af5e1
+url = https://codeload.github.com/libretro/nestopia/tar.gz/{version}
+file = nestopia-5deada54077f.tar.gz
+sha256 = 3a017f0f62462c47d20949561f5f6e33cc98d49b9565be38f59b25873ad1db0e
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = nestopia_libretro.so
+notes = The nestopia libretro core from https://github.com/libretro/nestopia, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv libretro/nestopia_libretro.so .
+LIBRETRO
+libretro_install

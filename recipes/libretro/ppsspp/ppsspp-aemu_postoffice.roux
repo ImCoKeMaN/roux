@@ -1,0 +1,6 @@
+version = 530fee545c27ffb8524a8f496cbbcfdb687fe8c5
+url = https://codeload.github.com/Kethen/aemu_postoffice/tar.gz/{version}
+file = aemu_postoffice-530fee545c27.tar.gz
+sha256 = b3eb2372c5f4f611ab66e3b596be7ba12fe96b9bb347e7b2bcd4d7c979363e53
+kind = source
+notes = Kethen/aemu_postoffice at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

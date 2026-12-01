@@ -1,0 +1,10 @@
+version = edc6da073ec4e6120edfe6d063e49415f21bbdf4
+url = https://codeload.github.com/libretro/ep128emu-core/tar.gz/{version}
+file = ep128emu-core-edc6da073ec4.tar.gz
+sha256 = c64f29f905ab56f3e2c84a58ff2378e8e0481a042f00c07e863b931e1048d67b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = ep128emu_core_libretro.so
+notes = The ep128emu_core libretro core from https://github.com/libretro/ep128emu-core, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

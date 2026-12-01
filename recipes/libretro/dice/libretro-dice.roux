@@ -1,0 +1,10 @@
+version = 71a10a822b7381f28f1d9cb5bb92f3829ca765fe
+url = https://codeload.github.com/mittonk/dice-libretro/tar.gz/{version}
+file = dice-libretro-71a10a822b73.tar.gz
+sha256 = 7474acb4410bbef304025231abc0021e378376c6d7e3ac7d5491dc64aea55cfd
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = dice_libretro.so
+notes = The dice libretro core from https://github.com/mittonk/dice-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

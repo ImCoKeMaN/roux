@@ -1,0 +1,6 @@
+version = afa1d040e46e525a4609a0353667209a22129f09
+url = https://codeload.github.com/emoon/minifb/tar.gz/{version}
+file = minifb-afa1d040e46e.tar.gz
+sha256 = 1c2fb0fe2b5dabd904b5eb4f0892baa3cafc94b305364164a70389fbe91c838b
+kind = source
+notes = emoon/minifb at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

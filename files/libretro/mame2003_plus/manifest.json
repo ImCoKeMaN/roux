@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/mame2003-plus-libretro",
+  "commit": "62c7089644966f6ac5fc79fe03592603579a409d",
+  "outputs": [
+    "mame2003_plus_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "mame 2003-plus": {
+            "name": "MAME 2003-Plus",
+            "core": "mame2003_plus_libretro.so",
+            "config": "MAME 2003-Plus"
+          }
+        }
+      }
+    }
+  }
+}

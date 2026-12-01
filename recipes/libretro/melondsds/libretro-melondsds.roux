@@ -1,0 +1,19 @@
+version = f394adbacb5722ee97c1b37c8064da9a25818310
+url = https://codeload.github.com/JesseTG/melonds-ds/tar.gz/{version}
+file = melonds-ds-f394adbacb57.tar.gz
+sha256 = b1afd16b0220fff2148fdc195e625162ca19973c26441b3f04d833c5275c5220
+style = libretro
+host_depends = host-ninja
+depends = toolchain libglvnd
+sysroot = no
+makefile = none
+outputs = melondsds_libretro.so
+extra = melondsds-melonds@_deps/melonds-src melondsds-libretro-common@_deps/libretro-common-src melondsds-embed-binaries@_deps/embed-binaries-src melondsds-glm@_deps/glm-src melondsds-libslirp-mirror@_deps/libslirp-src melondsds-pntr@_deps/pntr-src melondsds-fmt@_deps/fmt-src melondsds-yamc@_deps/yamc-src melondsds-span-lite@_deps/span-lite-src melondsds-date@_deps/date-src melondsds-zlib@_deps/zlib-src
+notes = The melonDS DS libretro core from https://github.com/JesseTG/melonds-ds, built with CMake. Its dependencies are pinned source recipes handed to FetchContent, so the build never downloads. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_BASE_DIR="$SRC/_deps" -DFETCHCONTENT_SOURCE_DIR_MELONDS="$SRC/_deps/melonds-src" -DFETCHCONTENT_SOURCE_DIR_LIBRETRO-COMMON="$SRC/_deps/libretro-common-src" -DFETCHCONTENT_SOURCE_DIR_EMBED-BINARIES="$SRC/_deps/embed-binaries-src" -DFETCHCONTENT_SOURCE_DIR_GLM="$SRC/_deps/glm-src" -DFETCHCONTENT_SOURCE_DIR_LIBSLIRP="$SRC/_deps/libslirp-src" -DFETCHCONTENT_SOURCE_DIR_PNTR="$SRC/_deps/pntr-src" -DFETCHCONTENT_SOURCE_DIR_FMT="$SRC/_deps/fmt-src" -DFETCHCONTENT_SOURCE_DIR_YAMC="$SRC/_deps/yamc-src" -DFETCHCONTENT_SOURCE_DIR_SPAN-LITE="$SRC/_deps/span-lite-src" -DFETCHCONTENT_SOURCE_DIR_DATE="$SRC/_deps/date-src" -DFETCHCONTENT_SOURCE_DIR_ZLIB="$SRC/_deps/zlib-src"
+cmake --build build --parallel "$MAKE_CORES"
+find build -name melondsds_libretro.so -exec cp {} . \;

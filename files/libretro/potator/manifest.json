@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/potator",
+  "commit": "ad87bc6068ef126e48339b440465fb0bf5a2794f",
+  "outputs": [
+    "potator_libretro.so"
+  ],
+  "systems": {
+    "Portable Consoles": {
+      "Watara Supervision": {
+        "catalogue": "Watara Supervision",
+        "lookup": 0,
+        "default": "potator",
+        "friendly": [
+          "watarasupervision",
+          "supervision"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "potator": {
+            "name": "Potator",
+            "core": "potator_libretro.so",
+            "config": "Potator"
+          }
+        }
+      }
+    }
+  }
+}

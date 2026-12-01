@@ -1,0 +1,10 @@
+version = b3e5f8b2e8855f9c6fc7ff7a0036e4e61379177d
+url = https://codeload.github.com/libretro/libretro-prboom/tar.gz/{version}
+file = libretro-prboom-b3e5f8b2e885.tar.gz
+sha256 = e4a7eb96ab547027e0fbd9d27d0057d522b19e604656a0b34f00853795a4cc47
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = prboom_libretro.so
+notes = The prboom libretro core from https://github.com/libretro/libretro-prboom, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

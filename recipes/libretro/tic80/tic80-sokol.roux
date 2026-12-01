@@ -1,0 +1,6 @@
+version = 2e75443dbd4940b5aa8d76a8e479f8e4b270b9a3
+url = https://codeload.github.com/floooh/sokol/tar.gz/{version}
+file = sokol-2e75443dbd49.tar.gz
+sha256 = d8560ddd11fb3223f3aaf6513aaa2d9be66ee7896fa1263ad51c5bd60ec52cf3
+kind = source
+notes = floooh/sokol at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

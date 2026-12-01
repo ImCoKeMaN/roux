@@ -1,0 +1,21 @@
+version = 4747e6190899949bafd3391b3ba33b8e4c37219c
+url = https://codeload.github.com/flyinghead/flycast/tar.gz/{version}
+file = flycast-4747e6190899.tar.gz
+sha256 = 4442dec82dcfbefe0658f153e7723b3430274f292e0b31ec8213cd85bb578e9b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = flycast_libretro.so
+extra = flycast-sdl@core/deps/SDL flycast-libchdr@core/deps/libchdr flycast-luabridge@core/deps/luabridge flycast-core-deps-luabridge-third_party-gtest@core/deps/luabridge/third_party/gtest flycast-mingw-breakpad@core/deps/breakpad flycast-vulkan-headers@core/deps/Vulkan-Headers flycast-vulkanmemoryallocator@core/deps/VulkanMemoryAllocator flycast-glslang@core/deps/glslang flycast-oboe@core/deps/oboe flycast-syphon-framework@core/deps/Syphon flycast-spout2@core/deps/Spout flycast-discord-rpc@core/deps/discord-rpc flycast-rapidjson@core/deps/discord-rpc/thirdparty/rapidjson flycast-core-deps-discord-rpc-thirdparty-rapidjson-thirdparty-gtest@core/deps/discord-rpc/thirdparty/rapidjson/thirdparty/gtest flycast-libadrenotools@core/deps/libadrenotools flycast-liblinkernsbypass@core/deps/libadrenotools/lib/linkernsbypass flycast-rcheevos@core/deps/rcheevos flycast-core-deps-googletest@core/deps/googletest flycast-asio@core/deps/asio flycast-xbyak@core/deps/xbyak flycast-libjuice@core/deps/libjuice flycast-websocketpp@core/deps/websocketpp
+notes = The flycast libretro core from https://github.com/flyinghead/flycast, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+mkdir -p build
+cd build
+printf 'Running CMAKE Build\n'
+cmake .. -DCMAKE_BUILD_TYPE=RELEASE -DLIBRETRO=ON -DUSE_GLES=ON -DUSE_DX11=OFF -DUSE_DX9=OFF -DUSE_OPENGL=ON -DUSE_PULSEAUDIO=OFF -DUSE_VULKAN=OFF
+LIBRETRO

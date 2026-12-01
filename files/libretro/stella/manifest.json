@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/stella2023",
+  "commit": "2c9fac4d696bf098927d047d5d3e3e21e0cd0c29",
+  "outputs": [
+    "stella_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari 2600": {
+        "libretro": {
+          "stella": {
+            "name": "Stella",
+            "core": "stella_libretro.so",
+            "config": "Stella 2023",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 64fa6db85191e245be8b46c7a9ec56c9fa449bf3
+url = https://codeload.github.com/steinbergmedia/vst3_public_sdk/tar.gz/{version}
+file = vst3_public_sdk-64fa6db85191.tar.gz
+sha256 = effbb0f6932d22e98f1f7304b9df581e156530c5b7956331144ed6a244341f2c
+kind = source
+notes = steinbergmedia/vst3_public_sdk at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

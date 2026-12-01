@@ -1,0 +1,19 @@
+version = 0cfe8391be39b2be3ef2b3e10e622bc6d6745c6c
+url = https://codeload.github.com/MagnominusGit/armPSX/tar.gz/{version}
+file = armPSX-0cfe8391be39.tar.gz
+sha256 = 1167c39169fdeaacd4eed6164673e4c47fb48791c5a923a53c577a8373bb0821
+style = libretro
+host_depends = host-ninja
+depends = toolchain libglvnd
+sysroot = no
+makefile = none
+outputs = armpsx_libretro.so armpsx_archives_libretro.so
+extra = armpsx-armulators@armulators
+notes = armPSX, MagnominusGit's libretro cores for ARM handhelds (https://github.com/MagnominusGit/armPSX), pinned to the main branch's commit current on 2026-12-01. Built with CMake for GLES, without the optional Vulkan renderer or the standalone app.
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMPSX_APP=OFF -DARMPSX_VULKAN=OFF
+cmake --build build --parallel "$ROUX_JOBS" --target armpsx_libretro armpsx_archives_libretro
+find build \( -name armpsx_libretro.so -o -name armpsx_archives_libretro.so \) -exec cp {} . \;

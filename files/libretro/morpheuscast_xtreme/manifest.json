@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/KMFDManic/morpheuscast_xtreme",
+  "commit": "1f895a79fd3c63505c92a8546ab26c9c60419616",
+  "outputs": [
+    "km_morpheuscast_xtreme_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Atomiswave Naomi": {
+        "libretro": {
+          "morpheuscast xtreme": {
+            "name": "MorpheusCast Xtreme",
+            "core": "km_morpheuscast_xtreme_libretro.so",
+            "config": "MorpheusCast Xtreme",
+            "bios_required": 0
+          }
+        }
+      },
+      "Sega Dreamcast": {
+        "libretro": {
+          "morpheuscast xtreme": {
+            "name": "MorpheusCast Xtreme",
+            "core": "km_morpheuscast_xtreme_libretro.so",
+            "config": "MorpheusCast Xtreme",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

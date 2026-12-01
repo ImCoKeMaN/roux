@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/libretro/Mesen",
+  "commit": "791c5e8153ee6e29691d45b5df2cf1151ff416f9",
+  "outputs": [
+    "mesen_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Famicom Disk System": {
+        "libretro": {
+          "mesen": {
+            "name": "Mesen",
+            "core": "mesen_libretro.so",
+            "config": "Mesen",
+            "bios_required": 1,
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "mesen": {
+            "name": "Mesen",
+            "core": "mesen_libretro.so",
+            "config": "Mesen",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

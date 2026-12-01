@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/snes9x2002",
+  "commit": "a0709ec7dcd6de2fbebb43106bd757b649e3b7cf",
+  "outputs": [
+    "snes9x2002_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "snes9x 2002": {
+            "name": "Snes9x 2002",
+            "core": "snes9x2002_libretro.so",
+            "config": "Snes9x 2002",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

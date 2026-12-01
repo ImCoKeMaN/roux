@@ -1,0 +1,44 @@
+{
+  "source": "https://github.com/libretro/same_cdi",
+  "commit": "5c1e80d85b26d0ef91ab279a290a5dd07a2dc0ef",
+  "outputs": [
+    "same_cdi_libretro.so"
+  ],
+  "systems": {
+    "CD Consoles": {
+      "Philips CDi": {
+        "catalogue": "Philips CDi",
+        "lookup": 0,
+        "default": "same cdi",
+        "friendly": [
+          "philipscdi",
+          "cdi"
+        ],
+        "bios": [
+          {
+            "file": "same_cdi/bios/cdibios.zip",
+            "hash": ""
+          },
+          {
+            "file": "same_cdi/bios/cdimono1.zip",
+            "hash": ""
+          },
+          {
+            "file": "same_cdi/bios/cdimono2.zip",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "same cdi": {
+            "name": "SAME CDi",
+            "core": "same_cdi_libretro.so",
+            "config": "SAME_CDI",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

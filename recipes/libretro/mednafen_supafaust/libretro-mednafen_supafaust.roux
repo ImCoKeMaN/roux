@@ -1,0 +1,10 @@
+version = e25f66765938d33f9ad5850e8d6cd597e55b7299
+url = https://codeload.github.com/libretro/supafaust/tar.gz/{version}
+file = supafaust-e25f66765938.tar.gz
+sha256 = 0b0ff644b780d1565e8f097998f371b1a4255213846c2082d8e8c143d0868ef1
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_supafaust_libretro.so
+notes = The mednafen_supafaust libretro core from https://github.com/libretro/supafaust, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

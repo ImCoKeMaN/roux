@@ -1,0 +1,14 @@
+version = 1f895a79fd3c63505c92a8546ab26c9c60419616
+url = https://codeload.github.com/KMFDManic/morpheuscast_xtreme/tar.gz/{version}
+file = morpheuscast_xtreme-1f895a79fd3c.tar.gz
+sha256 = be29bed18ed86eb6dfb8e679cb7f2720dc910acedef05b5ab8baee52c0d8d53a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = km_morpheuscast_xtreme_libretro.so
+notes = The morpheuscast_xtreme libretro core from https://github.com/KMFDManic/morpheuscast_xtreme, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+platform=brick
+MFLAGS=

@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/mittonk/dice-libretro",
+  "commit": "71a10a822b7381f28f1d9cb5bb92f3829ca765fe",
+  "outputs": [
+    "dice_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Discrete Integrated Circuit Emulator": {
+        "catalogue": "Discrete Integrated Circuit Emulator",
+        "lookup": 0,
+        "default": "dice",
+        "friendly": [
+          "dice"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "dice": {
+            "name": "Dice",
+            "core": "dice_libretro.so",
+            "config": "dice"
+          }
+        }
+      }
+    }
+  }
+}

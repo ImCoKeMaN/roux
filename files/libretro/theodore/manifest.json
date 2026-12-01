@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/Zlika/theodore",
+  "commit": "242e932d838284a61b81aa7641c60d813934025e",
+  "outputs": [
+    "theodore_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Thomson MO-TO": {
+        "catalogue": "Thomson MO-TO",
+        "lookup": 0,
+        "default": "theodore",
+        "friendly": [
+          "thomsonmoto",
+          "thomson",
+          "theodore"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "theodore": {
+            "name": "Theodore",
+            "core": "theodore_libretro.so",
+            "config": "theodore",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

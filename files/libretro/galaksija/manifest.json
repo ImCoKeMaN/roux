@@ -1,0 +1,44 @@
+{
+  "source": "https://github.com/libretro/galaxy-libretro",
+  "commit": "13ae71a99a7c726765229ab2cccbec2696761399",
+  "outputs": [
+    "galaksija_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Galaksija Retro Computer": {
+        "catalogue": "Galaksija Retro Computer",
+        "lookup": 0,
+        "default": "galaksija",
+        "friendly": [
+          "galaksija",
+          "galretro",
+          "retcom"
+        ],
+        "bios": [
+          {
+            "file": "galaksija/CHRGEN.BIN",
+            "hash": "ecae5c55d75a2fe0871d0ebd95663628"
+          },
+          {
+            "file": "galaksija/ROM1.BIN",
+            "hash": "c7ce14d6a81062db862f3ce5afedcfb6"
+          },
+          {
+            "file": "galaksija/ROM2.BIN",
+            "hash": "b406d05922dac2eaf3c2e68157b1b468"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "galaksija": {
+            "name": "Galaksija",
+            "core": "galaksija_libretro.so",
+            "config": "galaksija"
+          }
+        }
+      }
+    }
+  }
+}

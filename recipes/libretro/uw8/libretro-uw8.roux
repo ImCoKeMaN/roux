@@ -1,0 +1,11 @@
+version = 2dced6e1b990222033e269d5fb269b2e2f9ee543
+url = https://codeload.github.com/libretro/uw8-libretro/tar.gz/{version}
+file = uw8-libretro-2dced6e1b990.tar.gz
+sha256 = 87fbd26ca54e64438a0b62406eda76e5b3531c3deff711b701cc84219df44438
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = uw8_libretro.so
+extra = uw8-wasm3@wasm3
+notes = The uw8 libretro core from https://github.com/libretro/uw8-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,21 @@
+version = 983a7d5f0572fe16d0438ca9a89b43a8916245c5
+url = https://codeload.github.com/libretro/fixGB/tar.gz/{version}
+file = fixGB-983a7d5f0572.tar.gz
+sha256 = 22559d434477ecbf8960bcb1d3ef3be6770d498a453a79843736b5870080e498
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = fixgb_libretro.so
+notes = The fixgb libretro core from https://github.com/libretro/fixGB, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv libretro/fixgb_libretro.so .
+LIBRETRO
+libretro_install

@@ -1,0 +1,10 @@
+version = 5cd4a43e16a7f3cd35628d481c347a0a98cfdfa2
+url = https://codeload.github.com/libretro/libretro-fceumm/tar.gz/{version}
+file = libretro-fceumm-5cd4a43e16a7.tar.gz
+sha256 = 4e7b3c90f4823b58d37a670eea44f222f6da5a35b21e84a9c32033e73507ff37
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = fceumm_libretro.so
+notes = The fceumm libretro core from https://github.com/libretro/libretro-fceumm, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

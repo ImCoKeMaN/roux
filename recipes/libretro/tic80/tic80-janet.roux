@@ -1,0 +1,6 @@
+version = e1963cdfe0148f83601907727e00bd672d798115
+url = https://codeload.github.com/janet-lang/janet/tar.gz/{version}
+file = janet-e1963cdfe014.tar.gz
+sha256 = dfcfdf5c83b251252280efee07ced3765ca8610d1acba9eff7968d042bc9230e
+kind = source
+notes = janet-lang/janet at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/geolith-libretro",
+  "commit": "96b2b5fd4ef9f205bc5e23cb7dbf123e04e13de0",
+  "outputs": [
+    "geolith_libretro.so"
+  ],
+  "systems": {
+    "SNK": {
+      "SNK Neo Geo": {
+        "libretro": {
+          "geolith": {
+            "name": "Geolith",
+            "core": "geolith_libretro.so",
+            "config": "Geolith",
+            "extra": 1,
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

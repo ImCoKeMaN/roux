@@ -66,6 +66,9 @@ ROUX_EXTRACT() {
 	ROUX_EX_DEST=$2
 	ROUX_EX_TMP=$ROUX_EX_DEST.extract
 
+	for ROUX_EX_OLD in "$ROUX_EX_TMP" "$ROUX_EX_DEST"; do
+		[ ! -d "$ROUX_EX_OLD" ] || chmod -R u+w "$ROUX_EX_OLD"
+	done
 	rm -rf "$ROUX_EX_TMP" "$ROUX_EX_DEST"
 	mkdir -p "$ROUX_EX_TMP"
 	case "$ROUX_EX_ARCHIVE" in

@@ -1,0 +1,13 @@
+version = 63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7
+url = https://codeload.github.com/libretro/bsnes/tar.gz/{version}
+file = bsnes-63ee22f7af8f.tar.gz
+sha256 = 76c775f0ff048797a3549623430df97a943bba2a8779ffe56df85031d131e70a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = bsnes_libretro.so
+notes = The bsnes libretro core from https://github.com/libretro/bsnes. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix

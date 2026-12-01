@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/tyrquake",
+  "commit": "dfdae65c0ab5cf5d459155e8fefe796105229959",
+  "outputs": [
+    "tyrquake_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Quake": {
+        "catalogue": "Quake",
+        "lookup": 0,
+        "default": "tyrquake",
+        "friendly": [
+          "quake",
+          "idquake"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "tyrquake": {
+            "name": "TyrQuake",
+            "core": "tyrquake_libretro.so",
+            "config": "TyrQuake"
+          }
+        }
+      }
+    }
+  }
+}

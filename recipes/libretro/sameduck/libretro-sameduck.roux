@@ -1,0 +1,15 @@
+version = 5619abdb01cee6bedb47599cdb5532c318443b52
+url = https://codeload.github.com/LIJI32/SameBoy/tar.gz/{version}
+file = SameBoy-5619abdb01ce.tar.gz
+sha256 = 2007731135825404ea5c200237554957f9ee4833ce767c62adb735d6b628ba59
+style = libretro
+host_depends = host-rgbds
+depends = toolchain
+sysroot = no
+makefile = Makefile
+target = libretro
+outputs = build/bin/sameduck_libretro.so
+notes = SameDuck, the Mega Duck and Cougar Boy emulator on SameBoy's SameDuck branch (https://github.com/LIJI32/SameBoy). It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the branch's commit current on 2026-12-01.
+
+[options]
+CONF=release

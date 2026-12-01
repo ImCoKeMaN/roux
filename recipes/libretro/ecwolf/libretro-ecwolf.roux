@@ -1,0 +1,22 @@
+version = c57ad894d5942740b4896511e8554c9a776b04a6
+url = https://codeload.github.com/libretro/ecwolf/tar.gz/{version}
+file = ecwolf-c57ad894d594.tar.gz
+sha256 = 115c56f108ed44af4d6a42f1bdd2e0751e2a8dace9a079ef1afe37cfda1f507b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = ecwolf_libretro.so
+extra = ecwolf-libretro-common@src/libretro/libretro-common
+notes = The ecwolf libretro core from https://github.com/libretro/ecwolf, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+src/libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv src/libretro/ecwolf_libretro.so .
+LIBRETRO
+libretro_install

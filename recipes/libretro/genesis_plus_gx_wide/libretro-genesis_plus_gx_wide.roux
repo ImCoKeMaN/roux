@@ -1,0 +1,13 @@
+version = b7ad005431f5f0b55e559f6d598d1ed2479bf13b
+url = https://codeload.github.com/libretro/Genesis-Plus-GX-Wide/tar.gz/{version}
+file = Genesis-Plus-GX-Wide-b7ad005431f5.tar.gz
+sha256 = 1d34d4e9afb3e40969ed878a1c5aa40f8a02e1d4e524473104f7f65855ba654f
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = genesis_plus_gx_wide_libretro.so
+notes = The genesis_plus_gx_wide libretro core from https://github.com/libretro/Genesis-Plus-GX-Wide. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix

@@ -1,0 +1,6 @@
+version = 0.10.3
+url = https://static.crates.io/crates/bit_field/bit_field-{version}.crate
+file = bit_field-{version}.tar.gz
+sha256 = 1e4b40c7323adcfc0a41c4b88143ed58346ff65a288fc144329c5c45e05d70c6
+kind = source
+notes = The bit_field crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

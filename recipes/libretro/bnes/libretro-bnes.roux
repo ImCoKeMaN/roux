@@ -1,0 +1,10 @@
+version = 8e26e89a93bef8eb8992d1921b539dce1792660a
+url = https://codeload.github.com/libretro/bnes-libretro/tar.gz/{version}
+file = bnes-libretro-8e26e89a93be.tar.gz
+sha256 = c151e1296b8f6c035014dc62919692097feeebb19ae73294f1b9781edf1921b1
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = bnes_libretro.so
+notes = The bnes libretro core from https://github.com/libretro/bnes-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

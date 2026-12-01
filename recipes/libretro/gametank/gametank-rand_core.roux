@@ -1,0 +1,6 @@
+version = 0.6.4
+url = https://static.crates.io/crates/rand_core/rand_core-{version}.crate
+file = rand_core-{version}.tar.gz
+sha256 = ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c
+kind = source
+notes = The rand_core crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

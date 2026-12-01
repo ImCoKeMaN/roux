@@ -1,0 +1,6 @@
+version = 10199fb48ec4fab83c93ef59c3156ef44584450a
+url = https://codeload.github.com/google/benchmark/tar.gz/{version}
+file = benchmark-10199fb48ec4.tar.gz
+sha256 = 384e0246011543728c4b9625c27888e5649dc754973194cbca6565c0efd83aeb
+kind = source
+notes = google/benchmark at a pinned commit, unpacked as a submodule by libretro-ardens. The archive is GitHub's for that commit; its embedded commit id was checked.

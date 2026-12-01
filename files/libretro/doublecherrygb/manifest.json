@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/TimOelrichs/doublecherryGB-libretro",
+  "commit": "5dbc8c9a27f7bc717cc2f4264db8d29446270340",
+  "outputs": [
+    "DoubleCherryGB_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "libretro": {
+          "doublecherrygb": {
+            "name": "DoubleCherryGB",
+            "core": "DoubleCherryGB_libretro.so",
+            "config": "DoubleCherryGB",
+            "extra": 1
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "libretro": {
+          "doublecherrygb": {
+            "name": "DoubleCherryGB",
+            "core": "DoubleCherryGB_libretro.so",
+            "config": "DoubleCherryGB",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

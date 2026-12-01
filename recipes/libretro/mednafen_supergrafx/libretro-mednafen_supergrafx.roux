@@ -1,0 +1,10 @@
+version = a776133c34ae8da5daf7d9ccb43e3e292e2b07b0
+url = https://codeload.github.com/libretro/beetle-supergrafx-libretro/tar.gz/{version}
+file = beetle-supergrafx-libretro-a776133c34ae.tar.gz
+sha256 = f6a2d1cfeb170510eed437f939ae05d717a20b6e23626cff6ebd47f0c84f13ce
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_supergrafx_libretro.so
+notes = The mednafen_supergrafx libretro core from https://github.com/libretro/beetle-supergrafx-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

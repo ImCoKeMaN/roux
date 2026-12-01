@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/vemulator-libretro",
+  "commit": "45d7556667549bb1c1b84d27fbffb7d2a633f5d3",
+  "outputs": [
+    "vemulator_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "VeMUlator": {
+        "catalogue": "VeMUlator",
+        "lookup": 0,
+        "default": "vemulator",
+        "friendly": [
+          "vemulator"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "vemulator": {
+            "name": "VeMUlator",
+            "core": "vemulator_libretro.so",
+            "config": "VeMUlator"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/libretro/libretro-gme",
+  "commit": "de22a26ae9ed8f0eb739bce8990fe175677edcf8",
+  "outputs": [
+    "gme_libretro.so"
+  ],
+  "systems": {
+    "Media": {
+      "Game Music": {
+        "catalogue": "Game Music",
+        "lookup": 0,
+        "default": "gme",
+        "friendly": [
+          "gamemusic",
+          "gme",
+          "chiptune"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "gme": {
+            "name": "Game Music Emu",
+            "core": "gme_libretro.so",
+            "config": "Game Music Emulator",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/vircon32/vircon32-libretro",
+  "commit": "d8a92430e887286b4e5351916ef0bd35d8cb40e8",
+  "outputs": [
+    "vircon32_libretro.so"
+  ],
+  "systems": {
+    "Fantasy Console": {
+      "Vircon32": {
+        "catalogue": "Vircon32",
+        "lookup": 0,
+        "default": "vircon32",
+        "friendly": [
+          "vircon32"
+        ],
+        "bios": [
+          {
+            "file": "Vircon32Bios.v32",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "vircon32": {
+            "name": "Vircon32",
+            "core": "vircon32_libretro.so",
+            "config": "Vircon32"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/bnes-libretro",
+  "commit": "8e26e89a93bef8eb8992d1921b539dce1792660a",
+  "outputs": [
+    "bnes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "bnes": {
+            "name": "BNES",
+            "core": "bnes_libretro.so",
+            "config": "bnes",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/gw-libretro",
+  "commit": "435e5cfd4bf6aea03a84259e9b8dba3daf3ff5bd",
+  "outputs": [
+    "gw_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Handheld Electronic - Game and Watch": {
+        "libretro": {
+          "handheld electronic": {
+            "name": "Handheld Electronic",
+            "core": "gw_libretro.so",
+            "config": "Game & Watch"
+          }
+        }
+      }
+    }
+  }
+}

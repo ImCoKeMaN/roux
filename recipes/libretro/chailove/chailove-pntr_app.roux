@@ -1,0 +1,6 @@
+version = c2d9a314c32db719945f1067880a255a517544ff
+url = https://codeload.github.com/RobLoach/pntr_app/tar.gz/{version}
+file = pntr_app-c2d9a314c32d.tar.gz
+sha256 = cc3930548f07ba3d1af50e5c7a87702a5b0153e617bf6f8f2bc5b30308ca030b
+kind = source
+notes = RobLoach/pntr_app at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

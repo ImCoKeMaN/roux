@@ -1,0 +1,10 @@
+version = 6cee80685f735ea6c2373db2622a1f1ee9f39d39
+url = https://codeload.github.com/libretro/beetle-gba-libretro/tar.gz/{version}
+file = beetle-gba-libretro-6cee80685f73.tar.gz
+sha256 = 33ef14eb0141e98323cc8c3e997f668df348fea7b7bf5a97766c2c91af075fa7
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_gba_libretro.so
+notes = The mednafen_gba libretro core from https://github.com/libretro/beetle-gba-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

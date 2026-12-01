@@ -1,0 +1,10 @@
+version = 171950ea64c96ead503340ed60fa7ba18f56325c
+url = https://codeload.github.com/libretro/RACE/tar.gz/{version}
+file = RACE-171950ea64c9.tar.gz
+sha256 = 410d575dbe959f762dd64b82154638e3486ce0c9d18bc4176c556b3d1fef9304
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = race_libretro.so
+notes = The race libretro core from https://github.com/libretro/RACE, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

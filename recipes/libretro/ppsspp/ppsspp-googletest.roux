@@ -1,0 +1,6 @@
+version = 0a439623f75c029912728d80cb7f1b8b48739ca4
+url = https://codeload.github.com/google/googletest/tar.gz/{version}
+file = googletest-0a439623f75c.tar.gz
+sha256 = ddab4a67d5a251228d0e5a7b8f8a85aad8129d547360401b22068459aebcb83f
+kind = source
+notes = google/googletest at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

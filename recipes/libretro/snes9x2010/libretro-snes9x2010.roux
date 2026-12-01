@@ -1,0 +1,10 @@
+version = f9ae8fd28b13070a945a829ccf41cbf90a21d0f7
+url = https://codeload.github.com/libretro/snes9x2010/tar.gz/{version}
+file = snes9x2010-f9ae8fd28b13.tar.gz
+sha256 = 730aa78b64c5c214454361c517b351ce7d225a89dd51705ebb94a8fedc3bd3e3
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = snes9x2010_libretro.so
+notes = The snes9x2010 libretro core from https://github.com/libretro/snes9x2010, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

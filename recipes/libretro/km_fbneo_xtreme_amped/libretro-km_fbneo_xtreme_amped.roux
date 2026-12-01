@@ -1,0 +1,22 @@
+version = 922fb2c9d7541b3554f7e5364a6072da241a9837
+url = https://codeload.github.com/KMFDManic/FBNeo-Xtreme-Amped/tar.gz/{version}
+file = FBNeo-Xtreme-Amped-922fb2c9d754.tar.gz
+sha256 = 71c9bd92088e8534b418d598a556892b85c247b43b051b6b77f50065f50c185b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = km_fbneo_xtreme_amped_libretro.so
+notes = The km_fbneo_xtreme_amped libretro core from https://github.com/KMFDManic/FBNeo-Xtreme-Amped, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+src/burner/libretro
+platform=rpi3_64
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv src/burner/libretro/fbneo_libretro.so ./km_fbneo_xtreme_amped_libretro.so
+LIBRETRO
+libretro_install

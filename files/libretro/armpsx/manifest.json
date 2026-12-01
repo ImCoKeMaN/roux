@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/MagnominusGit/armPSX",
+  "commit": "0cfe8391be39b2be3ef2b3e10e622bc6d6745c6c",
+  "outputs": [
+    "armpsx_archives_libretro.so",
+    "armpsx_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation": {
+        "libretro": {
+          "armpsx": {
+            "name": "armPSX",
+            "core": "armpsx_libretro.so",
+            "config": "armPSX",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          },
+          "armpsx archives": {
+            "name": "armPSX Archives",
+            "core": "armpsx_archives_libretro.so",
+            "config": "armPSX Archives",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

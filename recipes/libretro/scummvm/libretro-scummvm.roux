@@ -1,0 +1,23 @@
+version = c9e94a9d7417119c94f4a3b21f4284c3dda926e2
+url = https://codeload.github.com/libretro/scummvm/tar.gz/{version}
+file = scummvm-c9e94a9d7417.tar.gz
+sha256 = 7bf7f9e41bc95069fe9847ff514cfbe475685ea56c5b9f165c000e38346f7204
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = scummvm_libretro.so
+notes = The scummvm libretro core from https://github.com/libretro/scummvm, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+backends/platform/libretro
+platform=rpi3_64
+AR+=cru
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv backends/platform/libretro/scummvm_libretro.so .
+LIBRETRO
+libretro_install

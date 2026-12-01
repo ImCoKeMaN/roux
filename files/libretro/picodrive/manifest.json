@@ -1,0 +1,74 @@
+{
+  "source": "https://github.com/irixxxx/picodrive",
+  "commit": "ec68ce858330cb1f90ece789f2191d82b5bec833",
+  "outputs": [
+    "picodrive_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega 32X": {
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive"
+          }
+        }
+      },
+      "Sega Game Gear": {
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive"
+          }
+        }
+      },
+      "Sega Master System": {
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive"
+          }
+        }
+      },
+      "Sega Mega CD - Sega CD": {
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive",
+            "bios_required": 1
+          }
+        }
+      },
+      "Sega Mega Drive - Genesis": {
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive"
+          }
+        }
+      },
+      "Sega Pico": {
+        "catalogue": "Sega Pico",
+        "lookup": 0,
+        "default": "picodrive",
+        "friendly": [
+          "segapico"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "picodrive": {
+            "name": "PicoDrive",
+            "core": "picodrive_libretro.so",
+            "config": "PicoDrive"
+          }
+        }
+      }
+    }
+  }
+}

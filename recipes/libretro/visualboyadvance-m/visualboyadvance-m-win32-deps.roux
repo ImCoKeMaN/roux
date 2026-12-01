@@ -1,0 +1,6 @@
+version = cb28fa7d44a75129cf4959408bc422d0bf091c36
+url = https://codeload.github.com/visualboyadvance-m/win32-deps/tar.gz/{version}
+file = win32-deps-cb28fa7d44a7.tar.gz
+sha256 = 0386b0ab174cfef1ddf166136a7328706dac7e493d88199cf7ca368880581d7c
+kind = source
+notes = visualboyadvance-m/win32-deps at a pinned commit, unpacked as a submodule by libretro-visualboyadvance-m. The archive is GitHub's for that commit; its embedded commit id was checked.

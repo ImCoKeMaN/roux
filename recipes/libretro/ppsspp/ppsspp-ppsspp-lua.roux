@@ -1,0 +1,6 @@
+version = 7648485f14e8e5ee45e8e39b1eb4d3206dbd405a
+url = https://codeload.github.com/hrydgard/ppsspp-lua/tar.gz/{version}
+file = ppsspp-lua-7648485f14e8.tar.gz
+sha256 = ee31027159979d7be564e19710e10339179992f6d663d38337e78340dd31987b
+kind = source
+notes = hrydgard/ppsspp-lua at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

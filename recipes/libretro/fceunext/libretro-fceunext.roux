@@ -1,0 +1,22 @@
+version = 204a5a1bba98dadea6ee3eb28cf74fa25089c161
+url = https://codeload.github.com/libretro/fceu-next/tar.gz/{version}
+file = fceu-next-204a5a1bba98.tar.gz
+sha256 = 6fd2e42478b5a43d8409a5dbb795ae3ef1cceb3ecfe1f88ee65796971dc10c61
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = fceunext_libretro.so
+notes = The fceunext libretro core from https://github.com/libretro/fceu-next, built from its fceumm-code tree as libretro's own FCEU Next build does, and renamed. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
+
+[options]
+platform=unix
+
+[configure]
+CC="$CC -DHAVE_ASPRINTF"
+cd "$SRC/fceumm-code"
+
+[install]
+set +u
+mv fceumm_libretro.so fceunext_libretro.so
+libretro_install

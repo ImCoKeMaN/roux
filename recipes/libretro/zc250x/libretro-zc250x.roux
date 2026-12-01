@@ -1,0 +1,11 @@
+version = cfe8da6aa8714f2a77dba81026a5a5560bc70ad6
+url = https://codeload.github.com/netux79/zc250x-libretro/tar.gz/{version}
+file = zc250x-libretro-cfe8da6aa871.tar.gz
+sha256 = 507f03afbdaf99fad50816956ecc3d89a3ad8e4924070b3ae0fb5727f8b3c50d
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = zc250x_libretro.so
+extra = zc250x-libralport@alport
+notes = The zc250x libretro core from https://github.com/netux79/zc250x-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

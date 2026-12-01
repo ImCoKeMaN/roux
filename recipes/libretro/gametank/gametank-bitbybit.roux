@@ -1,0 +1,6 @@
+version = 1.4.0
+url = https://static.crates.io/crates/bitbybit/bitbybit-{version}.crate
+file = bitbybit-{version}.tar.gz
+sha256 = ec187a89ab07e209270175faf9e07ceb2755d984954e58a2296e325ddece2762
+kind = source
+notes = The bitbybit crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

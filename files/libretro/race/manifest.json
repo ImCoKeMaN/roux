@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/RACE",
+  "commit": "171950ea64c96ead503340ed60fa7ba18f56325c",
+  "outputs": [
+    "race_libretro.so"
+  ],
+  "systems": {
+    "SNK": {
+      "SNK Neo Geo Pocket - Color": {
+        "libretro": {
+          "race": {
+            "name": "RACE",
+            "core": "race_libretro.so",
+            "config": "RACE"
+          }
+        }
+      }
+    }
+  }
+}

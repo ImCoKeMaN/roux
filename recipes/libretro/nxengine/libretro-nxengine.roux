@@ -1,0 +1,10 @@
+version = 9adc032a5f6aa913d71d22042bb72cb11cf0f4a2
+url = https://codeload.github.com/libretro/nxengine-libretro/tar.gz/{version}
+file = nxengine-libretro-9adc032a5f6a.tar.gz
+sha256 = bc065a4f82f3644888f01fcaca482e1ead03055df03d8453bd8efed62c176d26
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = nxengine_libretro.so
+notes = The nxengine libretro core from https://github.com/libretro/nxengine-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

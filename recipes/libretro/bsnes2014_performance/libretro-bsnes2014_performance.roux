@@ -1,0 +1,10 @@
+version = 3beff8ebfa91d6faaf8b854140fbcb7542a3c516
+url = https://codeload.github.com/libretro/bsnes2014/tar.gz/{version}
+file = bsnes2014-3beff8ebfa91.tar.gz
+sha256 = 39b329918124d39f33267f04b5e7a1fec5561b9c37da47ffd7edcc59fc1abf49
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = bsnes2014_performance_libretro.so
+notes = The bsnes2014_performance libretro core from https://github.com/libretro/bsnes2014, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

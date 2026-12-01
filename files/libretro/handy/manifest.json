@@ -1,0 +1,35 @@
+{
+  "source": "https://github.com/libretro/libretro-handy",
+  "commit": "fca239207e9c111da3e85d2faf0b1b9d7524e498",
+  "outputs": [
+    "handy_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari Lynx": {
+        "catalogue": "Atari Lynx",
+        "lookup": 0,
+        "default": "handy",
+        "friendly": [
+          "atarilynx",
+          "lynx"
+        ],
+        "bios": [
+          {
+            "file": "lynxboot.img",
+            "hash": "fcd403db69f54290b51035d82f835e7b"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "handy": {
+            "name": "Handy",
+            "core": "handy_libretro.so",
+            "config": "Handy",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

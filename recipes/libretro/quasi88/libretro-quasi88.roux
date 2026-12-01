@@ -1,0 +1,10 @@
+version = 42be798db5585f62b4bd34ce49dd1e8063c9d7c1
+url = https://codeload.github.com/libretro/quasi88-libretro/tar.gz/{version}
+file = quasi88-libretro-42be798db558.tar.gz
+sha256 = 27a7550317ca8381747e1d5bd8c606fcf477ff103d1830cb4f461dfb95efda0b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = quasi88_libretro.so
+notes = The quasi88 libretro core from https://github.com/libretro/quasi88-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

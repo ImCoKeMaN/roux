@@ -1,0 +1,6 @@
+version = dd11f2d723162eb1cf8e6db9f40de7db0d0b6bba
+url = https://codeload.github.com/notaz/libpicofe/tar.gz/{version}
+file = libpicofe-dd11f2d72316.tar.gz
+sha256 = fb1cc18d24d7b6ea2cd091ff355744a634bfe93e9566bde48ea6a0f7c8b82bea
+kind = source
+notes = notaz/libpicofe at a pinned commit, unpacked as a submodule by libretro-pcsx_rearmed. The archive is GitHub's for that commit; its embedded commit id was checked.

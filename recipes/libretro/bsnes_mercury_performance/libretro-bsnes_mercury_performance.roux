@@ -1,0 +1,10 @@
+version = 0f35d044bf2f2b879018a0500e676447e93a1db1
+url = https://codeload.github.com/libretro/bsnes-mercury/tar.gz/{version}
+file = bsnes-mercury-0f35d044bf2f.tar.gz
+sha256 = aba28b88898492239bbe752cc8fa5c62d89d5a9f6ddbafd4b4ae97b1d34c41ec
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = bsnes_mercury_performance_libretro.so
+notes = The bsnes_mercury_performance libretro core from https://github.com/libretro/bsnes-mercury, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = 1.0.4
+url = https://static.crates.io/crates/cfg-if/cfg-if-{version}.crate
+file = cfg-if-{version}.tar.gz
+sha256 = 9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801
+kind = source
+notes = The cfg-if crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

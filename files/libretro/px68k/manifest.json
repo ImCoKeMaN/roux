@@ -1,0 +1,45 @@
+{
+  "source": "https://github.com/libretro/px68k-libretro",
+  "commit": "9dfa6abc25ddd6e597790f7a535cd0a1d7f9c385",
+  "outputs": [
+    "px68k_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Sharp X68000": {
+        "catalogue": "Sharp X68000",
+        "lookup": 0,
+        "default": "px68k",
+        "friendly": [
+          "x68000",
+          "sharpx68000",
+          "x68k"
+        ],
+        "bios": [
+          {
+            "file": "keropi/iplrom.dat",
+            "hash": ""
+          },
+          {
+            "file": "keropi/cgrom.dat",
+            "hash": ""
+          },
+          {
+            "file": "keropi/iplrom30.dat",
+            "hash": "f373003710ab4322642f527f567e020a"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "px68k": {
+            "name": "PX68k",
+            "core": "px68k_libretro.so",
+            "config": "PX68K",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

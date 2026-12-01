@@ -1,0 +1,32 @@
+{
+  "source": "https://github.com/libretro/fbalpha2012_neogeo",
+  "commit": "fa3bf50bae471a960f7ed1d7a9fea2191cb345fb",
+  "outputs": [
+    "fbalpha2012_neogeo_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "fb alpha 2012 neo geo": {
+            "name": "FB Alpha 2012 Neo Geo",
+            "core": "fbalpha2012_neogeo_libretro.so",
+            "config": "FB Alpha 2012 Neo Geo",
+            "extra": 1
+          }
+        }
+      }
+    },
+    "SNK": {
+      "SNK Neo Geo": {
+        "libretro": {
+          "fb alpha 2012 neo geo": {
+            "name": "FB Alpha 2012 Neo Geo",
+            "core": "fbalpha2012_neogeo_libretro.so",
+            "config": "FB Alpha 2012 Neo Geo"
+          }
+        }
+      }
+    }
+  }
+}

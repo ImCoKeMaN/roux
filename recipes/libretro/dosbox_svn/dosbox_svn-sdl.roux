@@ -1,0 +1,6 @@
+version = 71809f0461c8907813c7803fbfd2c2cdba92cea8
+url = https://codeload.github.com/SDL-mirror/SDL/tar.gz/{version}
+file = SDL-71809f0461c8.tar.gz
+sha256 = 9078bdbdcfa32d78c74526f8f1cc97a65f4c534366f83fa3f4e3cc4dfd04a85e
+kind = source
+notes = SDL-mirror/SDL at a pinned commit, unpacked as a submodule by libretro-dosbox_svn. The archive is GitHub's for that commit; its embedded commit id was checked.

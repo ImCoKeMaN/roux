@@ -1,0 +1,83 @@
+{
+  "source": "https://github.com/libretro/gambatte-libretro",
+  "commit": "13b7af780e9893ae62cc24d567591b5eb6a6dd72",
+  "outputs": [
+    "gambatte_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Color": {
+        "catalogue": "Nintendo Game Boy Color",
+        "lookup": 0,
+        "default": "gambatte",
+        "friendly": [
+          "nintendogbc",
+          "nintendogameboycolor",
+          "ningbc",
+          "ngbc",
+          "gbcolor",
+          "gbchacks",
+          "gbc",
+          "bgb",
+          "gameboycolor"
+        ],
+        "bios": [
+          {
+            "file": "gbc_bios.bin",
+            "hash": "dbfce9db9deaa2567f6a84fde55f9680"
+          },
+          {
+            "file": "cgb_boot.bin",
+            "hash": "dbfce9db9deaa2567f6a84fde55f9680"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "gambatte": {
+            "name": "Gambatte",
+            "core": "gambatte_libretro.so",
+            "config": "Gambatte"
+          }
+        }
+      },
+      "Nintendo Game Boy": {
+        "catalogue": "Nintendo Game Boy",
+        "lookup": 0,
+        "default": "gambatte",
+        "friendly": [
+          "originalgameboy",
+          "nintendogb",
+          "nintendogameboy",
+          "ngb",
+          "gbhacks",
+          "gbdmg",
+          "gb",
+          "gameboy",
+          "dmg"
+        ],
+        "bios": [
+          {
+            "file": "gb_bios.bin",
+            "hash": "32fbbd84168d3482956eb3c5051637f5"
+          },
+          {
+            "file": "dmg_boot.bin",
+            "hash": "32fbbd84168d3482956eb3c5051637f5"
+          },
+          {
+            "file": "sgb_bios.bin",
+            "hash": "d574d4f9c12f305074798f54c091a8b4"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "gambatte": {
+            "name": "Gambatte",
+            "core": "gambatte_libretro.so",
+            "config": "Gambatte"
+          }
+        }
+      }
+    }
+  }
+}

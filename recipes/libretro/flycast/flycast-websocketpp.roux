@@ -1,0 +1,6 @@
+version = 1b11fd301531e6df35a6107c1e8665b1e77a2d8e
+url = https://codeload.github.com/zaphoyd/websocketpp/tar.gz/{version}
+file = websocketpp-1b11fd301531.tar.gz
+sha256 = 1b88a0d45642bb2f9e4144ddf2e2586b112c669f176d257333a75e8a926683ae
+kind = source
+notes = zaphoyd/websocketpp at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

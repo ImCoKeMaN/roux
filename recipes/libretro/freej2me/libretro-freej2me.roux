@@ -1,0 +1,30 @@
+version = 331ee719d6c76815498e1c288b97429cd18c9da6
+url = https://codeload.github.com/TASEmulators/freej2me-plus/tar.gz/{version}
+file = freej2me-plus-331ee719d6c7.tar.gz
+sha256 = 8b710cdd01754fc18d46faa6160aa9640c535911b738f6aa3f9869b635f08d7f
+style = libretro
+host_depends = host-jdk host-ant
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = freej2me_libretro.so freej2me-lr.jar
+notes = The freej2me libretro core from https://github.com/TASEmulators/freej2me-plus, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+src/libretro
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+JAVA_HOME="$ROUX_HOST/lib/jdk" "$ROUX_HOST/lib/ant/bin/ant" -Dsource.version=8 -Dtarget.version=8
+LIBRETRO
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv src/libretro/freej2me_libretro.so .
+mv build/freej2me-lr.jar .
+LIBRETRO
+libretro_install

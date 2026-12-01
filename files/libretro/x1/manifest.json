@@ -1,0 +1,39 @@
+{
+  "source": "https://github.com/libretro/xmil-libretro",
+  "commit": "6a52dc21a5ff106137670bb600ab2ce3fcebeb1b",
+  "outputs": [
+    "x1_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Sharp X1": {
+        "catalogue": "Sharp X1",
+        "lookup": 0,
+        "default": "x millennium",
+        "friendly": [
+          "x1",
+          "sharpx1"
+        ],
+        "bios": [
+          {
+            "file": "xmil/IPLROM.X1",
+            "hash": "eeeea1cd29c6e0e8b094790ae969bfa7"
+          },
+          {
+            "file": "xmil/IPLROM.X1T",
+            "hash": "851e4a5936f17d13f8c39a980cf00d77"
+          }
+        ],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "x millennium": {
+            "name": "X Millennium",
+            "core": "x1_libretro.so",
+            "config": "x1"
+          }
+        }
+      }
+    }
+  }
+}

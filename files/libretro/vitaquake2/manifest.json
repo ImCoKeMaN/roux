@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/libretro/vitaquake2",
+  "commit": "1fc6922632fe4c5cf44c1a9514fa0d4ef64489c3",
+  "outputs": [
+    "vitaquake2_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Quake II": {
+        "catalogue": "Quake II",
+        "lookup": 0,
+        "default": "vitaquake2",
+        "friendly": [
+          "quake2",
+          "idquake2"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "vitaquake2": {
+            "name": "VitaQuake2",
+            "core": "vitaquake2_libretro.so",
+            "config": "vitaQuakeII"
+          }
+        }
+      }
+    }
+  }
+}

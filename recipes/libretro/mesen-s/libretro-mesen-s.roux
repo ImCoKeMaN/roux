@@ -1,0 +1,21 @@
+version = d4fca31a6004041d99b02199688f84c009c55967
+url = https://codeload.github.com/libretro/Mesen-S/tar.gz/{version}
+file = Mesen-S-d4fca31a6004.tar.gz
+sha256 = f9a601bcb518bf750b5674bc3990675245fe3cfae6d824be8fb4bd61d13cecc4
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mesen-s_libretro.so
+notes = The mesen-s libretro core from https://github.com/libretro/Mesen-S, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+Libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv Libretro/mesen-s_libretro.so .
+LIBRETRO
+libretro_install

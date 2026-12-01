@@ -5,6 +5,7 @@ ROUX_STAMP_CURRENT() {
 	[ -r "$STAMP" ] || return 1
 	[ "$(cat "$STAMP")" = "$(ROUX_RECIPE_HASH)" ] || return 1
 	for ROUX_SC_DEP in $DEPENDS $HOST_DEPENDS $EXTRA; do
+		ROUX_SC_DEP=${ROUX_SC_DEP%%@*}
 		[ ! "$(ROUX_STAMP_OF "$ROUX_SC_DEP")" -nt "$STAMP" ] || return 1
 	done
 	return 0
@@ -19,13 +20,16 @@ ROUX_PREPARE_SOURCE() {
 		rm -rf "$OBJ"
 		return 0
 	fi
+	[ ! -d "$BLD" ] || chmod -R u+w "$BLD"
 	rm -rf "$BLD"
 	mkdir -p "$BLD"
 	[ -z "$FILE" ] || ROUX_EXTRACT "$ROUX_SOURCES/$FILE" "$SRC"
 	mkdir -p "$SRC"
 
 	for ROUX_PS_EXTRA in $EXTRA; do
-		ROUX_PS_DEST=$SRC/$ROUX_PS_EXTRA
+		ROUX_PS_DEST=$SRC/${ROUX_PS_EXTRA#*@}
+		ROUX_PS_EXTRA=${ROUX_PS_EXTRA%%@*}
+		mkdir -p "$(dirname "$ROUX_PS_DEST")"
 		(
 			ROUX_LOAD_RECIPE "$ROUX_PS_EXTRA"
 			ROUX_FETCH
@@ -35,7 +39,11 @@ ROUX_PREPARE_SOURCE() {
 
 	ROUX_PATCHES | while read -r ROUX_PS_PATCH; do
 		printf 'Applying %s\n' "${ROUX_PS_PATCH#"$ROUX_ROOT"/}"
-		patch -d "$SRC" -p1 --no-backup-if-mismatch <"$ROUX_PS_PATCH" || exit 1
+		if [ "$STYLE" = libretro ]; then
+			patch --binary -d "$SRC" -p1 --no-backup-if-mismatch <"$ROUX_PS_PATCH" || exit 1
+		else
+			patch -d "$SRC" -p1 --no-backup-if-mismatch <"$ROUX_PS_PATCH" || exit 1
+		fi
 	done
 }
 
@@ -84,6 +92,7 @@ ROUX_RUN_PHASES() {
 		target) ROUX_TARGET_ENV ;;
 		*) ROUX_HOST_ENV ;;
 	esac
+	[ "$STYLE" != libretro ] || ROUX_LIBRETRO_ENV
 
 	if command -v do_configure >/dev/null 2>&1; then do_configure; else default_configure; fi
 	if command -v do_build >/dev/null 2>&1; then do_build; else default_build; fi
@@ -153,6 +162,7 @@ ROUX_CLEAN() {
 			rm -f "$ROUX_SYSROOT/${ROUX_CL_FILE#./}"
 		done <"$STAMP.files"
 	fi
+	[ ! -d "$BLD" ] || chmod -R u+w "$BLD"
 	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files"
 }
 

@@ -24,3 +24,4 @@ ROUX_EMU_BIN=scummvm-$ROUX_EMU_VARIANT
 mkdir -p "$ROUX_EMU_DIR" "$OBJ/package"
 "$ROUX_TARGET-strip" -o "$OBJ/package/$ROUX_EMU_BIN" "$SRC/scummvm"
 (cd "$OBJ/package" && md5sum "$ROUX_EMU_BIN" | cut -d ' ' -f 1 >"$ROUX_EMU_DIR/$ROUX_EMU_BIN.md5" && tar -czf "$ROUX_EMU_DIR/$ROUX_EMU_BIN.tar.gz" "$ROUX_EMU_BIN")
+install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/scummvm/manifest.json"

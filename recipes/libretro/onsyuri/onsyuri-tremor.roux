@@ -1,0 +1,6 @@
+version = 7afc84841ffa2e9610b65950fd233e6c428699c7
+url = https://codeload.github.com/libsdl-org/tremor/tar.gz/{version}
+file = tremor-7afc84841ffa.tar.gz
+sha256 = a71f8a35f016751f68df6aacec4f2d8c584314e071b4921ae4f62f30768c82d1
+kind = source
+notes = libsdl-org/tremor at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

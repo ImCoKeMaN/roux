@@ -1,0 +1,6 @@
+version = a5a546a9960430aab31eb713f65bfe4a46b37c05
+url = https://codeload.github.com/JoeStrout/miniscript2/tar.gz/{version}
+file = miniscript2-a5a546a99604.tar.gz
+sha256 = 9c0daad41859cd3ab086ffaf1feafd85210248b1fce6e3c24dacd7b488fff01d
+kind = source
+notes = JoeStrout/miniscript2 at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

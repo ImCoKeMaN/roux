@@ -1,0 +1,14 @@
+version = 1da824e13e725a7144f3245324f43d59623974f8
+url = https://codeload.github.com/libretro/parallel-n64/tar.gz/{version}
+file = parallel-n64-1da824e13e72.tar.gz
+sha256 = d5cc082df35ecb5710bfef6ff6d8c93e03fb643c6fbbfa78b0c89bdb9f83ec7f
+style = libretro
+depends = toolchain libglvnd
+sysroot = no
+makefile = Makefile
+outputs = parallel_n64_libretro.so
+notes = The parallel_n64 libretro core from https://github.com/libretro/parallel-n64, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+FORCE_GLES=1
+WITH_DYNAREC=aarch64

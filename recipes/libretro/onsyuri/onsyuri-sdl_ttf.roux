@@ -1,0 +1,6 @@
+version = 6c5ae379ed593ca8cb65bfabb8bc816c03e9579d
+url = https://codeload.github.com/libsdl-org/SDL_ttf/tar.gz/{version}
+file = SDL_ttf-6c5ae379ed59.tar.gz
+sha256 = 43c9a0a5cba5ae680c4151a1c1dc57aeeba4b2335a71239b4330593273ee39b9
+kind = source
+notes = libsdl-org/SDL_ttf at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

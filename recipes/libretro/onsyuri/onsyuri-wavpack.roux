@@ -1,0 +1,6 @@
+version = 5af0b9be5f164edbba04aeea627442ef0cd8f604
+url = https://codeload.github.com/libsdl-org/wavpack/tar.gz/{version}
+file = wavpack-5af0b9be5f16.tar.gz
+sha256 = 4431a09e5ef212a899a92e582b82a32972c58e66c77fa81c2871a93f834340b5
+kind = source
+notes = libsdl-org/wavpack at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

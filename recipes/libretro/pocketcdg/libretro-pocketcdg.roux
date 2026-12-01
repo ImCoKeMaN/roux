@@ -1,0 +1,10 @@
+version = c1fac9f7164e60e5c4b81705b65d65750abfe488
+url = https://codeload.github.com/libretro/libretro-pocketcdg/tar.gz/{version}
+file = libretro-pocketcdg-c1fac9f7164e.tar.gz
+sha256 = 629ec6ef7ffe2e10a3a8074e493edff156e0d0712ee6b6b33f685a16424b9cad
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = pocketcdg_libretro.so
+notes = The pocketcdg libretro core from https://github.com/libretro/libretro-pocketcdg, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

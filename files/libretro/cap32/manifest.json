@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/libretro/libretro-cap32",
+  "commit": "a5d96c5ebbda3bc89a3bd1c1691a20f5eacc232d",
+  "outputs": [
+    "cap32_libretro.so"
+  ],
+  "systems": {
+    "Computer": {
+      "Amstrad": {
+        "catalogue": "Amstrad",
+        "lookup": 0,
+        "default": "cpc gx4000 caprice",
+        "friendly": [
+          "amstrad",
+          "amstradcpc",
+          "cpc"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "cpc gx4000 caprice": {
+            "name": "CPC GX4000 Caprice",
+            "core": "cap32_libretro.so",
+            "config": "cap32",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

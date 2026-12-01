@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/vice-libretro",
+  "commit": "e9f8ac034ddef3025f0567768f7af8219f7cfdb8",
+  "outputs": [
+    "vice_xvic_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore VIC-20": {
+        "catalogue": "Commodore VIC-20",
+        "lookup": 0,
+        "default": "vice xvic",
+        "friendly": [
+          "vic20",
+          "commodorevic20"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "extra": 1,
+        "libretro": {
+          "vice xvic": {
+            "name": "VICE xvic",
+            "core": "vice_xvic_libretro.so",
+            "config": "VICE xvic"
+          }
+        }
+      }
+    }
+  }
+}

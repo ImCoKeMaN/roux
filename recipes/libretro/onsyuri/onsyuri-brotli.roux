@@ -1,0 +1,6 @@
+version = 74f08a53cdf7138867bc3bf88e6762ebe43b53a4
+url = https://codeload.github.com/libsdl-org/brotli/tar.gz/{version}
+file = brotli-74f08a53cdf7.tar.gz
+sha256 = 2aa1fed23916fa462c00934ae6df025d2a91480d77226e74359a7bb6172657f2
+kind = source
+notes = libsdl-org/brotli at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

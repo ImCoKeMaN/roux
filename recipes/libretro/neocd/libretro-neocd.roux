@@ -1,0 +1,10 @@
+version = 5eca2c8fd567b5261251c65ecafa8cf5b179d1d2
+url = https://codeload.github.com/libretro/neocd_libretro/tar.gz/{version}
+file = neocd_libretro-5eca2c8fd567.tar.gz
+sha256 = 177962cd2af9340a52f3871111f0362797bdd59278ca0014faf74adf0e6a9b9e
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = neocd_libretro.so
+notes = The neocd libretro core from https://github.com/libretro/neocd_libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

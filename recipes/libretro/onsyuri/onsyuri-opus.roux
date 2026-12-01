@@ -1,0 +1,6 @@
+version = 123a9faf5598ceef6fcb6d44bbadc4f9469945a6
+url = https://codeload.github.com/libsdl-org/opus/tar.gz/{version}
+file = opus-123a9faf5598.tar.gz
+sha256 = 745eac7ec7aac30162c2e5c921dc979ec961174ee7e19d0ba377664242b9d8e4
+kind = source
+notes = libsdl-org/opus at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

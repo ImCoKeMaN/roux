@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/libretro/fbalpha2012_cps1",
+  "commit": "2499e30247da4d2535c2df886186e165cbff48e7",
+  "outputs": [
+    "fbalpha2012_cps1_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "fb alpha 2012 cps-1": {
+            "name": "FB Alpha 2012 CPS-1",
+            "core": "fbalpha2012_cps1_libretro.so",
+            "config": "FB Alpha 2012 CPS-1"
+          }
+        }
+      }
+    }
+  }
+}

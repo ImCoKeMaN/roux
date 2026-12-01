@@ -1,0 +1,10 @@
+version = 3a47c3d8b44d3ced80a8b4907cc7bc75d9a738fd
+url = https://codeload.github.com/libretro/mame2003_midway/tar.gz/{version}
+file = mame2003_midway-3a47c3d8b44d.tar.gz
+sha256 = 2e9154db99675190e1d3b685b738627e3116fbcfe4f590a4a071d5bd1a935c09
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mame2003_midway_libretro.so
+notes = The mame2003_midway libretro core from https://github.com/libretro/mame2003_midway, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

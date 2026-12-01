@@ -1,0 +1,6 @@
+version = 4c621547163db94b7e5f5ed27724254b9cf8c511
+url = https://codeload.github.com/steinbergmedia/vst3_cmake/tar.gz/{version}
+file = vst3_cmake-4c621547163d.tar.gz
+sha256 = 4c7b12dd5ef0efaecc09d6add576767dcdd627a61685584086bd7ae0718fd438
+kind = source
+notes = steinbergmedia/vst3_cmake at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = d1a166c83ab445b1c14bc83d37c84e18d172e5f5
+url = https://codeload.github.com/dr-soft/miniaudio/tar.gz/{version}
+file = miniaudio-d1a166c83ab4.tar.gz
+sha256 = 336576323b6f56d506ac5265344d522948e24e5e72031ff1dc6cc4537232bfb1
+kind = source
+notes = dr-soft/miniaudio at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

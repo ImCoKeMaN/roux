@@ -1,0 +1,6 @@
+version = e47e674cd09583ff0503f0f6defd6d23d8b718d3
+url = https://codeload.github.com/facebook/zstd/tar.gz/{version}
+file = zstd-e47e674cd095.tar.gz
+sha256 = 2a7b7e5d3f8c759894f0fea9917a590733600574d20cb53f3be827c7c62862e1
+kind = source
+notes = facebook/zstd at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/supafaust",
+  "commit": "e25f66765938d33f9ad5850e8d6cd597e55b7299",
+  "outputs": [
+    "mednafen_supafaust_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "beetle supafaust": {
+            "name": "Beetle Supafaust",
+            "core": "mednafen_supafaust_libretro.so",
+            "config": "Supafaust",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

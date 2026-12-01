@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/KMFDManic/libretro-uae",
+  "commit": "2503905ecd3c4058d6ebb334c388d00f24dc7187",
+  "outputs": [
+    "km_puae_xtreme_amped_2k24_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore Amiga": {
+        "libretro": {
+          "puae xtreme": {
+            "name": "PUAE Xtreme",
+            "core": "km_puae_xtreme_amped_2k24_libretro.so",
+            "config": "P-UAE Xtreme Amped 2K24",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

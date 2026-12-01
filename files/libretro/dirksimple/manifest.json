@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/icculus/DirkSimple",
+  "commit": "5aea3e2951ed641908a7bd2ca09019614003b5e3",
+  "outputs": [
+    "dirksimple_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "dirksimple": {
+            "name": "DirkSimple",
+            "core": "dirksimple_libretro.so",
+            "config": "dirksimple",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

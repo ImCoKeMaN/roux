@@ -1,0 +1,22 @@
+version = 5a40cd5514e63e691e39141d64267798357a1424
+url = https://codeload.github.com/libretro/snes9x/tar.gz/{version}
+file = snes9x-5a40cd5514e6.tar.gz
+sha256 = ff2a451eb6bff8c9ea7bf4fe4d1d9d6254cbc6e922c15c32ac1b8d1a9b6ec3f7
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = snes9x_libretro.so
+extra = snes9x-libpng@win32/libpng/src snes9x-zlib@win32/zlib/src snes9x-spirv-cross@external/SPIRV-Cross snes9x-glslang@external/glslang snes9x-vulkan-headers@external/vulkan-headers snes9x-cubeb@external/cubeb snes9x-googletest@external/cubeb/googletest snes9x-sanitizers-cmake@external/cubeb/cmake/sanitizers-cmake
+notes = The snes9x libretro core from https://github.com/libretro/snes9x, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+-C
+libretro
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv libretro/snes9x_libretro.so .
+LIBRETRO
+libretro_install

@@ -1,0 +1,20 @@
+version = 68cbe429fcbab3e80537282d2c21566f5ea216ea
+url = https://codeload.github.com/aduros/wasm4/tar.gz/{version}
+file = wasm4-68cbe429fcba.tar.gz
+sha256 = 893e76415b1407428de946a3656fac85d9d488d25238e6d25f2d404794a47335
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = wasm4_libretro.so
+extra = wasm4-wasm3@runtimes/native/vendor/wasm3 wasm4-glfw@runtimes/native/vendor/glfw wasm4-minifb@runtimes/native/vendor/minifb wasm4-cubeb@runtimes/native/vendor/cubeb wasm4-googletest@runtimes/native/vendor/cubeb/googletest wasm4-sanitizers-cmake@runtimes/native/vendor/cubeb/cmake/sanitizers-cmake wasm4-toywasm@runtimes/native/vendor/toywasm
+notes = The wasm4 libretro core from https://github.com/aduros/wasm4, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+mkdir -p runtimes/native/build
+cd runtimes/native/build
+cmake -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=On ..
+LIBRETRO

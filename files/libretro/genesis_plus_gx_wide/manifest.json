@@ -1,0 +1,39 @@
+{
+  "source": "https://github.com/libretro/Genesis-Plus-GX-Wide",
+  "commit": "b7ad005431f5f0b55e559f6d598d1ed2479bf13b",
+  "outputs": [
+    "genesis_plus_gx_wide_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Mega CD - Sega CD": {
+        "libretro": {
+          "genesis plus gx wide": {
+            "name": "Genesis Plus GX Wide",
+            "core": "genesis_plus_gx_wide_libretro.so",
+            "config": "Genesis Plus GX Wide",
+            "bios_required": 1
+          }
+        }
+      },
+      "Sega Mega Drive - Genesis": {
+        "libretro": {
+          "genesis plus gx wide": {
+            "name": "Genesis Plus GX Wide",
+            "core": "genesis_plus_gx_wide_libretro.so",
+            "config": "Genesis Plus GX Wide"
+          }
+        }
+      },
+      "Sega Pico": {
+        "libretro": {
+          "genesis plus gx wide": {
+            "name": "Genesis Plus GX Wide",
+            "core": "genesis_plus_gx_wide_libretro.so",
+            "config": "Genesis Plus GX Wide"
+          }
+        }
+      }
+    }
+  }
+}

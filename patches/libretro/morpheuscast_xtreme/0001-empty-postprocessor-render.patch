@@ -1,0 +1,13 @@
+Give PostProcessor::Render an empty body. The post-processor is commented out upstream, which also comments out
+Render, while gles.cpp still calls it when the PowerVR2 filter is on.
+
+--- a/core/rend/gles/postprocess.cpp
++++ b/core/rend/gles/postprocess.cpp
+@@ -353,3 +353,7 @@
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);*/
+ }
++
++void PostProcessor::Render(GLuint output_fbo)
++{
++}

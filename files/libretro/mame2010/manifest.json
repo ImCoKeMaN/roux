@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/mame2010-libretro",
+  "commit": "c5b413b71e0a290c57fc351562cd47ba75bac105",
+  "outputs": [
+    "mame2010_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "mame 2010": {
+            "name": "MAME 2010",
+            "core": "mame2010_libretro.so",
+            "config": "MAME 2010",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

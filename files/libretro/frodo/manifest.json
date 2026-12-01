@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/frodo-libretro",
+  "commit": "9d10e7adede62b7ef2732433533aeefeff9d8aa0",
+  "outputs": [
+    "frodo_libretro.so"
+  ],
+  "systems": {
+    "Commodore": {
+      "Commodore C64": {
+        "libretro": {
+          "frodo": {
+            "name": "Frodo",
+            "core": "frodo_libretro.so",
+            "config": "Frodo",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

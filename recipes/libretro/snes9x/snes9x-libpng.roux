@@ -1,0 +1,6 @@
+version = b78804f9a2568b270ebd30eca954ef7447ba92f7
+url = https://codeload.github.com/pnggroup/libpng/tar.gz/{version}
+file = libpng-b78804f9a256.tar.gz
+sha256 = b82a964705b5f32fa7c0b2c5a78d264c710f8c293fe7e60763b3381f8ff38d42
+kind = source
+notes = pnggroup/libpng at a pinned commit, unpacked as a submodule by libretro-snes9x. The archive is GitHub's for that commit; its embedded commit id was checked.

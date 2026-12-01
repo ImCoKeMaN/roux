@@ -1,0 +1,10 @@
+version = fbe4dfc4c3e3f7eb27089def3d663a905b181845
+url = https://codeload.github.com/libretro/fmsx-libretro/tar.gz/{version}
+file = fmsx-libretro-fbe4dfc4c3e3.tar.gz
+sha256 = 6d95d777ccc9f918b97aea223e7d88149f1c4fa54fc6c1a37664b258b2b11456
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = fmsx_libretro.so
+notes = The fmsx libretro core from https://github.com/libretro/fmsx-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

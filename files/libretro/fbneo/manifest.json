@@ -1,0 +1,56 @@
+{
+  "source": "https://github.com/libretro/FBNeo",
+  "commit": "aaecfedbb206a79d0e35a0dfe922622b921a66f7",
+  "outputs": [
+    "fbneo_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "finalburn neo": {
+            "name": "FinalBurn Neo",
+            "core": "fbneo_libretro.so",
+            "config": "FinalBurn Neo"
+          }
+        }
+      }
+    },
+    "SNK": {
+      "SNK Neo Geo": {
+        "catalogue": "SNK Neo Geo",
+        "lookup": 1,
+        "default": "finalburn neo",
+        "friendly": [
+          "snkneogeo",
+          "sng",
+          "ng",
+          "neogeo",
+          "fbnneogeo",
+          "arcneogeo",
+          "arcadesnkneogeo",
+          "arcadesnk",
+          "arcadeneogeo"
+        ],
+        "bios": [
+          {
+            "file": "neogeo.zip",
+            "hash": ""
+          },
+          {
+            "file": "aes.zip",
+            "hash": "9d2ff2333e23910cf56f7f785609d36a"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "finalburn neo": {
+            "name": "FinalBurn Neo",
+            "core": "fbneo_libretro.so",
+            "config": "FinalBurn Neo"
+          }
+        }
+      }
+    }
+  }
+}

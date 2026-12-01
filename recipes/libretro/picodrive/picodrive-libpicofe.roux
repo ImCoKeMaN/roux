@@ -1,0 +1,6 @@
+version = 9ed5822606dd7ff20a782a882e8fd611cb53ba88
+url = https://codeload.github.com/irixxxx/libpicofe/tar.gz/{version}
+file = libpicofe-9ed5822606dd.tar.gz
+sha256 = 458519aaa70916528e593f1f052aa45f704670fba094b409478a8197e6f076a7
+kind = source
+notes = irixxxx/libpicofe at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

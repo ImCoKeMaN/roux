@@ -1,0 +1,6 @@
+version = 0c9fce2ffefecfdce794e1859584e25877b7b592
+url = https://codeload.github.com/fmtlib/fmt/tar.gz/{version}
+file = fmt-0c9fce2ffefe.tar.gz
+sha256 = f94052c10b611fd374194ca6e0dc4d159459c0b370abfe9002c13058863b7039
+kind = source
+notes = fmtlib/fmt at a pinned commit, unpacked as a submodule by libretro-ardens. The archive is GitHub's for that commit; its embedded commit id was checked.

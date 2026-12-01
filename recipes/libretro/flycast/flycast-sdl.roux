@@ -1,0 +1,6 @@
+version = 5d249570393f7a37e037abf22cd6012a4cc56a71
+url = https://codeload.github.com/libsdl-org/SDL/tar.gz/{version}
+file = SDL-5d249570393f.tar.gz
+sha256 = 10f1194f8d2e4a73ca1c7c553b3189d0b68ab9ef3544e8d2a268e4429456b373
+kind = source
+notes = The sdl source libretro-flycast unpacks at core/deps/SDL, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

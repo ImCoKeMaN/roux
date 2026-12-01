@@ -1,0 +1,6 @@
+version = 17179283012b392bff972ad66231d73bfeec6e90
+url = https://codeload.github.com/nesbox/moonscript/tar.gz/{version}
+file = moonscript-17179283012b.tar.gz
+sha256 = 10f0ebf82ae92a1389d353b349bef25deea594aebb3a65d09f36cd1193d7de18
+kind = source
+notes = nesbox/moonscript at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

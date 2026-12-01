@@ -1,0 +1,35 @@
+{
+  "source": "https://github.com/drhelius/Gearcoleco",
+  "commit": "1909b3238fb6cc06f2f935cb8590e17f16984cf2",
+  "outputs": [
+    "gearcoleco_libretro.so"
+  ],
+  "systems": {
+    "Early Consoles": {
+      "ColecoVision": {
+        "catalogue": "ColecoVision",
+        "lookup": 0,
+        "default": "gearcoleco",
+        "friendly": [
+          "colecovision",
+          "coleco"
+        ],
+        "bios": [
+          {
+            "file": "colecovision.rom",
+            "hash": "2c66f5911e5b42b8ebe113403548eee7"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "gearcoleco": {
+            "name": "Gearcoleco",
+            "core": "gearcoleco_libretro.so",
+            "config": "Gearcoleco",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

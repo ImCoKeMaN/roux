@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/YuriSizuku/OnscripterYuri",
+  "commit": "c8d053c1af1e80900974ee184d645b1bdf03bc74",
+  "outputs": [
+    "onsyuri_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Onscripter": {
+        "libretro": {
+          "onscripter yuri": {
+            "name": "Onscripter Yuri",
+            "core": "onsyuri_libretro.so",
+            "config": "onsyuri"
+          }
+        }
+      }
+    }
+  }
+}

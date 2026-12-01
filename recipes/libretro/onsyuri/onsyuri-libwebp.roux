@@ -1,0 +1,6 @@
+version = 8c29bdbab69d98f60d9d1e82cfee1048ae02477f
+url = https://codeload.github.com/libsdl-org/libwebp/tar.gz/{version}
+file = libwebp-8c29bdbab69d.tar.gz
+sha256 = 3820cbc6aa6040d833b43b5075c35ab84449a35a3475bd80c459f12b06998176
+kind = source
+notes = libsdl-org/libwebp at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

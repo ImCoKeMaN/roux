@@ -1,0 +1,6 @@
+version = a2dfc20ff507e4fd075cd325620bcea655e2c1f7
+url = https://codeload.github.com/digital-sound-antiques/emu2413/tar.gz/{version}
+file = emu2413-a2dfc20ff507.tar.gz
+sha256 = bd816079cfbf13c56a260c095d6b8e260c2f877e5b13f50d4e570b96e8b92830
+kind = source
+notes = digital-sound-antiques/emu2413 at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

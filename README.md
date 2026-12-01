@@ -12,96 +12,101 @@ This is the typical MustardOS source (_sauce?_) for building the rootfs from sou
 - Systemd is never part of MustardOS, and Roux refuses any recipe or build that would bring it in.
   - _Keep that far away from this project!_
 
+## Quick start
+
+From inside a clone of Roux:
+
+```sh
+./roux setup                 # check the host, fetch the other MustardOS repositories
+./roux release RG35XX-H      # build, verify and shrink one device image
+./roux release all           # every device
+./roux devices               # list devices
+```
+
+- The first build takes a while, later builds reuse what is built.
+- Images go to `workspace/device`, shrunk downloads to `workspace/compress`.
+
 ## Requirements
 
-This needs a typical Linux host with a C and C++ compiler, GNU `coreutils`, `make`, `python3` (with the `packaging` module), `perl`, `bison`, `flex`, `gawk`, `patch`, `curl`, `tar`, `xz`, `bzip2`, `cmake` and `pkg-config` and possibly more when this continues to be built upon.
-
-Meson, Ninja and `gperf` are built by Roux itself because not everything uses traditional tools...
+- A Linux host with `gcc`, `g++`, `make`, `python3` (with `packaging`), `perl`, `bison`, `flex`, `gawk`, `patch`, `curl`, `git`, `tar`, `xz`, `bzip2`, `cmake`, `pkg-config`, `rsync`, `zip`, `unzip`, `e2fsprogs`, `fakeroot` and `mtools`.
+- `./roux setup` reports anything missing.
+- Roux builds Meson, Ninja and `gperf` itself.
 
 ## Usage
 
-Run `./roux` on its own in a terminal for a menu of the common tasks. Everything in it is also a command you can simply run:
+Run `./roux` on its own for a menu, or:
 
 ```sh
-./roux toolchain               # build the cross toolchain for aarch64
-./roux build pipewire          # build a package and everything it needs
-./roux rootfs audio            # assemble the packages in sets/audio.list into a runtime tree
-./roux overlay audio           # the same, packed as a tarball to lay over an existing rootfs
-./roux -a x86_64 toolchain     # the same commands for x86_64
-./roux -p h700 overlay audio   # build for one platform, with its own patches and options
+./roux toolchain               # cross toolchain for aarch64
+./roux build pipewire          # a package and everything it needs
+./roux rootfs audio            # sets/audio.list as a runtime tree
+./roux overlay audio           # the same as a tarball
+./roux -a x86_64 toolchain     # another architecture
+./roux -p h700 overlay audio   # one platform, with its own patches and options
+./roux check-cores             # check the libretro core recipes
 ```
 
-- Builds run four parallel package jobs at a time (`ROUX_PARALLEL`)
-- Utilises `ccache` when it is installed (`ROUX_CCACHE`). Set in `config/local.conf`.
-- Output goes to `output/<arch>/`, platform variants to `output/<arch>/platform/<platform>/`.
-- Host tools to `output/host/`.
+- `ROUX_PARALLEL` sets parallel package jobs (four by default).
+- `ccache` is used when installed (`ROUX_CCACHE`).
+- Set either in `config/local.conf`.
+- Output goes to `output/<arch>/`, platform builds to `output/<arch>/platform/<platform>/`, host tools to `output/host/`.
+
+## Base images
+
+```sh
+./roux base list                       # devices and their parts
+./roux base unpack RG35XX-H            # parts into workspace/base-edit/rg35xx-h/
+./roux base pack RG35XX-H              # pack back only what changed
+./roux base rip NEW-DEVICE /dev/sdX    # start a new device from its stock card or image
+./roux base new NEW-DEVICE disk.img    # the same without the stock rootfs report
+```
+
+- Each device has `images/base/<device>/` with `layout.json`, `loader.img.xz` and one `.img.xz` per partition, so BOOT can change on its own.
+- `rip` keeps the stock modules, firmware, vendor libraries, boot files and a report in `workspace/rip/<device>/`.
+- MBR cards become GPT where the start of the card allows it.
+- `images/user/userdata.img.xz` is the shared userdata image (`base unpack userdata`, `base pack userdata`).
 
 ## Optional packages
 
-Put a normal `.roux` recipe in `recipes/custom/`. Its filename determines the package name. A custom recipe replaces the complete built-in recipe of the same name for all commands, including dependency builds and rootfs assembly. Remove the custom file to select the built-in again. A new name is available to build on demand without adding it to a package set.
-
-For example, with `recipes/custom/my-tool.roux`, build a runtime archive for the RG35XX-H with:
+Put a recipe in `recipes/custom/`. It replaces the built-in recipe of the same name, or adds a new one.
 
 ```sh
-./roux -p h700 package my-tool
+./roux -p h700 package my-tool                   # output/aarch64/platform/h700/packages/my-tool-h700.tar.gz
+tar -xzf my-tool-h700.tar.gz -C /                # on the device, as root
 ```
 
-Copy `output/aarch64/platform/h700/packages/my-tool-h700.tar.gz` to a matching handheld. From its root shell, in the directory containing the archive, run:
+- The archive carries the runtime dependencies MustardOS lacks.
+- Build for the same platform and release as the device.
 
-```sh
-tar -xzf my-tool-h700.tar.gz -C /
-```
+## Libretro cores
 
-The archive uses root-relative paths and preserves executable modes and symbolic links. Installing it replaces files at the same paths. It includes runtime dependencies outside the stock MustardOS set and custom overrides anywhere in the runtime dependency chain. Build for the same platform and release as the device.
+- One folder per core in `recipes/libretro/<core>/`, with its manifest in `files/libretro/<core>/` and patches in `patches/libretro/<core>/`.
+- See `recipes/libretro/README.md` to add one.
 
 ## Moving the builder
 
-After moving the checkout, run `./roux relocate` from its new location before starting a build. For an older checkout without a recorded location or a default cross-toolchain file, pass the old absolute path with `./roux relocate /old/path/to/roux`.
-
-Roux updates absolute paths in the machine-local build and release settings. Generated host and architecture trees contain tools with embedded installation paths, so Roux keeps those trees under `before-relocate-*` in the output directory. The next build recreates the tools it needs. Downloads, compiler cache and release workspace remain available.
-
-## RG35XX-H test image
-
-Run `./roux -p h700 test-image`. Roux creates the workspace on first use.
-It builds the `mustardos` set, combines it with the RG35XX-H boot image and userdata template, and writes
-`workspace/device/MustardOS_RG35XX-H_<version>_<codename>.img`. The ext4 filesystem is created with fakeroot.
-Use a spare card for first boot. The device expands and formats its ROMS partition during setup.
-
-## Building a release
-
 ```sh
-./roux repos                                      # clone or update frontend, internal, tool and language
-./roux release RG35XX-H                           # build, verify and compress one device
-./roux release all                                # build, verify and compress every device
+./roux relocate                  # after moving the checkout
+./roux relocate /old/path/roux   # from an older checkout
 ```
 
-- The release builder lives in `release/`, with all its important docs in `docs/release/`.
-- Release settings are committed in `config/release/`, custom settings and other credentials stay never get stored.
-- The release data and output live in `workspace/`. Good for what ails you!
+- Host and toolchain trees move aside to `before-relocate-*` and rebuild when needed.
 
 ## Layout
 
 - `roux` is the only entry point.
 - `lib/` holds the build logic of almost everything.  The glue of the entire operation.
-- `tools/` holds `collect.py` and `inventory.py`, which map a rootfs image to source packages.
-- `config/roux.conf` holds shared settings, and the per architecture ones.
-- `config/platform/<platform>.conf` holds the per platform ones.
-  - An optional `config/local.conf` overrides any of them if needed.
-- `recipes/<group>/<package>.roux` describes a package, grouped into `toolchain`, `host`, `base`, `mustardos` and `libretro`.
-  - Each recipe is one file in a plain text format: settings at the top, then `[options]`, `[configure]`, `[build]` and `[install]` sections written exactly as they run.
-- `patches/<package>/` holds patches for every build.
-  - Just like the config stuff `patches/<package>/<arch>/` for one architecture.
-  - and `patches/<package>/<platform>/` for one platform.
-- `files/<package>/` holds a recipe support files, such as `files/busybox/busybox.config`.
-- `images/base/` and `images/user/` hold the device base images and the shared userdata image, compressed with xz.
-  - Roux unpacks them into the workspace when needed, and `./roux images-export` packs changed ones back if you modified it.
-- `sets/<name>.list` lists the packages that make up a rootfs or overlay.
-- `release/` is the release builder, and `docs/release/` its documentation.
-- `config/repos.list` names the MustardOS repositories Roux pulls in.
-- `docs/DESIGN.md` explains how it all fits together and whatever else.
+- `recipes/<group>/` holds one `.roux` recipe per package: settings, then `[options]`, `[configure]`, `[build]` and `[install]`.
+- `patches/<package>/` holds patches, with `<arch>/` and `<platform>/` folders for one architecture or platform.
+- `files/<package>/` holds a recipe's support files, such as `files/busybox/busybox.config`.
+- `sets/<name>.list` lists the packages in a rootfs or overlay.
+- `config/` holds shared, architecture, platform and release settings, with `config/local.conf` overriding any of them.
+- `release/` is the release builder. Good for what ails you!
+- `tools/` holds the base image, rip, catalogue and inventory tools.
+- `DESIGN.md` explains how it all fits together and whatever else.
 
 ## Sources
 
-- Every recipe pins a version and a SHA256 calculation.
-- Roux looks for sources in `sources/`, then on the mirror named by `ROUX_MIRROR`. It only goes upstream when `ROUX_UPSTREAM=1`.
-- `./roux mirror` lists the files and checksums to publish on the mirror, and `./roux fetch-all` fills `sources/` for an offline build.
+- Every recipe pins a version and a SHA256.
+- Roux looks in `sources/`, then the mirror in `ROUX_MIRROR`, then upstream (`ROUX_UPSTREAM`, on by default).
+- `./roux mirror` lists files to publish on a mirror, `./roux fetch-all` fills `sources/` for an offline build.

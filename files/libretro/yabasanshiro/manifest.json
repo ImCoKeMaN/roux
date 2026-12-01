@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/yabause",
+  "commit": "10f50efbbfed745757ce20d34ced7c80f06c68dd",
+  "outputs": [
+    "yabasanshiro_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Saturn": {
+        "libretro": {
+          "yabasanshiro": {
+            "name": "YabaSanshiro",
+            "core": "yabasanshiro_libretro.so",
+            "config": "YabaSanshiro",
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

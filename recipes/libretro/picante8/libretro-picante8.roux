@@ -1,0 +1,10 @@
+version = 86236842fd65500544fba0cf705ca35a379604d3
+url = https://codeload.github.com/MustardOS/picante8/tar.gz/{version}
+file = picante8-86236842fd65.tar.gz
+sha256 = d7471778c4724f166a82dad2280d93b37704e18dacf1d6cfc0da9783b11f33ff
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = picante8_libretro.so
+notes = The picante8 libretro core from https://github.com/MustardOS/picante8, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

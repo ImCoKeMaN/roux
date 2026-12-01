@@ -1,0 +1,10 @@
+version = 13ae71a99a7c726765229ab2cccbec2696761399
+url = https://codeload.github.com/libretro/galaxy-libretro/tar.gz/{version}
+file = galaxy-libretro-13ae71a99a7c.tar.gz
+sha256 = 108c25cd51cd69c498f89cba00341bbdcc2f36f230e9762e39c9b71ef1fffbb0
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = galaksija_libretro.so
+notes = The galaksija libretro core from https://github.com/libretro/galaxy-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

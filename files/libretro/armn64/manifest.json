@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/MagnominusGit/armN64",
+  "commit": "79e2213ab4228b07f3702022627ba67fabf2a9d1",
+  "outputs": [
+    "armn64_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "libretro": {
+          "armn64": {
+            "name": "armN64",
+            "core": "armn64_libretro.so",
+            "config": "armN64",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

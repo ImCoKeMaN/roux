@@ -1,0 +1,24 @@
+version = cfac20d7722a01df2fff7bc0f98fc1a4fc750516
+url = https://codeload.github.com/libretro/NP2kai/tar.gz/{version}
+file = NP2kai-cfac20d7722a.tar.gz
+sha256 = 489fa3dc6420315b5fdaa0c52a5295f282b4a4b8aac1a287b0b3be017260ae9a
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile.libretro
+outputs = np2kai_libretro.so
+extra = np2kai-cmake-vst3_cmake@cmake/vst3_cmake np2kai-findwdk@cmake/FindWDK np2kai-vst3sdk@vst3sdk np2kai-vst3_base@vst3sdk/base np2kai-vst3sdk-cmake@vst3sdk/cmake np2kai-vst3_doc@vst3sdk/doc np2kai-vst3_pluginterfaces@vst3sdk/pluginterfaces np2kai-vst3_public_sdk@vst3sdk/public.sdk np2kai-vstgui@vst3sdk/vstgui4 np2kai-sdl2-cmake-modules@cmake/sdl2-cmake-modules
+notes = The np2kai libretro core from https://github.com/libretro/NP2kai, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+NP2KAI_VERSION=rev.22
+NP2KAI_HASH=cfac20d
+-C
+sdl
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+mv sdl/np2kai_libretro.so .
+LIBRETRO
+libretro_install

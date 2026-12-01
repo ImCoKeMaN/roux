@@ -1,0 +1,10 @@
+version = 8f837ebc077afdd6652efb2827fd8308a07113ca
+url = https://codeload.github.com/libretro/beetle-vb-libretro/tar.gz/{version}
+file = beetle-vb-libretro-8f837ebc077a.tar.gz
+sha256 = d2733026bde2b8049b8258f68d49954687ab43e2639d6a879c79cca68e91dea6
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mednafen_vb_libretro.so
+notes = The mednafen_vb libretro core from https://github.com/libretro/beetle-vb-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

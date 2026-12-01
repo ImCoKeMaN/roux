@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/libretro/fbalpha",
+  "commit": "0581797db6fdffd826086b053ced4b6b29bb6678",
+  "outputs": [
+    "fbalpha_libretro.so"
+  ],
+  "systems": {
+    "Arcade": {
+      "Arcade": {
+        "libretro": {
+          "fb alpha": {
+            "name": "FB Alpha",
+            "core": "fbalpha_libretro.so",
+            "config": "FB Alpha",
+            "bios_required": 0,
+            "extra": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -102,7 +102,6 @@ MAINTENANCE_MENU() {
 	MAINTENANCE_CHOICE=$(UI_MENU 'Maintenance' 'Select a maintained release resource.' \
 		translations 'Update installed translations' \
 		language-source 'Regenerate source language JSON' \
-		base-cores 'Download base core archives' \
 		cheats 'Generate cheat archives' \
 		portmaster 'Update the PortMaster archive' \
 		back 'Return to the main menu') || return 0
@@ -203,7 +202,6 @@ BUILDER_MENU() {
 			images 'Create and update release images' \
 			bulk 'Update, compress, and upload all images' \
 			packages 'Refresh device package checksums' \
-			update 'Create the update archive' \
 			maintenance 'Update maintained release data' \
 			tools 'Build emulator and system tools' \
 			uploads 'Upload compressed releases' \
@@ -214,7 +212,6 @@ BUILDER_MENU() {
 			images) IMAGE_MENU ;;
 			bulk) BULK_MENU ;;
 			packages) UI_CONFIRM 'Confirm Checksum Refresh' 'Refresh and verify device package checksums?' && RUN_ACTION packages ;;
-			update) UI_CONFIRM 'Confirm Update Archive' 'Refresh the update device information, then create and verify a new update archive?' && RUN_ACTION update ;;
 			maintenance) MAINTENANCE_MENU ;;
 			tools) TOOL_MENU ;;
 			uploads) UPLOAD_MENU ;;

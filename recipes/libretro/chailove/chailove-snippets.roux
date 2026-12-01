@@ -1,0 +1,6 @@
+version = 92696de8de6526857d991af5e8d756111c67bac4
+url = https://codeload.github.com/DanielGibson/Snippets/tar.gz/{version}
+file = Snippets-92696de8de65.tar.gz
+sha256 = 22f3f19fd69ed930f19b3aae2de8d6e8ef3dcde2c2858b795d8ef9ca6a2f78c6
+kind = source
+notes = DanielGibson/Snippets at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = 979addecf9cb180c59c16ac605ba75441ece5af6
+url = https://codeload.github.com/pocketpy/pocketpy/tar.gz/{version}
+file = pocketpy-979addecf9cb.tar.gz
+sha256 = da8a45c9d8bae7b32dba04f210f804056c0fc1e41aaa445fb423f2db074661e4
+kind = source
+notes = pocketpy/pocketpy at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

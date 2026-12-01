@@ -1,0 +1,25 @@
+version = c5b413b71e0a290c57fc351562cd47ba75bac105
+url = https://codeload.github.com/libretro/mame2010-libretro/tar.gz/{version}
+file = mame2010-libretro-c5b413b71e0a.tar.gz
+sha256 = 38270732ef2b503583e96a3c83cd5ba8d4ca6510d1f24f2b00bf6703eb74070d
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = mame2010_libretro.so
+notes = The mame2010 libretro core from https://github.com/libretro/mame2010-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+FORCE_DRC_C_BACKEND=1
+NOASM=1
+PTR64=1
+ARM_ENABLED=1
+LCPU=arm64
+platform=unix
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+[ -f mame2010_libretro.so ] || mv mame2010_libretro.dll mame2010_libretro.so
+LIBRETRO
+libretro_install

@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/bbbradsmith/hatariB",
+  "commit": "4fb7ebdfa14d5de7df3076143f255d7d8bf0323c",
+  "outputs": [
+    "hatarib_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari ST-STE-TT-Falcon": {
+        "libretro": {
+          "hatarib": {
+            "name": "HatariB",
+            "core": "hatarib_libretro.so",
+            "config": "hatarib",
+            "bios_required": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+version = 005920fcbd07a4413b8fda4affcd84a178faa0b1
+url = https://codeload.github.com/increpare/PuzzleScript/tar.gz/{version}
+file = PuzzleScript-005920fcbd07.tar.gz
+sha256 = 0b8624f6d32e8bd4c9654c4652b32d44c6c48100c832eec84f4eedf1f8ec68c3
+kind = source
+notes = increpare/PuzzleScript at a pinned commit, unpacked as a submodule by libretro-puzzlescript. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,6 @@
+version = 25647e692c7906b96ffd2b05ca54c097948e879c
+url = https://codeload.github.com/zserge/jsmn/tar.gz/{version}
+file = jsmn-25647e692c79.tar.gz
+sha256 = 02ac62537ea34ee33b55efa41a832b78086548715298a454b6f304e29a7c9d43
+kind = source
+notes = zserge/jsmn at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,37 @@
+{
+  "source": "https://github.com/libretro/prosystem-libretro",
+  "commit": "acae250da8d98b8b9707cd499e2a0bf6d8500652",
+  "outputs": [
+    "prosystem_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari 7800": {
+        "catalogue": "Atari 7800",
+        "lookup": 0,
+        "default": "prosystem",
+        "friendly": [
+          "seventyeighthundred",
+          "atari7800",
+          "a7800",
+          "7800"
+        ],
+        "bios": [
+          {
+            "file": "7800 BIOS (U).rom",
+            "hash": "0763f1ffb006ddbe32e52d497ee848ae"
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "prosystem": {
+            "name": "ProSystem",
+            "core": "prosystem_libretro.so",
+            "config": "ProSystem",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

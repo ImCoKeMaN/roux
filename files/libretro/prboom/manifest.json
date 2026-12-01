@@ -1,0 +1,30 @@
+{
+  "source": "https://github.com/libretro/libretro-prboom",
+  "commit": "b3e5f8b2e8855f9c6fc7ff7a0036e4e61379177d",
+  "outputs": [
+    "prboom_libretro.so"
+  ],
+  "systems": {
+    "Game Engine": {
+      "Doom": {
+        "catalogue": "Doom",
+        "lookup": 0,
+        "default": "prboom",
+        "friendly": [
+          "prboom",
+          "doom"
+        ],
+        "bios": [],
+        "runtime": "libretro",
+        "libretro": {
+          "prboom": {
+            "name": "PrBoom",
+            "core": "prboom_libretro.so",
+            "config": "PrBoom",
+            "launcher": "prboom.sh"
+          }
+        }
+      }
+    }
+  }
+}

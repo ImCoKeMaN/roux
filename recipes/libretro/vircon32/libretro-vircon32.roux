@@ -1,0 +1,27 @@
+version = d8a92430e887286b4e5351916ef0bd35d8cb40e8
+url = https://codeload.github.com/vircon32/vircon32-libretro/tar.gz/{version}
+file = vircon32-libretro-d8a92430e887.tar.gz
+sha256 = 69599c88d704ac1cc9d151be9308ccd36d03b2e436840a6c8d68cd3422645262
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = vircon32_libretro.so
+notes = The vircon32 libretro core from https://github.com/vircon32/vircon32-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[configure]
+set +u
+cd "$SRC"
+libretro_phase <<'LIBRETRO'
+mkdir -p build
+cd build
+printf 'Running CMAKE Build\n'
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DAARCH64=ON .. >/dev/null 2>&1
+LIBRETRO
+
+[install]
+set +u
+libretro_phase <<'LIBRETRO'
+[ -f vircon32_libretro.so ] || mv build/vircon32_libretro.so .
+LIBRETRO
+libretro_install

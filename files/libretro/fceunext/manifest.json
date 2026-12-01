@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/libretro/fceu-next",
+  "commit": "204a5a1bba98dadea6ee3eb28cf74fa25089c161",
+  "outputs": [
+    "fceunext_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "fceunext": {
+            "name": "FCEUNext",
+            "core": "fceunext_libretro.so",
+            "config": "FCEUmm",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

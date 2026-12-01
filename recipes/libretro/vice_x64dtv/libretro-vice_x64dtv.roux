@@ -1,0 +1,13 @@
+version = e9f8ac034ddef3025f0567768f7af8219f7cfdb8
+url = https://codeload.github.com/libretro/vice-libretro/tar.gz/{version}
+file = vice-libretro-e9f8ac034dde.tar.gz
+sha256 = 0a1959dbebf9aad919ca8c11033fb5c236c0c4b26a4ca59e3e613537809a078b
+style = libretro
+depends = toolchain
+sysroot = no
+makefile = Makefile
+outputs = vice_x64dtv_libretro.so
+notes = The vice_x64dtv libretro core from https://github.com/libretro/vice-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+
+[options]
+EMUTYPE=x64dtv
