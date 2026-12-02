@@ -1,0 +1,19 @@
+version = 1.4
+url = https://codeload.github.com/ctanas/musudoku/tar.gz/v{version}
+file = musudoku-{version}.tar.gz
+sha256 = a9fc56b3b41e64e4f8cae57909c57f2b01784046550e1463cd342a1389b76e2b
+style = custom
+depends = love
+sysroot = no
+notes = muSudoku (https://github.com/ctanas/musudoku, MIT), a LÖVE sudoku game, preinstalled as an application with the author's permission. Laid out as its build.sh packs a muxapp, but without the bundled LÖVE: patches/musudoku makes the launcher fall back to MustardOS's shared runtime, which Roux's love recipe provides. The archive's embedded commit id matches the v1.4 tag.
+
+[install]
+ROUX_APP=$PKG/opt/muos/share/application/muSudoku
+mkdir -p "$ROUX_APP/glyph" "$ROUX_APP/packs" "$ROUX_APP/.game/licenses"
+install -m 0755 "$SRC/mux_launch.sh" "$ROUX_APP/mux_launch.sh"
+install -m 0644 "$SRC/mux_lang.ini" "$ROUX_APP/mux_lang.ini"
+install -m 0644 "$SRC/glyph/musudoku.svg" "$SRC/glyph/musudoku.png" "$ROUX_APP/glyph/"
+cp "$SRC"/packs/*.txt "$ROUX_APP/packs/"
+(cd "$SRC/game" && tar --exclude=./dev -cf - .) | (cd "$ROUX_APP/.game" && tar -xf -)
+install -m 0644 "$SRC/LICENSE" "$ROUX_APP/.game/licenses/musudoku.LICENSE"
+install -m 0644 "$SRC/game/assets/fonts/OFL.txt" "$ROUX_APP/.game/licenses/AtkinsonHyperlegible.OFL.txt"

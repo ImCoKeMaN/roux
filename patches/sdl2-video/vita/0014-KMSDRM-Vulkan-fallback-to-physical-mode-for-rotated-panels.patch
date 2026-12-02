@@ -1,0 +1,96 @@
+From: muOS Developer
+Date: Sat, 9 May 2026 00:00:00 +0000
+Subject: [PATCH] KMSDRM/Vulkan: fall back to physical-orientation mode on rotated panels
+
+When SDL is configured for a rotated panel (via SDL_KMSDRM_ORIENTATION or
+auto-detected from fbcon=rotate:N in /proc/cmdline), window->w and window->h
+are reported in the LOGICAL/post-rotation orientation so SDL applications
+(GLES + RGA, the UI layer of a Vulkan app, etc.) see a sensible landscape
+window on a panel that's physically mounted portrait.
+
+For Vulkan via VK_KHR_display this caused surface creation to fail on
+hardware whose driver only advertises the natural-orientation mode (e.g.
+Mali-G52 on rk3576: the only mode is 1080x1920, but window->w/h is
+1920x1080 logical). The mode-list lookup didn't find a match, the
+fallback vkCreateDisplayModeKHR rejected the swapped extent, and the
+SDL_Vulkan_CreateSurface call returned with "Vulkan couldn't find a
+predefined mode for that window size and couldn't create a suitable mode."
+
+This patch adds a second pass over the mode list that tries the swapped
+(physical) dimensions if the direct match fails. When a swapped match is
+found, the Vulkan surface is created at the panel's natural extent while
+window->w/h remains in the logical orientation. The application is then
+responsible for application-side rotation when rendering -- in the case
+of PPSSPP, that is engaged by setting PPSSPP_DISPLAY_ROTATION (see the
+companion ppsspp patch).
+
+The image extent passed to vkCreateDisplayPlaneSurfaceKHR is derived from
+the resolved mode's visibleRegion rather than directly from window->w/h,
+so both the direct and swapped paths produce a surface that the driver
+will accept.
+
+Behaviour on hardware that DOES advertise rotated modes is unchanged:
+the direct match succeeds first and we never enter the swapped fallback.
+---
+diff -urpN a/sdl2/src/video/kmsdrm/SDL_kmsdrmvulkan.c b/sdl2/src/video/kmsdrm/SDL_kmsdrmvulkan.c
+--- a/sdl2/src/video/kmsdrm/SDL_kmsdrmvulkan.c	2026-05-10 05:05:09.537012351 +0000
++++ b/sdl2/src/video/kmsdrm/SDL_kmsdrmvulkan.c	2026-05-10 05:05:57.673649659 +0000
+@@ -369,6 +369,37 @@ SDL_bool KMSDRM_Vulkan_CreateSurface(_TH
+         }
+     }
+ 
++    /* If no mode matched the window dims directly, the panel may be physically
++       mounted rotated and our window is logical/post-rotation while the only
++       available mode is at the natural panel orientation.  Try swapping w/h
++       to look for a mode that matches the natural orientation -- if we find
++       one, the surface will be created at natural panel dims and PPSSPP (or
++       whichever app) is responsible for application-side rotation to compose
++       its (logical landscape) output into the (physical portrait) swapchain.
++
++       This complements the SDL_KMSDRM_ORIENTATION patches: they make
++       window->w/h report the logical/post-rotation dims so the GLES path's
++       RGA blit and the app's UI layout work in landscape, while here we
++       quietly fall back to physical dims so the Vulkan surface can actually
++       be created on hardware whose driver only advertises the natural mode
++       (e.g. Mali rk3576 with VK_KHR_display). */
++    if (!mode_found && window->w != window->h) {
++        for (i = 0; i < mode_count; i++) {
++            if (mode_props[i].parameters.visibleRegion.width == window->h &&
++                mode_props[i].parameters.visibleRegion.height == window->w) {
++                display_mode_props = mode_props[i];
++                mode_found = SDL_TRUE;
++                SDL_LogInfo(SDL_LOG_CATEGORY_VIDEO,
++                    "KMSDRM_Vulkan: window %dx%d -> using physical mode %dx%d "
++                    "(app must apply its own rotation).",
++                    window->w, window->h,
++                    mode_props[i].parameters.visibleRegion.width,
++                    mode_props[i].parameters.visibleRegion.height);
++                break;
++            }
++        }
++    }
++
+     if (mode_found &&
+         display_mode_props.parameters.visibleRegion.width > 0 &&
+         display_mode_props.parameters.visibleRegion.height > 0) {
+@@ -481,8 +512,18 @@ SDL_bool KMSDRM_Vulkan_CreateSurface(_TH
+     /* Let's finally create the Vulkan surface! */
+     /********************************************/
+ 
+-    image_size.width = window->w;
+-    image_size.height = window->h;
++    /* Use the chosen mode's actual visibleRegion as the image extent. In the
++       common case this equals window->w/h. When we fell back to the swapped
++       mode (rotated panel), this is the natural panel size, NOT the logical
++       window size -- the app is expected to rotate its rendering to match. */
++    if (display_mode_props.parameters.visibleRegion.width > 0 &&
++        display_mode_props.parameters.visibleRegion.height > 0) {
++        image_size.width = display_mode_props.parameters.visibleRegion.width;
++        image_size.height = display_mode_props.parameters.visibleRegion.height;
++    } else {
++        image_size.width = window->w;
++        image_size.height = window->h;
++    }
+ 
+     SDL_zero(display_plane_surface_create_info);
+     display_plane_surface_create_info.sType = VK_STRUCTURE_TYPE_DISPLAY_SURFACE_CREATE_INFO_KHR;

@@ -58,18 +58,29 @@ if [ -f "$LIBPACK_LIST" ]; then
 	python3 -I "$SCRIPT_ROOT/libpack.py" "$MOUNT_POINT" "$LIBPACK_LIST" "$LIBPACK_STORE" "$(LIBPACK_NAME)"
 	STAGE_PLATFORM_PACK "$OPT"
 fi
-case "$ROOTFS_PLATFORM" in
-	h700 | a133)
-		if [ -d "$OPT/share/wasabi/cedar" ]; then
-			cp -f "$OPT/share/wasabi/cedar/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
-			cp -f "$OPT/share/wasabi/cedar/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
-		fi
-		;;
-	*) rm -rf "$OPT/share/wasabi/cedar" ;;
-esac
+if [ "$(PLATFORM_FIELD "$ROOTFS_PLATFORM" 3)" = yes ]; then
+	if [ -d "$OPT/share/wasabi/cedar" ]; then
+		cp -f "$OPT/share/wasabi/cedar/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
+		cp -f "$OPT/share/wasabi/cedar/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
+	fi
+else
+	rm -rf "$OPT/share/wasabi/cedar"
+fi
 
 git -C "$INTERNAL_REPO" rev-parse --short HEAD >"$STAGE/build.id"
 cp "$STAGE/build.id" "$OPT/config/system/build"
+if [ -n "${ROUX_IMAGE_KERNEL_DIR:-}" ]; then
+	[ -f "$ROUX_IMAGE_KERNEL_DIR/boot/Image" ] || { echo "No Roux kernel in $ROUX_IMAGE_KERNEL_DIR" >&2; exit 1; }
+	DEVICE_PACKAGE_DIR=$STAGE/package
+	cp -a "$INTERNAL_REPO/device/$DEVICE_PACKAGE/package/." "$DEVICE_PACKAGE_DIR/"
+	cp -f "$ROUX_IMAGE_KERNEL_DIR/boot/Image" "$DEVICE_PACKAGE_DIR/Image"
+	rm -f "$DEVICE_PACKAGE_DIR/SHA256SUMS.sig"
+	(cd "$DEVICE_PACKAGE_DIR" && find . -maxdepth 1 -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
+	export DEVICE_PACKAGE_DIR
+	rm -rf "$MOUNT_POINT/lib/modules"
+	cp -a "$ROUX_IMAGE_KERNEL_DIR/lib/modules" "$MOUNT_POINT/lib/modules"
+	printf '\t- Using the Roux-built kernel %s and its modules\n' "$(ls "$MOUNT_POINT/lib/modules")"
+fi
 PREPARE_KERNEL_MODULES
 UPDATE_DEVICE_HEAD
 python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$((SIZE * 1048576))" >/dev/null

@@ -1,0 +1,12 @@
+--- a/mux_launch.sh	2026-12-02 16:20:24.651767912 +1000
++++ b/mux_launch.sh	2026-12-02 16:20:24.665768042 +1000
+@@ -3,7 +3,8 @@
+ # ICON: vtree
+ # GRID: vTree
+ 
+-. /opt/muos/script/var/func.sh
++. /opt/muos/script/var/stage.sh
++. /opt/muos/script/var/retro.sh
+ 
+ SETUP_STAGE_OVERLAY
+ 

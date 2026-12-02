@@ -11,8 +11,8 @@
 
 ## What Roux does not build
 
-- Kernels, modules and boot files. Every device keeps its original stock BSP kernel with MustardOS's own
-  changes, such as overclocking. Roux only installs kernel headers, so glibc and userspace can be compiled.
+- Allwinner kernels, which stay the vendor's binaries; Roux repacks their boot images and device trees. Rockchip
+  kernels and modules are built from source (see Boot and kernels), and `./roux image --kernel roux` uses them.
 - The MustardOS frontend, internal scripts, emulators and cores. These keep their own repositories and are laid
   over the Roux rootfs by the release builder, exactly as today.
 - Vendor GPU userspace (Mali, PowerVR, Rockchip RGA and MPP). These are binary blobs that match each BSP kernel and
@@ -53,6 +53,11 @@ and service-file options turned off, and stray systemd unit folders are removed 
   taken from percentages in the output. Ctrl+C cancels and waits for cleanup, and a failure opens the log.
 - A menu session holds the terminal's alternate screen from start to finish, so moving between screens never shows
   the shell.
+- The header shows `cpu`, `mem`, `disk`, `io` (time stalled on disk) and `net` in the top right. Hovering a section
+  opens its details: cores and load; memory, cache and swap; space where Roux builds; disk stall averages and read and
+  write rates; each network interface. The wheel scrolls. With mouse reporting on, Shift+drag selects text.
+- Long log lines wrap at word boundaries instead of being cut off.
+- Only characters common to monospace fonts are used: box drawing, block elements and arrows.
 - Each menu remembers its last highlighted item for the session, so backing out of a screen lands on the entry that
   opened it. Positions clear when the menu quits.
 - Without a terminal, or with `ROUX_TUI=plain`, the same calls fall back to numbered prompts and plain log output.
@@ -236,6 +241,27 @@ package.
 - Assembly refuses a set that leaves out a package one of its members needs at run time. Build-only packages are
   exempt.
 
+## Emulators
+
+- `sets/emulator.list` lays Roux's emulator builds over those `internal` ships. RetroArch, PPSSPP and ScummVM build per
+  platform as `<name>-<variant>` archives; LÖVE and XRoar build once for the architecture.
+- XRoar is built with SDL2 only (no X11, OpenGL or GTK), as MustardOS runs no display server.
+
+## Applications
+
+- `sets/application.list`, after the emulators, preinstalls applications whose authors gave permission. Each recipe in
+  `recipes/application` lays its app out in `share/application/<Name>/` the way its own packaging script builds a muxapp:
+  - `musudoku` (muSudoku) and `2048plus` (2048 Plus), LÖVE games run by Roux's shared LÖVE runtime instead of a bundled
+    binary. A patch adds that fallback to muSudoku's launcher; 2048 Plus already has it.
+  - `vtree` (vTree Gold), built from source against SDL2, SDL2_ttf and SDL2_image.
+  - `portmaster`: the pinned PortMaster release archive, at `share/archive/muos.portmaster.zip` where `internal`
+    unpacks it, plus its Applications entry.
+- RetroArch, PPSSPP and ScummVM install their own Applications entries from `files/<recipe>/application`.
+- The release builder's PortMaster maintenance step (`release run maintenance portmaster`) checks for a newer release,
+  moves the `portmaster` recipe to it with `./roux bump portmaster`, and builds it.
+- `internal` no longer carries `share/application` or the PortMaster archive. The release builder's translation step
+  reads application names from Roux.
+
 ## Vendor overlays
 
 - Each platform's vendor parts are carried, never built: GPU drivers (Mali, and PowerVR on A133), the GL and GBM front
@@ -269,6 +295,7 @@ package.
   - Sources pinned by another recipe (core submodules, Cargo crates) are skipped.
 - The menu's Recipes screen lists every recipe with its version and any known update; `/` filters it. A recipe's
   screen shows its source, needs, notes and upstream state, and can check it, update it or build it.
+- `./roux bump PACKAGE` does the same from the command line.
 - Updating a recipe downloads the newer source into `sources/`, then rewrites `version` and `sha256` (and a core
   manifest's `commit`). The checksum is the download's own, so compare it with anything upstream publishes. A URL
   without `{version}` is left for a person to change.
@@ -321,8 +348,10 @@ package.
 - `sdl2` is stock SDL2 with KMSDRM, OpenGL ES, ALSA, PipeWire and PulseAudio, all loaded at run time. Everything
   else, the frontend included, builds against it.
 - H700 uses the mali-fbdev SDL2 fork with rotation (`ROUX_SDL2_VIDEO=mali-fbdev`). `sdl2-video` builds the fork at
-  its pinned commit and installs its library over stock SDL2 under the same name. On the Rockchip platforms and the
-  VITA it installs nothing.
+  its pinned commit and installs its library over stock SDL2 under the same name. On the G350 it installs nothing.
+- Pixel2 and VITA use `ROUX_SDL2_VIDEO=kmsdrm-rga`: the `sdl2` recipe's SDL with the stock options and the factory
+  repository's KMSDRM and RGA rotation patches (`patches/sdl2-video/pixel2` and `vita`). It links Rockchip's librga
+  (`librga`, Jellyfin's mirror), and `sdl2-video` installs `librga.so.2` beside it on those two platforms only.
 - The A133 has a PowerVR GPU and uses `ROUX_SDL2_VIDEO=mali`. The fork drives Mali through ION buffers and Mali
   pixmaps, and on a TUI-BRICK-PRO it hung the first-boot warning screen, leaving the boot logo up (2026-11-30). For the
   A133, `sdl2-video` builds the `sdl2` recipe's own SDL 2.32.10 source (`extra = sdl2`) with Knulli's plain MaliFB EGL
@@ -381,6 +410,63 @@ platform is given.
   mirror.
 - `ROUX_MIRROR` points at the mirror. With `ROUX_UPSTREAM=0` Roux refuses to download from anywhere else.
 - `./roux mirror` prints each file with its checksum, for the mirror's index.
+
+## Device and platform settings
+
+- Scripts hold no device or platform values; adding a device means editing config files only.
+- `config/release/image.conf`: each device's platform and rootfs partition.
+- `config/release/platforms.conf`: each platform's chip, whether the Cedar video runtime ships, and its `./roux xtool`
+  toolchain name and tuning.
+- `config/release/device/<device>.conf` over `defaults.conf`: FAT boot files to copy, the U-Boot resource device tree,
+  and the regions hashed into the integrity manifest (see `config/release/device/README.md`).
+- `config/platform/<platform>.conf`: build settings, including the emulator variant (`ROUX_EMU_VARIANT`) image
+  assembly keeps.
+- `config/arch/<arch>.libretro`: CPU flags and settings for libretro cores. It stays out of the build hash, like the
+  rest of the libretro environment.
+- `config/rip.json`: what `./roux base rip` treats as rootfs labels, vendor libraries and GPU families.
+- `boot/<device>/boot.json`: every file a device's boot sources need, its bootloader images and boot files.
+- `ROUX_TEST_DEVICE` in `config/roux.conf`: the device `./roux test-image` builds.
+
+## Boot and kernels
+
+- `boot/<device>/` holds each device's kernel and bootloader sources, moved from the factory repository on
+  2026-12-02 without anything Buildroot-related. `./roux boot build DEVICE` writes the parts to `workspace/boot`.
+- Allwinner devices keep their vendor kernels. Roux compiles the device tree with `host-dtc`, packs the boot package
+  with `dragonsecboot`, and packs the Android boot image with `tools/bootimg.py`.
+- `tools/bootimg.py` unpacks and packs boot image headers 0 to 2. Every Android boot partition in `images/base`
+  unpacks and repacks byte for byte.
+- A boot package built this way matches the one in the device's base kit apart from the device tree: U-Boot, monitor
+  and SCP are identical, and the kit's packer only zero-pads entries.
+- Rockchip kernels build from source as recipes in `recipes/kernel` with `kernel_make` (out of tree, Roux's GCC 14,
+  KCFLAGS turning back GCC 14's new errors into warnings):
+  - `linux-rk3326`, GammaSqueeze's 5.10 GammaOS branch for the Pixel2. Its function tracer is off
+    (`files/linux-rk3326/roux.config`) because binutils 2.45 will not link its mixed `__patchable_function_entries`
+    sections.
+  - `linux-rk3576`, unifreq's 6.1 tree for the RG VITA Pro, with the device tree added from
+    `files/linux-rk3576/dts`. The vendor touch and joystick modules match its vermagic.
+  - `rocknix-joypad` builds ROCKNIX's joypad modules against `linux-rk3326`.
+- The kernels' certificate tools use OpenSSL's ENGINE API, which OpenSSL 4 removed, so `host-openssl3` (3.5 LTS)
+  builds into its own prefix for them alone. `host-bc` gives the kernel `bc`.
+- Factory's GPU packages (Mali, RGA, gbm headers) are vendor overlay material Roux already covers. Its RetroArch
+  Wayland patch is not needed, since RetroArch builds without Wayland. Its FFmpeg V4L2 request patches need newer
+  kernel headers than the 4.9 headers every platform shares, so they wait.
+
+## Information and upkeep
+
+- `./roux devices` and `./roux device DEVICE`: platform, chip, partition layout, rootfs id, boot sources, `internal`
+  folder and the last image, from `config/release/image.conf`, the base kits and `boot/`.
+- `./roux health`: host tools, Roux's host tools, free space, toolchains, repositories, libretro cores, base kits, boot
+  sources, the last upstream check, failing packages and ccache, in about a second. It never runs git.
+- `./roux disk`: sizes of everything Roux writes, measured in one parallel pass (11 seconds here, from 7.5 minutes for a
+  folder-by-folder pass), and what `./roux tidy` could remove:
+  - `sources`: archives no recipe names, and unfinished downloads;
+  - `builds`: build trees of built packages (kernel trees stay, as modules build against them);
+  - `orphans`: anything left by recipes that no longer exist;
+  - `base`: base images joined into `workspace/base`, joined again when next needed.
+- `./roux tidy KIND` lists and `./roux tidy KIND --yes` removes.
+- Every package build appends its time, result and duration to `output/history.tsv`. `./roux history` shows the latest
+  builds, `failed` the packages failing now, and `slow` the slowest.
+- Each recipe's screen in the menu shows what it needs and what needs it.
 
 ## Release images
 

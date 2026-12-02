@@ -1,0 +1,9 @@
+{
+ "rootfs_labels": ["rootfs", "system", "linux", "root", "os"],
+ "vendor_library_prefixes": ["mali", "MALI", "EGL", "GLES", "GLESv1_CM", "GLESv2", "gbm", "IMG", "srv_um", "pvr", "PVR", "usc",
+                             "glslcompiler", "VK_IMG", "rga", "rockchip_mpp", "vpu", "cedar", "VE", "MemAdapter", "vdecoder",
+                             "venc", "ion", "drm_mali", "wayland-egl", "OpenCL", "vulkan_mali", "trimui", "tmenu"],
+ "etc_keep": ["init.d", "inittab", "modules", "modules-load.d", "modprobe.d", "asound.conf", "asound.state", "fstab", "profile",
+              "os-release", "udev", "pulse", "pipewire", "wireplumber", "fw_env.config"],
+ "gpu": {"PowerVR": ["libIMG", "libsrv_um", "libpvr", "libPVR"], "Mali": ["libmali", "libMali", "libMALI"]}
+}

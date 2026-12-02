@@ -149,10 +149,8 @@ BUILD_OPT_STAGE() {
 	CREATE_ARCHIVE 'RetroArch configuration' config "$INFO_SHARE" "$OPT_ROOT/share/archive/ra.config.zip"
 	CREATE_ARCHIVE 'name configuration' name "$INFO_SHARE" "$OPT_ROOT/share/archive/muos.name.zip"
 
-	case "${ROOTFS_IMAGE##*/}" in
-		h700.img | a133.img) ;;
-		*) rm -rf "$OPT_ROOT/share/wasabi/cedar" ;;
-	esac
+	CEDAR_PLATFORM=${ROOTFS_IMAGE##*/}
+	[ "$(PLATFORM_FIELD "${CEDAR_PLATFORM%.img}" 3)" = yes ] || rm -rf "$OPT_ROOT/share/wasabi/cedar"
 	PRINT_PROGRESS 3 6 'Assembled release data'
 }
 
@@ -201,15 +199,14 @@ PREPARE_ROOTFS() {
 		STAGE_PLATFORM_PACK "$MOUNT_POINT/opt/muos"
 	fi
 
-	case "${ROOTFS_IMAGE##*/}" in
-		h700.img | a133.img)
-			CEDAR_RUNTIME="$MOUNT_POINT/opt/muos/share/wasabi/cedar"
-			if [ -d "$CEDAR_RUNTIME" ]; then
-				cp -f "$CEDAR_RUNTIME/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
-				cp -f "$CEDAR_RUNTIME/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
-			fi
-			;;
-	esac
+	CEDAR_PLATFORM=${ROOTFS_IMAGE##*/}
+	if [ "$(PLATFORM_FIELD "${CEDAR_PLATFORM%.img}" 3)" = yes ]; then
+		CEDAR_RUNTIME="$MOUNT_POINT/opt/muos/share/wasabi/cedar"
+		if [ -d "$CEDAR_RUNTIME" ]; then
+			cp -f "$CEDAR_RUNTIME/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
+			cp -f "$CEDAR_RUNTIME/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
+		fi
+	fi
 
 	PREPARE_KERNEL_MODULES
 	PRINT_PROGRESS 5 6 'Prepared kernel modules'

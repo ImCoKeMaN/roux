@@ -1,0 +1,18 @@
+{
+ "device": "tui-spoon",
+ "chip": "a133",
+ "kind": "allwinner",
+ "from": "factory package/boot/uboot-a133/trimui-smart-pro",
+ "files": [
+  "boot0.img.xz",
+  "boot_package.cfg",
+  "bootimg.json",
+  "device.dts",
+  "env.img.xz",
+  "kernel.xz",
+  "monitor.bin.xz",
+  "ramdisk.gz",
+  "scp.bin.xz",
+  "u-boot.bin.xz"
+ ]
+}

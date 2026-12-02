@@ -1,0 +1,85 @@
+From: muOS Developer
+Date: Thu, 8 May 2026 00:00:00 +0000
+Subject: [PATCH 13] KMSDRM: Skip RGA rotation for Vulkan windows (crash fix)
+
+The RGA framebuffer rotation (patches 0003/0005/0011) only operates in the
+GLES SwapWindow path. On the Vulkan path, presentation goes directly through
+VK_KHR_display and never hits the RGA blit, so:
+
+1. KMSDRM_InitRotateBuffer crashes on Vulkan windows because KMSDRM_GBMInit
+   is (correctly) skipped for Vulkan, leaving viddata->gbm_dev NULL.
+2. Even if the crash were avoided, the RGA buffers would never be used.
+
+This patch:
+- Skips RGA buffer allocation for Vulkan windows (fixes the crash).
+- Guards the RGA cleanup in DestroyWindow against uninitialised state.
+- Replaces the assert in InitRotateBuffer with a logged error so allocation
+  failures can be diagnosed instead of aborting the process.
+
+Note: SDL_kmsdrmvulkan.c is intentionally left unchanged.  An earlier
+revision of this patch attempted panel rotation via
+VkDisplaySurfaceCreateInfoKHR.transform, but on the Mali Vulkan driver
+shipped with the supported Rockchip SoCs that field is silently ignored
+for VK_KHR_display surfaces, so the rotation logic was removed.  Vulkan
+applications running on rotated panels need to handle rotation themselves
+(e.g. via VkSurfaceCapabilitiesKHR.currentTransform) until a different
+presentation path is implemented.
+
+RetroArch is unaffected -- it uses its own KMS/Vulkan backend, not SDL.
+---
+--- a/sdl2/src/video/kmsdrm/SDL_kmsdrmvideo.c
++++ b/sdl2/src/video/kmsdrm/SDL_kmsdrmvideo.c
+@@ -343,6 +343,18 @@ KMSDRM_InitRotateBuffer(_THIS, int orien
+     int rga_buffer_width, rga_buffer_height;
+     SDL_VideoData *viddata = ((SDL_VideoData *)_this->driverdata);
+ 
++    /* Skip RGA buffer allocation for Vulkan windows.
++       The GLES swap path blits via RGA each frame, but Vulkan presents
++       through VK_KHR_display directly — the RGA blit is never called.
++       Also, viddata->gbm_dev is NULL on the Vulkan path (GBMInit is
++       intentionally skipped), so gbm_bo_create would crash. */
++    {
++        SDL_Window *focus = SDL_GetFocusWindow();
++        if (focus && (focus->flags & SDL_WINDOW_VULKAN)) {
++            return;
++        }
++    }
++
+     // initialize 2D raster graphic acceleration unit (RGA)
+     c_RkRgaInit();
+ 
+@@ -360,7 +372,11 @@ KMSDRM_InitRotateBuffer(_THIS, int orien
+         viddata->rga_buffers[i] = KMSDRM_gbm_bo_create(viddata->gbm_dev,
+             rga_buffer_width, rga_buffer_height,
+             GBM_FORMAT_XRGB8888, GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+-        assert(viddata->rga_buffers[i]);
++        if (!viddata->rga_buffers[i]) {
++            SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
++                "Could not create GBM buffer for RGA rotation");
++            return;
++        }
+ 
+         viddata->rga_buffer_prime_fds[i] = KMSDRM_gbm_bo_get_fd(viddata->rga_buffers[i]);
+     }
+@@ -1649,13 +1665,15 @@ void KMSDRM_DestroyWindow(_THIS, SDL_Win
+     /*********************************************************************/
+     SDL_free(window->driverdata);
+     window->driverdata = NULL;
+-        for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {
+-            close(viddata->rga_buffer_prime_fds[i]);
+-        }
+-        if (src_info.fd) {
+-            close(src_info.fd);
++        if (viddata->rga_buffers[0]) {
++            for (int i = 0; i < RGA_BUFFERS_MAX; ++i) {
++                close(viddata->rga_buffer_prime_fds[i]);
++            }
++            if (src_info.fd) {
++                close(src_info.fd);
++            }
++            c_RkRgaDeInit();
+         }
+-        c_RkRgaDeInit();
+ }
+ 
+ /**********************************************************************/

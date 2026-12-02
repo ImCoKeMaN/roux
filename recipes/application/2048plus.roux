@@ -1,0 +1,21 @@
+version = 9.0.2
+url = https://codeload.github.com/saitamasahil/2048plus/tar.gz/v{version}
+file = 2048plus-{version}.tar.gz
+sha256 = c8e00420de3c8a34aa893ab3f65c0a9ac802dca847498a3bc1d2e2b9b99a327f
+style = custom
+depends = love
+sysroot = no
+notes = 2048 Plus (https://github.com/saitamasahil/2048plus, MIT), a LÖVE 2048 game, preinstalled as an application with the author's permission. Laid out as its build.sh packs a muxapp, but without the prebuilt LÖVE in bin/: its launcher already falls back to MustardOS's shared runtime, which Roux's love recipe provides. The archive's embedded commit id matches the v9.0.2 tag.
+
+[install]
+ROUX_APP="$PKG/opt/muos/share/application/2048 Plus"
+mkdir -p "$ROUX_APP/glyph" "$ROUX_APP/.game/static"
+install -m 0755 "$SRC/mux_launch.sh" "$ROUX_APP/mux_launch.sh"
+install -m 0644 "$SRC/mux_lang.ini" "$ROUX_APP/mux_lang.ini"
+cp "$SRC"/*.lua "$ROUX_APP/.game/"
+cp -r "$SRC/licenses" "$SRC/assets" "$SRC/scripts" "$ROUX_APP/.game/"
+if [ -f "$SRC/assets/logo/logo_2048.svg" ]; then
+	install -m 0644 "$SRC/assets/logo/logo_2048.svg" "$ROUX_APP/glyph/"
+else
+	install -m 0644 "$SRC/assets/glyph/logo_2048.svg" "$ROUX_APP/glyph/"
+fi

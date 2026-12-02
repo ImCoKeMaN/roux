@@ -2,6 +2,8 @@
 
 . "$BUILDER_ROOT/../lib/ui.sh"
 UI_LOG_ROOT=$RELEASE_ROOT/log
+UI_DISK_PATH=${UI_DISK_PATH:-$RELEASE_ROOT}
+export UI_DISK_PATH
 
 PRINT_COMMAND() {
 	printf 'DRY RUN:'

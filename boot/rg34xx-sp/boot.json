@@ -1,0 +1,18 @@
+{
+ "device": "rg34xx-sp",
+ "chip": "h700",
+ "kind": "allwinner",
+ "from": "factory package/boot/uboot-h700/rg34xx-sp",
+ "files": [
+  "boot0.img.xz",
+  "boot_package.cfg",
+  "bootimg.json",
+  "device.dts",
+  "dtbo.bin.xz",
+  "env.img.xz",
+  "kernel.xz",
+  "monitor.bin.xz",
+  "ramdisk.gz",
+  "u-boot.bin.xz"
+ ]
+}

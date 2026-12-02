@@ -1,6 +1,6 @@
 # Emulators built from recipes/emulator, laid over the emulator builds internal ships. RetroArch, PPSSPP and
 # ScummVM build per platform as their <variant> files. Build with ./roux -p <platform> rootfs emulator.
-# LÖVE and its LuaJIT and ModPlug libraries are built for the target architecture.
+# LÖVE and its LuaJIT and ModPlug libraries, and XRoar (SDL2 only), are built for the target architecture.
 @base
 retroarch
 ppsspp
@@ -10,3 +10,4 @@ gliden64
 luajit
 libmodplug
 love
+xroar

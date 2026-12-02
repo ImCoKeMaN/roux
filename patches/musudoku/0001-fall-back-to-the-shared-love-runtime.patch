@@ -1,0 +1,10 @@
+--- a/mux_launch.sh	2026-12-02 16:20:24.629767706 +1000
++++ b/mux_launch.sh	2026-12-02 16:20:24.642767827 +1000
+@@ -28,6 +28,7 @@
+ SAVE_DIRECTORY="$GAME_DIRECTORY/save"
+ PACKS_DIRECTORY="$APP_DIRECTORY/packs"   # puzzle packs: MUOS/application/muSudoku/packs
+ BIN_DIRECTORY="$GAME_DIRECTORY/bin"
++[ -f "$BIN_DIRECTORY/love" ] || BIN_DIRECTORY="$MUOS_SHARE_DIR/runtime/love"
+ LOVE_BINARY="$BIN_DIRECTORY/love"
+ LOG_FILE="$GAME_DIRECTORY/musudoku.log"
+ 

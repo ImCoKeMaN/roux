@@ -1,0 +1,16 @@
+version = e205fe5489561d955dbf00a4e24e73410cdd30f2
+url = https://codeload.github.com/ROCKNIX/rocknix-joypad/tar.gz/{version}
+file = rocknix-joypad-e205fe548956.tar.gz
+sha256 = fb7ceb9c63debb717bf48a4d678c167f1e90ea6e2b9ae7bf3b2e433de49eff85
+style = custom
+depends = linux-rk3326
+sysroot = no
+rootfs = no
+upstream = https://github.com/ROCKNIX/rocknix-joypad branch:main
+notes = ROCKNIX's joypad kernel modules (rocknix-joypad, rocknix-singleadc-joypad) for the GKD Pixel2, built against linux-rk3326, with the factory repository's compatibility patches. Pinned to the commit those patches were made against (2025-01-12); the archive's embedded commit id was checked.
+
+[build]
+kernel_module "$ROUX_OUT/build/linux-rk3326"
+
+[install]
+kernel_module "$ROUX_OUT/build/linux-rk3326" INSTALL_MOD_PATH="$PKG" INSTALL_MOD_STRIP=1 INSTALL_MOD_DIR=extra modules_install

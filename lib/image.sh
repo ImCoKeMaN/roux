@@ -49,7 +49,28 @@ ROUX_IMAGE_SETUP() {
 	ROUX_PREPARE_WORKSPACE
 }
 
+ROUX_IMAGE_OPTIONS() {
+	ROUX_IO_KERNEL=$ROUX_IMAGE_KERNEL
+	ROUX_IO_REST=
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+			--kernel)
+				[ "$#" -ge 2 ] || ROUX_DIE "--kernel needs stock or roux"
+				ROUX_IO_KERNEL=$2
+				shift 2
+				;;
+			*)
+				ROUX_IO_REST="$ROUX_IO_REST $1"
+				shift
+				;;
+		esac
+	done
+	case "$ROUX_IO_KERNEL" in stock | roux) ;; *) ROUX_DIE "--kernel is stock or roux, not $ROUX_IO_KERNEL" ;; esac
+}
+
 ROUX_IMAGE() {
+	ROUX_IMAGE_OPTIONS "$@"
+	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_IM_DEVICES=$(ROUX_DEVICE_TARGETS "$@" | tr '\n' ' ')
 	ROUX_IMAGE_SETUP
@@ -60,6 +81,17 @@ ROUX_IMAGE() {
 	done
 	for ROUX_IM_D in $ROUX_IM_DEVICES; do
 		ROUX_IM_P=$(ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]')
+		ROUX_IM_LOWER=$(printf '%s' "$ROUX_IM_D" | tr '[:upper:]' '[:lower:]')
+		ROUX_IMAGE_KERNEL_DIR=
+		if [ "$ROUX_IO_KERNEL" = roux ]; then
+			if [ "$(ROUX_BOOT_FIELD "$ROUX_IM_LOWER" kind 2>/dev/null)" = rockchip ]; then
+				ROUX_BOOT_BUILD "$ROUX_IM_LOWER"
+				ROUX_IMAGE_KERNEL_DIR=$ROUX_WORKSPACE/boot/$ROUX_IM_LOWER
+			else
+				ROUX_LOG "$ROUX_IM_D keeps its vendor kernel; Roux builds kernels from source only for devices whose boot/ sources say rockchip"
+			fi
+		fi
+		export ROUX_IMAGE_KERNEL_DIR
 		sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_IM_P/rootfs/mustardos" \
 			"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$ROUX_IM_D" "$ROUX_IM_P" ||
 			ROUX_DIE "The $ROUX_IM_D image did not build"
@@ -68,11 +100,14 @@ ROUX_IMAGE() {
 }
 
 ROUX_RELEASE_IMAGES() {
+	ROUX_IMAGE_OPTIONS "$@"
+	ROUX_RI_KERNEL=$ROUX_IO_KERNEL
+	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_RI_DEVICES=$(ROUX_DEVICE_TARGETS "$@" | tr '\n' ' ')
 	ROUX_LOG "Building, verifying and shrinking: $ROUX_RI_DEVICES"
 	# shellcheck disable=SC2086
-	ROUX_IMAGE $ROUX_RI_DEVICES
+	ROUX_IMAGE --kernel "$ROUX_RI_KERNEL" $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
 	ROUX_VERIFY $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086

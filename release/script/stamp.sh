@@ -9,7 +9,7 @@ MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
 IMAGE=${1:?disk image required}
 ROOTFS=${2:?mounted rootfs required}
 DEVICE=${3:?device package name required}
-PACKAGE=$REPO_ROOT/internal/device/$DEVICE/package
+PACKAGE=${DEVICE_PACKAGE_DIR:-$REPO_ROOT/internal/device/$DEVICE/package}
 MANIFEST_DIR=$ROOTFS/opt/muos/share/info/integrity
 MANIFEST=$MANIFEST_DIR/manifest
 RELEASE_METADATA=$MANIFEST_DIR/release.txt
@@ -117,48 +117,51 @@ APPEND_TREE modules /lib/modules "$ROOTFS/lib/modules"
 printf 'file|provenance|/opt/muos/share/info/integrity/release.txt|%s\n' \
 	"$(sha256sum "$RELEASE_METADATA" | cut -d' ' -f1)" >>"$MANIFEST"
 
+. "$SCRIPT_DIR/device.sh"
+DEVICE_LOAD "$DEVICE"
+
+APPEND_REGIONS() {
+	REGION_CATEGORY=$1
+	shift
+	while [ "$#" -ge 2 ]; do
+		APPEND_RAW "$REGION_CATEGORY" "$1" "$2"
+		shift 2
+	done
+}
+
 if ! APPEND_COMPONENTS kernel kernel.bin Image; then
-	case "$DEVICE" in
-		rk-pixel-2) APPEND_RAW kernel 16777216 67108864 ;;
-		gcs-h36s) APPEND_RAW kernel 55574528 67108864 ;;
-		mgx-zero28) APPEND_RAW kernel 37748736 15728640 ;;
-		*) printf 'none|kernel|No separately measurable kernel component\n' >>"$MANIFEST" ;;
-	esac
+	if [ -n "$DEVICE_STAMP_KERNEL" ]; then
+		APPEND_REGIONS kernel $DEVICE_STAMP_KERNEL
+	else
+		printf 'none|kernel|No separately measurable kernel component\n' >>"$MANIFEST"
+	fi
 fi
 
 if ! APPEND_COMPONENTS dtb '*.dtb'; then
-	case "$DEVICE" in
-		rk-g350-v) APPEND_RAW dtb 93368320 614400 ;;
-		*) printf 'none|dtb|No separately measurable device tree\n' >>"$MANIFEST" ;;
-	esac
+	if [ -n "$DEVICE_STAMP_DTB" ]; then
+		APPEND_REGIONS dtb $DEVICE_STAMP_DTB
+	else
+		printf 'none|dtb|No separately measurable device tree\n' >>"$MANIFEST"
+	fi
 fi
 
 if ! APPEND_COMPONENTS ramdisk ramdisk.img; then
-	case "$DEVICE" in
-		gcs-h36s) APPEND_RAW ramdisk 55574528 67108864 ;;
-		mgx-zero28) APPEND_RAW ramdisk 37748736 15728640 ;;
-		*) printf 'none|ramdisk|No separate initial ramdisk in this image format\n' >>"$MANIFEST" ;;
-	esac
+	if [ -n "$DEVICE_STAMP_RAMDISK" ]; then
+		APPEND_REGIONS ramdisk $DEVICE_STAMP_RAMDISK
+	else
+		printf 'none|ramdisk|No separate initial ramdisk in this image format\n' >>"$MANIFEST"
+	fi
 fi
 
-if ! APPEND_COMPONENTS bootloader u-boot.fex monitor.fex scp.fex uboot.img; then
-	case "$DEVICE" in
-		rg-vita-pro) APPEND_RAW bootloader 8388608 4194304 ;;
-		*) APPEND_RAW bootloader 8388608 8388608 ;;
-	esac
-fi
+APPEND_COMPONENTS bootloader u-boot.fex monitor.fex scp.fex uboot.img || APPEND_REGIONS bootloader $DEVICE_STAMP_BOOTLOADER
 
 if APPEND_COMPONENTS boot_resources boot_package.fex boot.ini extlinux.conf; then
 	BOOT_RESOURCES_FOUND=1
 else
 	BOOT_RESOURCES_FOUND=0
 fi
-if [ "$DEVICE" = rg-vita-pro ]; then
-	# The boot FAT contains the kernel's DTB copy, while the resource partition
-	# contains U-Boot's copy. Hash both complete regions so a stale handover pair
-	# cannot pass image verification again.
-	APPEND_RAW boot_resources 29360128 67108864
-	APPEND_RAW boot_resources 12582912 16777216
+if [ -n "$DEVICE_STAMP_BOOT_RESOURCES" ]; then
+	APPEND_REGIONS boot_resources $DEVICE_STAMP_BOOT_RESOURCES
 	BOOT_RESOURCES_FOUND=1
 fi
 [ "$BOOT_RESOURCES_FOUND" -eq 1 ] || \

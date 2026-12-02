@@ -7,6 +7,8 @@ UI_HOLD() {
 	[ "${UI_HELD:-0}" != 1 ] || return 0
 	[ -t 0 ] && [ -t 2 ] || return 0
 	[ "${ROUX_TUI:-auto}" != plain ] || return 0
+	UI_STTY=$(stty -g </dev/tty 2>/dev/null || :)
+	stty -echo </dev/tty 2>/dev/null || :
 	printf '\033[?1049h\033[?25l\033[H\033[2J' >&2
 	UI_HELD=1
 	UI_HOLD_OWNER=$$
@@ -17,7 +19,8 @@ UI_HOLD() {
 UI_RELEASE() {
 	[ "${UI_HOLD_OWNER:-}" = "$$" ] || return 0
 	printf '\033[?25h\033[?1049l' >&2
-	rm -f "$UI_STATE" "$UI_STATE.new"
+	[ -z "${UI_STTY:-}" ] || stty "$UI_STTY" </dev/tty 2>/dev/null || :
+	rm -f "$UI_STATE" "$UI_STATE.new" "$UI_STATE.stats"
 	UI_HELD=0
 	UI_HOLD_OWNER=
 }

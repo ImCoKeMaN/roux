@@ -121,7 +121,7 @@ ROUX_MENU_RECIPE() {
 	ROUX_RC_NAME=$1
 	ROUX_RC_TEXT=$ROUX_WORKSPACE/var/recipe.txt
 	while :; do
-		python3 -I "$ROUX_ROOT/lib/recipes.py" show "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$ROUX_RC_NAME" \
+		ROUX_MENU_ACTIONS=1 python3 -I "$ROUX_ROOT/lib/recipes.py" show "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$ROUX_RC_NAME" \
 			>"$ROUX_RC_TEXT" 2>"$ROUX_RC_TEXT.actions" || return 0
 		ROUX_RC_ACTIONS=$(sed -n 's/^ACTIONS //p' "$ROUX_RC_TEXT.actions")
 		set --
@@ -142,7 +142,7 @@ ROUX_MENU_RECIPE() {
 				ROUX_RC_WARN=
 				grep -q "new major version" "$ROUX_RC_TEXT" && ROUX_RC_WARN="\n\nThis is a new major version, which may break what depends on it."
 				UI_CONFIRM "Update $ROUX_RC_NAME" "Roux downloads the newer source, records its sha256, and changes version and sha256 in the recipe. Patches may need updating before it builds.$ROUX_RC_WARN\n\nUpdate it now?" || continue
-				if UI_RUN_ACTION "Updating $ROUX_RC_NAME" python3 -I "$ROUX_ROOT/lib/recipes.py" bump "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$ROUX_RC_NAME" "$ROUX_SOURCES"; then
+				if UI_RUN_ACTION "Updating $ROUX_RC_NAME" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" bump "$ROUX_RC_NAME"; then
 					UI_CONFIRM "$ROUX_RC_NAME updated" "$(sed -n 's/^[0-9:]*  //p' "$UI_ACTION_LOG" | grep -v '^Downloaded ' | tail -n 8)\n\nBuild it now?" &&
 						ROUX_MENU_RUN "Building $ROUX_RC_NAME" build "$ROUX_RC_NAME"
 				fi
@@ -152,6 +152,132 @@ ROUX_MENU_RECIPE() {
 		esac
 	done
 	rm -f "$ROUX_RC_TEXT" "$ROUX_RC_TEXT.actions" "$ROUX_RC_TEXT.check"
+}
+
+ROUX_MENU_PICK_ROWS() {
+	ROUX_MP_ROWS=$1
+	ROUX_MP_TITLE=$2
+	ROUX_MP_TEXT=$3
+	ROUX_MP_IFS=$IFS
+	IFS='
+'
+	set --
+	for ROUX_MP_ROW in $ROUX_MP_ROWS; do
+		set -- "$@" "${ROUX_MP_ROW%%	*}" "${ROUX_MP_ROW#*	}"
+	done
+	IFS=$ROUX_MP_IFS
+	[ "$#" -gt 0 ] || { UI_MESSAGE "$ROUX_MP_TITLE" "There is nothing to show yet."; return 1; }
+	UI_MENU "$ROUX_MP_TITLE" "$ROUX_MP_TEXT" "$@"
+}
+
+ROUX_MENU_DEVICES() {
+	ROUX_MENU_LOGS
+	while :; do
+		ROUX_MV_PICK=$(ROUX_MENU_PICK_ROWS "$(ROUX_INFO device-rows)" "Devices" "Enter shows a device: its layout, boot sources, base kit and last image.") || return 0
+		ROUX_MENU_DEVICE "$ROUX_MV_PICK"
+	done
+}
+
+ROUX_MENU_DEVICE() {
+	ROUX_DV_NAME=$1
+	ROUX_DV_LOWER=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+	ROUX_DV_TEXT=$ROUX_WORKSPACE/var/device.txt
+	while :; do
+		ROUX_MENU_ACTIONS=1 ROUX_INFO device "$ROUX_DV_NAME" >"$ROUX_DV_TEXT" 2>"$ROUX_DV_TEXT.actions" || return 0
+		set --
+		for ROUX_DV_ACTION in $(sed -n 's/^ACTIONS //p' "$ROUX_DV_TEXT.actions"); do
+			case "$ROUX_DV_ACTION" in
+				image) set -- "$@" image "Build its image" ;;
+				boot) set -- "$@" boot "Build its kernel and boot parts" ;;
+				unpack) set -- "$@" unpack "Unpack its base kit's boot partition to compare" ;;
+			esac
+		done
+		set -- "$@" back "Back to the devices"
+		ROUX_DV_PICK=$(UI_MENU "$ROUX_DV_NAME" "$(cat "$ROUX_DV_TEXT")" "$@") || break
+		case "$ROUX_DV_PICK" in
+			image) ROUX_MENU_RUN "Building the $ROUX_DV_NAME image" image "$ROUX_DV_NAME" ;;
+			boot) ROUX_MENU_RUN "Building the $ROUX_DV_NAME boot parts" boot build "$ROUX_DV_LOWER" ;;
+			unpack) ROUX_MENU_RUN "Unpacking the $ROUX_DV_NAME boot partition" boot unpack "$ROUX_DV_LOWER" ;;
+			back) break ;;
+		esac
+	done
+	rm -f "$ROUX_DV_TEXT" "$ROUX_DV_TEXT.actions"
+}
+
+ROUX_MENU_BOOT() {
+	ROUX_MENU_LOGS
+	while :; do
+		ROUX_MB_ROWS=$(printf 'all\tBuild the boot parts of every device\n'; ROUX_BOOT_LIST | tail -n +2 | sed -E 's/^([^ ]+) +/\1\t/')
+		ROUX_MB_PICK=$(ROUX_MENU_PICK_ROWS "$ROUX_MB_ROWS" "Boot and kernels" \
+			"Sources in boot/ (from the factory repository): Allwinner device trees and boot packages around the vendor kernels, and Rockchip kernels built from source. Output goes to workspace/boot.") || return 0
+		if [ "$ROUX_MB_PICK" = all ]; then
+			ROUX_MENU_RUN "Building every device's boot parts" boot build all
+			continue
+		fi
+		while :; do
+			set -- build "Build the boot parts into workspace/boot/$ROUX_MB_PICK"
+			[ ! -d "$ROUX_ROOT/images/base/$ROUX_MB_PICK" ] || set -- "$@" unpack "Unpack the base kit's boot partition to compare"
+			set -- "$@" back "Back to the boot list"
+			ROUX_MB_DO=$(UI_MENU "$ROUX_MB_PICK" "$(ROUX_BOOT_SHOW "$ROUX_MB_PICK" 2>&1)" "$@") || break
+			case "$ROUX_MB_DO" in
+				build) ROUX_MENU_RUN "Building the $ROUX_MB_PICK boot parts" boot build "$ROUX_MB_PICK" ;;
+				unpack) ROUX_MENU_RUN "Unpacking the $ROUX_MB_PICK boot partition" boot unpack "$ROUX_MB_PICK" ;;
+				back) break ;;
+			esac
+		done
+	done
+}
+
+ROUX_MENU_DISK_MEASURE() {
+	UI_RUN_ACTION "Measuring disk use" sh -c '"$1" -a "$2" disk >"$3"' sh "$ROUX_ROOT/roux" "$ROUX_ARCH" "$1"
+}
+
+ROUX_MENU_DISK() {
+	ROUX_MENU_LOGS
+	ROUX_DK_TEXT=$ROUX_WORKSPACE/var/disk.txt
+	if ! ROUX_INFO disk --cached >"$ROUX_DK_TEXT" 2>/dev/null; then
+		ROUX_MENU_DISK_MEASURE "$ROUX_DK_TEXT" || return 0
+	fi
+	while :; do
+		ROUX_DK_PICK=$(UI_MENU "Disk use" "$(sed -n '/^Measured/p;/^WHERE/,/^Free space/p' "$ROUX_DK_TEXT" | grep -v '^-')" \
+			measure "Measure again" \
+			sources "Remove unused sources: $(awk '$1 == "sources" { print $3, $4 }' "$ROUX_DK_TEXT")" \
+			builds "Remove finished build trees: $(awk '$1 == "builds" { print $3, $4 }' "$ROUX_DK_TEXT")" \
+			orphans "Remove leftovers of removed recipes: $(awk '$1 == "orphans" { print $3, $4 }' "$ROUX_DK_TEXT")" \
+			base "Remove joined base images: $(awk '$1 == "base" { print $3, $4 }' "$ROUX_DK_TEXT")" \
+			back "Back") || break
+		case "$ROUX_DK_PICK" in
+			back) break ;;
+			measure)
+				ROUX_MENU_DISK_MEASURE "$ROUX_DK_TEXT" || break
+				continue
+				;;
+		esac
+		ROUX_INFO tidy "$ROUX_DK_PICK" >"$ROUX_DK_TEXT.list" 2>&1 || :
+		UI_CONFIRM "Remove $ROUX_DK_PICK" "$(grep -v '^Measur' "$ROUX_DK_TEXT.list" | head -n 14 | grep -v '^Nothing was removed')\n\nRemove these?" || continue
+		ROUX_MENU_RUN "Removing $ROUX_DK_PICK" tidy "$ROUX_DK_PICK" --yes
+		ROUX_MENU_DISK_MEASURE "$ROUX_DK_TEXT" || break
+	done
+	rm -f "$ROUX_DK_TEXT" "$ROUX_DK_TEXT.list"
+}
+
+ROUX_MENU_HISTORY() {
+	ROUX_MENU_LOGS
+	while :; do
+		ROUX_HS_PICK=$(UI_MENU "Build history" "Every package Roux builds is recorded in output/history.tsv." \
+			recent "The latest builds" \
+			failed "Packages failing now, to open their logs" \
+			slow "The slowest packages" \
+			back "Back") || return 0
+		case "$ROUX_HS_PICK" in
+			recent | slow) ROUX_MENU_SHOW "Build history" ROUX_INFO history "$ROUX_HS_PICK" ;;
+			failed)
+				ROUX_HS_LOG=$(ROUX_MENU_PICK_ROWS "$(ROUX_INFO failed-rows)" "Failing packages" "Enter opens the package's log.") || continue
+				UI_TEXT_FILE "$ROUX_HS_LOG" "$ROUX_HS_LOG"
+				;;
+			back) return 0 ;;
+		esac
+	done
 }
 
 ROUX_MENU_BASE() {
@@ -175,8 +301,11 @@ ROUX_MENU_BASE() {
 }
 
 ROUX_MENU() {
+	UI_DISK_PATH=$ROUX_OUT_ROOT
+	export UI_DISK_PATH
 	while :; do
 		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
+			devices "Devices" \
 			image "Build device images" \
 			release "Build, verify and shrink release images" \
 			set "Build a package set" \
@@ -184,9 +313,13 @@ ROUX_MENU() {
 			toolchain "Build the cross toolchain" \
 			builder "Open the release builder" \
 			base "Base images" \
+			boot "Boot and kernels" \
 			repos "Update the MustardOS repositories" \
 			recipes "Browse recipes, check and update them" \
 			updates "Check recipes for upstream updates" \
+			health "Health check" \
+			disk "Disk use and cleanup" \
+			history "Build history" \
 			target "Change architecture or platform" \
 			settings "Settings" \
 			quit "Quit") || return 0
@@ -210,7 +343,12 @@ ROUX_MENU() {
 				;;
 			toolchain) ROUX_MENU_RUN "Building the toolchain" toolchain ;;
 			builder) "$ROUX_ROOT/roux" -a "$ROUX_ARCH" release || : ;;
+			devices) ROUX_MENU_DEVICES ;;
 			base) ROUX_MENU_BASE ;;
+			boot) ROUX_MENU_BOOT ;;
+			health) ROUX_MENU_SHOW "Health check" ROUX_INFO health ;;
+			disk) ROUX_MENU_DISK ;;
+			history) ROUX_MENU_HISTORY ;;
 			repos) ROUX_MENU_RUN "Updating the repositories" repos ;;
 			recipes) ROUX_MENU_RECIPES ;;
 			updates)

@@ -13,7 +13,7 @@ MUOS_REPO_ROOT=${MUOS_REPO_ROOT:?MUOS_REPO_ROOT is required}
 
 LANGUAGE_FILE="$MUOS_REPO_ROOT/frontend/common/language.c"
 RESULT_JSON="$MUOS_REPO_ROOT/language/mux/en.json"
-APP_DIRECTORY="$MUOS_REPO_ROOT/internal/share/application"
+ROUX_HOME=$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)
 
 LANG_JSON_TMP="$(mktemp)"
 APPS_JSON_TMP="$(mktemp)"
@@ -31,7 +31,10 @@ jq -cRs '
 ' "$LANGUAGE_FILE" >"$LANG_JSON_TMP" &
 PID_LANG=$!
 
-find "$APP_DIRECTORY" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | jq -Rsc '
+for APP_DIRECTORY in "$MUOS_REPO_ROOT/internal/share/application" "$ROUX_HOME"/files/*/application \
+	"$ROUX_HOME"/output/*/pkg/*/opt/muos/share/application "$ROUX_HOME"/output/*/platform/*/pkg/*/opt/muos/share/application; do
+	[ -d "$APP_DIRECTORY" ] && find "$APP_DIRECTORY" -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
+done | sort -u | jq -Rsc '
     split("\n")
     | map(select(length>0 and . != "application"))
     | reduce .[] as $d ({}; .muxapp[$d] = $d)

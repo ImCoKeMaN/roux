@@ -1,12 +1,14 @@
 #!/bin/sh
 
-ROUX_XTOOL_MAP="h700:h700:cortex-a53 a133p:a133:cortex-a53 rk3326:g350:cortex-a35"
+ROUX_XTOOL_MAP() {
+	sed -e 's/#.*//' "$ROUX_ROOT/config/release/platforms.conf" | awk -F '|' '$4 != "" { printf "%s:%s:%s\n", $4, $1, $5 }'
+}
 
 ROUX_XTOOL_ALL() {
 	ROUX_XA_DIR=${1:-$ROUX_OUT/xtool}
 	mkdir -p "$ROUX_XA_DIR"
 	ROUX_XA_DIR=$(CDPATH='' cd -- "$ROUX_XA_DIR" && pwd)
-	for ROUX_XA_ITEM in $ROUX_XTOOL_MAP; do
+	for ROUX_XA_ITEM in $(ROUX_XTOOL_MAP); do
 		ROUX_XA_SOC=${ROUX_XA_ITEM%%:*}
 		ROUX_XA_REST=${ROUX_XA_ITEM#*:}
 		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "${ROUX_XA_REST%%:*}" xtool-one "$ROUX_XA_DIR" "$ROUX_XA_SOC" "${ROUX_XA_REST#*:}" ||

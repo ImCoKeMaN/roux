@@ -11,7 +11,7 @@ import time
 import urllib.parse
 import urllib.request
 
-GROUPS = ["toolchain", "host", "base", "mustardos", "emulator", "libretro", "custom"]
+GROUPS = ["toolchain", "host", "kernel", "base", "application", "mustardos", "emulator", "libretro", "custom"]
 AGENT = {"User-Agent": "roux-updates"}
 PRERELEASE = re.compile(r"[a-z]", re.I)
 NUMBER = re.compile(r"\d+(?:\.\d+)*")
@@ -368,6 +368,11 @@ def show(cache, state_path, name):
         lines.append(f"Needs     {fit_words(needs, 12)}")
     if recipe.get("EXTRA"):
         lines.append(f"Unpacks   {len(recipe['EXTRA'].split())} pinned sources")
+    users = sorted(other["NAME"] for other in recipes(cache)
+                   if name in (other.get("DEPENDS", "") + " " + other.get("HOST_DEPENDS", "")).split()
+                   or name in [word.split("@", 1)[0] for word in other.get("EXTRA", "").split()])
+    if users:
+        lines.append(f"Needed by {fit_words(' '.join(users), 12)}")
     if recipe.get("PINNED"):
         lines.append("Pinned    by the recipe that unpacks it")
     if result:
@@ -386,7 +391,8 @@ def show(cache, state_path, name):
         lines.append("")
         lines.append(notes if len(notes) < 400 else notes[:397] + "...")
     print("\n".join(lines))
-    print(f"ACTIONS {' '.join(actions(recipe, result, text))}", file=sys.stderr)
+    if os.environ.get("ROUX_MENU_ACTIONS"):
+        print(f"ACTIONS {' '.join(actions(recipe, result, text))}", file=sys.stderr)
 
 
 def fit_words(text, limit):

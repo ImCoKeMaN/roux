@@ -122,9 +122,9 @@ ROUX_BUILD() {
 		: >"$ROUX_SESSION/$1"
 		return 0
 	fi
-	case "$RECIPE" in
-		*/recipes/emulator/*) [ -n "$ROUX_PLATFORM" ] || ROUX_DIE "$NAME is tuned for each platform, so build it with -p PLATFORM, such as ./roux -p h700 build $NAME" ;;
-	esac
+	if [ -z "$ROUX_PLATFORM" ] && grep -q '^per_platform *= *yes' "$RECIPE"; then
+		ROUX_DIE "$NAME is built for each platform, so build it with -p PLATFORM, such as ./roux -p PLATFORM build $NAME (./roux devices lists the platforms)"
+	fi
 
 	mkdir -p "${STAMP%/*}"
 	exec 7>"$STAMP.lock"
@@ -163,6 +163,7 @@ ROUX_BUILD() {
 	ROUX_RC=0
 	wait "$!" || ROUX_RC=$?
 	if [ "$ROUX_RC" -ne 0 ]; then
+		ROUX_HISTORY failed "$(($(date +%s) - ROUX_STARTED))"
 		tail -n 40 "$ROUX_LOG_FILE" >&2
 		ROUX_DIE "$NAME failed, the full log is $ROUX_LOG_FILE"
 	fi
@@ -170,7 +171,14 @@ ROUX_BUILD() {
 	ROUX_RECIPE_HASH >"$STAMP"
 	exec 7>&-
 	: >"$ROUX_SESSION/$1"
+	ROUX_HISTORY built "$(($(date +%s) - ROUX_STARTED))"
 	ROUX_LOG "Built $NAME in $(($(date +%s) - ROUX_STARTED))s"
+}
+
+ROUX_HISTORY() {
+	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "$NAME" "${VERSION:-}" "$KIND" \
+		"$([ "$KIND" = host ] && echo host || echo "$ROUX_ARCH")" "$([ "$PLATFORM_VARIANT" -eq 1 ] && echo "$ROUX_PLATFORM")" "$2" \
+		>>"$ROUX_OUT_ROOT/history.tsv"
 }
 
 ROUX_CLEAN() {

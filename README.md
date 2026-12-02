@@ -58,12 +58,44 @@ Or run commands directly:
 ./roux check-cores             # check the libretro core recipes
 ./roux list                    # every recipe, with any update the last check found
 ./roux updates                 # check upstream for newer releases and commits
+./roux bump portmaster         # move a recipe to the newer version found
 ```
 
 - `ROUX_PARALLEL` sets parallel package jobs (four by default).
 - `ccache` is used when installed (`ROUX_CCACHE`).
 - Set either in `config/local.conf`.
 - Output goes to `output/<arch>/`, platform builds to `output/<arch>/platform/<platform>/`, host tools to `output/host/`.
+
+## From scratch
+
+```sh
+./roux setup && ./roux toolchain
+./roux boot build rg-vita-pro
+./roux image --kernel roux RG-VITA-PRO
+```
+
+- [SCRATCH.md](SCRATCH.md) walks through it, kernel and userland included.
+
+## Boot and kernels
+
+```sh
+./roux boot list                       # devices with kernel and boot sources in boot/
+./roux boot build rg-vita-pro          # kernel, device tree and bootloader into workspace/boot/
+./roux boot build all
+```
+
+- Allwinner: device tree, boot package and boot image around the vendor kernel.
+- Rockchip: the kernel built from source (`recipes/kernel/`), its modules, and the vendor bootloader.
+
+## Upkeep
+
+```sh
+./roux health                          # host, toolchains, repositories, cores, kits and boot sources
+./roux devices                         # every device at a glance; ./roux device RG35XX-H for one
+./roux disk                            # where the space goes
+./roux tidy builds                     # list finished build trees; add --yes to remove them
+./roux history failed                  # packages failing now (also: recent, slow)
+```
 
 ## Base images
 

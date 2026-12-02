@@ -1,0 +1,18 @@
+version = 1.4.3
+url = https://codeload.github.com/MustardOS/vtree/tar.gz/v{version}
+file = vtree-{version}.tar.gz
+sha256 = a35e1d250ba08fbf0144d337442db2381157456d770fd4eb8824798c4e13b28c
+style = custom
+depends = toolchain sdl2 sdl2-ttf sdl2-image
+sysroot = no
+notes = vTree Gold (https://github.com/MustardOS/vtree, GPL-3.0), the dual-pane file manager, built from source and laid out as its package.sh packs a muxapp. patches/vtree makes the launcher load stage.sh and retro.sh, as internal's copy did, since current MustardOS defines SETUP_STAGE_OVERLAY and SETUP_APP there. _DEFAULT_SOURCE declares syscall(), which GCC 14 needs. The archive's embedded commit id matches the v1.4.3 tag.
+
+[build]
+make -C "$SRC" release CC="$CC" CFLAGS="$CFLAGS -Wall -Wextra -std=c99 -DSDL_MAIN_HANDLED -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DNDEBUG -D_FORTIFY_SOURCE=2 -fstack-protector-strong -I$ROUX_SYSROOT/usr/include/SDL2" LDFLAGS="$LDFLAGS" -j"$ROUX_JOBS"
+
+[install]
+ROUX_APP="$PKG/opt/muos/share/application/vTree Gold"
+mkdir -p "$ROUX_APP"
+install -m 0755 "$SRC/vtree" "$SRC/mux_launch.sh" "$ROUX_APP/"
+install -m 0644 "$SRC/config.ini.example" "$SRC/mux_lang.ini" "$SRC/LICENSE" "$SRC/OFL.txt" "$SRC/README.md" "$ROUX_APP/"
+cp -r "$SRC/res" "$SRC/fonts" "$SRC/glyph" "$SRC/lang" "$SRC/theme" "$ROUX_APP/"

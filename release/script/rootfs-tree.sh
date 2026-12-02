@@ -1,17 +1,14 @@
 #!/bin/sh
 
+. "${SCRIPT_ROOT:-$(CDPATH='' cd "$(dirname "$0")" && pwd)}/device.sh"
+
 PRUNE_EMULATORS() {
 	PRUNE_SHARE=$1
 	PRUNE_BOARD=$(cat "$2" 2>/dev/null || true)
-	case "$PRUNE_BOARD" in
-		rg-vita*) PRUNE_KEEP=vita ;;
-		rg*) PRUNE_KEEP=rg ;;
-		gcs* | mgx* | tui*) PRUNE_KEEP=tui ;;
-		rk*) PRUNE_KEEP=rk ;;
-		*) return 0 ;;
-	esac
+	PRUNE_KEEP=$(EMULATOR_VARIANT "$(PLATFORM_OF "$PRUNE_BOARD")")
+	[ -n "$PRUNE_KEEP" ] || return 0
 	PRUNE_COUNT=0
-	for PRUNE_VARIANT in rg rk tui vita; do
+	for PRUNE_VARIANT in $(EMULATOR_VARIANTS); do
 		[ "$PRUNE_VARIANT" = "$PRUNE_KEEP" ] && continue
 		for PRUNE_MD5 in "$PRUNE_SHARE"/emulator/*/*-"$PRUNE_VARIANT".md5; do
 			[ -f "$PRUNE_MD5" ] || continue
@@ -117,54 +114,47 @@ STAGE_PLATFORM_PACK() {
 }
 
 UPDATE_DEVICE_HEAD() {
-	case "$DEVICE_PACKAGE" in
-		rk-g350-v | rk-pixel-2)
-			RK_PACKAGE=$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package
-			RK_BOOT_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" boot) || RK_BOOT_OFFSET=
-			case "$RK_BOOT_OFFSET" in
-				'' | *[!0-9]*) printf 'Unable to locate FAT boot partition in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
-			esac
-			RK_BOOT_IMAGE=$DEVICE_IMAGE@@$RK_BOOT_OFFSET
-			for RK_BOOT_FILE in "$RK_PACKAGE/Image" "$RK_PACKAGE/boot.ini" "$RK_PACKAGE"/*.dtb; do
-				[ -f "$RK_BOOT_FILE" ] || continue
-				MTOOLS_SKIP_CHECK=1 mcopy -o -i "$RK_BOOT_IMAGE" "$RK_BOOT_FILE" "::${RK_BOOT_FILE##*/}" || return 1
+	DEVICE_LOAD "$DEVICE_PACKAGE"
+	HEAD_PACKAGE=${DEVICE_PACKAGE_DIR:-$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package}
+	if [ -n "$DEVICE_BOOT_FILES" ]; then
+		HEAD_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" "$DEVICE_BOOT_PARTITION") || HEAD_OFFSET=
+		case "$HEAD_OFFSET" in
+			'' | *[!0-9]*) printf 'Unable to locate the FAT %s partition in %s\n' "$DEVICE_BOOT_PARTITION" "$IMAGE_NAME" >&2; return 1 ;;
+		esac
+		HEAD_IMAGE=$DEVICE_IMAGE@@$HEAD_OFFSET
+		HEAD_ENTRIES=$(printf '%s\n' "$DEVICE_BOOT_FILES" | tr ' ' '\n')
+		while IFS= read -r HEAD_ENTRY; do
+			[ -n "$HEAD_ENTRY" ] || continue
+			HEAD_NAME=${HEAD_ENTRY%%:*}
+			HEAD_DEST=
+			case "$HEAD_ENTRY" in *:*) HEAD_DEST=${HEAD_ENTRY#*:} ;; esac
+			HEAD_FOUND=0
+			for HEAD_FILE in "$HEAD_PACKAGE"/$HEAD_NAME; do
+				[ -f "$HEAD_FILE" ] || continue
+				HEAD_FOUND=1
+				MTOOLS_SKIP_CHECK=1 mcopy -o -i "$HEAD_IMAGE" "$HEAD_FILE" "::${HEAD_DEST:-${HEAD_FILE##*/}}" || return 1
 			done
-			printf '\t- Updated the Rockchip FAT boot partition\n'
-			;;
-	esac
-
-	# The Vita Pro boots the kernel and its second device-tree copy from a FAT
-	# partition. Keep those files aligned with the device package as part
-	# of normal image specialisation rather than relying on a hand-updated image.
-	if [ "$DEVICE_PACKAGE" = rg-vita-pro ]; then
-		VITA_PACKAGE=$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package
-		VITA_BOOT_IMAGE=$DEVICE_IMAGE@@29360128
-		VITA_KERNEL_DTB=$VITA_PACKAGE/rk3576-anbernic-rg-vita-pro.dtb
-		[ -f "$VITA_PACKAGE/Image" ] || { printf 'Vita Pro kernel is absent from the device package\n' >&2; return 1; }
-		[ -f "$VITA_KERNEL_DTB" ] || { printf 'Vita Pro kernel device tree is absent from the device package\n' >&2; return 1; }
-		[ -f "$VITA_PACKAGE/extlinux.conf" ] || { printf 'Vita Pro extlinux configuration is absent from the device package\n' >&2; return 1; }
-		MTOOLS_SKIP_CHECK=1 mcopy -o -i "$VITA_BOOT_IMAGE" "$VITA_PACKAGE/Image" ::boot/Image || return 1
-		MTOOLS_SKIP_CHECK=1 mcopy -o -i "$VITA_BOOT_IMAGE" "$VITA_PACKAGE/extlinux.conf" ::extlinux/extlinux.conf || return 1
-		MTOOLS_SKIP_CHECK=1 mcopy -o -i "$VITA_BOOT_IMAGE" "$VITA_KERNEL_DTB" \
-			::boot/rk3576-anbernic-rg-vita-pro.dtb || return 1
-		printf '\t- Updated the Vita Pro FAT boot partition\n'
+			[ "$HEAD_FOUND" -eq 1 ] || [ "$DEVICE_BOOT_REQUIRED" != yes ] || {
+				printf '%s is absent from the %s device package\n' "$HEAD_NAME" "$DEVICE_PACKAGE" >&2
+				return 1
+			}
+		done <<HEAD_LIST
+$HEAD_ENTRIES
+HEAD_LIST
+		printf '\t- Updated the FAT %s partition\n' "$DEVICE_BOOT_PARTITION"
 	fi
 
-	# The Vita Pro needs U-Boot-specific panel sequencing during initial power-up,
-	# while Linux uses a separate handoff-safe DTB. Other Rockchip devices retain
-	# the historical single-DTB behaviour.
-	if [ "$DEVICE_PACKAGE" = rg-vita-pro ]; then
-		VITA_RESOURCE_DTB=$VITA_PACKAGE/rk3576-anbernic-rg-vita-pro.resource.dtb
-		[ -f "$VITA_RESOURCE_DTB" ] || { printf 'Vita Pro U-Boot device tree is absent from the device package\n' >&2; return 1; }
-		python3 "$SCRIPT_ROOT/resource.py" "$DEVICE_IMAGE" "$VITA_RESOURCE_DTB" || return 1
-	else
-		for PACKAGE_DTB in "$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package"/*.dtb; do
-			[ -f "$PACKAGE_DTB" ] || continue
-			python3 "$SCRIPT_ROOT/resource.py" "$DEVICE_IMAGE" "$PACKAGE_DTB" || return 1
-		done
-	fi
+	for PACKAGE_DTB in "$HEAD_PACKAGE"/$DEVICE_RESOURCE_DTB; do
+		if [ ! -f "$PACKAGE_DTB" ]; then
+			case "$DEVICE_RESOURCE_DTB" in
+				*'*'*) continue ;;
+				*) printf '%s is absent from the %s device package\n' "$DEVICE_RESOURCE_DTB" "$DEVICE_PACKAGE" >&2; return 1 ;;
+			esac
+		fi
+		python3 "$SCRIPT_ROOT/resource.py" "$DEVICE_IMAGE" "$PACKAGE_DTB" || return 1
+	done
 
-	PACKAGE_KERNEL=$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package/kernel.bin
+	PACKAGE_KERNEL=${DEVICE_PACKAGE_DIR:-$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package}/kernel.bin
 	if [ -f "$PACKAGE_KERNEL" ]; then
 		KERNEL_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" boot) || KERNEL_OFFSET=
 		case "$KERNEL_OFFSET" in

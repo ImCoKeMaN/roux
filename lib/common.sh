@@ -182,8 +182,16 @@ ROUX_LIST() {
 	python3 -I "$ROUX_ROOT/lib/recipes.py" list "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json"
 }
 
+ROUX_INFO() {
+	python3 -I "$ROUX_ROOT/lib/info.py" "$ROUX_OUT_ROOT" "$ROUX_WORKSPACE" "${ROUX_REPO_ROOT:-}" "$@"
+}
+
 ROUX_UPDATES_REPORT() {
 	python3 -I "$ROUX_ROOT/lib/recipes.py" report "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json"
+}
+
+ROUX_BUMP() {
+	python3 -I "$ROUX_ROOT/lib/recipes.py" bump "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$1" "$ROUX_SOURCES"
 }
 
 ROUX_UPDATES() {

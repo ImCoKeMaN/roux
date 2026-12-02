@@ -1,0 +1,27 @@
+{
+ "device": "rk-pixel-2",
+ "chip": "rk3326",
+ "kind": "rockchip",
+ "kernel": "linux-rk3326",
+ "dtb": "rk3326s-gkd-pixel2.dtb",
+ "loader": [
+  "idbloader.img",
+  "uboot.img",
+  "resource.img"
+ ],
+ "from": "factory board/rockchip/rk3326/gkd-pixel2",
+ "module_recipes": [
+  "rocknix-joypad"
+ ],
+ "files": [
+  "boot.ini",
+  "idbloader.img.xz",
+  "logo.bmp.xz",
+  "resource.img.xz",
+  "rk3326s-gkd-pixel2.dtb.xz",
+  "uboot.img.xz"
+ ],
+ "boot_files": [
+  "boot.ini"
+ ]
+}

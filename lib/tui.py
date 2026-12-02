@@ -22,7 +22,7 @@ KEYS = {
     "\r": "enter", "\n": "enter", "\x7f": "backspace", "\x08": "backspace",
     "\t": "tab", " ": "space", "\x1b": "esc",
 }
-SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+SPINNER = "▁▂▃▄▅▆▇█▇▆▅▄▃▂"
 
 
 def unescape(text):
@@ -73,14 +73,16 @@ class Screen:
         self.saved = termios.tcgetattr(self.fd)
         self.pending = ""
         self.last = None
+        self.mouse = None
 
     def __enter__(self):
         tty.setcbreak(self.fd)
         self.held = os.environ.get("UI_HELD") == "1"
-        self.write("\x1b[?25l" if self.held else "\x1b[?1049h\x1b[?25l\x1b[H\x1b[2J")
+        self.write(("\x1b[?25l" if self.held else "\x1b[?1049h\x1b[?25l\x1b[H\x1b[2J") + "\x1b[?1003h\x1b[?1006h")
         return self
 
     def __exit__(self, *_):
+        self.write("\x1b[?1003l\x1b[?1006l")
         if not self.held:
             self.write("\x1b[?25h\x1b[?1049l")
         termios.tcsetattr(self.fd, termios.TCSADRAIN, self.saved)
@@ -113,6 +115,16 @@ class Screen:
             if head in KEYS:
                 self.pending = self.pending[length:]
                 return KEYS[head]
+        mouse = re.match(r"\x1b\[<(\d+);(\d+);(\d+)([Mm])", self.pending)
+        if mouse:
+            self.pending = self.pending[mouse.end():]
+            button = int(mouse.group(1))
+            self.mouse = (int(mouse.group(2)) - 1, int(mouse.group(3)) - 1)
+            if button == 64:
+                return "up"
+            if button == 65:
+                return "down"
+            return "mouse"
         if self.pending.startswith("\x1b[") or self.pending.startswith("\x1bO"):
             match = re.match(r"\x1b[\[O][0-9;]*[A-Za-z~]", self.pending)
             end = match.end() if match else len(self.pending)
@@ -129,6 +141,7 @@ class Screen:
             out.append(line + RESET + "\x1b[K")
             if index < rows - 1:
                 out.append("\r\n")
+        out += STATUS.overlay(self.mouse, columns)
         if cursor:
             out.append(f"\x1b[{cursor[0] + 1};{cursor[1] + 1}H\x1b[?25h")
         else:
@@ -139,10 +152,239 @@ class Screen:
             self.write(text)
 
 
+def read_counters():
+    sample = {"time": time.time()}
+    try:
+        with open("/proc/stat", encoding="ascii") as handle:
+            fields = [int(x) for x in handle.readline().split()[1:]]
+        sample["cpu_idle"] = fields[3] + (fields[4] if len(fields) > 4 else 0)
+        sample["cpu_total"] = sum(fields[:8])
+    except (OSError, ValueError):
+        pass
+    try:
+        with open("/proc/loadavg", encoding="ascii") as handle:
+            sample["load"] = handle.read().split()[:4]
+    except OSError:
+        pass
+    try:
+        with open("/proc/meminfo", encoding="ascii") as handle:
+            info = {line.split(":")[0]: int(line.split()[1]) * 1024 for line in handle if line.split()[1:2]}
+        sample["meminfo"] = {key: info.get(key, 0) for key in
+                             ("MemTotal", "MemAvailable", "Cached", "Buffers", "SwapTotal", "SwapFree")}
+    except (OSError, ValueError):
+        pass
+    try:
+        reads = writes = 0
+        with open("/proc/diskstats", encoding="ascii") as handle:
+            for line in handle:
+                parts = line.split()
+                if re.fullmatch(r"(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)", parts[2]):
+                    reads += int(parts[5])
+                    writes += int(parts[9])
+        sample["disk_read"], sample["disk_write"] = reads * 512, writes * 512
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        interfaces = {}
+        with open("/proc/net/dev", encoding="ascii") as handle:
+            for line in handle.readlines()[2:]:
+                name, data = line.split(":", 1)
+                if name.strip() != "lo":
+                    values = data.split()
+                    interfaces[name.strip()] = [int(values[0]), int(values[8])]
+        sample["net"] = interfaces
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        pressure = {}
+        with open("/proc/pressure/io", encoding="ascii") as handle:
+            for line in handle:
+                kind, *values = line.split()
+                pressure[kind] = {k: float(v) for k, v in (item.split("=") for item in values) if k != "total"}
+        sample["io"] = pressure
+    except (OSError, ValueError):
+        pass
+    try:
+        path = os.environ.get("UI_DISK_PATH") or os.getcwd()
+        usage = os.statvfs(path)
+        sample["disk"] = [path, usage.f_blocks * usage.f_frsize, usage.f_bavail * usage.f_frsize]
+    except OSError:
+        pass
+    return sample
+
+
+def rate(value):
+    for unit in ("B", "K", "M", "G"):
+        if value < 1000 or unit == "G":
+            text = f"{value:.0f}{unit}" if unit == "B" or value >= 100 else f"{value:.1f}{unit}"
+            return text.rjust(5)
+        value /= 1024
+
+
+def size(value):
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if value < 1024 or unit == "TiB":
+            return f"{value:.0f} {unit}" if unit == "B" else f"{value:.1f} {unit}"
+        value /= 1024
+
+
+class Status:
+    def __init__(self):
+        self.path = (os.environ.get("UI_STATE") or "") + ".stats"
+        self.previous = None
+        if os.environ.get("UI_STATE"):
+            try:
+                with open(self.path, encoding="utf-8") as handle:
+                    self.previous = json.load(handle)
+            except (OSError, ValueError):
+                self.previous = None
+        self.current = None
+        self.values = {}
+        self.spans = []
+        self.text = ""
+        self.when = 0
+        self.origin = 0
+
+    def sample(self):
+        now = time.time()
+        if now - self.when < 1 and self.text:
+            return
+        current, before = read_counters(), self.previous
+        values = {}
+        span = current["time"] - before["time"] if before else 0
+        if span > 0.2:
+            if before.get("cpu_total") and current.get("cpu_total", 0) > before["cpu_total"]:
+                values["cpu"] = 100 * (1 - (current["cpu_idle"] - before["cpu_idle"]) / (current["cpu_total"] - before["cpu_total"]))
+            if "disk_read" in current and "disk_read" in before:
+                values["read"] = max(0, current["disk_read"] - before["disk_read"]) / span
+                values["write"] = max(0, current["disk_write"] - before["disk_write"]) / span
+            if "net" in current and "net" in before:
+                rates = {}
+                for name, (rx, tx) in current["net"].items():
+                    if name in before["net"]:
+                        old_rx, old_tx = before["net"][name]
+                        rates[name] = (max(0, rx - old_rx) / span, max(0, tx - old_tx) / span)
+                values["net"] = rates
+        memory = current.get("meminfo")
+        if memory and memory["MemTotal"]:
+            values["mem"] = 100 * (1 - memory["MemAvailable"] / memory["MemTotal"])
+        if "disk" in current and current["disk"][1]:
+            values["disk"] = 100 * (1 - current["disk"][2] / current["disk"][1])
+        if "io" in current and "some" in current["io"]:
+            values["io"] = current["io"]["some"].get("avg10", 0)
+        parts = []
+        if "cpu" in values:
+            parts.append(("cpu", f"cpu {values['cpu']:3.0f}%"))
+        if "mem" in values:
+            parts.append(("mem", f"mem {values['mem']:3.0f}%"))
+        if "disk" in values:
+            parts.append(("disk", f"disk {values['disk']:3.0f}%"))
+        if "io" in values:
+            parts.append(("io", f"io {values['io']:3.0f}%"))
+        if "net" in values:
+            down = sum(rx for rx, _ in values["net"].values())
+            up = sum(tx for _, tx in values["net"].values())
+            parts.append(("net", f"net ↓{rate(down).strip()} ↑{rate(up).strip()}"))
+        text, spans = "", []
+        for name, piece in parts:
+            if text:
+                text += "   "
+            spans.append((name, len(text), len(text) + len(piece)))
+            text += piece
+        self.current, self.values, self.spans, self.text, self.when = current, values, spans, text, now
+        self.previous = current
+        if os.environ.get("UI_STATE"):
+            try:
+                with open(self.path, "w", encoding="utf-8") as handle:
+                    json.dump(current, handle)
+            except OSError:
+                pass
+
+    def line(self):
+        self.sample()
+        return self.text
+
+    def details(self, name):
+        current, values = self.current or {}, self.values
+        if name == "cpu":
+            load = current.get("load", ["?", "?", "?", "?/?"])
+            return ["Processor",
+                    f"Busy       {values.get('cpu', 0):.0f}% across {os.cpu_count()} cores",
+                    f"Load       {load[0]}  {load[1]}  {load[2]}   (1, 5, 15 min)",
+                    f"Tasks      {load[3].split('/')[0]} running of {load[3].split('/')[-1]}"]
+        if name == "mem":
+            m = current.get("meminfo", {})
+            used = m.get("MemTotal", 0) - m.get("MemAvailable", 0)
+            swap = m.get("SwapTotal", 0) - m.get("SwapFree", 0)
+            return ["Memory",
+                    f"Used       {size(used)} of {size(m.get('MemTotal', 0))}",
+                    f"Available  {size(m.get('MemAvailable', 0))}",
+                    f"Cache      {size(m.get('Cached', 0) + m.get('Buffers', 0))}",
+                    f"Swap       {size(swap)} of {size(m.get('SwapTotal', 0))}"]
+        if name == "disk":
+            path, total, free = current.get("disk", ["?", 0, 0])
+            return ["Disk where Roux builds",
+                    f"Used       {size(total - free)} of {size(total)}",
+                    f"Free       {size(free)}",
+                    f"Path       {fit(path, 40)}"]
+        if name == "io":
+            some = current.get("io", {}).get("some", {})
+            full = current.get("io", {}).get("full", {})
+            return ["Disk activity",
+                    f"Waiting    {some.get('avg10', 0):.0f}% of the last 10 s on disk",
+                    f"Average    {some.get('avg60', 0):.0f}% over 1 min, {some.get('avg300', 0):.0f}% over 5 min",
+                    f"Stalled    {full.get('avg10', 0):.0f}% of the last 10 s, every task waiting",
+                    f"Reading    {rate(values.get('read', 0)).strip()}/s",
+                    f"Writing    {rate(values.get('write', 0)).strip()}/s"]
+        if name == "net":
+            rates = sorted(values.get("net", {}).items(), key=lambda item: -(item[1][0] + item[1][1]))
+            lines = ["Network"]
+            for iface, (down, up) in rates[:5]:
+                lines.append(f"{iface:<10} ↓{rate(down).strip():>6}/s  ↑{rate(up).strip():>6}/s")
+            return lines if len(lines) > 1 else ["Network", "No interfaces"]
+        return []
+
+    def overlay(self, mouse, columns):
+        if not mouse or mouse[1] != 0:
+            return []
+        column = mouse[0]
+        for name, start, end in self.spans:
+            if self.origin + start <= column < self.origin + end:
+                lines = self.details(name)
+                if not lines:
+                    return []
+                width = min(columns - 2, max(len(line) for line in lines) + 4)
+                left = max(0, min(self.origin + start, columns - width - 1))
+                out = [f"\x1b[2;{left + 1}H{C['accent']}┌{'─' * (width - 2)}┐{RESET}"]
+                for index, line in enumerate(lines):
+                    colour = C["accent"] + BOLD if index == 0 else C["text"]
+                    out.append(f"\x1b[{3 + index};{left + 1}H{C['accent']}│{RESET} {colour}{fit(line, width - 4):<{width - 4}}{RESET} {C['accent']}│{RESET}")
+                out.append(f"\x1b[{3 + len(lines)};{left + 1}H{C['accent']}└{'─' * (width - 2)}┘{RESET}")
+                return out
+        return []
+
+
+STATUS = Status()
+
+
+def header(title, columns):
+    brand = f" {C['accent']}{BOLD}MustardOS{RESET} {C['dim']}│{RESET} "
+    stats = STATUS.line()
+    room = columns - 14 - len(stats) - 2
+    if room < 20:
+        stats, room = "", columns - 14
+    name = fit(title, room)
+    gap = columns - 13 - len(name) - len(stats) - 1
+    STATUS.origin = columns - 1 - len(stats)
+    if not stats:
+        STATUS.spans = []
+    return f"{brand}{C['text']}{BOLD}{name}{RESET}{' ' * max(1, gap)}{C['dim']}{stats}{RESET}"
+
+
 def frame(screen, title, text, hints):
     rows, columns = screen.size()
     top = [
-        f" {C['accent']}{BOLD}{fit(title, columns - 12)}{RESET}",
+        header(title, columns),
         f" {C['dim']}{'─' * (columns - 2)}{RESET}",
     ]
     for line in wrap(text, columns - 4) if text else []:
@@ -238,7 +480,7 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
         if typing:
             hint = f"Filter: {query}█   Enter keep   Esc clear"
         elif query:
-            hint = f"Filter: {query}   ↑↓ move   Enter choose   / change   Esc clear"
+            hint = f"Filter: {query}   ↑↓ move   Enter choose   / new filter   Esc clear"
         else:
             hint = "↑↓ move   Enter choose   / filter   Esc back" if len(items) > 12 else "↑↓ move   Enter choose   Esc back"
         if len(items) > 12:
@@ -275,7 +517,7 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
             chosen = shown[index][0] if shown and index < len(shown) and not typing else chosen
             continue
         if key == "/":
-            typing = True
+            query, typing = "", True
             continue
         if key == "esc" and query:
             query = ""
@@ -285,7 +527,7 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
                 return None
             continue
         if key in ("enter", "right", "l"):
-            keep(shown[index][0], query)
+            keep(shown[index][0], query if len(items) > 40 else "")
             return shown[index][0]
         if key in ("esc", "q", "left", "h", "backspace"):
             keep(shown[index][0])
@@ -306,7 +548,7 @@ def run_checklist(screen, title, text, items):
         lines = list(top)
         for row in range(offset, min(len(items), offset + height)):
             tag, desc, _ = items[row]
-            box = f"{C['accent']}✔{RESET}" if marks[row] else " "
+            box = f"{C['accent']}x{RESET}" if marks[row] else " "
             body = fit(item_text(tag, desc, width), columns - 10)
             if row == index:
                 lines.append(f"  [{box}] {C['mark']} {body:<{columns - 10}} {RESET}")
@@ -410,14 +652,15 @@ def run_message(screen, title, text):
             return
 
 
-def style_log(line, width):
+def wrap_log(line, width):
     plain = ANSI.sub("", line).expandtabs(4)
     stamp = STAMP.match(plain)
-    head = ""
+    head = indent = ""
     if stamp:
         head = f"{C['dim']}{stamp.group(1)}{RESET}  "
+        indent = " " * 10
         plain = plain[stamp.end():]
-        width -= 10
+    room = max(10, width - len(indent))
     colour = C["text"]
     lower = plain.lower()
     if plain.startswith(">>>"):
@@ -426,7 +669,8 @@ def style_log(line, width):
         colour = C["bad"]
     elif lower.startswith(("built ", "verified ", "complete")):
         colour = C["good"]
-    return f"{head}{colour}{fit(plain, width)}"
+    pieces = textwrap.wrap(plain, room, break_long_words=True, break_on_hyphens=False, replace_whitespace=False) or [""]
+    return [(head if index == 0 else indent) + colour + piece for index, piece in enumerate(pieces)]
 
 
 def read_lines(path):
@@ -437,15 +681,19 @@ def read_lines(path):
 def run_view(screen, title, path, start="end"):
     lines = read_lines(path)
     offset = 0 if start == "top" else None
+    wrapped, wrapped_width = [], None
     while True:
         rows, columns = screen.size()
+        if wrapped_width != columns:
+            wrapped = [row for line in lines for row in wrap_log(line, columns - 2)]
+            wrapped_width = columns
         height = rows - 3
         if offset is None:
-            offset = max(0, len(lines) - height)
-        offset = max(0, min(offset, max(0, len(lines) - height)))
-        out = [f" {C['accent']}{BOLD}{fit(title, columns - 2)}{RESET}", f" {C['dim']}{'─' * (columns - 2)}{RESET}"]
-        out += [" " + style_log(line, columns - 2) for line in lines[offset:offset + height]]
-        place = f"lines {offset + 1}-{min(len(lines), offset + height)} of {len(lines)}"
+            offset = max(0, len(wrapped) - height)
+        offset = max(0, min(offset, max(0, len(wrapped) - height)))
+        out = [header(title, columns), f" {C['dim']}{'─' * (columns - 2)}{RESET}"]
+        out += [" " + row for row in wrapped[offset:offset + height]]
+        place = f"rows {offset + 1}-{min(len(wrapped), offset + height)} of {len(wrapped)}"
         out += [""] * (rows - len(out) - 1)
         out.append(f" {C['dim']}{fit('↑↓ PgUp PgDn Home End scroll   q close   ' + place, columns - 2)}{RESET}")
         screen.draw(out)
@@ -458,7 +706,7 @@ def run_view(screen, title, path, start="end"):
         elif key == "home":
             offset = 0
         elif key == "end":
-            offset = len(lines)
+            offset = len(wrapped)
 
 
 def alive(pid):
@@ -527,7 +775,7 @@ def run_follow(screen, title, path, pid):
             state = f"{C['accent']}{SPINNER[spin]} Running"
         else:
             state = f"{C['good']}Finished"
-        head = f" {C['accent']}{BOLD}{fit(title, columns - 30)}{RESET}"
+        head = header(title, columns)
         clock = f"{state}{RESET}  {C['dim']}{elapsed(start)}{RESET}"
         out = [head, f" {clock}"]
         if tail.percent is not None and running:
@@ -538,12 +786,17 @@ def run_follow(screen, title, path, pid):
             out.append(f" {C['dim']}{'─' * (columns - 2)}{RESET}")
         height = rows - len(out) - 1
         lines = list(tail.lines)
-        back = max(0, min(back, max(0, len(lines) - height)))
-        end = len(lines) - back
-        view = lines[max(0, end - height):end]
-        out += [" " + style_log(line, columns - 2) for line in view]
+        rows_needed = height + back
+        view = []
+        for line in reversed(lines):
+            view[:0] = wrap_log(line, columns - 2)
+            if len(view) >= rows_needed:
+                break
+        back = max(0, min(back, max(0, len(view) - height)))
+        end = len(view) - back
+        out += [" " + row for row in view[max(0, end - height):end]]
         out += [""] * (rows - len(out) - 1)
-        where = "following" if back == 0 else f"{back} lines back, End follows"
+        where = "following" if back == 0 else f"{back} rows back, End follows"
         out.append(f" {C['dim']}{fit(f'Ctrl+C cancel   ↑↓ PgUp PgDn scroll   {where}   Log: {path}', columns - 2)}{RESET}")
         screen.draw(out)
         if not running and not tail.poll():

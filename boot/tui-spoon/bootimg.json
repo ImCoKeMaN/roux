@@ -1,0 +1,13 @@
+{
+ "version": 0,
+ "page_size": 2048,
+ "os_version": 0,
+ "name": "sun50i_arm64",
+ "cmdline": "loglevel=0 initcall_debug=0 console=tty0 console=ttyS0,115200 rootwait root=/dev/mmcblk0p1 init=/sbin/init elevator=noop",
+ "extra_cmdline": "",
+ "kernel_addr": 1074266112,
+ "ramdisk_addr": 1107296256,
+ "second_addr": 1089470464,
+ "tags_addr": 1073742080,
+ "id": ""
+}

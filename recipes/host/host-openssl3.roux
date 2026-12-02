@@ -1,0 +1,18 @@
+version = 3.5.10
+url = https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz
+sha256 = 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+style = custom
+kind = host
+upstream = https://github.com/openssl/openssl openssl-3.5.
+notes = OpenSSL 3.5 LTS for the kernels' certificate tools (extract-cert, sign-file), which use the ENGINE API that OpenSSL 4 removed. Static, without zlib, and in its own prefix (output/host/usr/openssl3) so nothing else finds it. Checksum from the release's GitHub asset digest.
+
+[configure]
+mkdir -p "$OBJ"
+cd "$OBJ" && "$SRC/Configure" --prefix="$ROUX_HOST/openssl3" --openssldir="$ROUX_HOST/openssl3/ssl" --libdir=lib \
+	no-shared no-zlib no-tests no-docs no-apps no-fuzz-libfuzzer no-fuzz-afl no-afalgeng
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+make -C "$OBJ" install_sw

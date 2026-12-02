@@ -1,0 +1,7 @@
+version = 571a880951583a3b2a04e7e1fa900861653befde
+url = https://codeload.github.com/nyanmisaka/rk-mirrors/tar.gz/{version}
+file = librga-571a88095158.tar.gz
+sha256 = 60089acf9cb1f80b8430d9d70a09bd98343782820536b1e1c48fb9e0b0e9fd51
+kind = source
+upstream = https://github.com/nyanmisaka/rk-mirrors branch:jellyfin-rga
+notes = Rockchip's RGA 2D library (Jellyfin's mirror, jellyfin-rga branch), at the commit the factory repository pinned. sdl2-video builds it for the Rockchip SDL2's framebuffer rotation and installs it only on those platforms. The archive's embedded commit id was checked.

@@ -1,0 +1,19 @@
+version = 1629d4d841456f20b8b4736e9815d4539b0dd0ae
+url = https://codeload.github.com/unifreq/linux-6.1.y-rockchip/tar.gz/{version}
+file = linux-rk3576-1629d4d84145.tar.gz
+sha256 = fbd73e1ffed9487358a12ba871cf272c70b1b58509955519438c16a01ecfb3b5
+style = custom
+host_depends = host-bc host-flex host-bison host-openssl3 host-pkgconf host-dtc
+depends = toolchain
+sysroot = no
+rootfs = no
+notes = The RK3576 kernel for the Anbernic RG VITA Pro (Linux 6.1, unifreq's linux-6.1.y-rockchip), moved from the factory repository on 2026-12-02 at the commit factory pinned, with its defconfig, fragment and the RG VITA Pro device tree in files/linux-rk3576. The archive's embedded commit id was checked. ./roux boot build rg-vita-pro builds it and gathers Image, device tree and modules.
+
+[configure]
+kernel_configure
+
+[build]
+kernel_make Image dtbs modules
+
+[install]
+kernel_install

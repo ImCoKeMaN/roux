@@ -40,3 +40,5 @@ if [ "$ROUX_EMU_VARIANT" = tui ]; then
 	$CC $CFLAGS -shared -fPIC -s -o "$ROUX_EMU_DIR/libs/libeglproc.so" "$FILES/eglproc.c" -ldl
 fi
 install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/ppsspp/manifest.json"
+mkdir -p "$PKG/opt/muos/share/application"
+cp -a "$FILES/application/." "$PKG/opt/muos/share/application/"

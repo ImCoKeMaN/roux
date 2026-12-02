@@ -1,0 +1,25 @@
+{
+ "device": "rg-vita-pro",
+ "chip": "rk3576",
+ "kind": "rockchip",
+ "kernel": "linux-rk3576",
+ "dtb": "rk3576-anbernic-rg-vita-pro.dtb",
+ "loader": [
+  "idbloader.img",
+  "u-boot.img",
+  "resource.img"
+ ],
+ "from": "factory board/rockchip/rk3576/rg-vita-pro",
+ "modules": "6.1.141 vendor modules (touch panel and ADC joystick), installed beside the kernel's own",
+ "files": [
+  "extlinux.conf",
+  "idbloader.img.xz",
+  "logo.bmp.xz",
+  "resource.img.xz",
+  "rsce.xz",
+  "u-boot.img.xz"
+ ],
+ "boot_files": [
+  "extlinux.conf"
+ ]
+}

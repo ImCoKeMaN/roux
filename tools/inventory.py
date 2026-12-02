@@ -4,7 +4,19 @@ import os
 import re
 import sys
 
-PLATFORMS = ["H700", "A133", "VITA", "PIXEL2", "G350"]
+
+
+def image_platforms():
+    found = []
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config/release/image.conf"), encoding="utf-8") as handle:
+        for line in handle:
+            platform = line.split("#", 1)[0].strip().split("|")[0].upper()
+            if platform and platform not in found:
+                found.append(platform)
+    return found
+
+
+PLATFORMS = image_platforms()
 
 LIBRARY_RULES = [
     (r"^(c|m|dl|pthread|rt|resolv|nsl|anl|util|mvec|thread_db|nss_(dns|files|compat|hesiod)|BrokenLocale|memusage|pcprofile|SegFault|ld-linux.*|CNS|GB|ISOIR165|JIS|JISX0213|KSC)$", "glibc"),

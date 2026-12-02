@@ -1,0 +1,22 @@
+version = 1.13.1
+url = https://www.6809.org.uk/xroar/dl/xroar-{version}.tar.gz
+sha256 = 75251696df8053d2fd6c02c30fc6f02506f074dbf9cc2fc6eaf2183a3739be7c
+style = custom
+depends = toolchain sdl2 libpng zlib
+upstream = release-monitoring xroar
+notes = XRoar, the Dragon and Tandy CoCo emulator, built with SDL2 only: no X11, OpenGL, GTK or desktop audio, since MustardOS has no display server. It replaces the prebuilt XRoar 1.8.2 internal shipped, which carried its own X11 and GLX libraries, at the same path, and keeps internal's xroar.conf, controller profiles and manifest. The project publishes no checksum or signature, so the checksum is the archive's as downloaded on 2026-12-02.
+
+[configure]
+mkdir -p "$OBJ/sdl"
+sed "s|^prefix=.*|prefix=$ROUX_SYSROOT/usr|" "$ROUX_SYSROOT/usr/bin/sdl2-config" >"$OBJ/sdl/sdl2-config"
+chmod 0755 "$OBJ/sdl/sdl2-config"
+cd "$OBJ" && PATH="$OBJ/sdl:$PATH" "$SRC/configure" --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" --prefix=/usr \
+	--with-sdl2 --without-sdl3 --without-x --without-opengl --without-gtk2 --without-gtk3 --without-gtkgl \
+	--without-alsa --without-oss --without-pulse --without-jack --without-sndfile --without-evdev --without-joydev \
+	--with-libpng --with-zlib --disable-wasm
+
+[build]
+make -C "$OBJ" -j"$ROUX_JOBS"
+
+[install]
+install -Dm755 "$OBJ/src/xroar" "$PKG/opt/muos/share/emulator/xroar/xroar"

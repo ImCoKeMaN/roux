@@ -103,16 +103,22 @@ MAINTENANCE_MENU() {
 		translations 'Update installed translations' \
 		language-source 'Regenerate source language JSON' \
 		cheats 'Generate cheat archives' \
-		portmaster 'Update the PortMaster archive' \
+		portmaster 'Update the PortMaster recipe to the latest release' \
 		back 'Return to the main menu') || return 0
 	[ "$MAINTENANCE_CHOICE" = back ] || RUN_ACTION maintenance "$MAINTENANCE_CHOICE"
 }
 
 SELECT_TOOL_DEVICE() {
-	UI_MENU 'Tool Target' 'Select the cross-compilation target.' \
-		h700 'Allwinner H700' \
-		a133p 'Allwinner A133P' \
-		rk3326 'Rockchip RK3326'
+	TOOL_LINES=$(sed -e 's/#.*//' "$PROJECT_CONF_ROOT/platforms.conf" | awk -F '|' '$4 != "" { print $4; print $2 }')
+	TOOL_OLD_IFS=$IFS
+	IFS='
+'
+	set -f
+	# shellcheck disable=SC2086
+	set -- $TOOL_LINES
+	set +f
+	IFS=$TOOL_OLD_IFS
+	UI_MENU 'Tool Target' 'Select the cross-compilation target.' "$@"
 }
 
 TOOL_MENU() {

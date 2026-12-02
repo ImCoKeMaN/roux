@@ -95,16 +95,8 @@ default_install() {
 
 ROUX_LIBRETRO_ENV() {
 	unset CPP AS LD NM OBJDUMP READELF CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
-	case "$ROUX_ARCH" in
-		aarch64)
-			LIBRETRO_ARCH_FLAGS='-march=armv8-a+crc+crypto -mtune=cortex-a53'
-			LIBRETRO_MACHINE=AArch64
-			LIBRETRO_DYNAREC=aarch64
-			LIBRETRO_LCPU=arm64
-			LIBRETRO_NEON=1
-			;;
-		*) ROUX_DIE "$NAME has no libretro settings for $ROUX_ARCH" ;;
-	esac
+	[ -r "$ROUX_ROOT/config/arch/$ROUX_ARCH.libretro" ] || ROUX_DIE "$NAME has no libretro settings for $ROUX_ARCH (config/arch/$ROUX_ARCH.libretro)"
+	. "$ROUX_ROOT/config/arch/$ROUX_ARCH.libretro"
 	CC="${ROUX_CROSS}gcc --sysroot=$ROUX_SYSROOT -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=implicit-int -Wno-error=return-mismatch"
 	CXX="${ROUX_CROSS}g++ --sysroot=$ROUX_SYSROOT"
 	AR=${ROUX_CROSS}ar
@@ -182,4 +174,45 @@ libretro_install() {
 	if [ -f "$FILES/manifest.json" ]; then
 		install -Dm 644 "$FILES/manifest.json" "$PKG/opt/muos/share/info/manifest/libretro/$NAME.json"
 	fi
+}
+
+kernel_make() {
+	env -u CC -u CXX -u CPP -u LD -u AR -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS -u PKG_CONFIG_SYSROOT_DIR \
+		PKG_CONFIG_LIBDIR="$ROUX_HOST/openssl3/lib/pkgconfig:$ROUX_HOST/lib/pkgconfig" \
+		make -C "$SRC" O="$OBJ" ARCH="$ROUX_KERNEL_ARCH" CROSS_COMPILE="$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-" \
+		HOSTCFLAGS="-I$ROUX_HOST/openssl3/include -I$ROUX_HOST/include" HOSTLDFLAGS="-L$ROUX_HOST/openssl3/lib -L$ROUX_HOST/lib" \
+		KCFLAGS="-Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=int-conversion" \
+		-j"$ROUX_JOBS" "$@"
+}
+
+kernel_configure() {
+	mkdir -p "$OBJ"
+	cp "$FILES/defconfig" "$OBJ/.config"
+	for ROUX_KC_DTS in "$FILES"/dts/*/*.dts; do
+		[ -f "$ROUX_KC_DTS" ] || continue
+		ROUX_KC_VENDOR=$(basename "$(dirname "$ROUX_KC_DTS")")
+		ROUX_KC_DIR=$SRC/arch/$ROUX_KERNEL_ARCH/boot/dts/$ROUX_KC_VENDOR
+		cp "$ROUX_KC_DTS" "$ROUX_KC_DIR/"
+		printf 'dtb-y += %s.dtb\n' "$(basename "$ROUX_KC_DTS" .dts)" >>"$ROUX_KC_DIR/Makefile"
+	done
+	set -- "$FILES/fragment.config"
+	[ ! -f "$FILES/roux.config" ] || set -- "$@" "$FILES/roux.config"
+	(cd "$SRC" && sh scripts/kconfig/merge_config.sh -m -O "$OBJ" "$OBJ/.config" "$@")
+	kernel_make olddefconfig
+}
+
+kernel_install() {
+	mkdir -p "$PKG/boot/dtbs"
+	cp "$OBJ/arch/$ROUX_KERNEL_ARCH/boot/Image" "$PKG/boot/Image"
+	find "$OBJ/arch/$ROUX_KERNEL_ARCH/boot/dts" -name '*.dtb' -exec cp {} "$PKG/boot/dtbs/" \;
+	kernel_make INSTALL_MOD_PATH="$PKG" INSTALL_MOD_STRIP=1 modules_install
+	rm -f "$PKG"/lib/modules/*/build "$PKG"/lib/modules/*/source
+}
+
+kernel_module() {
+	ROUX_KM_KERNEL=$1
+	shift
+	env -u CC -u CXX -u CPP -u LD -u AR -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS \
+		make -C "$ROUX_KM_KERNEL/src" O="$ROUX_KM_KERNEL/obj" M="$SRC" ARCH="$ROUX_KERNEL_ARCH" \
+		CROSS_COMPILE="$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-" -j"$ROUX_JOBS" "$@"
 }

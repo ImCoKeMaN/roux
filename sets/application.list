@@ -1,0 +1,6 @@
+# Applications preinstalled with permission, and the Applications entries of PortMaster. The emulator recipes
+# install their own entries (ScummVM, RetroArch, PPSSPP).
+musudoku
+2048plus
+vtree
+portmaster

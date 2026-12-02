@@ -10,12 +10,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import basekit
 
 SECTOR = 512
-ROOTFS_NAMES = ("rootfs", "system", "linux", "root", "os")
-VENDOR_LIBRARIES = re.compile(
-    r"^lib(mali|MALI|EGL|GLES|GLESv1_CM|GLESv2|gbm|IMG|srv_um|pvr|PVR|usc|glslcompiler|VK_IMG|rga|rockchip_mpp|"
-    r"vpu|cedar|VE|MemAdapter|vdecoder|venc|ion|drm_mali|wayland-egl|OpenCL|vulkan_mali|trimui|tmenu)[^/]*\.so[0-9.]*$")
-KEEP_ETC = ("init.d", "inittab", "modules", "modules-load.d", "modprobe.d", "asound.conf", "asound.state",
-            "fstab", "profile", "os-release", "udev", "pulse", "pipewire", "wireplumber", "fw_env.config")
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "rip.json"), encoding="utf-8") as _handle:
+    SETTINGS = json.load(_handle)
+ROOTFS_NAMES = tuple(SETTINGS["rootfs_labels"])
+VENDOR_LIBRARIES = re.compile(r"^lib(" + "|".join(re.escape(p) for p in SETTINGS["vendor_library_prefixes"]) + r")[^/]*\.so[0-9.]*$")
+KEEP_ETC = tuple(SETTINGS["etc_keep"])
 
 
 def kind(handle, offset):
@@ -270,8 +269,8 @@ def report(out, fstype):
         missing = "" if module.replace("-", "_") in present else "  (not among this kernel's modules)"
         lines.append(f"  {module}: {', '.join(paths[:3])}{' and more' if len(paths) > 3 else ''}{missing}")
     vendor = sorted(os.listdir(os.path.join(out, "vendor-lib"))) if os.path.isdir(os.path.join(out, "vendor-lib")) else []
-    gpu = "PowerVR" if any(name.startswith(("libIMG", "libsrv_um", "libpvr", "libPVR")) for name in vendor) else \
-        "Mali" if any(name.lower().startswith("libmali") for name in vendor) else "unknown"
+    gpu = next((family for family, prefixes in SETTINGS["gpu"].items()
+                if any(name.startswith(tuple(prefixes)) for name in vendor)), "unknown")
     lines.append(f"GPU: {gpu}")
     lines.append(f"Vendor libraries kept: {', '.join(vendor) or 'none'}")
     firmware = os.path.join(out, "lib", "firmware")

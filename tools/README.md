@@ -13,6 +13,7 @@ replaced by Roux on 2026-11-28, so that repository is no longer needed.
 | `collect.py`, `inventory.py` | The rootfs inventory (see `docs/inventory`) |
 | `catalogue.py` | Merges each installed core's manifest into the system definitions while a rootfs is assembled |
 | `device-image.sh` | Builds one complete device image, behind `./roux image DEVICE` |
+| `bootimg.py` | Unpacks and packs Android boot images (headers 0 to 2), behind `./roux boot` |
 
 ## Where the rest of the tool repository went
 
