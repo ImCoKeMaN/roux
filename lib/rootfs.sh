@@ -55,15 +55,21 @@ ROUX_COPY_RUNTIME() {
 	fi
 }
 
-ROUX_ROOTFS_COPY() (
-	ROUX_RC_STAGE=$(mktemp -d "$2.stage.XXXXXX")
+ROUX_ROOTFS_COPY() {
+	ROUX_COPY_PACKAGES "$2" $(ROUX_SET_PACKAGES "$1")
+}
+
+ROUX_COPY_PACKAGES() (
+	ROUX_RC_DEST=$1
+	shift
+	ROUX_RC_STAGE=$(mktemp -d "$ROUX_RC_DEST.stage.XXXXXX")
 	trap 'rm -rf "$ROUX_RC_STAGE"' EXIT
-	for ROUX_RC_PKG in $(ROUX_SET_PACKAGES "$1"); do
+	for ROUX_RC_PKG in "$@"; do
 		(
 			ROUX_LOAD_RECIPE "$ROUX_RC_PKG"
 			[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
 			[ -d "$PKG" ] || exit 0
-			ROUX_COPY_RUNTIME "$2" "$ROUX_RC_STAGE"
+			ROUX_COPY_RUNTIME "$ROUX_RC_DEST" "$ROUX_RC_STAGE"
 		)
 	done
 )

@@ -1,0 +1,10 @@
+--- a/assets/shaders/defaultshaders.ini	2026-12-02 17:24:00.250292282 +1000
++++ b/assets/shaders/defaultshaders.ini	2026-12-02 17:24:00.252292300 +1000
+@@ -305,6 +305,7 @@
+ Fragment=upscale_sharp_bilinear.fsh
+ Vertex=upscale_sharp_bilinear.vsh
+ OutputResolution=True
++Upscaling=True
+ [FSR-EASU]
+ Name=FSR-EASU (upscale)
+ Author=Advanced Micro Devices, Inc.

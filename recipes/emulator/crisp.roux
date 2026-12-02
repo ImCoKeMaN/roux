@@ -1,0 +1,17 @@
+version = 4.0
+url = https://codeload.github.com/joyrider3774/crisp-game-lib-portable-sdl/tar.gz/v{version}
+file = crisp-game-lib-portable-sdl-{version}.tar.gz
+sha256 = 54a5a1c609ab3a35413ad88183ab7d8863eb9a8d69095207d2cb68515d535171
+style = custom
+depends = toolchain sdl2
+notes = crisp-game-lib-portable-sdl (https://github.com/joyrider3774/crisp-game-lib-portable-sdl, MIT), the SDL2 port of the crisp game library, built without X11 (NOX11=1) since MustardOS has no display server. Replaces the prebuilt cglpsdl2 internal shipped; internal keeps its manifest, licence and README. The archive's embedded commit id matches the v4.0 tag.
+
+[build]
+mkdir -p "$OBJ/sdl"
+sed "s|^prefix=.*|prefix=$ROUX_SYSROOT/usr|" "$ROUX_SYSROOT/usr/bin/sdl2-config" >"$OBJ/sdl/sdl2-config"
+chmod 0755 "$OBJ/sdl/sdl2-config"
+make -C "$SRC" -f src/cglpSDL2/Makefile NOX11=1 CC="$CC" SDL_CONFIG="$OBJ/sdl/sdl2-config" \
+	CFLAGS="$CFLAGS -Wall $("$OBJ/sdl/sdl2-config" --cflags)" LDFLAGS="$LDFLAGS" -j"$ROUX_JOBS"
+
+[install]
+install -Dm755 "$SRC/cglpsdl2" "$PKG/opt/muos/share/emulator/crisp/cglpsdl2"

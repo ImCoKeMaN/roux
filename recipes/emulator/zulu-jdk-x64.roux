@@ -1,0 +1,6 @@
+version = 17.70.201-ca-jdk17.0.21.1
+url = https://cdn.azul.com/zulu/bin/zulu{version}-linux_x64.tar.gz
+sha256 = 2837aee74267e02106ee6006809bb0de23ccfa43bf5005621517194b79975695
+kind = source
+upstream = none
+notes = Azul Zulu JDK 17 for x86-64, only to run jlink on the build machine for the zulu recipe; jlink must match the version of the modules it packs, so this follows zulu's version. Checksum from Azul's package metadata.

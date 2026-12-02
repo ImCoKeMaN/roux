@@ -42,3 +42,5 @@ fi
 install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/ppsspp/manifest.json"
 mkdir -p "$PKG/opt/muos/share/application"
 cp -a "$FILES/application/." "$PKG/opt/muos/share/application/"
+mkdir -p "$ROUX_EMU_DIR"
+(cd "$SRC/assets" && tar --exclude=./debugger --exclude=./upload -cf - .) | (cd "$ROUX_EMU_DIR" && tar -xf -)
