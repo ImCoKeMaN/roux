@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/vircon32/vircon32-libretro",
-  "commit": "d8a92430e887286b4e5351916ef0bd35d8cb40e8",
+  "commit": "8b4ff35efb0f3a4c2599fa85ec0e588713f83182",
   "outputs": [
     "vircon32_libretro.so"
   ],

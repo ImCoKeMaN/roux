@@ -5,7 +5,6 @@ sha256 = 1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a
 style = custom
 optimise = speed
 depends = toolchain
-notes = The latest libvpx. Upstream publishes no archive checksum, so this is GitHub's archive of the v1.17.0 tag as downloaded on 2026-11-27.
 
 [configure]
 case "$ROUX_ARCH" in

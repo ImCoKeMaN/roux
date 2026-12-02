@@ -2,7 +2,6 @@ version = 2.15.0
 url = https://download.savannah.gnu.org/releases/freetype/freetype-{version}.tar.xz
 sha256 = 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5
 depends = toolchain zlib libpng
-notes = Built without HarfBuzz, which itself links FreeType. SDL2_ttf uses both directly.
 
 [options]
 --with-zlib=yes

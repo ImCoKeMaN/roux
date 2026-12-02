@@ -2,7 +2,6 @@ version = 1.4.0
 url = https://github.com/relan/exfat/releases/download/v{version}/fuse-exfat-{version}.tar.gz
 sha256 = a1cfedc55e0e7a12c184605aa0f0bf44b24a3fb272449b20b2c8bbe6edb3001e
 depends = toolchain libfuse3
-notes = mount.exfat-fuse, for exFAT cards on kernels without an exFAT driver. Checksum from Buildroot.
 
 [options]
 --exec-prefix=/

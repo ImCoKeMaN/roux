@@ -6,7 +6,6 @@ per_platform = yes
 optimise = speed
 host_depends = host-ninja
 depends = toolchain sdl2 sdl2-video sdl2-ttf libglvnd zlib libpng zstd bzip2 ffmpeg
-notes = PPSSPP as PPSSPP-<variant>.tar.gz with the binary's .md5, the way internal ships it. GLES2 over EGL, no Vulkan or X11, PPSSPP's bundled FFmpeg, following tool/build_ppsspp.sh. One patch links SDL2, SDL2_ttf, EGL and GLESv2 by name for every platform, and A133 adds its two PowerVR GL workarounds and builds libs/libeglproc.so, which ext-ppsspp.sh preloads on tui devices. Checksum verified against GitHub's release digest.
 
 [options]
 -DUSING_EGL=ON

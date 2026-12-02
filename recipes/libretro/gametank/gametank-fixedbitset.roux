@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/fixedbitset/fixedbitset-{version}.crate
 file = fixedbitset-{version}.tar.gz
 sha256 = 37ab347416e802de484e4d03c7316c48f1ecb56574dfd4a46a80f173ce1de04d
 kind = source
-notes = The fixedbitset crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -1,6 +1,0 @@
-version = 30df0f5e11bf221d4c22ae80f31d17ea4015c781
-url = https://codeload.github.com/RobLoach/physfs/tar.gz/{version}
-file = physfs-30df0f5e11bf.tar.gz
-sha256 = 319a7c868000b0f0bb493f1c86090bda7b74e801ca347ebd30533cb9a64cfad3
-kind = source
-notes = RobLoach/physfs at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

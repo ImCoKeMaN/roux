@@ -2,4 +2,3 @@ version = 1.6.51
 url = https://download.sourceforge.net/libpng-apng/libpng-{version}-apng.patch.gz
 sha256 = 9c16ec5654be709f062a705d0c6f529193f1c2123fe7f102fda6733913689023
 kind = source
-notes = libpng-apng for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh).

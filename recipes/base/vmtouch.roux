@@ -4,7 +4,6 @@ file = vmtouch-{version}.tar.gz
 sha256 = d57b7b3ae1146c4516429ab7d6db6f2122401db814ddd9cdaad10980e9c8428c
 style = custom
 depends = toolchain
-notes = Preloads files into the page cache at boot (S99muos.sh). Checksum from Buildroot.
 
 [build]
 make -C "$SRC" CC="$CC" CFLAGS="$CFLAGS -std=c99" LDFLAGS="$LDFLAGS" vmtouch

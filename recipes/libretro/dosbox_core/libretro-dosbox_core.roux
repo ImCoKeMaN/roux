@@ -8,7 +8,6 @@ depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = libretro/dosbox_core_libretro.so
-notes = The dosbox_core libretro core from https://github.com/realnc/dosbox-core, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/smsplus-gx",
-  "commit": "c642bbd0680b5959180a420036108893d0aec961",
+  "commit": "ebb3fe198834b655162aed6a58cba270ff3de508",
   "outputs": [
     "smsplus_libretro.so"
   ],

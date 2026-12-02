@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-minivmac",
-  "commit": "2eb65cd5ca80174435867d2453d702390e5aab45",
+  "commit": "babdf7b53d361a7225858b68a8a64efe8b06f5e5",
   "outputs": [
     "minivmac_libretro.so"
   ],

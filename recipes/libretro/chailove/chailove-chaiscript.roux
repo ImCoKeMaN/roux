@@ -3,4 +3,3 @@ url = https://codeload.github.com/ChaiScript/ChaiScript/tar.gz/{version}
 file = ChaiScript-ac0d7ce94925.tar.gz
 sha256 = c8168e90c3ee2b8b93233be5c813b07ee973b6028ade5b9dde609902537efeab
 kind = source
-notes = ChaiScript/ChaiScript at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/dasp_rms/dasp_rms-{version}.crate
 file = dasp_rms-{version}.tar.gz
 sha256 = a6c5dcb30b7e5014486e2822537ea2beae50b19722ffe2ed7549ab03774575aa
 kind = source
-notes = The dasp_rms crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

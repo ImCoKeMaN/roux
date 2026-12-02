@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/gpsp",
-  "commit": "602512d7c687acb84cd56265cbcf2d7b7c75fb37",
+  "commit": "5819380c2ffb0900219d700a382ee68c464ebb99",
   "outputs": [
     "gpsp_libretro.so"
   ],

@@ -9,7 +9,6 @@ sysroot = no
 makefile = none
 outputs = armnes_libretro.so armnes_arcade_libretro.so
 extra = armnes-armulators@armulators
-notes = armNES, MagnominusGit's libretro cores for ARM handhelds (https://github.com/MagnominusGit/armNES), pinned to the main branch's commit current on 2026-12-01. Built with CMake for GLES, without the optional Vulkan renderer or the standalone app.
 
 [configure]
 set +u

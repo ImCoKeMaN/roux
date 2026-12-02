@@ -1,10 +1,9 @@
-version = fca239207e9c111da3e85d2faf0b1b9d7524e498
+version = bc55d462f0b2d6b073ea93dc552ebd73cec60fd1
 url = https://codeload.github.com/libretro/libretro-handy/tar.gz/{version}
-file = libretro-handy-fca239207e9c.tar.gz
-sha256 = 0e73ed43f7a2768130e110ef6a84d7df8850976daa328405f5e89a2d6db4cb96
+file = libretro-handy-bc55d462f0b2.tar.gz
+sha256 = 65ad333df22aab7f3c8156c21ffd0b8da1ef09c7a7f1775df964b89986aa7324
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = handy_libretro.so
-notes = The handy libretro core from https://github.com/libretro/libretro-handy, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

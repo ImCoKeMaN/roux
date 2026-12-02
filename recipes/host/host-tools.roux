@@ -1,3 +1,2 @@
 kind = meta
 host_depends = host-meson host-ninja host-gperf host-m4 host-bison host-flex host-gawk host-pkgconf host-mtools host-fakeroot host-zip host-unzip host-curl host-e2fsprogs host-patch host-rsync host-file host-python
-notes = The tools Roux builds for itself, so an old host only needs a compiler and the bootstrap tools ./roux setup checks for. ./roux setup builds them.

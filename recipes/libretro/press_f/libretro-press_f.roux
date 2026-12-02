@@ -8,4 +8,3 @@ sysroot = no
 makefile = Makefile
 outputs = press_f_libretro.so
 extra = press_f-libpressf@libpressf press_f-libretro-common@libretro-common
-notes = The press_f libretro core from https://github.com/celerizer/Press-F-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

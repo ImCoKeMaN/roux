@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/hash32/hash32-{version}.crate
 file = hash32-{version}.tar.gz
 sha256 = 47d60b12902ba28e2730cd37e95b8c9223af2808df9e902d4df49588d1470606
 kind = source
-notes = The hash32 crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

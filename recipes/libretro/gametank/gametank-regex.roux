@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/regex/regex-{version}.crate
 file = regex-{version}.tar.gz
 sha256 = 843bc0191f75f3e22651ae5f1e72939ab2f72a4bc30fa80a066bd66edefc24d4
 kind = source
-notes = The regex crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

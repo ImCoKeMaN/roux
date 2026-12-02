@@ -5,7 +5,6 @@ style = custom
 per_platform = yes
 optimise = speed
 depends = toolchain sdl2 sdl2-video alsa-lib pipewire eudev libusb ffmpeg libass freetype fontconfig fribidi zlib libglvnd gbm-headers libdrm
-notes = RetroArch as retroarch-<variant> with its .md5, the way internal ships it, built against each platform's sysroot. The options follow tool/build_retroarch.sh, apart from --enable-libshake, which RetroArch has dropped. H700 and A133 have no GBM, so they build without the KMS driver, as the shipped retroarch-rg and retroarch-tui did. The Ozone scale and MustardOS menu patches apply everywhere, and the PWM rumble patch only on the RK3326 platforms. Checksum verified against GitHub's release digest.
 
 [options]
 --enable-xdelta
@@ -55,3 +54,8 @@ mkdir -p "$ROUX_EMU_DIR"
 (cd "$ROUX_EMU_DIR" && md5sum "retroarch-$ROUX_EMU_VARIANT" | cut -d ' ' -f 1 >"retroarch-$ROUX_EMU_VARIANT.md5")
 mkdir -p "$PKG/opt/muos/share/application"
 cp -a "$FILES/application/." "$PKG/opt/muos/share/application/"
+for ROUX_RA_FILTER in libretro-common/audio/dsp_filters:audio gfx/video_filters:video; do
+	ROUX_RA_DIR=$SRC/${ROUX_RA_FILTER%%:*}
+	make -C "$ROUX_RA_DIR" platform=unix compiler="$CC" -j"$ROUX_JOBS"
+	make -C "$ROUX_RA_DIR" platform=unix install DESTDIR= INSTALLDIR="$ROUX_EMU_DIR/filters/${ROUX_RA_FILTER#*:}"
+done

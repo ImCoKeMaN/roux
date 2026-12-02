@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/dasp_window/dasp_window-{version}.crate
 file = dasp_window-{version}.tar.gz
 sha256 = 99ded7b88821d2ce4e8b842c9f1c86ac911891ab89443cc1de750cae764c5076
 kind = source
-notes = The dasp_window crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

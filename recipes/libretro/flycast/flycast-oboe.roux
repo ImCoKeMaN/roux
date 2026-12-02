@@ -1,6 +1,5 @@
-version = 39bd77be341c51498298e80b70f98b5f8e2c5a34
+version = a81bb9f87d4105b84b682685d3bfbb5beca371d1
 url = https://codeload.github.com/google/oboe/tar.gz/{version}
-file = oboe-39bd77be341c.tar.gz
-sha256 = 87f86a7da3f7d75f78fea9203e460c20c9f31912ec11f8534d2adadf79e57725
+file = oboe-a81bb9f87d41.tar.gz
+sha256 = 9b7d46ceb72fb7b097582306dcbbf04f3a24ce5fd2257f471a7034c72e1046ed
 kind = source
-notes = google/oboe at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

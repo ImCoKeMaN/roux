@@ -1,17 +1,20 @@
-version = affc86e4c07b6e1e8363e0bc1c5ffb813a2e32c9
+version = 1cf9aba08f86ce07e855cb255bfc254c56e24cd8
 url = https://codeload.github.com/libretro/mgba/tar.gz/{version}
-file = mgba-affc86e4c07b.tar.gz
-sha256 = 5a0f2736eb278e7596fa4b1fc8a32ab310f4af4a53171748d71e1c6793f8d186
+file = mgba-1cf9aba08f86.tar.gz
+sha256 = e393811c38be8da00c50a37e8060102040e5d6af36fc1b4d4c6783c0e6802048
 style = libretro
+host_depends = host-ninja
 depends = toolchain
 sysroot = no
-makefile = Makefile.libretro
+makefile = none
 outputs = mgba_libretro.so
-notes = The mgba libretro core from https://github.com/libretro/mgba, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u
 cd "$SRC"
-libretro_phase <<'LIBRETRO'
-if [ "$ROUX_ARCH" = aarch64 ]; then mkdir -p build; cd build; cmake .. -DBUILD_LIBRETRO=ON -DCMAKE_BUILD_TYPE=Release -DSKIP_LIBRARY=ON -DBUILD_QT=OFF -DBUILD_SDL=ON -DUSE_DISCORD_RPC=OFF -DUSE_EDITLINE=OFF -DUSE_EPOXY=OFF -DBUILD_GL=ON -DBUILD_GLES3=OFF -DBUILD_GLES2=ON -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_C_FLAGS='-O3 -mcpu=cortex-a53 -ftree-vectorize -fomit-frame-pointer' -DCMAKE_CXX_FLAGS='-O3 -mcpu=cortex-a53 -ftree-vectorize -fomit-frame-pointer'; fi
-LIBRETRO
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \
+	-DBUILD_LIBRETRO=ON -DSKIP_LIBRARY=ON -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF \
+	-DUSE_DISCORD_RPC=OFF -DUSE_EDITLINE=OFF -DUSE_EPOXY=OFF -DUSE_FFMPEG=OFF -DUSE_LUA=OFF -DUSE_SQLITE3=OFF -DUSE_ELF=OFF \
+	-DUSE_LIBZIP=OFF -DUSE_MINIZIP=OFF -DUSE_PNG=OFF -DUSE_ZLIB=OFF -DBUILD_CINEMA=OFF -DBUILD_SUITE=OFF
+cmake --build build --parallel "$ROUX_JOBS" --target mgba_libretro
+find build -name mgba_libretro.so -exec cp {} . \;

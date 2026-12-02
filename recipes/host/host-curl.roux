@@ -3,7 +3,6 @@ url = https://curl.se/download/curl-{version}.tar.xz
 sha256 = 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
 kind = host
 host_depends = host-zlib host-openssl host-ca-certificates host-pkgconf
-notes = Fetches every source after the first. The first downloads, including this one, use the host's curl.
 
 [options]
 --disable-shared

@@ -4,7 +4,6 @@ sha256 = 053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5
 style = meson
 host_depends = host-meson host-ninja
 depends = toolchain libsndfile dbus glib2
-notes = Client libraries only (libpulse, libpulse-simple, libpulse-mainloop-glib). PipeWire's pulse server answers them, so there is no PulseAudio daemon.
 
 [options]
 -Ddaemon=false

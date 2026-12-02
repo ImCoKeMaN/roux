@@ -5,7 +5,6 @@ style = cmake
 rootfs = no
 host_depends = host-ninja
 depends = toolchain
-notes = Build only. The frontend's stage library has a Vulkan renderer that loads the driver at run time, so it needs the headers but no Vulkan library.
 
 [options]
 -DVULKAN_HEADERS_ENABLE_TESTS=OFF

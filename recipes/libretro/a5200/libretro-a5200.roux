@@ -1,10 +1,9 @@
-version = 526404072821bb2021fab16f8c5dbbca300512c8
+version = 40c6f2f1ad4a3145b328d5baaf010fae6c7e752b
 url = https://codeload.github.com/libretro/a5200/tar.gz/{version}
-file = a5200-526404072821.tar.gz
-sha256 = 920d6072d58456a05a80e09efa8b8780a1c7d67ec29500e873c3095321fe799a
+file = a5200-40c6f2f1ad4a.tar.gz
+sha256 = 1b1c382028a188f58f3e1cb7e0f62c926c754824659612703647ce81b9fd4d9e
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = a5200_libretro.so
-notes = The a5200 libretro core from https://github.com/libretro/a5200, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

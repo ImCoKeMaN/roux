@@ -3,4 +3,3 @@ url = https://codeload.github.com/vkedwardli/Spout2/tar.gz/{version}
 file = Spout2-2110a918e720.tar.gz
 sha256 = 220fe7d861f6a70975f8613141a870f5aae8752a78f3b6b2f5376bf6b8d1bcee
 kind = source
-notes = vkedwardli/Spout2 at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

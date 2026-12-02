@@ -1,6 +1,5 @@
-version = 42d7801d36b427fcb2541e4ebcfc64a70d11579e
+version = e6928578d46b61fd5ea30cfcf547e855a30a0553
 url = https://codeload.github.com/jtothebell/z8lua/tar.gz/{version}
-file = z8lua-42d7801d36b4.tar.gz
-sha256 = 3a1eda788e024de36dbaef930fc24eb12eb9c1f4f9467b40f9d703a3bcd9b053
+file = z8lua-e6928578d46b.tar.gz
+sha256 = e9fadd5bcc17bce83d242831c55a2b57a32b6997934278b1d960b3d13367b3a4
 kind = source
-notes = jtothebell/z8lua at a pinned commit, unpacked as a submodule by libretro-fake08. The archive is GitHub's for that commit; its embedded commit id was checked.

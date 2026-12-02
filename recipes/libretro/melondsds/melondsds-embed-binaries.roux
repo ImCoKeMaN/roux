@@ -3,4 +3,3 @@ url = https://codeload.github.com/andoalon/embed-binaries/tar.gz/{version}
 file = embed-binaries-078b62beba97.tar.gz
 sha256 = 0b25301b11aee68ba2562b32418974c9d3b8b8572bd89bdf943c138c7965a412
 kind = source
-notes = andoalon/embed-binaries at 078b62b, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

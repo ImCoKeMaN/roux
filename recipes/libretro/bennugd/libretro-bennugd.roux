@@ -1,13 +1,12 @@
-version = a78319991d62520bed4e873d3538657ad0ae2ca7
+version = 5fba764ac709545d4b0d3b28deff2ec0c7d1a91b
 url = https://codeload.github.com/diekleinekuh/BennuGD_libretro/tar.gz/{version}
-file = BennuGD_libretro-a78319991d62.tar.gz
-sha256 = 3c2dcd5123667e490eba6b6437dbe3727f99be4f33e4dbc1e9ed77886a3be200
+file = BennuGD_libretro-5fba764ac709.tar.gz
+sha256 = 81239217e620e7d2128ebc2f68e3b78815dbc8ca4fabd1207aa9a9a6c77a2b9f
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = none
 outputs = bennugd_libretro.so
-notes = The bennugd libretro core from https://github.com/diekleinekuh/BennuGD_libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-ngp-libretro",
-  "commit": "139fe34c8dfc5585d6ee1793a7902bca79d544de",
+  "commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227",
   "outputs": [
     "mednafen_ngp_libretro.so"
   ],

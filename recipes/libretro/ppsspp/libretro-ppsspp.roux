@@ -1,14 +1,13 @@
-version = fa50bb1976065c4f8b1b47af227d367fe9771555
+version = a21c3f379f22b94b5e6e5d500607fdc05635604f
 url = https://codeload.github.com/hrydgard/ppsspp/tar.gz/{version}
-file = ppsspp-fa50bb197606.tar.gz
-sha256 = f00a573a37c61e6019122cafa432af350905cc25c21b19876390f8954b2bf81c
+file = ppsspp-a21c3f379f22.tar.gz
+sha256 = 48371af60a663172b648dd393b678a86aae2bbc71fb359db5af216b929dbe93d
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = ppsspp_libretro.so
-extra = ppsspp-libretro-common@libretro/libretro-common ppsspp-pspautotests@pspautotests ppsspp-pspautotests-zstd@pspautotests/common/ext/zstd ppsspp-ppsspp-ffmpeg@ffmpeg ppsspp-gas-preprocessor@ffmpeg/gas-preprocessor ppsspp-armips@ext/armips ppsspp-filesystem@ext/armips/ext/filesystem ppsspp-glslang@ext/glslang ppsspp-spirv-cross@ext/SPIRV-Cross ppsspp-discord-rpc@ext/discord-rpc ppsspp-rapidjson@ext/rapidjson ppsspp-googletest@ext/rapidjson/thirdparty/gtest ppsspp-miniupnp@ext/miniupnp ppsspp-zstd@ext/zstd ppsspp-ppsspp-mac-sdl@SDL/macOS ppsspp-ppsspp-debugger@assets/debugger ppsspp-cpu_features@ext/cpu_features ppsspp-rcheevos@ext/rcheevos ppsspp-naett@ext/naett ppsspp-libchdr@ext/libchdr ppsspp-libadrenotools@ext/libadrenotools ppsspp-liblinkernsbypass@ext/libadrenotools/lib/linkernsbypass ppsspp-openxr-sdk@ext/OpenXR-SDK ppsspp-ppsspp-moltenvk@ios/MoltenVK ppsspp-ppsspp-lua@ext/lua ppsspp-freetype@ext/freetype ppsspp-dlg@ext/freetype/subprojects/dlg ppsspp-nanosvg@ext/nanosvg ppsspp-aemu_postoffice@ext/aemu_postoffice
-notes = The ppsspp libretro core from https://github.com/hrydgard/ppsspp, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to fa50bb1, the commit core.json names (extra's own checkout had drifted to master). The archive is GitHub's for that commit; its embedded commit id was checked.
+extra = ppsspp-libretro-common@libretro/libretro-common ppsspp-pspautotests@pspautotests ppsspp-pspautotests-zstd@pspautotests/common/ext/zstd ppsspp-armips@ext/armips ppsspp-filesystem@ext/armips/ext/filesystem ppsspp-glslang@ext/glslang ppsspp-spirv-cross@ext/SPIRV-Cross ppsspp-discord-rpc@ext/discord-rpc ppsspp-rapidjson@ext/rapidjson ppsspp-googletest@ext/rapidjson/thirdparty/gtest ppsspp-miniupnp@ext/miniupnp ppsspp-zstd@ext/zstd ppsspp-ppsspp-debugger@assets/debugger ppsspp-cpu_features@ext/cpu_features ppsspp-rcheevos@ext/rcheevos ppsspp-libchdr@ext/libchdr ppsspp-libadrenotools@ext/libadrenotools ppsspp-liblinkernsbypass@ext/libadrenotools/lib/linkernsbypass ppsspp-openxr-sdk@ext/OpenXR-SDK ppsspp-ppsspp-lua@ext/lua ppsspp-freetype@ext/freetype ppsspp-dlg@ext/freetype/subprojects/dlg ppsspp-nanosvg@ext/nanosvg ppsspp-aemu_postoffice@ext/aemu_postoffice
 
 [configure]
 set +u

@@ -1,6 +1,5 @@
-version = e3688592073683da3f5d2732aaa146a0489c3723
+version = 0462f000e110ad0752de67d9a256727d97c21e2d
 url = https://codeload.github.com/yamt/toywasm/tar.gz/{version}
-file = toywasm-e36885920736.tar.gz
-sha256 = 077772d54e9b294fe66e46b8b3d0072df44f03bb9190bba38131ca5d197dcf32
+file = toywasm-0462f000e110.tar.gz
+sha256 = b1b7ce2c1dd9bcc72562be51b3cd6958b463b9bd49bb9a40467f80de5630cce2
 kind = source
-notes = yamt/toywasm at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

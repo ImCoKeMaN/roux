@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/proc-macro2/proc-macro2-{version}.crate
 file = proc-macro2-{version}.tar.gz
 sha256 = 89ae43fd86e4158d6db51ad8e2b80f313af9cc74f5c0e03ccb87de09998732de
 kind = source
-notes = The proc-macro2 crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

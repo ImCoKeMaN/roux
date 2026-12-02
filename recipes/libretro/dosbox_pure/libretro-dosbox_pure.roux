@@ -1,10 +1,10 @@
-version = b9f8bc681c55301b7430070b1c2057b3744ad480
-url = https://codeload.github.com/schellingb/dosbox-pure/tar.gz/{version}
-file = dosbox-pure-b9f8bc681c55.tar.gz
-sha256 = f1591a71ad8dcfc652a46f6b34aad6f0b5785e4ea59eb4ad5e5b1dbb567d85da
+version = 9cccfa21cb117edf94fbcd1a26b2dee8b12db598
+url = https://codeberg.org/schelling/dosbox-pure/archive/{version}.tar.gz
+upstream = https://codeberg.org/schelling/dosbox-pure
+file = dosbox-pure-9cccfa21cb11.tar.gz
+sha256 = 655601a04bb178cfd50266e07f87b849bcced5a039f4f89005cbee53d74bd10a
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = dosbox_pure_libretro.so
-notes = The dosbox_pure libretro core from https://github.com/schellingb/dosbox-pure, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

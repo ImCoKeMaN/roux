@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/harfbuzz/tar.gz/{version}
 file = harfbuzz-fbb8d128270d.tar.gz
 sha256 = 2dc665d31446de77f07952f263fa094ce047fc137395568f1863dcc270529c44
 kind = source
-notes = libsdl-org/harfbuzz at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

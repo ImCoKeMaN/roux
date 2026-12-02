@@ -30,7 +30,6 @@ depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = <core>_libretro.so
-notes = Where the core comes from and why it is pinned where it is.
 
 [options]
 platform=unix
@@ -43,10 +42,11 @@ platform=unix
   `/opt/muos/share/core`.
 - `[configure]` runs before make and `[install]` runs after it, in the same shell, so a `cd` carries on. Start
   `[configure]` with `set +u` and `cd "$SRC"`, and end `[install]` with `libretro_install`.
-- `extra = <recipe>@<path>` unpacks a source recipe at a path inside the core, for submodules.
+- `extra = <recipe>@<path>` unpacks a source recipe at a path inside the core, for submodules. Updating the core updates them to the new commit's pins.
+- `hold = REASON` keeps the core at its pin through updates, such as while upstream's build needs porting.
 - `strip = no` keeps debug symbols.
 
-A source recipe has `version`, `url`, `file`, `sha256`, `kind = source` and `notes`.
+A source recipe has `version`, `url`, `file`, `sha256`, and `kind = source`.
 
 ## The manifest
 

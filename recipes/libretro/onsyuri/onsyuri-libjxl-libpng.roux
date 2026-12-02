@@ -3,4 +3,3 @@ url = https://codeload.github.com/glennrp/libpng/tar.gz/{version}
 file = libpng-a40189cf881e.tar.gz
 sha256 = ed747514984fddf095142aa85e983111f13d64b877b1065ed0d990f7adb31eb7
 kind = source
-notes = glennrp/libpng at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

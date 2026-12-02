@@ -3,4 +3,3 @@ url = https://codeload.github.com/SergiusTheBest/FindWDK/tar.gz/{version}
 file = FindWDK-f0d5e0f055cf.tar.gz
 sha256 = 411af170a2621df49682bed4c8cf9e6f8c4ec864a53829cc327bcc31ee2e400c
 kind = source
-notes = SergiusTheBest/FindWDK at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

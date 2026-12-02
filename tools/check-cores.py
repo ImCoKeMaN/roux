@@ -225,6 +225,14 @@ if not ONLY:
         if default not in provided.get(system, set()):
             problem(where, f"{system}: default {default!r} is not an entry any core or program adds")
 
+for path in glob.glob(os.path.join(ROOT, "recipes", "*", "*.roux")):
+    if os.sep + "libretro" + os.sep in path:
+        continue
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("extra"):
+            for entry in line.partition("=")[2].split():
+                used[entry.split("@", 1)[0]] = True
+
 for name, folder in sorted(sources.items()):
     if not used.get(name):
         problem(f"recipes/libretro/{folder}/{name}.roux", "no core uses it in extra, so remove it")

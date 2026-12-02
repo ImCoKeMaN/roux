@@ -5,7 +5,6 @@ sha256 = c8e00420de3c8a34aa893ab3f65c0a9ac802dca847498a3bc1d2e2b9b99a327f
 style = custom
 depends = love
 sysroot = no
-notes = 2048 Plus (https://github.com/saitamasahil/2048plus, MIT), a LÖVE 2048 game, preinstalled as an application with the author's permission. Laid out as its build.sh packs a muxapp, but without the prebuilt LÖVE in bin/: its launcher already falls back to MustardOS's shared runtime, which Roux's love recipe provides. The archive's embedded commit id matches the v9.0.2 tag.
 
 [install]
 ROUX_APP="$PKG/opt/muos/share/application/2048 Plus"

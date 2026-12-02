@@ -1,0 +1,5 @@
+version = 41572a67f96013691685a38f0032f3c97aa34f79
+url = https://codeload.github.com/flyinghead/tinygettext/tar.gz/{version}
+file = tinygettext-41572a67f960.tar.gz
+sha256 = 1ceb1c0f77caaf500806cdd8a14e122762e43ce3a399a2aa228dfc0174ede709
+kind = source

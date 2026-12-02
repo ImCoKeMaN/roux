@@ -3,4 +3,3 @@ url = https://codeload.github.com/google/googletest/tar.gz/{version}
 file = googletest-800f5422ac9d.tar.gz
 sha256 = 57bc26ac31e1bc47a12e4ae99a0f6e17506ba10f0f82ae16aa52cc7cc215a3b0
 kind = source
-notes = google/googletest at a pinned commit, unpacked as a submodule by libretro-wasm4. The archive is GitHub's for that commit; its embedded commit id was checked.

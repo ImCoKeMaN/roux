@@ -3,4 +3,3 @@ url = https://codeload.github.com/flyinghead/asio/tar.gz/{version}
 file = asio-d3402006e84e.tar.gz
 sha256 = 0364ea2e2b9c1623e32a9587e0e2da08669f0f8d0f6be9abaa48e57d992ed079
 kind = source
-notes = flyinghead/asio at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

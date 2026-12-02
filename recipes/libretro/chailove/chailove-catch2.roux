@@ -3,4 +3,3 @@ url = https://codeload.github.com/catchorg/Catch2/tar.gz/{version}
 file = Catch2-15cf3caaceb2.tar.gz
 sha256 = 1951bb1f0f9ebdbb743d5aa9c609308d9da816cf44af439a15ec4808076f3966
 kind = source
-notes = catchorg/Catch2 at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

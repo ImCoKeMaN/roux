@@ -3,4 +3,3 @@ url = https://codeload.github.com/fmtlib/fmt/tar.gz/{version}
 file = fmt-e69e5f977d45.tar.gz
 sha256 = 1723f27eed50e751037f49dcdf73e33b17658f1178ea1c1f829a30bb02335745
 kind = source
-notes = fmtlib/fmt 10.2.1, which easyrpg's build used to clone with git during the build. Pinned to the commit extra's easyrpg checkout held. The archive is GitHub's for that commit; its embedded commit id was checked.

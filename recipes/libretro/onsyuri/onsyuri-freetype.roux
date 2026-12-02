@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/freetype/tar.gz/{version}
 file = freetype-d3a395b5fe51.tar.gz
 sha256 = 984afd30257ed6a52cc1900ae30b78394e995f85d53c4d233eca9c6f1c6cad6f
 kind = source
-notes = libsdl-org/freetype at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

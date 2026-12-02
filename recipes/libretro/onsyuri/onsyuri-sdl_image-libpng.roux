@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/libpng/tar.gz/{version}
 file = libpng-25d73b565d99.tar.gz
 sha256 = a4518dccbb95c9c8356d8dbbe36695a0a1ca541901efa0a4e57563b6eb7e61b1
 kind = source
-notes = libsdl-org/libpng at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

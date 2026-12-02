@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-supergrafx-libretro",
-  "commit": "a776133c34ae8da5daf7d9ccb43e3e292e2b07b0",
+  "commit": "9c11dcd213a79d57d2c86313971631af801f2cdc",
   "outputs": [
     "mednafen_supergrafx_libretro.so"
   ],

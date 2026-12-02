@@ -41,6 +41,151 @@ ROUX_MENU_PICK_DEVICES() {
 	UI_CHECKLIST "$ROUX_MPD_TITLE" "Space ticks a device, a ticks them all, Enter carries on." "$@" | tr '\n' ' '
 }
 
+ROUX_MENU_TOAST() {
+	python3 -I "$ROUX_ROOT/lib/recipes.py" toast "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" \
+		>"$UI_TOAST_FILE.new" 2>/dev/null || : >"$UI_TOAST_FILE.new"
+	mv -f "$UI_TOAST_FILE.new" "$UI_TOAST_FILE"
+}
+
+ROUX_MENU_PACKAGE_UPDATES() {
+	ROUX_MENU_LOGS
+	ROUX_PU_REPORT=$ROUX_WORKSPACE/var/updates.txt
+	while :; do
+		ROUX_MENU_TOAST
+		ROUX_PU_ROWS=$(python3 -I "$ROUX_ROOT/lib/recipes.py" pending "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" 2>/dev/null)
+		ROUX_PU_CHECKED=$(sed -n 's/^Checked //p' "$UI_TOAST_FILE")
+		set -- check "Check upstream for newer releases now"
+		ROUX_PU_MINOR=$(printf '%s\n' "$ROUX_PU_ROWS" | grep -v '(new major)$' | cut -f 1 | tr '\n' ' ')
+		[ -z "${ROUX_PU_MINOR% }" ] || set -- "$@" all "Update every recipe above that is not a new major version"
+		[ ! -s "$ROUX_OUT_ROOT/updates.json" ] || set -- "$@" report "Full report of the last check"
+		ROUX_PU_IFS=$IFS
+		IFS='
+'
+		for ROUX_PU_ROW in $ROUX_PU_ROWS; do
+			set -- "$@" "${ROUX_PU_ROW%%	*}" "${ROUX_PU_ROW#*	}"
+		done
+		IFS=$ROUX_PU_IFS
+		if [ -n "$ROUX_PU_ROWS" ]; then
+			ROUX_PU_TEXT="$(sed -n 2p "$UI_TOAST_FILE"), from the check on $ROUX_PU_CHECKED. Enter on a recipe shows it, with an update and build action."
+		elif [ -s "$ROUX_OUT_ROOT/updates.json" ]; then
+			ROUX_PU_TEXT="Every checked recipe is up to date."
+		else
+			ROUX_PU_TEXT="Upstream has not been checked yet."
+		fi
+		ROUX_PU=$(UI_MENU "Package updates" "$ROUX_PU_TEXT" "$@") || return 0
+		case "$ROUX_PU" in
+			check) UI_RUN_ACTION "Checking for updates" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates || : ;;
+			report)
+				ROUX_UPDATES_REPORT >"$ROUX_PU_REPORT" 2>&1 || :
+				UI_TEXT_FILE "Recipe updates" "$ROUX_PU_REPORT" top
+				rm -f "$ROUX_PU_REPORT"
+				;;
+			all)
+				UI_CONFIRM "Update recipes" "Roux downloads each newer source and changes version and sha256 in these recipes: $ROUX_PU_MINOR\n\nPatches may need updating before they build. Update them now?" || continue
+				# shellcheck disable=SC2086
+				if UI_RUN_ACTION "Updating recipes" sh -c 'arch=$1; roux=$2; shift 2; for name; do "$roux" -a "$arch" bump "$name" || printf "Could not update %s\n" "$name"; done' \
+					sh "$ROUX_ARCH" "$ROUX_ROOT/roux" $ROUX_PU_MINOR; then
+					ROUX_PU_FAILED=$(sed -n 's/^[0-9:]*  Could not update //p' "$UI_ACTION_LOG" | tr '\n' ' ')
+					ROUX_PU_DONE=
+					for ROUX_PU_NAME in $ROUX_PU_MINOR; do
+						case " $ROUX_PU_FAILED " in *" $ROUX_PU_NAME "*) ;; *) ROUX_PU_DONE="$ROUX_PU_DONE $ROUX_PU_NAME" ;; esac
+					done
+					[ -z "$ROUX_PU_FAILED" ] || UI_MESSAGE "Some recipes kept their version" "Could not update: $ROUX_PU_FAILED\n\nLog: $UI_ACTION_LOG"
+					# shellcheck disable=SC2086
+					[ -z "$ROUX_PU_DONE" ] || ! UI_CONFIRM "Recipes updated" "Updated:$ROUX_PU_DONE\n\nBuild them now?" ||
+						ROUX_MENU_RUN "Building updated recipes" build $ROUX_PU_DONE
+				fi
+				;;
+			*) ROUX_MENU_RECIPE "$ROUX_PU" ;;
+		esac
+	done
+}
+
+ROUX_MENU_COOKBOOK_ROWS() {
+	ROUX_MCR_MODE=$2
+	ROUX_MCR_NAME=$3
+	ROUX_MCR_ROWS=$(ROUX_COOKBOOK rows "$1") || return 1
+	set --
+	ROUX_MCR_IFS=$IFS
+	IFS='
+'
+	for ROUX_MCR_ROW in $ROUX_MCR_ROWS; do
+		ROUX_MCR_GROUP=${ROUX_MCR_ROW%%	*}
+		ROUX_MCR_REST=${ROUX_MCR_ROW#*	}
+		ROUX_MCR_STATE=${ROUX_MCR_REST#*	}
+		[ "$ROUX_MCR_MODE" != fresh ] || ROUX_MCR_STATE=off
+		set -- "$@" "${ROUX_MCR_REST%%	*}" "$ROUX_MCR_GROUP" "$ROUX_MCR_STATE"
+	done
+	IFS=$ROUX_MCR_IFS
+	UI_CHECKLIST "Cookbook $ROUX_MCR_NAME" "Tick the emulators, applications and libretro cores to build. The MustardOS system is always included, and what the ticked packages need is added. / filters, such as gambatte." "$@" | tr '\n' ' '
+}
+
+ROUX_MENU_COOKBOOK_SAVE() {
+	ROUX_MCS_PICKS=$(ROUX_MENU_COOKBOOK_ROWS "$2" "$3" "$1") || return 1
+	if [ -z "${ROUX_MCS_PICKS% }" ]; then
+		UI_MESSAGE "Cookbook $1" "Nothing was ticked, so the cookbook was not saved."
+		return 1
+	fi
+	# shellcheck disable=SC2086
+	ROUX_MENU_SHOW "Cookbook $1" ROUX_COOKBOOK make "$1" $ROUX_MCS_PICKS
+}
+
+ROUX_MENU_COOKBOOK_PICK() {
+	set --
+	ROUX_MCP_ROWS=$(ROUX_COOKBOOK summary)
+	ROUX_MCP_IFS=$IFS
+	IFS='
+'
+	for ROUX_MCP_ROW in $ROUX_MCP_ROWS; do
+		set -- "$@" "${ROUX_MCP_ROW%%	*}" "${ROUX_MCP_ROW#*	}"
+	done
+	IFS=$ROUX_MCP_IFS
+	[ "$#" -gt 2 ] || { printf 'mustardos'; return 0; }
+	UI_MENU "$ROUX_MCP_TITLE" "Which cookbook? mustardos builds everything." "$@"
+}
+
+ROUX_MENU_COOKBOOKS() {
+	while :; do
+		set -- new "Make a new cookbook"
+		ROUX_MC_ROWS=$(ROUX_COOKBOOK summary)
+		ROUX_MC_IFS=$IFS
+		IFS='
+'
+		for ROUX_MC_ROW in $ROUX_MC_ROWS; do
+			[ "${ROUX_MC_ROW%%	*}" = mustardos ] || set -- "$@" "${ROUX_MC_ROW%%	*}" "${ROUX_MC_ROW#*	}"
+		done
+		IFS=$ROUX_MC_IFS
+		ROUX_MC=$(UI_MENU "Cookbooks" "A cookbook picks the emulators, applications and libretro cores an image carries, such as a single core to test. Cookbooks live in cookbooks/*.list." "$@") || return 0
+		if [ "$ROUX_MC" = new ]; then
+			ROUX_MC_NAME=$(UI_INPUT "New cookbook" "Name, in lower case letters, numbers and dashes, such as gb-only" "") || continue
+			[ -n "$ROUX_MC_NAME" ] || continue
+			ROUX_MENU_COOKBOOK_SAVE "$ROUX_MC_NAME" mustardos fresh || :
+			continue
+		fi
+		while :; do
+			ROUX_MCA=$(UI_MENU "Cookbook $ROUX_MC" "$(ROUX_COOKBOOK summary | sed -n "s/^$ROUX_MC	//p")." \
+				show "What it includes" \
+				edit "Change its packages" \
+				image "Build device images from it" \
+				remove "Delete it") || break
+			case "$ROUX_MCA" in
+				show) ROUX_MENU_SHOW "Cookbook $ROUX_MC" ROUX_COOKBOOK show "$ROUX_MC" ;;
+				edit) ROUX_MENU_COOKBOOK_SAVE "$ROUX_MC" "$ROUX_MC" kept || : ;;
+				image)
+					ROUX_MC_DEVICES=$(ROUX_MENU_PICK_DEVICES "Which devices?")
+					[ -z "${ROUX_MC_DEVICES% }" ] || ROUX_MENU_RUN "Building $ROUX_MC images" image --cookbook "$ROUX_MC" $ROUX_MC_DEVICES
+					;;
+				remove)
+					if UI_CONFIRM "Cookbook $ROUX_MC" "Delete cookbooks/$ROUX_MC.list? Built packages are kept."; then
+						ROUX_COOKBOOK remove "$ROUX_MC" >/dev/null
+						break
+					fi
+					;;
+			esac
+		done
+	done
+}
+
 ROUX_MENU_SET() {
 	set --
 	for ROUX_MS_FILE in "$ROUX_ROOT"/sets/*.list; do
@@ -300,68 +445,108 @@ ROUX_MENU_BASE() {
 	done
 }
 
+ROUX_MENU_DO() {
+	case "$1" in
+		image | release)
+			ROUX_MN_DEVICES=$(ROUX_MENU_PICK_DEVICES "Which devices?")
+			[ -n "${ROUX_MN_DEVICES% }" ] || return 0
+			ROUX_MCP_TITLE="Which cookbook?"
+			ROUX_MN_BOOK=$(ROUX_MENU_COOKBOOK_PICK) || return 0
+			if [ "$1" = image ]; then
+				ROUX_MENU_RUN "Building images" image --cookbook "$ROUX_MN_BOOK" $ROUX_MN_DEVICES
+			else
+				ROUX_MENU_RUN "Building release images" release --cookbook "$ROUX_MN_BOOK" $ROUX_MN_DEVICES
+			fi
+			;;
+		set)
+			ROUX_MN_SET=$(ROUX_MENU_SET "Which set?") || return 0
+			ROUX_MENU_RUN "Building $ROUX_MN_SET" rootfs "$ROUX_MN_SET"
+			;;
+		overlay)
+			ROUX_MN_SET=$(ROUX_MENU_SET "Overlay of which set?") || return 0
+			ROUX_MENU_RUN "Building the $ROUX_MN_SET overlay" overlay "$ROUX_MN_SET"
+			;;
+		cookbooks) ROUX_MENU_COOKBOOKS ;;
+		toolchain) ROUX_MENU_RUN "Building the toolchain" toolchain ;;
+		builder) "$ROUX_ROOT/roux" -a "$ROUX_ARCH" release || : ;;
+		devices) ROUX_MENU_DEVICES ;;
+		base) ROUX_MENU_BASE ;;
+		boot) ROUX_MENU_BOOT ;;
+		health) ROUX_MENU_SHOW "Health check" ROUX_INFO health ;;
+		disk) ROUX_MENU_DISK ;;
+		history) ROUX_MENU_HISTORY ;;
+		repos) ROUX_MENU_RUN "Updating the repositories" repos ;;
+		recipes) ROUX_MENU_RECIPES; ROUX_MENU_TOAST ;;
+		updates)
+			(
+				UI_TOAST_BUSY=1
+				export UI_TOAST_BUSY
+				ROUX_MENU_PACKAGE_UPDATES
+			)
+			ROUX_MENU_TOAST
+			;;
+		target) ROUX_MENU_TARGET ;;
+		settings) ROUX_MENU_SETTINGS ;;
+	esac
+}
+
+ROUX_MENU_GROUP() {
+	ROUX_MG_TITLE=$1
+	ROUX_MG_TEXT=$2
+	shift 2
+	while :; do
+		ROUX_MG=$(UI_MENU "$ROUX_MG_TITLE" "$ROUX_MG_TEXT" "$@") || return 0
+		ROUX_MENU_DO "$ROUX_MG"
+	done
+}
+
 ROUX_MENU() {
 	UI_DISK_PATH=$ROUX_OUT_ROOT
-	export UI_DISK_PATH
+	UI_TOAST_FILE=$ROUX_WORKSPACE/var/updates.toast
+	UI_TOAST_ACTION=ROUX_MENU_PACKAGE_UPDATES
+	export UI_DISK_PATH UI_TOAST_FILE UI_TOAST_ACTION
+	mkdir -p "$ROUX_WORKSPACE/var"
+	ROUX_MENU_TOAST
 	while :; do
-		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
-			devices "Devices" \
-			image "Build device images" \
-			release "Build, verify and shrink release images" \
-			set "Build a package set" \
-			overlay "Build an overlay to lay over a rootfs" \
-			toolchain "Build the cross toolchain" \
-			builder "Open the release builder" \
-			base "Base images" \
-			boot "Boot and kernels" \
-			repos "Update the MustardOS repositories" \
-			recipes "Browse recipes, check and update them" \
-			updates "Check recipes for upstream updates" \
-			health "Health check" \
-			disk "Disk use and cleanup" \
-			history "Build history" \
-			target "Change architecture or platform" \
-			settings "Settings" \
+		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}. To make an image for a device, choose Build a device image." \
+			image "Build a device image" \
+			updates "Package updates" \
+			packages "Packages: recipes, cookbooks, sets and overlays" \
+			system "System: toolchain, base images, boot and kernels, release images" \
+			info "Information: devices, health, disk use, build history" \
+			settings "Settings: builder settings, target, repositories" \
 			quit "Quit") || return 0
 		case "$ROUX_MN" in
-			image | release)
-				ROUX_MN_DEVICES=$(ROUX_MENU_PICK_DEVICES "Which devices?")
-				[ -n "${ROUX_MN_DEVICES% }" ] || continue
-				if [ "$ROUX_MN" = image ]; then
-					ROUX_MENU_RUN "Building images" image $ROUX_MN_DEVICES
-				else
-					ROUX_MENU_RUN "Building release images" release $ROUX_MN_DEVICES
-				fi
+			packages)
+				ROUX_MENU_GROUP "Packages" "Recipes build the packages; cookbooks and sets pick which go into an image." \
+					recipes "Browse recipes, check and update them" \
+					cookbooks "Cookbooks: pick the emulators and cores an image carries" \
+					set "Build a package set" \
+					overlay "Build an overlay to lay over a rootfs"
 				;;
-			set)
-				ROUX_MN_SET=$(ROUX_MENU_SET "Which set?") || continue
-				ROUX_MENU_RUN "Building $ROUX_MN_SET" rootfs "$ROUX_MN_SET"
+			system)
+				ROUX_MENU_GROUP "System" "The parts underneath every image, and full release builds." \
+					release "Build, verify and shrink release images" \
+					toolchain "Build the cross toolchain" \
+					base "Base images" \
+					boot "Boot and kernels" \
+					builder "Open the release builder"
 				;;
-			overlay)
-				ROUX_MN_SET=$(ROUX_MENU_SET "Overlay of which set?") || continue
-				ROUX_MENU_RUN "Building the $ROUX_MN_SET overlay" overlay "$ROUX_MN_SET"
+			info)
+				ROUX_MENU_GROUP "Information" "What Roux knows about devices, this machine and past builds." \
+					devices "Devices" \
+					health "Health check" \
+					disk "Disk use and cleanup" \
+					history "Build history"
 				;;
-			toolchain) ROUX_MENU_RUN "Building the toolchain" toolchain ;;
-			builder) "$ROUX_ROOT/roux" -a "$ROUX_ARCH" release || : ;;
-			devices) ROUX_MENU_DEVICES ;;
-			base) ROUX_MENU_BASE ;;
-			boot) ROUX_MENU_BOOT ;;
-			health) ROUX_MENU_SHOW "Health check" ROUX_INFO health ;;
-			disk) ROUX_MENU_DISK ;;
-			history) ROUX_MENU_HISTORY ;;
-			repos) ROUX_MENU_RUN "Updating the repositories" repos ;;
-			recipes) ROUX_MENU_RECIPES ;;
-			updates)
-				ROUX_MENU_LOGS
-				if UI_RUN_ACTION "Checking for updates" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates; then
-					ROUX_UPDATES_REPORT >"$ROUX_WORKSPACE/var/updates.txt" 2>&1 || :
-					UI_TEXT_FILE "Recipe updates" "$ROUX_WORKSPACE/var/updates.txt" top
-					rm -f "$ROUX_WORKSPACE/var/updates.txt"
-				fi
+			settings)
+				ROUX_MENU_GROUP "Settings" "How and for what Roux builds." \
+					settings "Builder settings" \
+					target "Change architecture or platform" \
+					repos "Update the MustardOS repositories"
 				;;
-			target) ROUX_MENU_TARGET ;;
-			settings) ROUX_MENU_SETTINGS ;;
 			quit) return 0 ;;
+			*) ROUX_MENU_DO "$ROUX_MN" ;;
 		esac
 	done
 }

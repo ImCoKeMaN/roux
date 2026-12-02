@@ -1,20 +1,19 @@
-version = df4e1eedfdcb5634a2fab0f6ea5138c5de19cc6c
+version = f7dc476f919752f01b6e80424e09d012e8ea844b
 url = https://codeload.github.com/EasyRPG/Player/tar.gz/{version}
-file = Player-df4e1eedfdcb.tar.gz
-sha256 = cbd65ae9cd50c1f95846bbab0db6b6d76283f3c48d24ab592cb5ab48fccd15a4
+file = Player-f7dc476f9197.tar.gz
+sha256 = 4bd738600585a738ab0699f304e5167e0b81d82870f94b5caa1364e82ed8dda5
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = none
 outputs = easyrpg_libretro.so
-extra = easyrpg-libretro-common@builds/libretro/libretro-common easyrpg-fmt@fmt easyrpg-inih@inih
-notes = The easyrpg libretro core from https://github.com/EasyRPG/Player, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+extra = easyrpg-libretro-common@builds/libretro/libretro-common easyrpg-fmt@fmt easyrpg-inih@inih easyrpg-liblcf@lib/liblcf
 
 [configure]
 set +u
 cd "$SRC"
 libretro_phase <<'LIBRETRO'
-SYSROOT=$(aarch64-roux-linux-gnu-gcc -print-sysroot 2>/dev/null || true) PKG_CONFIG_SYSROOT_DIR=$SYSROOT PKG_CONFIG_DIR= PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig cmake -S fmt -B fmt/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=_prefix -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS"
+SYSROOT=$(aarch64-roux-linux-gnu-gcc -print-sysroot 2>/dev/null || true) PKG_CONFIG_SYSROOT_DIR=$SYSROOT PKG_CONFIG_DIR= PKG_CONFIG_LIBDIR=$SYSROOT/usr/lib/pkgconfig:$SYSROOT/usr/share/pkgconfig cmake -S fmt -B fmt/build -DFMT_TEST=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=_prefix -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS"
 cmake --build fmt/build --parallel $ROUX_JOBS
 cmake --install fmt/build
 PREFIX_ABS=$(pwd)/_prefix; mkdir -p "$PREFIX_ABS/include" "$PREFIX_ABS/lib"

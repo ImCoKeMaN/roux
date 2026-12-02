@@ -3,4 +3,3 @@ url = https://codeload.github.com/buserror/simavr/tar.gz/{version}
 file = simavr-e2023d1a5bfd.tar.gz
 sha256 = eb142c8125b43d67a42a4aaa3751a9e0a9b07bfad35c6b7fe5650c45304a8860
 kind = source
-notes = buserror/simavr at a pinned commit, unpacked as a submodule by libretro-arduous. The archive is GitHub's for that commit; its embedded commit id was checked.

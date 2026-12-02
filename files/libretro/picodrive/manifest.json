@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/irixxxx/picodrive",
-  "commit": "ec68ce858330cb1f90ece789f2191d82b5bec833",
+  "commit": "91a378c503e3ae7fa1966b19b55b18f234b98f60",
   "outputs": [
     "picodrive_libretro.so"
   ],

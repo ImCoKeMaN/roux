@@ -1,10 +1,9 @@
-version = 1b51f41238ef9691d9fe16722f7d093bb6a6e379
+version = 23fdc03330c31dc7c866ef216a74baf25e4095e5
 url = https://codeload.github.com/libretro/FreeIntv/tar.gz/{version}
-file = FreeIntv-1b51f41238ef.tar.gz
-sha256 = 33f7d4f272320684372bedf1e3f79544099f053ccdd33c7960a83ca58653d313
+file = FreeIntv-23fdc03330c3.tar.gz
+sha256 = 190b5463baf3c19099e293f145a8daba50ddd3b17b59d26eeb27a671ef25a3e1
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = freeintv_libretro.so
-notes = The freeintv libretro core from https://github.com/libretro/FreeIntv, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

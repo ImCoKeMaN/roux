@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/libxmp/tar.gz/{version}
 file = libxmp-f59573ed254d.tar.gz
 sha256 = 9d10fed58117ff4ee273f343af855900db5df8cf502a53487407558a805a3397
 kind = source
-notes = libsdl-org/libxmp at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

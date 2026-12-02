@@ -2,4 +2,3 @@ version = 2.14.1
 url = https://sourceforge.net/projects/freetype/files/freetype2/{version}/freetype-{version}.tar.xz
 sha256 = 32427e8c471ac095853212a37aef816c60b42052d4d9e48230bab3bdf2936ccc
 kind = source
-notes = freetype for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

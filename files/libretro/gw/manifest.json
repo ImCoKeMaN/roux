@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/gw-libretro",
-  "commit": "435e5cfd4bf6aea03a84259e9b8dba3daf3ff5bd",
+  "commit": "91d599b951e7bfe7e040347f58667cba20074adc",
   "outputs": [
     "gw_libretro.so"
   ],

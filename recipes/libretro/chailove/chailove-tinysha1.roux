@@ -3,4 +3,3 @@ url = https://codeload.github.com/mohaps/TinySHA1/tar.gz/{version}
 file = TinySHA1-2795aa8de91b.tar.gz
 sha256 = 0dc773f0a7bec03dea6f61b2403723a001072ca53e6dcb9f69ad86134cfd1c19
 kind = source
-notes = mohaps/TinySHA1 at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

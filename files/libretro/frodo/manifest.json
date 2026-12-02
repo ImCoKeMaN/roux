@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/frodo-libretro",
-  "commit": "9d10e7adede62b7ef2732433533aeefeff9d8aa0",
+  "commit": "891d20102a8894dd4fce73fb8bd2f623483fd05f",
   "outputs": [
     "frodo_libretro.so"
   ],

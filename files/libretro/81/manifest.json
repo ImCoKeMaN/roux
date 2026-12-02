@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/81-libretro",
-  "commit": "ffc99f27f092addc9ddd34dd0e3a3d4d1c053cbf",
+  "commit": "fa7094910d040baa5fd8b11dbf6a1a618330ecd9",
   "outputs": [
     "81_libretro.so"
   ],

@@ -5,7 +5,6 @@ style = cmake
 optimise = speed
 host_depends = host-ninja
 depends = toolchain libdrm gbm-headers libglvnd alsa-lib pipewire pulseaudio eudev dbus
-notes = Stock SDL2 with KMSDRM, for the Rockchip platforms and for linking everything else. sdl2-video replaces the library on platforms that need another video driver.
 
 [options]
 -DSDL_STATIC=OFF

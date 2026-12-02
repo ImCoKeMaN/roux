@@ -1,10 +1,9 @@
-version = 3cc89f0d316d6c924a5e3f4011d17421df58e615
+version = 7d1361e407e63f29e52892655069e5fb4096e691
 url = https://codeload.github.com/libretro/stella2014-libretro/tar.gz/{version}
-file = stella2014-libretro-3cc89f0d316d.tar.gz
-sha256 = dd4e8732dfa9017543ac00c0af6c013500734d4d44bee652c43fe67393a6422b
+file = stella2014-libretro-7d1361e407e6.tar.gz
+sha256 = c0f5e53f3c21e7760e434784634d44a02e57a30917da5279cfd3add4736afd82
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = stella2014_libretro.so
-notes = The stella2014 libretro core from https://github.com/libretro/stella2014-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

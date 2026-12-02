@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-pocketcdg",
-  "commit": "c1fac9f7164e60e5c4b81705b65d65750abfe488",
+  "commit": "c6fc08d942753342686cb9494e1d285a14c1893c",
   "outputs": [
     "pocketcdg_libretro.so"
   ],

@@ -21,7 +21,9 @@ KEYS = {
     "\x1b[5~": "pgup", "\x1b[6~": "pgdn", "\x1b[3~": "delete", "\x1b[Z": "backtab",
     "\r": "enter", "\n": "enter", "\x7f": "backspace", "\x08": "backspace",
     "\t": "tab", " ": "space", "\x1b": "esc",
+    "\x1bOQ": "f2", "\x1b[12~": "f2", "\x1b[[B": "f2",
 }
+TOAST_EXIT = 3
 SPINNER = "▁▂▃▄▅▆▇█▇▆▅▄▃▂"
 
 
@@ -74,6 +76,7 @@ class Screen:
         self.pending = ""
         self.last = None
         self.mouse = None
+        self.clicked = False
 
     def __enter__(self):
         tty.setcbreak(self.fd)
@@ -110,7 +113,7 @@ class Screen:
                 more, _, _ = select.select([self.fd], [], [], 0.03)
                 if more:
                     self.pending += os.read(self.fd, 256).decode("utf-8", "replace")
-        for length in (4, 3, 2):
+        for length in (5, 4, 3, 2):
             head = self.pending[:length]
             if head in KEYS:
                 self.pending = self.pending[length:]
@@ -120,6 +123,7 @@ class Screen:
             self.pending = self.pending[mouse.end():]
             button = int(mouse.group(1))
             self.mouse = (int(mouse.group(2)) - 1, int(mouse.group(3)) - 1)
+            self.clicked = button == 0 and mouse.group(4) == "M"
             if button == 64:
                 return "up"
             if button == 65:
@@ -141,6 +145,7 @@ class Screen:
             out.append(line + RESET + "\x1b[K")
             if index < rows - 1:
                 out.append("\r\n")
+        out += TOAST.overlay(rows, columns)
         out += STATUS.overlay(self.mouse, columns)
         if cursor:
             out.append(f"\x1b[{cursor[0] + 1};{cursor[1] + 1}H\x1b[?25h")
@@ -367,6 +372,59 @@ class Status:
 STATUS = Status()
 
 
+class Toast:
+    def __init__(self):
+        self.enabled = False
+        self.lines = []
+        self.box = None
+        path = os.environ.get("UI_TOAST_FILE", "")
+        if path and not os.environ.get("UI_TOAST_BUSY") and os.environ.get("UI_TOAST_ACTION"):
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    self.lines = [line.rstrip("\n") for line in handle if line.strip()][:3]
+            except OSError:
+                pass
+
+    def active(self):
+        return self.enabled and bool(self.lines)
+
+    def overlay(self, rows, columns):
+        self.box = None
+        if not self.active():
+            return []
+        lines = self.lines + ["F2 or click to review"]
+        width = min(columns - 4, max(len(line) for line in lines) + 4)
+        if width < 24 or rows < len(lines) + 6:
+            return []
+        left = columns - width - 1
+        top = rows - len(lines) - 2
+        self.box = (left, top, left + width, top + len(lines) + 2)
+        out = [f"\x1b[{top};{left + 1}H{C['accent']}┌{'─' * (width - 2)}┐{RESET}"]
+        for index, line in enumerate(lines):
+            colour = C["accent"] + BOLD if index == 0 else (C["dim"] if index == len(lines) - 1 else C["text"])
+            out.append(f"\x1b[{top + 1 + index};{left + 1}H{C['accent']}│{RESET} {colour}{fit(line, width - 4):<{width - 4}}{RESET} {C['accent']}│{RESET}")
+        out.append(f"\x1b[{top + 1 + len(lines)};{left + 1}H{C['accent']}└{'─' * (width - 2)}┘{RESET}")
+        return out
+
+    def opened(self, key, screen):
+        if not self.active():
+            return False
+        if key == "f2":
+            return True
+        if key == "mouse" and screen.clicked and self.box and screen.mouse:
+            column, row = screen.mouse
+            left, top, right, bottom = self.box
+            return left <= column < right and top - 1 <= row < bottom - 1
+        return False
+
+
+TOAST = Toast()
+
+
+class ToastOpened(Exception):
+    pass
+
+
 def header(title, columns):
     brand = f" {C['accent']}{BOLD}MustardOS{RESET} {C['dim']}│{RESET} "
     stats = STATUS.line()
@@ -502,6 +560,9 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
         key = screen.key(0.5)
         if not key:
             continue
+        if TOAST.opened(key, screen):
+            keep(shown[index][0] if shown else chosen, query if len(items) > 40 else "")
+            raise ToastOpened()
         if typing:
             if key == "enter":
                 typing = False
@@ -540,15 +601,31 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
 
 
 def run_checklist(screen, title, text, items):
-    marks = [state == "on" for _, _, state in items]
+    marks = {tag: state == "on" for tag, _, state in items}
     index, offset, width = 0, 0, label_width(items)
+    query, typing, chosen = "", False, items[0][0] if items else None
     while True:
-        top, bottom, height, columns = frame(screen, title, text, "↑↓ move   Space tick   a all   Enter accept   Esc back")
-        offset = scroll(index, offset, height, len(items))
+        lowered = query.lower()
+        shown = [item for item in items if lowered in (item[0] + " " + item[1]).lower()] if query else items
+        tags = [tag for tag, _, _ in shown]
+        index = tags.index(chosen) if chosen in tags else min(index, max(0, len(shown) - 1))
+        ticked = sum(marks.values())
+        if typing:
+            hint = f"Filter: {query}█   Enter keep   Esc clear"
+        elif query:
+            hint = f"Filter: {query}   Space tick   a all shown   / new filter   Esc clear   Enter accept"
+        else:
+            hint = "↑↓ move   Space tick   a all   Enter accept   Esc back" + ("   / filter" if len(items) > 12 else "")
+        if len(items) > 12:
+            hint += f"   {ticked} ticked"
+        top, bottom, height, columns = frame(screen, title, text, hint)
+        offset = scroll(index, offset, height, len(shown))
         lines = list(top)
-        for row in range(offset, min(len(items), offset + height)):
-            tag, desc, _ = items[row]
-            box = f"{C['accent']}x{RESET}" if marks[row] else " "
+        if not shown:
+            lines.append(f"   {C['dim']}Nothing matches {query}")
+        for row in range(offset, min(len(shown), offset + height)):
+            tag, desc, _ = shown[row]
+            box = f"{C['accent']}x{RESET}" if marks[tag] else " "
             body = fit(item_text(tag, desc, width), columns - 10)
             if row == index:
                 lines.append(f"  [{box}] {C['mark']} {body:<{columns - 10}} {RESET}")
@@ -557,17 +634,42 @@ def run_checklist(screen, title, text, items):
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
-        if key == "space":
-            marks[index] = not marks[index]
-        elif key == "a":
-            state = not all(marks)
-            marks = [state] * len(marks)
+        if not key:
+            continue
+        if typing:
+            if key == "enter":
+                typing = False
+            elif key == "esc":
+                query, typing = "", False
+            elif key == "backspace":
+                query = query[:-1]
+            elif key in ("up", "down", "pgup", "pgdn", "home", "end"):
+                typing = False
+                index = move(key, index, max(1, len(shown)), height)
+            elif key == "space" or (len(key) == 1 and key.isprintable()):
+                query += " " if key == "space" else key
+            chosen = shown[index][0] if shown and index < len(shown) and not typing else chosen
+            continue
+        if key == "/" and len(items) > 12:
+            query, typing = "", True
+        elif key == "esc" and query:
+            query = ""
         elif key == "enter":
-            return [items[i][0] for i, on in enumerate(marks) if on]
+            return [tag for tag, _, _ in items if marks[tag]]
         elif key in ("esc", "q"):
             return None
-        elif key:
-            index = move(key, index, len(items), height)
+        elif not shown:
+            continue
+        elif key == "space":
+            marks[shown[index][0]] = not marks[shown[index][0]]
+        elif key == "a":
+            state = not all(marks[tag] for tag in tags)
+            for tag in tags:
+                marks[tag] = state
+        else:
+            index = move(key, index, len(shown), height)
+        if shown:
+            chosen = shown[min(index, len(shown) - 1)][0]
 
 
 def edit_key(key, value, cursor):
@@ -1025,7 +1127,11 @@ def interactive(command):
 def tui(command, args):
     with Screen() as screen:
         if command == "menu":
-            pick = run_menu(screen, args[0], args[1], pairs(args[2:], 2))
+            TOAST.enabled = True
+            try:
+                pick = run_menu(screen, args[0], args[1], pairs(args[2:], 2))
+            except ToastOpened:
+                return TOAST_EXIT, None
             return (0, pick) if pick is not None else (1, None)
         if command == "checklist":
             picks = run_checklist(screen, args[0], args[1], pairs(args[2:], 3))
@@ -1062,7 +1168,8 @@ USAGE = """Usage: tui.py COMMAND ARGUMENT...
   follow TITLE LOG PID                        shows LOG until PID ends
   form TITLE TEXT KEY LABEL VALUE KIND...     prints KEY=VALUE lines; KIND is empty, # or a|b:Shown|c
   stamp                                       timestamps stdin for a log
-Exits 1 when backed out of. ROUX_TUI=plain uses numbered prompts instead."""
+Exits 1 when backed out of. ROUX_TUI=plain uses numbered prompts instead.
+Menus show UI_TOAST_FILE's lines in the corner when UI_TOAST_ACTION is set, and exit 3 on F2 or a click on it."""
 
 
 def main():

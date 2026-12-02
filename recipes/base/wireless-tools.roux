@@ -3,7 +3,6 @@ url = https://hewlettpackard.github.io/wireless-tools/wireless_tools.{version}.t
 sha256 = abd9c5c98abf1fdd11892ac2f8a56737544fe101e1be27c6241a564948f34c63
 style = custom
 depends = toolchain
-notes = iwconfig and ifrename, as on the stock images. Checksum from Buildroot.
 upstream = none
 
 [build]

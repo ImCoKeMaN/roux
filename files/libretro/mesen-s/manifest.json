@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/Mesen-S",
-  "commit": "d4fca31a6004041d99b02199688f84c009c55967",
+  "commit": "9e4fdeb9b336470bc96beb8765b2e79c86a2da1e",
   "outputs": [
     "mesen-s_libretro.so"
   ],

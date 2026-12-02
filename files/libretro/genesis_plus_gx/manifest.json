@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/Genesis-Plus-GX",
-  "commit": "46a55214d0dab654e5a525ae0c54921ca9716872",
+  "commit": "51348f65738b0c75f4b8b4488fbc67645e3769af",
   "outputs": [
     "genesis_plus_gx_libretro.so"
   ],

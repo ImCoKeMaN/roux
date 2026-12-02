@@ -3,4 +3,3 @@ url = https://codeload.github.com/mm2/Little-CMS/tar.gz/{version}
 file = Little-CMS-65c63bf549d7.tar.gz
 sha256 = dbb06804f1d6f80dd79f86a662748402d778c2ca4270c2b1faeff069bda40449
 kind = source
-notes = mm2/Little-CMS at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

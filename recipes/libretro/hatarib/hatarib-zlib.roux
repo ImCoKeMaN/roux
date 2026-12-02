@@ -3,4 +3,3 @@ url = https://codeload.github.com/madler/zlib/tar.gz/{version}
 file = zlib-570720b0c24f.tar.gz
 sha256 = 31c8462c99b2ee5fec36bf82ee6248d9c6327312ac110b0740f76478739c52fe
 kind = source
-notes = madler/zlib at a pinned commit, unpacked as a submodule by libretro-hatarib. The archive is GitHub's for that commit; its embedded commit id was checked.

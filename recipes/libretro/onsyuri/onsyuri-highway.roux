@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/highway/tar.gz/{version}
 file = highway-1c91145857c4.tar.gz
 sha256 = 6135622380ec6ae20e3676e438eae94e9aa3af49767e54d5e1d0ada185512015
 kind = source
-notes = libsdl-org/highway at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/KhronosGroup/OpenXR-SDK/tar.gz/{version}
 file = OpenXR-SDK-be392bf6949a.tar.gz
 sha256 = f91007ec5cd5380184678cb282353a6b97b6ba2278ef4911e217472186a31762
 kind = source
-notes = KhronosGroup/OpenXR-SDK at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

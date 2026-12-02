@@ -3,4 +3,3 @@ url = https://codeload.github.com/quickjs-ng/quickjs/tar.gz/{version}
 file = quickjs-6d46d07d0404.tar.gz
 sha256 = a62cf1ff7d6d2f82b90a2d247a57e9eb56b81c03feb1f372a53923426e358cb0
 kind = source
-notes = quickjs-ng/quickjs at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/sptr/sptr-{version}.crate
 file = sptr-{version}.tar.gz
 sha256 = 3b9b39299b249ad65f3b7e96443bad61c02ca5cd3589f46cb6d610a0fd6c0d6a
 kind = source
-notes = The sptr crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/Kingcom/filesystem/tar.gz/{version}
 file = filesystem-3f1c185ab414.tar.gz
 sha256 = cc1c5439d29031477868bdea25b68b4210dc8ed018bb63a65e708afe405db4e1
 kind = source
-notes = Kingcom/filesystem at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

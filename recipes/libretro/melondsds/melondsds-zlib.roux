@@ -3,4 +3,3 @@ url = https://codeload.github.com/madler/zlib/tar.gz/{version}
 file = zlib-da607da739fa.tar.gz
 sha256 = b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1
 kind = source
-notes = madler/zlib at v1.3.2, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

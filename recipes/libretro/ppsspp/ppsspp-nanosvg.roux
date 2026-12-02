@@ -3,4 +3,3 @@ url = https://codeload.github.com/hrydgard/nanosvg/tar.gz/{version}
 file = nanosvg-478dbb8f7ed1.tar.gz
 sha256 = 0f5702795d506807c82a3d933827a3988cf4b9ffa6032cb67538de90791fc0a6
 kind = source
-notes = hrydgard/nanosvg at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

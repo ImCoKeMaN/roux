@@ -1,13 +1,12 @@
-version = 1fc6922632fe4c5cf44c1a9514fa0d4ef64489c3
+version = 4b333fe18e8816974f04432af01f87654ae16e21
 url = https://codeload.github.com/libretro/vitaquake2/tar.gz/{version}
-file = vitaquake2-1fc6922632fe.tar.gz
-sha256 = 960893da62e80482959c283d0842174e94a0d108476a3a7756fb60db87f18e80
+file = vitaquake2-4b333fe18e88.tar.gz
+sha256 = c91570472a0f9265d9166496bd80b7950e52555d8ea521ae0a62feade4468429
 style = libretro
 depends = toolchain libglvnd
 sysroot = no
 makefile = Makefile
 outputs = vitaquake2_libretro.so
-notes = The vitaquake2 libretro core from https://github.com/libretro/vitaquake2, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 platform=rockchip

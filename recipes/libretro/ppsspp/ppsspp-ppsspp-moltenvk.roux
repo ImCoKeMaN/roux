@@ -1,6 +1,0 @@
-version = 0bf904d2d1d159eb95bdefcd8432eee79ee1da14
-url = https://codeload.github.com/hrydgard/ppsspp-moltenvk/tar.gz/{version}
-file = ppsspp-moltenvk-0bf904d2d1d1.tar.gz
-sha256 = 462c2ac3f0a2da7914c28d27bce0ed04b74693e8db57a8eb488ba9667a2496bb
-kind = source
-notes = hrydgard/ppsspp-moltenvk at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

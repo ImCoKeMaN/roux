@@ -8,7 +8,6 @@ optimise = speed
 host_depends = host-ninja
 depends = toolchain sdl2 alsa-lib eudev libdrm
 extra = sdl2 librga@rga
-notes = The SDL2 video driver each platform needs, replacing the stock library under the same name. ROUX_SDL2_VIDEO=mali-fbdev (H700) gets the mali-fbdev fork with rotation, which drives Mali through ION buffers and Mali pixmaps. ROUX_SDL2_VIDEO=mali (A133) gets the sdl2 recipe's SDL with only the plain MaliFB EGL fbdev driver added (patches/sdl2-video/a133), as stock muOS shipped for the A133. The fork's Mali-only paths hang the A133's PowerVR GPU, found on a TUI-BRICK-PRO on 2026-11-30. On Pixel2 and VITA (ROUX_SDL2_VIDEO=kmsdrm-rga) it builds the sdl2 recipe's SDL with the stock options plus the factory repository's KMSDRM and RGA rotation patches (patches/sdl2-video/pixel2 and vita), and installs librga beside it. Other platforms use the stock library.
 
 [options]
 --enable-arm-neon

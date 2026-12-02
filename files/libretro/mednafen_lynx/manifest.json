@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-lynx-libretro",
-  "commit": "efd1797c7aa5a83c354507b1b61ac24222ebaa58",
+  "commit": "fcdefcfb3c11d6d2e71be076a5d3df2e88ab73ed",
   "outputs": [
     "mednafen_lynx_libretro.so"
   ],

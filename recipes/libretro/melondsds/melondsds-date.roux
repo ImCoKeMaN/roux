@@ -3,4 +3,3 @@ url = https://codeload.github.com/HowardHinnant/date/tar.gz/{version}
 file = date-179a6b921ccd.tar.gz
 sha256 = ef786edc203daec76475825640b3af247bd08e31fc52217e5ce8f76107b4bb05
 kind = source
-notes = HowardHinnant/date at v3.0.5, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

@@ -4,7 +4,6 @@ file = hwdata-{version}.tar.gz
 sha256 = 5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350
 style = custom
 strip = no
-notes = PCI, USB and display (PnP) vendor IDs, as on the stock images. libdisplay-info builds its table from pnp.ids. Upstream publishes no archive checksum, so this is GitHub's v0.413 tag archive as downloaded on 2026-11-28.
 
 [configure]
 cd "$SRC" && ./configure --prefix=/usr --datadir=/usr/share && make hwdata.pc

@@ -3,4 +3,3 @@ url = https://codeload.github.com/blair1618/yaml-cpp/tar.gz/{version}
 file = yaml-cpp-95bb6a18f952.tar.gz
 sha256 = e6e162b10f1836bb649b2e87cbf62c7deed14451fd56574048d66ea6b5d5d318
 kind = source
-notes = blair1618/yaml-cpp at a pinned commit, unpacked as a submodule by libretro-superbroswar. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,10 +1,9 @@
-version = 036376d6679c9e153712dbbb3fdca774afc49706
+version = 75de53a3c851e1e951f09add6b59314cdf06b46b
 url = https://codeload.github.com/libretro/blueMSX-libretro/tar.gz/{version}
-file = blueMSX-libretro-036376d6679c.tar.gz
-sha256 = 91931e2d71ada346ca5a1c7c89010c1bca878ab54a07ad8bd999d629485a85ef
+file = blueMSX-libretro-75de53a3c851.tar.gz
+sha256 = 23ce53f09acdda4d0bdccb244ee098d1ba42ad0c021e67cce47d0968c8a4f9c5
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = bluemsx_libretro.so
-notes = The bluemsx libretro core from https://github.com/libretro/blueMSX-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

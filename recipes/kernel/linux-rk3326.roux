@@ -8,7 +8,6 @@ depends = toolchain
 sysroot = no
 rootfs = no
 upstream = https://github.com/TheGammaSqueeze/5.10-linux-rockchip branch:GammaOS
-notes = The RK3326 kernel for the GKD Pixel2 (Linux 5.10, GammaSqueeze's GammaOS branch), moved from the factory repository on 2026-12-02 with its defconfig and fragment in files/linux-rk3326. files/linux-rk3326/roux.config turns off the function tracer: with it, binutils 2.45 refuses to link vmlinux (__patchable_function_entries has both ordered and unordered sections), which Buildroot's binutils 2.42 let through. Pinned to the branch head on that date; the archive's embedded commit id was checked. ./roux boot build rk-pixel-2 builds it and gathers Image, device tree and modules.
 
 [configure]
 kernel_configure

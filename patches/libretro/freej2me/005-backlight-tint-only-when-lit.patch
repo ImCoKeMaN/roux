@@ -1,0 +1,20 @@
+--- a/src/org/recompile/mobile/PlatformGraphics.java
++++ b/src/org/recompile/mobile/PlatformGraphics.java
+@@ -389,7 +389,7 @@
+ 		// called by MobilePlatform.flushGraphics/repaint
+ 		try
+ 		{
+-			fastBlit = (/*!Mobile.renderLCDMask || */ Mobile.maskIndex == 0) && !Mobile.funLightsEnabled;
++			fastBlit = (!Mobile.renderLCDMask || Mobile.maskIndex == 0) && !Mobile.funLightsEnabled;
+ 
+ 			if(fastBlit && image.getDataBuffer() == canvasData)
+ 			{
+@@ -449,7 +449,7 @@
+ 					for (i = x; i < x + width; i++)
+ 					{
+ 						// Only apply the backlight mask if Display, nokia's DeviceControl, or others request it for backlight effects.
+-						canvasData[destRowIndex + i] = image.getDataBuffer()[srcRowIndex + i] & Mobile.lcdMaskColors[Mobile.maskIndex]; //(Mobile.renderLCDMask ? Mobile.lcdMaskColors[Mobile.maskIndex] : 0xFFFFFFFF);
++						canvasData[destRowIndex + i] = image.getDataBuffer()[srcRowIndex + i] & (Mobile.renderLCDMask ? Mobile.lcdMaskColors[Mobile.maskIndex] : 0xFFFFFFFF);
+ 
+ 						// If funLights overlay is requested by the game, apply its pixels to the screen area
+ 						if(Mobile.funLightsEnabled) { canvasData[destRowIndex + i] = blendPixels(overlayData[srcRowIndex + i], canvasData[destRowIndex + i]); }

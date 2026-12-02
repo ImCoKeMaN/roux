@@ -1,11 +1,10 @@
-version = cdb8ad6fcecb276761b193650f5ce9ae8b878067
+version = 76c7a84f1f7e80f3e6f2bba96fe100cb24e99124
 url = https://codeload.github.com/libretro/FreeChaF/tar.gz/{version}
-file = FreeChaF-cdb8ad6fcecb.tar.gz
-sha256 = 4e8be1cb01f974e2bc34e87d80a8c75cf6345a7542a11d61fb1150e0421dda1d
+file = FreeChaF-76c7a84f1f7e.tar.gz
+sha256 = a814911cb293b6102d4106d5addc4e29cda15d20275e3b43a8f6d9c8a80b8fee
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = freechaf_libretro.so
 extra = freechaf-libretro-common@src/deps/libretro-common
-notes = The freechaf libretro core from https://github.com/libretro/FreeChaF, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

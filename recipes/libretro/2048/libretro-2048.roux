@@ -1,10 +1,9 @@
-version = e70c3f82d2b861c64943aaff7fcc29a63013997d
+version = 39333f7b13dc4daea7c151d9c38d22b961246343
 url = https://codeload.github.com/libretro/libretro-2048/tar.gz/{version}
-file = libretro-2048-e70c3f82d2b8.tar.gz
-sha256 = 07d51892d173d85715d0cddd5963c50c2308e2d92401c4e79208544bc95f6f19
+file = libretro-2048-39333f7b13dc.tar.gz
+sha256 = 6268b7e34bcc107296285354d14bfc2e6110a10df86d5d4c962d9a76c807af2f
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = 2048_libretro.so
-notes = The 2048 libretro core from https://github.com/libretro/libretro-2048, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/discordapp/discord-rpc/tar.gz/{version}
 file = discord-rpc-963aa9f3e5ce.tar.gz
 sha256 = 8f4115999391f95f443615fc5b13cb2398926ac4c418d3d34ff5735f71c6faea
 kind = source
-notes = discordapp/discord-rpc at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

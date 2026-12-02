@@ -1,6 +1,5 @@
-version = abf5246b016569759e7d1b0ea91bb98c2e34d160
+version = e639e0c26fdbbacd7a9ab70a831c4def406a4e3e
 url = https://codeload.github.com/libretro/libretro-deps/tar.gz/{version}
-file = libretro-deps-abf5246b0165.tar.gz
-sha256 = b8b2066cbd1894d50b26f7baf4c4d6c74fa6d172ec99dcfc3b9064e04de536e7
+file = libretro-deps-e639e0c26fdb.tar.gz
+sha256 = 53ab43af3ed9a13c49c9e78dcd3fa875e0a51e55ec973c9afafe31af795c055f
 kind = source
-notes = libretro/libretro-deps at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

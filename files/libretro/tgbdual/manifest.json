@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/tgbdual-libretro",
-  "commit": "933707c0ba8f12360f6d79712f735a917713709a",
+  "commit": "0392c9c469e653205e471114c7949c07c83bfce9",
   "outputs": [
     "tgbdual_libretro.so"
   ],

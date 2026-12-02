@@ -3,7 +3,6 @@ url = https://gitlab.freedesktop.org/libevdev/evtest/-/archive/evtest-{version}/
 sha256 = 3b9a66c92e48b0cd13b689530b5729c031bc1bcbfe9d19c258f9245e2f8d2a0f
 style = autotools
 depends = toolchain
-notes = Checksum from Buildroot.
 
 [configure]
 (cd "$SRC" && autoreconf -fi >/dev/null)

@@ -3,4 +3,3 @@ url = https://codeload.github.com/steinbergmedia/vstgui/tar.gz/{version}
 file = vstgui-24e650d5e6ec.tar.gz
 sha256 = 02e95e2c812af2a0b8c7d9e09f45ec20cf5e71e039f86da3247c3cf594999427
 kind = source
-notes = steinbergmedia/vstgui at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

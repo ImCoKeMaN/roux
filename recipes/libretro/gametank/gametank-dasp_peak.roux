@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/dasp_peak/dasp_peak-{version}.crate
 file = dasp_peak-{version}.tar.gz
 sha256 = 5cf88559d79c21f3d8523d91250c397f9a15b5fc72fbb3f87fdb0a37b79915bf
 kind = source
-notes = The dasp_peak crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -1,6 +1,5 @@
-version = 20a43ba79fe6b4ec094b3b20b7bc88f4cfe916fa
+version = dfccc5330a8e80ff8edf4f88902011d96380587d
 url = https://codeload.github.com/libretro/libretro-common/tar.gz/{version}
-file = libretro-common-20a43ba79fe6.tar.gz
-sha256 = 0e25f10056a14a3bda610fd4ebcd14ea2a5d4c1cd06e0e4535e0d2853980bbb3
+file = libretro-common-dfccc5330a8e.tar.gz
+sha256 = c572aac9c19b79278dac5daca7bf915b03b986fe1df2c87ba2953987db556081
 kind = source
-notes = libretro/libretro-common at a pinned commit, unpacked as a submodule by libretro-easyrpg. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/tronkko/dirent/tar.gz/{version}
 file = dirent-c885633e126a.tar.gz
 sha256 = aab1f1d02c3148a3d49a18b8de878603263e62e4a48622121efec92e5b40710b
 kind = source
-notes = tronkko/dirent at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

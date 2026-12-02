@@ -1,10 +1,9 @@
-version = 2499e30247da4d2535c2df886186e165cbff48e7
+version = 5542c1848ef81e92db311193b01dc349bc29d7cc
 url = https://codeload.github.com/libretro/fbalpha2012_cps1/tar.gz/{version}
-file = fbalpha2012_cps1-2499e30247da.tar.gz
-sha256 = c3179a4090233051bfe8aea7a4d11d6bbd6799c5bad751009c5959eaa0572aa9
+file = fbalpha2012_cps1-5542c1848ef8.tar.gz
+sha256 = 444d5f0e4f60862dbc0fecaeb700c515a5fd156c07aa7bbbcda287b9c1615717
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = fbalpha2012_cps1_libretro.so
-notes = The fbalpha2012_cps1 libretro core from https://github.com/libretro/fbalpha2012_cps1, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

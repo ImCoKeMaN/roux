@@ -1,13 +1,12 @@
-version = 4d309c05fd7bdc503d91d267bd542edb8d192b09
+version = 631f0fb31b809e0f889d7c551fe695788e39c1d3
 url = https://codeload.github.com/libretro/swanstation/tar.gz/{version}
-file = swanstation-4d309c05fd7b.tar.gz
-sha256 = bf41b6df7ab1eeaafc8548eb4732775153535b12d42de826e578b7f2492c6843
+file = swanstation-631f0fb31b80.tar.gz
+sha256 = a7da357d6eea94b5b88c0cbb8d6d55980d027af34eac96fcd88496ec11202852
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = swanstation_libretro.so
-notes = The swanstation libretro core from https://github.com/libretro/swanstation, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u

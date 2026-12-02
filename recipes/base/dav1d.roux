@@ -5,7 +5,6 @@ style = meson
 optimise = speed
 host_depends = host-meson host-ninja
 depends = toolchain
-notes = AV1 decoding. Checksum verified against upstream's published sha256.
 
 [options]
 -Denable_tools=false

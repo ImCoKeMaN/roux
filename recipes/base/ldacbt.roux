@@ -5,7 +5,6 @@ style = cmake
 optimise = speed
 host_depends = host-ninja
 depends = toolchain
-notes = Not packaged by Buildroot. The checksum is of the upstream release archive as downloaded on 2026-11-27.
 
 [options]
 -DLDAC_SOFT_FLOAT=OFF

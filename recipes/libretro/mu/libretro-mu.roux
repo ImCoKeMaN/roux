@@ -1,13 +1,12 @@
-version = d9766f139ece646703b5785097374a3a68dd07ad
+version = afaeb157b8ba38a4a9bdf426ba663f7efb2cc6f8
 url = https://codeload.github.com/libretro/Mu/tar.gz/{version}
-file = Mu-d9766f139ece.tar.gz
-sha256 = 8537f9e1d6af898f216d74607152ce06df49e65cae58c0988985811676431d20
+file = Mu-afaeb157b8ba.tar.gz
+sha256 = beac284d3027b05b50ef81d966e5b436b41792ce3dbfcf9cef9243130a648db9
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = mu_libretro.so
-notes = The mu libretro core from https://github.com/libretro/Mu, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

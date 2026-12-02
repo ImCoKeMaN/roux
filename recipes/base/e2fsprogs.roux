@@ -2,7 +2,6 @@ version = 1.47.4
 url = https://www.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v{version}/e2fsprogs-{version}.tar.xz
 sha256 = fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b
 depends = toolchain util-linux
-notes = mke2fs for formatting ext4 storage, plus e2fsck, resize2fs, tune2fs and debugfs. Uses util-linux's libblkid and libuuid. Checksum from Buildroot.
 
 [options]
 --enable-elf-shlibs

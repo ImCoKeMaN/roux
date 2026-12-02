@@ -1,6 +1,5 @@
-version = a8d71f0f279eb0d30ecf6af51473b66ae0cf8e8d
+version = 62adab4ef30da765f5cf22a451eb08a59c54dc8b
 url = https://codeload.github.com/Kingcom/armips/tar.gz/{version}
-file = armips-a8d71f0f279e.tar.gz
-sha256 = a520df5b673fc1649661f8506ddf35f62fb55e05d9f5a6c44b4d807b6aab3fbd
+file = armips-62adab4ef30d.tar.gz
+sha256 = f7a65102febb4811a336a06e6d93c7e84cc86548182d54e1b1b4e2bffe562f56
 kind = source
-notes = Kingcom/armips at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

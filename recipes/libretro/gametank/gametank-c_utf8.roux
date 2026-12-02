@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/c_utf8/c_utf8-{version}.crate
 file = c_utf8-{version}.tar.gz
 sha256 = f747ed2575d426b7cbf0fcba5872db319a600d597391c339779a3d9835d1ea4d
 kind = source
-notes = The c_utf8 crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

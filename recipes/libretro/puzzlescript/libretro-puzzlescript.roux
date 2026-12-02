@@ -1,11 +1,10 @@
-version = 18b527180939775734a433fb8e96f7666c140416
+version = 6d859b47092f585a7ec05804c1d51a1676a06531
 url = https://codeload.github.com/nwhitehead/pzretro/tar.gz/{version}
-file = pzretro-18b527180939.tar.gz
-sha256 = 1f2858e7d63243ba47ae2c5ef231d1a3cfb67650c723e7a3dc1393cdb213a9d7
+file = pzretro-6d859b47092f.tar.gz
+sha256 = 80c54384527f9a2f0331885209ea78d9645d13667b2cad78cf81b94f6017ecd0
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = puzzlescript_libretro.so
 extra = puzzlescript-quickjs@src/quickjs puzzlescript-libretro-common@src/libretro puzzlescript-quickjs-ng@src/quickjs-ng puzzlescript-puzzlescript@data/PuzzleScript puzzlescript-puzzlescriptplus@data/PuzzleScriptPlus
-notes = The puzzlescript libretro core from https://github.com/nwhitehead/pzretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

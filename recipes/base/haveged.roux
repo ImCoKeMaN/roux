@@ -3,7 +3,6 @@ url = https://github.com/jirka-h/haveged/archive/v{version}.tar.gz
 file = haveged-{version}.tar.gz
 sha256 = 098ec77c32bbb185f81eeabec93d67139c50573fe671286cba8a3d9dc865f310
 depends = toolchain
-notes = Entropy for early boot (S00entropy.sh). Upstream publishes no archive checksum, so this is GitHub's v1.9.27 tag archive as downloaded on 2026-11-28.
 
 [options]
 --disable-threads

@@ -7,7 +7,6 @@ depends = toolchain
 sysroot = no
 makefile = Makefile.aarch64
 outputs = emux_chip8_libretro.so
-notes = The emux_chip8 libretro core from https://github.com/sronsse/emux, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

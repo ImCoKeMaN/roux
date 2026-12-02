@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/windows_aarch64_gnullvm/windows_aarch64_gn
 file = windows_aarch64_gnullvm-{version}.tar.gz
 sha256 = 32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3
 kind = source
-notes = The windows_aarch64_gnullvm crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -6,7 +6,8 @@ ROUX_SET_PACKAGES() {
 
 ROUX_SET_EXPAND() {
 	ROUX_SET_FILE=$ROUX_ROOT/sets/$1.list
-	[ -r "$ROUX_SET_FILE" ] || ROUX_DIE "No package set named $1 in sets"
+	[ -r "$ROUX_SET_FILE" ] || ROUX_SET_FILE=$ROUX_ROOT/cookbooks/$1.list
+	[ -r "$ROUX_SET_FILE" ] || ROUX_DIE "No package set named $1 in sets or cookbooks"
 	sed -e 's/#.*//' -e 's/[[:space:]]//g' "$ROUX_SET_FILE" | grep -v '^$' | while read -r ROUX_SET_ITEM; do
 		case "$ROUX_SET_ITEM" in
 			@*) ROUX_SET_EXPAND "${ROUX_SET_ITEM#@}" ;;
@@ -111,7 +112,7 @@ ROUX_ROOTFS() {
 	mkdir -p "$ROUX_RF_ROOT"
 
 	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT"
-	python3 -I "$ROUX_ROOT/tools/catalogue.py" "$ROUX_RF_ROOT" || ROUX_DIE "The core catalogue for $ROUX_RF_SET did not build"
+	python3 -I "$ROUX_ROOT/tools/catalogue.py" "$ROUX_RF_ROOT" "$ROUX_ROOT/files" || ROUX_DIE "The core catalogue for $ROUX_RF_SET did not build"
 	if [ -f "$ROUX_RF_ROOT/etc/inittab" ]; then
 		for ROUX_RF_DIR in dev proc sys run; do mkdir -p "$ROUX_RF_ROOT/$ROUX_RF_DIR"; done
 		install -d -m 1777 "$ROUX_RF_ROOT/tmp"

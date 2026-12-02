@@ -1,6 +1,5 @@
-version = aa3975893d83ef1bc84c321ec60c65fbf1287887
+version = 6b3451824a4cc7a2859f3b2306661987d522c5e6
 url = https://codeload.github.com/bylaws/liblinkernsbypass/tar.gz/{version}
-file = liblinkernsbypass-aa3975893d83.tar.gz
-sha256 = da1128c8aa771c4d24766b53a47822d0717baa5c536ca8491220402942b80638
+file = liblinkernsbypass-6b3451824a4c.tar.gz
+sha256 = 22c3db4b80ebb1cb885a4eadf58fd9c8eae60484f114ec2d69834474d14b08c9
 kind = source
-notes = The liblinkernsbypass source libretro-ppsspp unpacks at ext/libadrenotools/lib/linkernsbypass, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

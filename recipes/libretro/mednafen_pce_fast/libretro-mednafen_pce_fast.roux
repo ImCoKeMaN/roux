@@ -1,10 +1,9 @@
-version = 7e9b257b8a591cb7e00f9e55371edba19db9799c
+version = 2e08e70fdb558ad865b738d48ffab5b03c4716e7
 url = https://codeload.github.com/libretro/beetle-pce-fast-libretro/tar.gz/{version}
-file = beetle-pce-fast-libretro-7e9b257b8a59.tar.gz
-sha256 = 8a82f29a13c53fec049c8aeef2ddccba90830d4a6a341ce8c94772a643bac19f
+file = beetle-pce-fast-libretro-2e08e70fdb55.tar.gz
+sha256 = 38d761d9fc71d87bbfe21d4599365910d34f9556fe836b3590418aba38e908ef
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = mednafen_pce_fast_libretro.so
-notes = The mednafen_pce_fast libretro core from https://github.com/libretro/beetle-pce-fast-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

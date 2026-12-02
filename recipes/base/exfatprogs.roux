@@ -2,4 +2,3 @@ version = 1.4.5
 url = https://github.com/exfatprogs/exfatprogs/releases/download/{version}/exfatprogs-{version}.tar.xz
 sha256 = 68464a07d90e9fda5475df68800b88eac2bc76076d157fd13cd8d936e0c369b0
 depends = toolchain util-linux
-notes = Checksum verified against GitHub's release digest.

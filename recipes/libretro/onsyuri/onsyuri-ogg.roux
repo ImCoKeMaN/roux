@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/ogg/tar.gz/{version}
 file = ogg-7231a5687231.tar.gz
 sha256 = 318759f8928c933652fc4e85df77585f181d1cb74373d36e45ca7efa10201509
 kind = source
-notes = libsdl-org/ogg at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,18 +1,17 @@
-version = 4747e6190899949bafd3391b3ba33b8e4c37219c
+version = ecd369ff8dc5f41c450b88ef11bc0aed091bb064
 url = https://codeload.github.com/flyinghead/flycast/tar.gz/{version}
-file = flycast-4747e6190899.tar.gz
-sha256 = 4442dec82dcfbefe0658f153e7723b3430274f292e0b31ec8213cd85bb578e9b
+file = flycast-ecd369ff8dc5.tar.gz
+sha256 = 5f3084871aa9a75376e02f2ac8dee593fdd675c41e97ede94b1b830ad59014b0
 style = custom
 host_depends = host-ninja
 depends = toolchain sdl2 alsa-lib libao curl libzip miniupnpc zlib libglvnd gbm-headers
-extra = flycast-sdl@core/deps/SDL flycast-libchdr@core/deps/libchdr flycast-luabridge@core/deps/luabridge flycast-luabridge-googletest@core/deps/luabridge/third_party/gtest flycast-mingw-breakpad@core/deps/breakpad flycast-vulkan-headers@core/deps/Vulkan-Headers flycast-vulkanmemoryallocator@core/deps/VulkanMemoryAllocator flycast-glslang@core/deps/glslang flycast-oboe@core/deps/oboe flycast-syphon-framework@core/deps/Syphon flycast-spout2@core/deps/Spout flycast-discord-rpc@core/deps/discord-rpc flycast-rapidjson@core/deps/discord-rpc/thirdparty/rapidjson flycast-rapidjson-googletest@core/deps/discord-rpc/thirdparty/rapidjson/thirdparty/gtest flycast-libadrenotools@core/deps/libadrenotools flycast-liblinkernsbypass@core/deps/libadrenotools/lib/linkernsbypass flycast-rcheevos@core/deps/rcheevos flycast-googletest@core/deps/googletest flycast-asio@core/deps/asio flycast-xbyak@core/deps/xbyak flycast-libjuice@core/deps/libjuice flycast-websocketpp@core/deps/websocketpp
+extra = flycast-sdl@core/deps/SDL flycast-libchdr@core/deps/libchdr flycast-luabridge@core/deps/luabridge flycast-luabridge-googletest@core/deps/luabridge/third_party/gtest flycast-mingw-breakpad@core/deps/breakpad flycast-vulkan-headers@core/deps/Vulkan-Headers flycast-vulkanmemoryallocator@core/deps/VulkanMemoryAllocator flycast-glslang@core/deps/glslang flycast-oboe@core/deps/oboe flycast-syphon-framework@core/deps/Syphon flycast-spout2@core/deps/Spout flycast-discord-rpc@core/deps/discord-rpc flycast-rapidjson@core/deps/discord-rpc/thirdparty/rapidjson flycast-rapidjson-googletest@core/deps/discord-rpc/thirdparty/rapidjson/thirdparty/gtest flycast-libadrenotools@core/deps/libadrenotools flycast-liblinkernsbypass@core/deps/libadrenotools/lib/linkernsbypass flycast-rcheevos@core/deps/rcheevos flycast-googletest@core/deps/googletest flycast-asio@core/deps/asio flycast-xbyak@core/deps/xbyak flycast-libjuice@core/deps/libjuice flycast-websocketpp@core/deps/websocketpp flycast-tinygettext@core/deps/tinygettext flycast-tinycmmc@core/deps/tinygettext/external/tinycmmc flycast-freetype@core/deps/freetype
 upstream = https://github.com/flyinghead/flycast
-notes = Flycast standalone (Dreamcast, NAOMI), built from the same pinned source and submodules as libretro-flycast, with GLES, ALSA and SDL2 and without Vulkan, Lua or Breakpad. Replaces the prebuilt flycast internal shipped; internal keeps its config folders and manifest.
 
 [configure]
 cmake -S "$SRC" -B "$OBJ" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \
 	-DLIBRETRO=OFF -DUSE_GLES=ON -DUSE_OPENGL=ON -DUSE_VULKAN=OFF -DUSE_HOST_SDL=ON -DUSE_HOST_LIBZIP=ON \
-	-DUSE_ALSA=ON -DUSE_LIBAO=ON -DUSE_PULSEAUDIO=OFF -DUSE_OSS=OFF -DUSE_BREAKPAD=OFF -DUSE_LUA=OFF -DUSE_DISCORD=OFF \
+	-DUSE_ALSA=ON -DUSE_LIBAO=ON -DUSE_PULSEAUDIO=OFF -DUSE_OSS=OFF -DUSE_BREAKPAD=OFF -DUSE_LUA=OFF -DUSE_DISCORD=OFF -DUSE_DREAMLINK=OFF \
 	-DUSE_OPENMP=ON -DENABLE_CTEST=OFF -DBUILD_TESTING=OFF
 
 [build]
@@ -20,3 +19,4 @@ ninja -C "$OBJ" -j"$ROUX_JOBS"
 
 [install]
 install -Dm755 "$OBJ/flycast" "$PKG/opt/muos/share/emulator/flycast/flycast"
+install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/flycast/manifest.json"

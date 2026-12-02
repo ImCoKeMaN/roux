@@ -1,10 +1,9 @@
-version = 46a55214d0dab654e5a525ae0c54921ca9716872
+version = 51348f65738b0c75f4b8b4488fbc67645e3769af
 url = https://codeload.github.com/libretro/Genesis-Plus-GX/tar.gz/{version}
-file = Genesis-Plus-GX-46a55214d0da.tar.gz
-sha256 = 78faf613c4418bf3da73ca16b57c7adc3249acd06cd7d748e1004ce1b73f192e
+file = Genesis-Plus-GX-51348f65738b.tar.gz
+sha256 = b7714f7956e36403f4c064af7c78b903c975e6fb5f2e373c14389b92c2f49848
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = genesis_plus_gx_libretro.so
-notes = The genesis_plus_gx libretro core from https://github.com/libretro/Genesis-Plus-GX, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,0 +1,5 @@
+version = 0a0221a1347e2f1e07c395263540026e9a0aa7c7
+url = https://codeload.github.com/freetype/freetype/tar.gz/{version}
+file = freetype-0a0221a1347e.tar.gz
+sha256 = 11cd478953fc1d382f20a233b8e2aed6c31b47cbf0568c4bdb3334bcc1550698
+kind = source

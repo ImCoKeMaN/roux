@@ -1,10 +1,10 @@
-version = 242e932d838284a61b81aa7641c60d813934025e
+version = 4d469ce0f71ee046ceb78cdbf8e9f18364aaa918
 url = https://codeload.github.com/Zlika/theodore/tar.gz/{version}
-file = theodore-242e932d8382.tar.gz
-sha256 = 201991790349253d870cdbe21e2a9163ec6acfe7adfef42cb42a999fcf033a42
+file = theodore-4d469ce0f71e.tar.gz
+sha256 = f160c594b0b0c733307f2f334168cbf886e04e733943229c4b5b44b967beae27
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = theodore_libretro.so
-notes = The theodore libretro core from https://github.com/Zlika/theodore, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+extra = theodore-libretro-common@src/libretro-common

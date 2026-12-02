@@ -1,8 +1,6 @@
-diff --git a/assets/shaders/defaultshaders.ini b/assets/shaders/defaultshaders.ini
-index 9fb67c6..e03a318 100644
 --- a/assets/shaders/defaultshaders.ini
 +++ b/assets/shaders/defaultshaders.ini
-@@ -305,6 +305,7 @@ Name=Sharp Bilinear Upscaler
+@@ -305,6 +305,7 @@
  Fragment=upscale_sharp_bilinear.fsh
  Vertex=upscale_sharp_bilinear.vsh
  OutputResolution=True
@@ -10,11 +8,9 @@ index 9fb67c6..e03a318 100644
  [FSR-EASU]
  Name=FSR-EASU (upscale)
  Author=Advanced Micro Devices, Inc.
-diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
-index 24fc766..7ff1cc4 100644
 --- a/libretro/libretro.cpp
 +++ b/libretro/libretro.cpp
-@@ -687,6 +687,18 @@ static void check_variables(CoreParameter &coreParam)
+@@ -736,6 +736,18 @@
           g_Config.iInternalResolution = 1;
     }
  
@@ -33,7 +29,7 @@ index 24fc766..7ff1cc4 100644
     var.key = "ppsspp_software_rendering";
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
     {
-@@ -1323,7 +1335,8 @@ void retro_get_system_info(struct retro_system_info *info)
+@@ -1345,7 +1357,8 @@
  {
     *info = {};
     info->library_name     = "PPSSPP";
@@ -43,15 +39,12 @@ index 24fc766..7ff1cc4 100644
     info->need_fullpath    = true;
     info->valid_extensions = "elf|iso|cso|prx|pbp|chd";
  }
-diff --git a/libretro/libretro_core_options.h b/libretro/libretro_core_options.h
-index 8f59e72..597a22b 100644
 --- a/libretro/libretro_core_options.h
 +++ b/libretro/libretro_core_options.h
-@@ -335,6 +335,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
-       },
+@@ -345,6 +345,20 @@
        "480x272"
     },
-+   {
+    {
 +      "ppsspp_pickles_output_upscaler",
 +      "Pickles Output Upscaler",
 +      NULL,
@@ -65,6 +58,7 @@ index 8f59e72..597a22b 100644
 +      },
 +      "disabled"
 +   },
-    {
++   {
        "ppsspp_mulitsample_level",
        "MSAA Antialiasing",
+       NULL,

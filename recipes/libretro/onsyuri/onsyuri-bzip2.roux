@@ -3,4 +3,3 @@ url = https://codeload.github.com/libarchive/bzip2/tar.gz/{version}
 file = bzip2-1ea1ac188ad4.tar.gz
 sha256 = 72f86f175ebeb5972c2824987ec4ae00c62a96e14768954e189efdc4aac24294
 kind = source
-notes = libarchive/bzip2 at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

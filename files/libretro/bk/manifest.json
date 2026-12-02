@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/bk-emulator",
-  "commit": "f95d929c8eca6c85075cd5c56a08aac9c58f3802",
+  "commit": "92042a753289cedf05e7e6bd8e75849f83e48966",
   "outputs": [
     "bk_libretro.so"
   ],

@@ -3,7 +3,6 @@ url = https://gitlab.com/DavidGriffith/frotz/-/archive/{version}/frotz-{version}
 sha256 = a8c4c4d79a2aa9b39e0efbbd3e0803f1dc5ef36f75f2c2945e295d190575eb09
 style = custom
 depends = toolchain
-notes = dfrotz, the dumb-terminal Z-machine interpreter the frotz launcher runs inside muxterm. Upstream publishes no archive checksum, so this is GitLab's 2.55 tag archive as downloaded on 2026-11-28.
 
 [build]
 make -C "$SRC" CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" PREFIX=/usr dumb

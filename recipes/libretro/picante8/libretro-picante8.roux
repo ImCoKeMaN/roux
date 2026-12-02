@@ -7,4 +7,3 @@ depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = picante8_libretro.so
-notes = The picante8 libretro core from https://github.com/MustardOS/picante8, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

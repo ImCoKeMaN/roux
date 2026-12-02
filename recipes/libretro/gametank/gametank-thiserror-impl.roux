@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/thiserror-impl/thiserror-impl-{version}.cr
 file = thiserror-impl-{version}.tar.gz
 sha256 = 4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1
 kind = source
-notes = The thiserror-impl crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

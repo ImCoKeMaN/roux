@@ -41,8 +41,8 @@ def say(message):
 parts = []
 for path in sorted(glob.glob(os.path.join(CORE_PARTS, "*.json"))):
     parts.append((os.path.basename(path)[:-5], path))
-for path in sorted(glob.glob(os.path.join(SHARE, "emulator/*/manifest.json"))):
-    parts.append((f"emulator/{os.path.basename(os.path.dirname(path))}", path))
+for path in sorted(glob.glob(os.path.join(SHARE, "emulator/*/manifest*.json"))):
+    parts.append((f"emulator/{os.path.basename(os.path.dirname(path))}/{os.path.basename(path)[:-5]}", path))
 if not parts:
     sys.exit(0)
 
@@ -67,6 +67,14 @@ for owner, path in parts:
                     say(f"{system}: {key} is added twice, by {target[key][0]} and {owner}")
                     sys.exit(1)
                 target[key] = (owner, entry)
+
+if len(sys.argv) > 2:
+    for path in sorted(glob.glob(os.path.join(sys.argv[2], "libretro/*/manifest.json")) + glob.glob(os.path.join(sys.argv[2], "*/manifest*.json"))):
+        for system, block in flatten(load(path).get("systems", {})).items():
+            if "catalogue" in block and system not in definitions and system in entries:
+                owner = os.path.relpath(os.path.dirname(path), sys.argv[2])
+                definitions[system] = (owner, {key: value for key, value in block.items() if key not in ("libretro", "external")})
+                say(f"{system} is defined by {owner}, which is not installed, so its definition comes from Roux's files")
 
 written = 0
 for system in sorted(set(definitions) | set(entries)):

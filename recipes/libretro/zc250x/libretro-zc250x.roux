@@ -8,4 +8,3 @@ sysroot = no
 makefile = Makefile
 outputs = zc250x_libretro.so
 extra = zc250x-libralport@alport
-notes = The zc250x libretro core from https://github.com/netux79/zc250x-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -6,7 +6,6 @@ style = custom
 optimise = speed
 host_depends = host-ninja
 depends = toolchain mupen64plus libglvnd libpng zlib freetype
-notes = The GLideN64 video plugin for Mupen64Plus, with the options of tool/mp64-scripts/build_mupen64plus-video-gliden64.sh. GLideN64 has made no release since 2021, so this pins the master commit current on 2026-11-28. The checksum is of GitHub's archive of that commit as downloaded then.
 
 [configure]
 cmake -S "$SRC/src" -B "$OBJ" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \

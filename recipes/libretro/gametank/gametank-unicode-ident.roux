@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/unicode-ident/unicode-ident-{version}.crat
 file = unicode-ident-{version}.tar.gz
 sha256 = f63a545481291138910575129486daeaf8ac54aee4387fe7906919f7830c7d9d
 kind = source
-notes = The unicode-ident crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

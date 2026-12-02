@@ -7,7 +7,6 @@ depends = toolchain libglvnd
 sysroot = no
 makefile = Makefile
 outputs = openlara_libretro.so
-notes = The openlara libretro core from https://github.com/libretro/OpenLara. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [options]
 platform=pi

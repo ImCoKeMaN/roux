@@ -8,7 +8,7 @@ KINDS = {"target", "host", "toolchain", "source", "meta"}
 STYLES = {"autotools", "meson", "cmake", "make", "custom", "libretro"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "notes", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream"}
+KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream", "hold"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_]+))?\]$")
 SHA_FOR = re.compile(r"^sha256@([0-9A-Za-z.+_-]+)$")
@@ -85,7 +85,7 @@ def read_roux(path):
         while lines and not lines[0].strip():
             lines.pop(0)
 
-    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "notes", "upstream", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target") if key in fields}
+    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "upstream", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target") if key in fields}
     for key in ("depends", "host_depends", "extra", "outputs"):
         if key in fields:
             recipe[key] = fields[key].split()

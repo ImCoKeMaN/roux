@@ -1,0 +1,5 @@
+version = 9a51e13802d930feb7261ba8876940659b258cb7
+url = https://codeload.github.com/Grumbel/tinycmmc/tar.gz/{version}
+file = tinycmmc-9a51e13802d9.tar.gz
+sha256 = 60ed6cd061401ad76ebcde9e4b8847b85b4dfa0a86cf2bd7d99fa01f9a233a1d
+kind = source

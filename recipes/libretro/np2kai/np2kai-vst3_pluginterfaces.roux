@@ -3,4 +3,3 @@ url = https://codeload.github.com/steinbergmedia/vst3_pluginterfaces/tar.gz/{ver
 file = vst3_pluginterfaces-6ed427569e56.tar.gz
 sha256 = 1746d5bb3057413c7c7d00623b521d53a41496d561948813597caf8d4d2c47db
 kind = source
-notes = steinbergmedia/vst3_pluginterfaces at a pinned commit, unpacked as a submodule by libretro-np2kai. The archive is GitHub's for that commit; its embedded commit id was checked.

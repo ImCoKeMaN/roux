@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/arbitrary-int/arbitrary-int-{version}.crat
 file = arbitrary-int-{version}.tar.gz
 sha256 = 825297538d77367557b912770ca3083f778a196054b3ee63b22673c4a3cae0a5
 kind = source
-notes = The arbitrary-int crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/libretro/libretro-common/tar.gz/{version}
 file = libretro-common-996376e36d3f.tar.gz
 sha256 = 9451d8775f9660057b4703822b74307550c202773071ee0ff601738d5e1683fa
 kind = source
-notes = The libretro-common source libretro-jaxe unpacks at src/deps/libretro-common, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

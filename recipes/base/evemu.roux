@@ -2,7 +2,6 @@ version = 2.7.0
 url = http://www.freedesktop.org/software/evemu/evemu-{version}.tar.xz
 sha256 = 78c9400d55eeeb5ab75161360543f9376438c4da4934cb34cdda5b46021ae379
 depends = toolchain libevdev
-notes = The tools the Diagnostics Input Report task uses. Checksum from Buildroot.
 
 [options]
 --disable-python-bindings

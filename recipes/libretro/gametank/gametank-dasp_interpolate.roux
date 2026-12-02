@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/dasp_interpolate/dasp_interpolate-{version
 file = dasp_interpolate-{version}.tar.gz
 sha256 = 7fc975a6563bb7ca7ec0a6c784ead49983a21c24835b0bc96eea11ee407c7486
 kind = source
-notes = The dasp_interpolate crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/dosbox-svn",
-  "commit": "53ca2f6303a652d129321cfc521f000cd7ec5531",
+  "commit": "46a3164fc0f1e808ae56143d81698b00fb6b4781",
   "outputs": [
     "dosbox_svn_libretro.so"
   ],

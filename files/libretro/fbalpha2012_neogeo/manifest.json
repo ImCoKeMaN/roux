@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/fbalpha2012_neogeo",
-  "commit": "fa3bf50bae471a960f7ed1d7a9fea2191cb345fb",
+  "commit": "e092097037d494c50d17c5144a2758d68538061b",
   "outputs": [
     "fbalpha2012_neogeo_libretro.so"
   ],

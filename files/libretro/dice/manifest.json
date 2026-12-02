@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/mittonk/dice-libretro",
-  "commit": "71a10a822b7381f28f1d9cb5bb92f3829ca765fe",
+  "commit": "b557d861eb9502799b865a98d794fb81da10ba17",
   "outputs": [
     "dice_libretro.so"
   ],

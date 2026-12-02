@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/dav1d/tar.gz/{version}
 file = dav1d-aabfea0c42f9.tar.gz
 sha256 = 8d8a820bcf35e452ac1efafcf258e1358c4ad56fa6e4b9a42b08680a65613178
 kind = source
-notes = libsdl-org/dav1d at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

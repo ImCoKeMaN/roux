@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/ecwolf",
-  "commit": "c57ad894d5942740b4896511e8554c9a776b04a6",
+  "commit": "0cccd9a85d7ffa33fb695691a8a5db246606518c",
   "outputs": [
     "ecwolf_libretro.so"
   ],

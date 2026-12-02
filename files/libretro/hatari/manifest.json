@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/hatari",
-  "commit": "7008194d3f951a157997f67a820578f56f7feee0",
+  "commit": "97182f74909036b99ac898f9fc6b6f420a6a7941",
   "outputs": [
     "hatari_libretro.so"
   ],

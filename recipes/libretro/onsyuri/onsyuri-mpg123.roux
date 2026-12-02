@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/mpg123/tar.gz/{version}
 file = mpg123-5a0927354105.tar.gz
 sha256 = f3a6879f82f2ecbb68962b0a1b96ef45a776a32999bc4941a15820b332af7c6e
 kind = source
-notes = libsdl-org/mpg123 at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

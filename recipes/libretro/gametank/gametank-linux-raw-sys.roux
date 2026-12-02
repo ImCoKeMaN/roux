@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-{version}.crat
 file = linux-raw-sys-{version}.tar.gz
 sha256 = d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab
 kind = source
-notes = The linux-raw-sys crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

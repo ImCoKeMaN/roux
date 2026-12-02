@@ -5,7 +5,6 @@ style = cmake
 optimise = speed
 host_depends = host-ninja
 depends = toolchain
-notes = Built with the libjpeg 8 interface, matching the libjpeg.so.8 that MustardOS's images have shipped.
 
 [options]
 -DENABLE_STATIC=OFF

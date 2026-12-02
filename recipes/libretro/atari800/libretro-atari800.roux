@@ -1,10 +1,9 @@
-version = 6a18cb23cc4a7cecabd9b16143d2d7332ae8d44b
+version = 87ed799f7c7f4366f4253169a1cddc7efb9ab80d
 url = https://codeload.github.com/libretro/libretro-atari800/tar.gz/{version}
-file = libretro-atari800-6a18cb23cc4a.tar.gz
-sha256 = 0fa8456f611975f80e0edba37a9cb4935918a94d30f6d42f8fa0679e76a9971a
+file = libretro-atari800-87ed799f7c7f.tar.gz
+sha256 = 9a26c60cd47f24584240194f1b528417c91ffa4adb7e747cc9e03742d9e02c51
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = atari800_libretro.so
-notes = The atari800 libretro core from https://github.com/libretro/libretro-atari800, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,10 +1,9 @@
-version = 933707c0ba8f12360f6d79712f735a917713709a
+version = 0392c9c469e653205e471114c7949c07c83bfce9
 url = https://codeload.github.com/libretro/tgbdual-libretro/tar.gz/{version}
-file = tgbdual-libretro-933707c0ba8f.tar.gz
-sha256 = fb166e32c34f0f2b6e568e0136d38a60202f32c8e4f7f4defd421810ac7614e4
+file = tgbdual-libretro-0392c9c469e6.tar.gz
+sha256 = 4f6bc3e93664db811794369c9b0ebbcca59c2edf4df311f4312e309a3e2ed95c
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = tgbdual_libretro.so
-notes = The tgbdual libretro core from https://github.com/libretro/tgbdual-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

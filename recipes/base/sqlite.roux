@@ -5,7 +5,6 @@ sha256 = 926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e
 style = custom
 optimise = speed
 depends = toolchain zlib
-notes = SQLite's autosetup configure rejects the generic autotools options, so this recipe configures it itself.
 
 [configure]
 mkdir -p "$OBJ"

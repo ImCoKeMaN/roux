@@ -1,13 +1,12 @@
-version = e75db8a3d1bf00dae33e3050aaba3fc47fbceb66
+version = f8f35369a44651da02dbbcfb5398a35a452dffb3
 url = https://codeload.github.com/drhelius/Gearboy/tar.gz/{version}
-file = Gearboy-e75db8a3d1bf.tar.gz
-sha256 = 46fca3d54c2a426033af5898d87f01543b8a6d3c17768086462df1bf3576e7f9
+file = Gearboy-f8f35369a446.tar.gz
+sha256 = 657c19a38e4e1c42465ea8d8355d14a8c70c436d3fb3de4955a01e37a1655b12
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = gearboy_libretro.so
-notes = The gearboy libretro core from https://github.com/drhelius/Gearboy, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

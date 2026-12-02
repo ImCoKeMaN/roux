@@ -5,7 +5,6 @@ style = meson
 rootfs = no
 host_depends = host-meson host-ninja
 depends = toolchain
-notes = Build only. Gives the sysroot the Khronos headers and libEGL.so.1 and libGLESv2.so.2 to link against. Each platform's vendor overlay ships the real libraries under the same names.
 
 [options]
 -Dx11=disabled

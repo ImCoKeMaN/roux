@@ -5,7 +5,6 @@ style = custom
 per_platform = yes
 optimise = speed
 depends = toolchain sdl2 sdl2-video freetype curl libpng jpeg-turbo libvorbis libogg zlib libglvnd
-notes = ScummVM as scummvm-<variant>.tar.gz with the binary's .md5, the way internal ships it, with the options of tool/build_scummvm.sh. Its themes and engine data stay in internal. Checksum verified against scummvm.org's published sha256.
 
 [configure]
 mkdir -p "$OBJ/sdl"
@@ -27,3 +26,18 @@ mkdir -p "$ROUX_EMU_DIR" "$OBJ/package"
 install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/scummvm/manifest.json"
 mkdir -p "$PKG/opt/muos/share/application"
 cp -a "$FILES/application/." "$PKG/opt/muos/share/application/"
+rm -rf "$OBJ/dist"
+make -C "$SRC" install DESTDIR="$OBJ/dist"
+ROUX_SV_DATA=$OBJ/dist/usr/share/scummvm
+mkdir -p "$ROUX_EMU_DIR/Theme" "$ROUX_EMU_DIR/Extra" "$ROUX_EMU_DIR/doc"
+for ROUX_SV_FILE in "$ROUX_SV_DATA"/*.zip "$ROUX_SV_DATA"/gui-icons.dat "$ROUX_SV_DATA"/shaders.dat "$ROUX_SV_DATA"/translations.dat; do
+	[ ! -f "$ROUX_SV_FILE" ] || mv "$ROUX_SV_FILE" "$ROUX_EMU_DIR/Theme/"
+done
+[ ! -f "$ROUX_EMU_DIR/Theme/vkeybd_default.zip" ] || mv "$ROUX_EMU_DIR/Theme/vkeybd_default.zip" "$ROUX_EMU_DIR/Extra/"
+cp -a "$ROUX_SV_DATA/." "$ROUX_EMU_DIR/Extra/"
+cp -a "$OBJ/dist/usr/share/doc/scummvm/." "$ROUX_EMU_DIR/doc/"
+(cd "$SRC/dists/engine-data" && tar --exclude='*.mk' --exclude='*.sh' --exclude=README -cf - .) | (cd "$ROUX_EMU_DIR/Extra" && tar -xf -)
+mkdir -p "$ROUX_EMU_DIR/Extra/shaders"
+for ROUX_SV_SHADER in "$SRC"/engines/*/shaders/*; do
+	[ ! -f "$ROUX_SV_SHADER" ] || cp "$ROUX_SV_SHADER" "$ROUX_EMU_DIR/Extra/shaders/"
+done

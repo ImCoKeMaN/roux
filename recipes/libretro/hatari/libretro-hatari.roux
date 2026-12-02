@@ -1,13 +1,22 @@
-version = 7008194d3f951a157997f67a820578f56f7feee0
+version = 97182f74909036b99ac898f9fc6b6f420a6a7941
 url = https://codeload.github.com/libretro/hatari/tar.gz/{version}
-file = hatari-7008194d3f95.tar.gz
-sha256 = 05f9da703fb5030aa5424e53a35d9b310d183b3b48aa777504e796c88fdd3da2
+file = hatari-97182f749090.tar.gz
+sha256 = 63516acf2d12a9b6117debf684c971552689932da33bcc9a6f455df303c6ff66
 style = libretro
-depends = toolchain
+host_depends = host-ninja
+depends = toolchain zlib
 sysroot = no
-makefile = Makefile.libretro
+makefile = none
 outputs = hatari_libretro.so
-notes = The hatari libretro core from https://github.com/libretro/hatari, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
+extra = hatari-capsimg@deps/capsimg
 
-[options]
-capsimg=1
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \
+	-DENABLE_LIBRETRO=ON -DENABLE_HATARI=OFF -DENABLE_TOOLS=OFF -DENABLE_SDL3=OFF -DENABLE_DSP_EMU=ON -DENABLE_TRACING=OFF \
+	-DENABLE_STATIC_SDL2=OFF -DENABLE_STATIC_ZLIB=OFF -DENABLE_STATIC_CAPSIMAGE=ON \
+	-DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_CAPSIMG="$SRC/deps/capsimg" \
+	-DCMAKE_DISABLE_FIND_PACKAGE_Readline=ON
+cmake --build build --parallel "$ROUX_JOBS" --target retro-hatari
+find build -name hatari_libretro.so -exec cp {} . \;

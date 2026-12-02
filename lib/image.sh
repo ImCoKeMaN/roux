@@ -51,9 +51,15 @@ ROUX_IMAGE_SETUP() {
 
 ROUX_IMAGE_OPTIONS() {
 	ROUX_IO_KERNEL=$ROUX_IMAGE_KERNEL
+	ROUX_IO_COOKBOOK=$ROUX_IMAGE_COOKBOOK
 	ROUX_IO_REST=
 	while [ "$#" -gt 0 ]; do
 		case "$1" in
+			--cookbook)
+				[ "$#" -ge 2 ] || ROUX_DIE "--cookbook needs a name, from ./roux cookbook list"
+				ROUX_IO_COOKBOOK=$2
+				shift 2
+				;;
 			--kernel)
 				[ "$#" -ge 2 ] || ROUX_DIE "--kernel needs stock or roux"
 				ROUX_IO_KERNEL=$2
@@ -66,6 +72,8 @@ ROUX_IMAGE_OPTIONS() {
 		esac
 	done
 	case "$ROUX_IO_KERNEL" in stock | roux) ;; *) ROUX_DIE "--kernel is stock or roux, not $ROUX_IO_KERNEL" ;; esac
+	[ "$ROUX_IO_COOKBOOK" = mustardos ] || [ -r "$ROUX_ROOT/cookbooks/$ROUX_IO_COOKBOOK.list" ] ||
+		ROUX_DIE "No cookbook named $ROUX_IO_COOKBOOK; ./roux cookbook list shows them"
 }
 
 ROUX_IMAGE() {
@@ -76,8 +84,8 @@ ROUX_IMAGE() {
 	ROUX_IMAGE_SETUP
 	ROUX_IM_PLATFORMS=$(for ROUX_IM_D in $ROUX_IM_DEVICES; do ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]'; done | sort -u)
 	for ROUX_IM_P in $ROUX_IM_PLATFORMS; do
-		ROUX_LOG "Building the $ROUX_IM_P rootfs, frontend and emulators"
-		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_IM_P" rootfs mustardos || ROUX_DIE "The $ROUX_IM_P rootfs did not build"
+		ROUX_LOG "Building the $ROUX_IM_P rootfs from the $ROUX_IO_COOKBOOK cookbook"
+		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_IM_P" rootfs "$ROUX_IO_COOKBOOK" || ROUX_DIE "The $ROUX_IM_P rootfs did not build"
 	done
 	for ROUX_IM_D in $ROUX_IM_DEVICES; do
 		ROUX_IM_P=$(ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]')
@@ -92,7 +100,7 @@ ROUX_IMAGE() {
 			fi
 		fi
 		export ROUX_IMAGE_KERNEL_DIR
-		sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_IM_P/rootfs/mustardos" \
+		sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_IM_P/rootfs/$ROUX_IO_COOKBOOK" \
 			"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$ROUX_IM_D" "$ROUX_IM_P" ||
 			ROUX_DIE "The $ROUX_IM_D image did not build"
 	done
@@ -102,12 +110,19 @@ ROUX_IMAGE() {
 ROUX_RELEASE_IMAGES() {
 	ROUX_IMAGE_OPTIONS "$@"
 	ROUX_RI_KERNEL=$ROUX_IO_KERNEL
+	ROUX_RI_COOKBOOK=$ROUX_IO_COOKBOOK
 	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_RI_DEVICES=$(ROUX_DEVICE_TARGETS "$@" | tr '\n' ' ')
+	if [ "${ROUX_UPSTREAM:-0}" = 1 ]; then
+		python3 -I "$ROUX_ROOT/lib/recipes.py" refresh-cores "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json" "$ROUX_SOURCES" ||
+			ROUX_DIE "Could not refresh the libretro recipes"
+	else
+		ROUX_LOG "Upstream access is disabled; building with pinned libretro sources"
+	fi
 	ROUX_LOG "Building, verifying and shrinking: $ROUX_RI_DEVICES"
 	# shellcheck disable=SC2086
-	ROUX_IMAGE --kernel "$ROUX_RI_KERNEL" $ROUX_RI_DEVICES
+	ROUX_IMAGE --kernel "$ROUX_RI_KERNEL" --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
 	ROUX_VERIFY $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086

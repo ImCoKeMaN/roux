@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/fbalpha2012_cps1",
-  "commit": "2499e30247da4d2535c2df886186e165cbff48e7",
+  "commit": "5542c1848ef81e92db311193b01dc349bc29d7cc",
   "outputs": [
     "fbalpha2012_cps1_libretro.so"
   ],

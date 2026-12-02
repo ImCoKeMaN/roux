@@ -3,4 +3,3 @@ url = https://codeload.github.com/irixxxx/libchdr/tar.gz/{version}
 file = libchdr-e62ac5995b1c.tar.gz
 sha256 = 59b99005d3d6317a0d1e45e1c4abf0e551070dbf32c8fdc66ed5b4ae6d8ea702
 kind = source
-notes = irixxxx/libchdr at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

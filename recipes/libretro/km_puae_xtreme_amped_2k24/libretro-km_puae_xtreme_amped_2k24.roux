@@ -1,10 +1,9 @@
-version = 2503905ecd3c4058d6ebb334c388d00f24dc7187
+version = a1c867f9a5145910cd8116e363d19265884dfe9c
 url = https://codeload.github.com/KMFDManic/libretro-uae/tar.gz/{version}
-file = libretro-uae-2503905ecd3c.tar.gz
-sha256 = 114354bbcfabe3149bc88467a312a3fbcce738ed62b8760f0c86492fc9bb08b5
+file = libretro-uae-a1c867f9a514.tar.gz
+sha256 = dec2ebaaf3cb8e3a9729058e6e7a3d12d4f1af7f753348d41044f1477aaf3f77
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = km_puae_xtreme_amped_2k24_libretro.so
-notes = The km_puae_xtreme_amped_2k24 libretro core from https://github.com/KMFDManic/libretro-uae, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

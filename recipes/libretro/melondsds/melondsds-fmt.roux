@@ -3,4 +3,3 @@ url = https://codeload.github.com/fmtlib/fmt/tar.gz/{version}
 file = fmt-1be298e1bd68.tar.gz
 sha256 = 8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0
 kind = source
-notes = fmtlib/fmt at 12.2.0, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

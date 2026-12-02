@@ -3,4 +3,3 @@ url = https://codeload.github.com/KhronosGroup/glslang/tar.gz/{version}
 file = glslang-9c7fd1a33e5c.tar.gz
 sha256 = a0aebec9795e41818f31cc3e2d3e0e320ba7e6686f16d069428c18437af573a4
 kind = source
-notes = KhronosGroup/glslang at a pinned commit, unpacked as a submodule by libretro-snes9x. The archive is GitHub's for that commit; its embedded commit id was checked.

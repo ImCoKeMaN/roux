@@ -3,4 +3,3 @@ url = https://github.com/fastfloat/fast_float/archive/{version}.tar.gz
 file = fast_float-{version}.tar.gz
 sha256 = 2b132274539286e41f37857cac22aa8441d21bd86d55de825a3342b149f66801
 kind = source
-notes = Bundled in libplacebo as 3rdparty/fast_float at the commit libplacebo v7.387.0 pins. Release archives leave it out. The checksum is of GitHub's archive of that commit as downloaded on 2026-11-27.

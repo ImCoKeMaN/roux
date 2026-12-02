@@ -1,10 +1,8 @@
-diff --git a/Core/FileSystems/BlockDevices.cpp b/Core/FileSystems/BlockDevices.cpp
-index 30cf430..dd4ecdd 100644
 --- a/Core/FileSystems/BlockDevices.cpp
 +++ b/Core/FileSystems/BlockDevices.cpp
-@@ -1063,8 +1063,10 @@ CHDFileBlockDevice::CHDFileBlockDevice(FileLoader *fileLoader)
- 	impl_->chd = file;
- 	impl_->header = chd_get_header(impl_->chd);
+@@ -1287,8 +1287,10 @@
+ 		return;
+ 	}
  
 -	readBuffer = new u8[impl_->header->hunkbytes];
 -	currentHunk = -1;
@@ -15,7 +13,7 @@ index 30cf430..dd4ecdd 100644
  	blocksPerHunk = impl_->header->hunkbytes / impl_->header->unitbytes;
  	numBlocks = impl_->header->unitcount;
  
-@@ -1074,8 +1076,28 @@ CHDFileBlockDevice::CHDFileBlockDevice(FileLoader *fileLoader)
+@@ -1298,8 +1300,29 @@
  CHDFileBlockDevice::~CHDFileBlockDevice() {
  	if (impl_->chd) {
  		chd_close(impl_->chd);
@@ -35,7 +33,8 @@ index 30cf430..dd4ecdd 100644
 +	chd_error err = chd_read(impl_->chd, hunk, picklesReadBuffers_[slot]);
 +	if (err != CHDERR_NONE) {
 +		ERROR_LOG(Log::Loader, "CHD hunk read failed: %u %s", hunk, chd_error_string(err));
-+		NotifyReadError();
++		NotifyReadError("CHD read failed");
++		picklesCachedHunks_[slot] = ~0U;
 +		return nullptr;
 +	}
 +
@@ -45,7 +44,7 @@ index 30cf430..dd4ecdd 100644
  }
  
  bool CHDFileBlockDevice::ReadBlock(int blockNumber, u8 *outPtr, bool uncached) {
-@@ -1088,17 +1110,11 @@ bool CHDFileBlockDevice::ReadBlock(int blockNumber, u8 *outPtr, bool uncached) {
+@@ -1312,20 +1335,13 @@
  		return false;
  	}
  	u32 hunk = blockNumber / blocksPerHunk;
@@ -55,20 +54,24 @@ index 30cf430..dd4ecdd 100644
 -		chd_error err = chd_read(impl_->chd, hunk, readBuffer);
 -		if (err != CHDERR_NONE) {
 -			ERROR_LOG(Log::Loader, "CHD read failed: %d %d %s", blockNumber, hunk, chd_error_string(err));
--			NotifyReadError();
+-			NotifyReadError("CHD read failed");
+-			currentHunk = -1;
+-			memset(outPtr, 0, GetBlockSize());
+-			return false;
 -		}
 -		currentHunk = hunk;
--	}
--	memcpy(outPtr, readBuffer + blockInHunk * impl_->header->unitbytes, GetBlockSize());
 +	u8 *hunkBuffer = PicklesGetCachedHunk(hunk);
-+	if (!hunkBuffer)
++	if (!hunkBuffer) {
++		memset(outPtr, 0, GetBlockSize());
 +		return false;
+ 	}
+-	memcpy(outPtr, readBuffer + blockInHunk * impl_->header->unitbytes, GetBlockSize());
 +	const u32 blockInHunk = blockNumber % blocksPerHunk;
 +	memcpy(outPtr, hunkBuffer + blockInHunk * impl_->header->unitbytes, GetBlockSize());
  	return true;
  }
  
-@@ -1108,10 +1124,21 @@ bool CHDFileBlockDevice::ReadBlocks(u32 minBlock, int count, u8 *outPtr) {
+@@ -1335,10 +1351,21 @@
  		return false;
  	}
  
@@ -92,17 +95,14 @@ index 30cf430..dd4ecdd 100644
  	}
  	return true;
  }
-diff --git a/Core/FileSystems/BlockDevices.h b/Core/FileSystems/BlockDevices.h
-index 82b0125..d7adf25 100644
 --- a/Core/FileSystems/BlockDevices.h
 +++ b/Core/FileSystems/BlockDevices.h
-@@ -206,10 +206,13 @@ public:
+@@ -235,9 +235,12 @@
  	u32 GetNumBlocks() const override { return numBlocks; }
  	bool IsDisc() const override { return true; }
  private:
 +	static constexpr int PICKLES_CHD_CACHE_HUNKS = 2;
 +	u8 *PicklesGetCachedHunk(u32 hunk);
- 	struct ExtendedCoreFile *core_file_ = nullptr;
  	std::unique_ptr<CHDImpl> impl_;
 -	u8 *readBuffer = nullptr;
 -	u32 currentHunk = 0;

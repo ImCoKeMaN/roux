@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/SDL_image/tar.gz/{version}
 file = SDL_image-0583551f2f50.tar.gz
 sha256 = a306d120dacbfafdddfa03ead8bc3525dd71df56be6537e6585b54c45856e1bf
 kind = source
-notes = libsdl-org/SDL_image at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

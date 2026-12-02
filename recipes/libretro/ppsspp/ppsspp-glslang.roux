@@ -3,4 +3,3 @@ url = https://codeload.github.com/hrydgard/glslang/tar.gz/{version}
 file = glslang-50e0708ec3a5.tar.gz
 sha256 = 15941716c09bdb476e8eefcec24b8c8359e5e7bca3bfebe648b6a2206689c485
 kind = source
-notes = hrydgard/glslang at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

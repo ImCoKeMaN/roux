@@ -3,4 +3,3 @@ url = https://codeload.github.com/JesseTG/libslirp-mirror/tar.gz/{version}
 file = libslirp-mirror-e61dbd459c8c.tar.gz
 sha256 = 28a78c0a461e5e8373de248318c8305fcf86301d3feaa070bab75ca08051703b
 kind = source
-notes = JesseTG/libslirp-mirror at e61dbd4, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

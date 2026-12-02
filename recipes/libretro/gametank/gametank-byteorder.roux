@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/byteorder/byteorder-{version}.crate
 file = byteorder-{version}.tar.gz
 sha256 = 1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b
 kind = source
-notes = The byteorder crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/windows_aarch64_msvc/windows_aarch64_msvc-
 file = windows_aarch64_msvc-{version}.tar.gz
 sha256 = 09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469
 kind = source
-notes = The windows_aarch64_msvc crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

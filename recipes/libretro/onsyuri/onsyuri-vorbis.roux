@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/vorbis/tar.gz/{version}
 file = vorbis-0cec9a37f057.tar.gz
 sha256 = da50b5f168ee6f48a38be3bf91ae8aa452badd6c79d61c9baa009b4d23b56f4e
 kind = source
-notes = libsdl-org/vorbis at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

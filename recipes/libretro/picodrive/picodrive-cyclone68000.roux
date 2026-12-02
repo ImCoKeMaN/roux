@@ -1,6 +1,5 @@
-version = 3ac7cf1bdeecb60e2414980e8dc72ff092f69769
+version = fe89d4e2fb7b876ec71d7a8ce66affbbdf91104d
 url = https://codeload.github.com/irixxxx/cyclone68000/tar.gz/{version}
-file = cyclone68000-3ac7cf1bdeec.tar.gz
-sha256 = e570e121721441c1bf8015a8bce8614b73954e2344b983b3650e591952f74a6c
+file = cyclone68000-fe89d4e2fb7b.tar.gz
+sha256 = 530ecf0c7903272ef940903a9aaaf59302092f1fa182986ca6a4da4e025aeae0
 kind = source
-notes = irixxxx/cyclone68000 at a pinned commit, unpacked as a submodule by libretro-picodrive. The archive is GitHub's for that commit; its embedded commit id was checked.

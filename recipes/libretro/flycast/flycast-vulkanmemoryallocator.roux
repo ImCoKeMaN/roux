@@ -1,6 +1,5 @@
-version = 6eb62e1515072827db992c2befd80b71b2d04329
+version = 1d8f600fd424278486eade7ed3e877c99f0846b1
 url = https://codeload.github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/tar.gz/{version}
-file = VulkanMemoryAllocator-6eb62e151507.tar.gz
-sha256 = 9afe46ce02681799ca907fb79990ff276877dfb6324d48da21b215b92649368d
+file = VulkanMemoryAllocator-1d8f600fd424.tar.gz
+sha256 = 04b278f5a185ef75a7ea988e0e76ddd0b2f2186bf56dd90625159972a47dcb3b
 kind = source
-notes = GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

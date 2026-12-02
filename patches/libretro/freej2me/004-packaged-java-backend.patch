@@ -1,0 +1,24 @@
+--- a/src/libretro/freej2me_libretro.c
++++ b/src/libretro/freej2me_libretro.c
+@@ -860,4 +860,8 @@
+ 		snprintf(freej2mePath, sizeof(char) * PIPE_MAX_LEN, "%s/%s", systemPath, freej2meapp);
+ 	
++		/* Roux installs the matching Java backend alongside the native core. */
++		if (freej2me_present("/opt/muos/share/core/freej2me_plus-lr.jar"))
++			snprintf(freej2mePath, PIPE_MAX_LEN, "/opt/muos/share/core/freej2me_plus-lr.jar");
++
+ 		if (!freej2me_present(freej2mePath))
+ 		{
+@@ -868,5 +872,4 @@
+ 		}
+ 		
+-		free(freej2mePath);
+ 		
+ #if defined(__linux__) || defined(__APPLE__)
+@@ -875,5 +878,5 @@
+ 		params[0] = strdup("javaw");
+ #endif
+-		params[3] = strdup(freej2meapp);
++		params[3] = freej2mePath;
+ 	}
+ 	

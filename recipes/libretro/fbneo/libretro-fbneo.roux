@@ -1,13 +1,12 @@
-version = aaecfedbb206a79d0e35a0dfe922622b921a66f7
+version = 20acf9f515c7e3f6efa48c10b5dd5b180db709af
 url = https://codeload.github.com/libretro/FBNeo/tar.gz/{version}
-file = FBNeo-aaecfedbb206.tar.gz
-sha256 = 484b47054c7d17b3c3f6fe9cf55a36af42e16dab70877b16439651dbd530c6be
+file = FBNeo-20acf9f515c7.tar.gz
+sha256 = 263ccbbea69f6fc9b7c1bfee58ecccf8354607c5eed263b9c1f7842e2f3df5fa
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = fbneo_libretro.so
-notes = The fbneo libretro core from https://github.com/libretro/FBNeo, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

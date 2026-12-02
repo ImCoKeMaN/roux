@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/log/log-{version}.crate
 file = log-{version}.tar.gz
 sha256 = 34080505efa8e45a4b816c349525ebe327ceaa8559756f0356cba97ef3bf7432
 kind = source
-notes = The log crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

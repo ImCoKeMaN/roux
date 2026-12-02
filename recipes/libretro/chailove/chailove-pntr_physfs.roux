@@ -1,6 +1,5 @@
-version = 0376b71c3b24902bc4463b49c491bb73d7ebcdd1
+version = c30fefeedd782221997bc5d2b48659e5c32dc8ad
 url = https://codeload.github.com/RobLoach/pntr_physfs/tar.gz/{version}
-file = pntr_physfs-0376b71c3b24.tar.gz
-sha256 = 1e7bad2b79500592e7104f4b7e5a64b5542fed81e82f33217fd58a9cdb3ca67f
+file = pntr_physfs-c30fefeedd78.tar.gz
+sha256 = e1ce31cd29882887f202afc4e86e66e48e37c24b79c962dfe89861cf5e862c24
 kind = source
-notes = RobLoach/pntr_physfs at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

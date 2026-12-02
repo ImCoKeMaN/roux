@@ -1,14 +1,13 @@
-version = 2273b485628790a2ce954941341b5b071c3fb30e
+version = 831b83e67ad46e8c86b8165649ff81bc6fc6c157
 url = https://codeload.github.com/libretro/arduous/tar.gz/{version}
-file = arduous-2273b4856287.tar.gz
-sha256 = 67e1dd0b6ae39f05df45730c45eb4ea79812afee9f39a667d6114e912d428bcb
+file = arduous-831b83e67ad4.tar.gz
+sha256 = 4ad0094603021c5882e88254caa7f97a862eef5cf3e13b54d29e30c830aa5836
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = arduous_libretro.so
 extra = arduous-simavr@simavr
-notes = The arduous libretro core from https://github.com/libretro/arduous, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u

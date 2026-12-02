@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/home/home-{version}.crate
 file = home-{version}.tar.gz
 sha256 = 589533453244b0995c858700322199b2becb13b627df2851f64a2775d024abcf
 kind = source
-notes = The home crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

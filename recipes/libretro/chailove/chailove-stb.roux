@@ -1,6 +1,5 @@
-version = 5c205738c191bcb0abc65c4febfa9bd25ff35234
+version = 31c1ad37456438565541f4919958214b6e762fb4
 url = https://codeload.github.com/nothings/stb/tar.gz/{version}
-file = stb-5c205738c191.tar.gz
-sha256 = cfeab9f800961882d6d22ddf36e965523b33002f4f937de08321304c9ba72af3
+file = stb-31c1ad374564.tar.gz
+sha256 = e4e3bba9c572a4a4148373a914d88ea0f0d11de8cc2c66739926e7eca0223319
 kind = source
-notes = nothings/stb at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

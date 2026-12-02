@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/fbalpha",
-  "commit": "0581797db6fdffd826086b053ced4b6b29bb6678",
+  "commit": "b25b724ba2046f00f6615a6ffd4eed85a7e367a0",
   "outputs": [
     "fbalpha_libretro.so"
   ],

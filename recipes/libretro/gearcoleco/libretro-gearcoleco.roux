@@ -1,13 +1,12 @@
-version = 1909b3238fb6cc06f2f935cb8590e17f16984cf2
+version = ff997ace9c4de29a4305f9c81c84d0ed9b1ac444
 url = https://codeload.github.com/drhelius/Gearcoleco/tar.gz/{version}
-file = Gearcoleco-1909b3238fb6.tar.gz
-sha256 = 4c537c14e55d2078769c68f60dd8a7fb19445e0e47581a7ff49e147a81bbf205
+file = Gearcoleco-ff997ace9c4d.tar.gz
+sha256 = a878368db22c2dbd8d77d55d7f87f7ddbe866813b2c335e4206d308f48b1f298
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = gearcoleco_libretro.so
-notes = The gearcoleco libretro core from https://github.com/drhelius/Gearcoleco, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

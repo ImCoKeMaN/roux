@@ -1,13 +1,12 @@
-version = cad85b7b1b864c65734f71aa4a510b6f6536881c
+version = 39559bf211b1e9ede352898957f931f404a74fbc
 url = https://codeload.github.com/libretro/fuse-libretro/tar.gz/{version}
-file = fuse-libretro-cad85b7b1b86.tar.gz
-sha256 = 6fda1a3ffc0d2faeebe27fae94e5b7790337dd96d1ea29922ad804a425d2852b
+file = fuse-libretro-39559bf211b1.tar.gz
+sha256 = aad648c4380409b33b6c2d21010f4deab26c09240227be332e05c9508a64fa13
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = fuse_libretro.so
-notes = The fuse libretro core from https://github.com/libretro/fuse-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. It builds with one job, as its makefile generates config.h and other headers without the objects depending on them, so parallel builds race. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [build]
 ROUX_JOBS=1 libretro_make

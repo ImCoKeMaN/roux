@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/bitflags/bitflags-{version}.crate
 file = bitflags-{version}.tar.gz
 sha256 = bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a
 kind = source
-notes = The bitflags crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

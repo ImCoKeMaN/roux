@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/supafaust",
-  "commit": "e25f66765938d33f9ad5850e8d6cd597e55b7299",
+  "commit": "642d1d1b6684aa7e306a02a89885f3f5456a5157",
   "outputs": [
     "mednafen_supafaust_libretro.so"
   ],

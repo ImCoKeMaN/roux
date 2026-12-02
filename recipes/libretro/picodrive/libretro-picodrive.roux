@@ -1,14 +1,13 @@
-version = ec68ce858330cb1f90ece789f2191d82b5bec833
+version = 91a378c503e3ae7fa1966b19b55b18f234b98f60
 url = https://codeload.github.com/irixxxx/picodrive/tar.gz/{version}
-file = picodrive-ec68ce858330.tar.gz
-sha256 = 19da4aa1f97f89f62f864d775fdba4aac4f9b77017b2179591d56dd1f3fbe8aa
+file = picodrive-91a378c503e3.tar.gz
+sha256 = a66d76784f2307effc80c75ac1550ed483eab82b61175bd0cf5a2d40c4f62921
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = picodrive_libretro.so
 extra = picodrive-libpicofe@platform/libpicofe picodrive-cyclone68000@cpu/cyclone picodrive-emu2413@pico/sound/emu2413 picodrive-libchdr@pico/cd/libchdr picodrive-dr_libs@platform/common/dr_libs picodrive-miniaudio@platform/common/dr_libs/tests/external/miniaudio
-notes = The picodrive libretro core from https://github.com/irixxxx/picodrive, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 platform=aarch64

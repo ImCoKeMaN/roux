@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/clang-sys/clang-sys-{version}.crate
 file = clang-sys-{version}.tar.gz
 sha256 = 0b023947811758c97c59bf9d1c188fd619ad4718dcaa767947df1cadb14f39f4
 kind = source
-notes = The clang-sys crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

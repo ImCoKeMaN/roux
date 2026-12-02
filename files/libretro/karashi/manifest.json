@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MustardOS/karashi",
-  "commit": "693f860ba31b4a9a26779697822d1d3411887d97",
+  "commit": "b80d4d7bad345014ffb1af9d92955f0fea8126ef",
   "outputs": [
     "karashi_libretro.so"
   ],

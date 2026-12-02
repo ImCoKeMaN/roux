@@ -5,7 +5,6 @@ sha256 = e2d3af3a1e0b57a14e911263817715c30ea7072250bfba6021b71977d65bff53
 style = custom
 sysroot = no
 upstream = https://github.com/PortsMaster/PortMaster-GUI
-notes = PortMaster's MustardOS release archive, which MustardOS unpacks to the storage card on first boot or reset (internal's script/system/reset.sh), plus its Applications entry. Pinned instead of fetched as latest at release time; the checksum is GitHub's asset digest.
 
 [install]
 install -Dm644 "$ROUX_SOURCES/$FILE" "$PKG/opt/muos/share/archive/muos.portmaster.zip"

@@ -3,4 +3,3 @@ url = https://codeload.github.com/nicbarker/clay/tar.gz/{version}
 file = clay-e6cc36941ab2.tar.gz
 sha256 = e356d1ceec37d2fa29709f600789b6cd8cfa42272a5f05b99194b360945e0334
 kind = source
-notes = nicbarker/clay at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

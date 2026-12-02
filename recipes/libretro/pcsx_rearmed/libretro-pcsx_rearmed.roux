@@ -1,11 +1,10 @@
-version = 94a7ee303c7852799caceb5af93cfd4f75c442e0
+version = 921faa093e588c892d702b96419af2196f3d08dc
 url = https://codeload.github.com/libretro/pcsx_rearmed/tar.gz/{version}
-file = pcsx_rearmed-94a7ee303c78.tar.gz
-sha256 = b9623f5ff5369bfe14d7a7f69d3dc3c08f0a32909087de21bd61c384d3aff273
+file = pcsx_rearmed-921faa093e58.tar.gz
+sha256 = 65afd1cd1d5de2fd9c32a3dd90b826e70fda7f867dd0d072ca56e9781b2aed47
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = pcsx_rearmed_libretro.so
 extra = pcsx_rearmed-libpicofe@frontend/libpicofe
-notes = The pcsx_rearmed libretro core from https://github.com/libretro/pcsx_rearmed, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

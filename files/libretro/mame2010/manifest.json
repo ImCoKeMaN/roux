@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/mame2010-libretro",
-  "commit": "c5b413b71e0a290c57fc351562cd47ba75bac105",
+  "commit": "16a9093cf0fded4895c035e7fb01e88f38eaf08d",
   "outputs": [
     "mame2010_libretro.so"
   ],

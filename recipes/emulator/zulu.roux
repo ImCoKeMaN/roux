@@ -4,7 +4,6 @@ sha256 = bf8a41fb9d469e6d645cd64d9bd4726a35d496ff821e812c42046e6fe77b4587
 style = custom
 extra = zulu-jdk-x64@host
 upstream = release-monitoring zulu
-notes = A trimmed Java 17 runtime from Azul's Zulu JDK (the OpenJDK build MustardOS uses for J2ME through FreeJ2ME), made with jlink from the same seven modules internal's runtime had. Java's X11 libraries (libawt_xawt, libsplashscreen, libjawt) are removed, as internal's copy had them removed, since MustardOS has no display server. zulu-jdk-x64 must stay at the same version, as its jlink packs these modules. Checksum from Azul's package metadata.
 
 [build]
 rm -rf "$OBJ/zulu"

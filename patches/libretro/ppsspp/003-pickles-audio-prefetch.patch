@@ -1,19 +1,18 @@
-diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 --- a/libretro/libretro.cpp
 +++ b/libretro/libretro.cpp
-@@ -1780,6 +1780,11 @@ void retro_run(void)
- 
-    retro_input();
+@@ -1869,6 +1869,11 @@
+       EmuThreadPause();
+    Libretro::UpdateVR();
  
 +   // Audio is produced by PPSSPP's GLES emulation thread between frontend
 +   // runs. Deliver that work before waiting for the next completed frame so a
 +   // long GPU/effects frame cannot strand a ready Pickles audio burst.
 +   PicklesUploadOutputAudio();
 +
-    if (useEmuThread)
-    {
-       if (  emuThreadState == EmuThreadState::PAUSED ||
-@@ -1802,9 +1807,8 @@ void retro_run(void)
+    // Handle thread pumping.
+    if (useEmuThread) {
+       // Also resumes from PAUSED, so a retro_serialize_size() without a
+@@ -1886,9 +1891,8 @@
     else
        EmuFrame();
  

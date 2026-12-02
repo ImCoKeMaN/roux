@@ -9,7 +9,6 @@ sysroot = no
 makefile = none
 outputs = onscripter_libretro.so
 extra = onscripter-deps@deps onscripter-libretro-common@deps/libretro-common
-notes = The onscripter libretro core from https://github.com/iyzsong/onscripter-libretro, built with CMake. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [configure]
 set +u

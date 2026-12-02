@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-wswan-libretro",
-  "commit": "2aeb47d3a58bf0360c686f842d9bb5bd201306fe",
+  "commit": "4b01295838ea89e3f1355bbe4cb5cf98aa6108cd",
   "outputs": [
     "mednafen_wswan_libretro.so"
   ],

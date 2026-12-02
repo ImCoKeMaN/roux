@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/RACE",
-  "commit": "171950ea64c96ead503340ed60fa7ba18f56325c",
+  "commit": "c660d9ab5aafb47aefff90182ca90d319ad9b077",
   "outputs": [
     "race_libretro.so"
   ],

@@ -1,7 +1,6 @@
-diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunner.cpp
 --- a/Common/GPU/OpenGL/GLQueueRunner.cpp
 +++ b/Common/GPU/OpenGL/GLQueueRunner.cpp
-@@ -11,6 +11,7 @@
+@@ -10,6 +10,7 @@
  #include "Common/LogReporting.h"
  #include "Common/MemoryUtil.h"
  #include "Common/StringUtils.h"
@@ -9,16 +8,16 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunn
  #include "Common/Data/Convert/SmallDataConvert.h"
  
  #include "GLQueueRunner.h"
-@@ -31,6 +32,8 @@
+@@ -30,6 +31,8 @@
  #endif
  
  static constexpr int TEXCACHE_NAME_CACHE_SIZE = 16;
 +static constexpr double PICKLES_SERVICE_INTERVAL_SECONDS = 0.002;
 +static constexpr uint32_t PICKLES_SERVICE_COMMAND_INTERVAL = 32;
  
- #if PPSSPP_PLATFORM(IOS)
- extern void bindDefaultFBO();
-@@ -42,6 +45,24 @@
+ // Workaround for Retroarch. Simply declare
+ //   extern GLuint g_defaultFBO;
+@@ -37,6 +40,24 @@
  // appropriate.
  GLuint g_defaultFBO = 0;
  
@@ -43,7 +42,7 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunn
  void GLQueueRunner::CreateDeviceObjects() {
  	CHECK_GL_ERROR_IF_DEBUG();
  	if (caps_.anisoSupported) {
-@@ -675,6 +696,7 @@
+@@ -713,6 +734,7 @@
  		profiler_.SetEnabledPtr(&frameData.profile.enabled);
  	}
  	profiler_.BeginFrame();
@@ -51,15 +50,15 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunn
  
  	CHECK_GL_ERROR_IF_DEBUG();
  	size_t renderCount = 0;
-@@ -735,6 +757,7 @@
- 		if (!keepSteps) {
- 			delete steps[i];
+@@ -766,6 +788,7 @@
+ 			frameData.profile.passesString += StepToString(step);
  		}
+ 		delete steps[i];
 +		PicklesMaybeService();
  	}
  
  	CHECK_GL_ERROR_IF_DEBUG();
-@@ -856,6 +879,7 @@
+@@ -898,6 +921,7 @@
  
  	CHECK_GL_ERROR_IF_DEBUG();
  	auto &commands = step.commands;
@@ -67,7 +66,7 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunn
  	for (const auto &c : commands) {
  #ifdef _DEBUG
  		if (profile.enabled) {
-@@ -1389,6 +1413,11 @@
+@@ -1430,6 +1454,11 @@
  			_assert_msg_(false, "Bad GLRRenderCommand: %d", (int)c.cmd);
  			break;
  		}
@@ -79,10 +78,9 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.cpp b/Common/GPU/OpenGL/GLQueueRunn
  	}
  
  	for (int i = 0; i < 7; i++) {
-diff --git a/Common/GPU/OpenGL/GLQueueRunner.h b/Common/GPU/OpenGL/GLQueueRunner.h
 --- a/Common/GPU/OpenGL/GLQueueRunner.h
 +++ b/Common/GPU/OpenGL/GLQueueRunner.h
-@@ -344,6 +344,13 @@
+@@ -354,6 +354,13 @@
  public:
  	GLQueueRunner() {}
  
@@ -96,7 +94,7 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.h b/Common/GPU/OpenGL/GLQueueRunner
  	void SetErrorCallback(ErrorCallbackFn callback, void *userdata) {
  		errorCallback_ = callback;
  		errorCallbackUserData_ = userdata;
-@@ -374,6 +381,9 @@
+@@ -388,6 +395,9 @@
  	std::string GetGLString(int name) const;
  
  private:
@@ -106,7 +104,7 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.h b/Common/GPU/OpenGL/GLQueueRunner
  	void InitCreateFramebuffer(const GLRInitStep &step);
  
  	void PerformBindFramebufferAsRenderTarget(const GLRStep &pass);
-@@ -422,6 +432,10 @@
+@@ -440,6 +450,10 @@
  
  	ErrorCallbackFn errorCallback_ = nullptr;
  	void *errorCallbackUserData_ = nullptr;
@@ -117,10 +115,9 @@ diff --git a/Common/GPU/OpenGL/GLQueueRunner.h b/Common/GPU/OpenGL/GLQueueRunner
  };
  
  const char *RenderCommandToString(GLRRenderCommand cmd);
-diff --git a/Common/GPU/OpenGL/GLRenderManager.h b/Common/GPU/OpenGL/GLRenderManager.h
 --- a/Common/GPU/OpenGL/GLRenderManager.h
 +++ b/Common/GPU/OpenGL/GLRenderManager.h
-@@ -243,6 +243,10 @@
+@@ -263,6 +263,10 @@
  	void SetErrorCallback(ErrorCallbackFn callback, void *userdata) {
  		queueRunner_.SetErrorCallback(callback, userdata);
  	}
@@ -131,7 +128,6 @@ diff --git a/Common/GPU/OpenGL/GLRenderManager.h b/Common/GPU/OpenGL/GLRenderMan
  	void SetDeviceCaps(const Draw::DeviceCaps &caps) {
  		queueRunner_.SetDeviceCaps(caps);
  		caps_ = caps;
-diff --git a/libretro/LibretroGraphicsContext.h b/libretro/LibretroGraphicsContext.h
 --- a/libretro/LibretroGraphicsContext.h
 +++ b/libretro/LibretroGraphicsContext.h
 @@ -1,5 +1,6 @@
@@ -140,28 +136,26 @@ diff --git a/libretro/LibretroGraphicsContext.h b/libretro/LibretroGraphicsConte
 +#include <cstdint>
  
  #include <libretro.h>
- #include "Common/GraphicsContext.h"
-@@ -18,11 +19,14 @@
+ #include "Common/GPU/GraphicsContext.h"
+@@ -25,10 +26,13 @@
  
  class LibretroGraphicsContext : public GraphicsContext {
  public:
 +	using PicklesServiceCallback = uint32_t (*)(void *userdata);
 +
  	LibretroGraphicsContext() {}
- 	~LibretroGraphicsContext() override { Shutdown(); }
+ 	~LibretroGraphicsContext() override { ShutdownAPI(); }
  
- 	virtual bool Init() = 0;
  	virtual void SetRenderTarget() {}
 +	virtual void SetPicklesServiceCallback(PicklesServiceCallback, void *) {}
  	virtual GPUCore GetGPUCore() = 0;
  	virtual const char *Ident() = 0;
  
-diff --git a/libretro/LibretroGLContext.h b/libretro/LibretroGLContext.h
 --- a/libretro/LibretroGLContext.h
 +++ b/libretro/LibretroGLContext.h
-@@ -27,11 +27,19 @@
+@@ -31,6 +31,12 @@
  	void ThreadStart() override { renderManager_->ThreadStart(draw_); }
- 	bool ThreadFrame(bool waitIfEmpty) override { return renderManager_->ThreadFrame(waitIfEmpty); }
+ 	bool ThreadFramePending() override { return renderManager_->HasQueuedThreadWork(); }
  	void ThreadEnd() override { renderManager_->ThreadEnd(); }
 +	void SetPicklesServiceCallback(PicklesServiceCallback callback, void *userdata) override {
 +		picklesServiceCallback_ = callback;
@@ -172,6 +166,7 @@ diff --git a/libretro/LibretroGLContext.h b/libretro/LibretroGLContext.h
  
  	GPUCore GetGPUCore() override { return GPUCORE_GLES; }
  	const char *Ident() override { return "OpenGL"; }
+@@ -40,5 +46,7 @@
  
  private:
  	GLRenderManager *renderManager_ = nullptr;
@@ -179,23 +174,21 @@ diff --git a/libretro/LibretroGLContext.h b/libretro/LibretroGLContext.h
 +	void *picklesServiceUserdata_ = nullptr;
  	bool glewInitDone = false;
  };
-diff --git a/libretro/LibretroGLContext.cpp b/libretro/LibretroGLContext.cpp
 --- a/libretro/LibretroGLContext.cpp
 +++ b/libretro/LibretroGLContext.cpp
-@@ -34,6 +34,7 @@
+@@ -46,6 +46,7 @@
      draw_ = Draw::T3DCreateGLContext(false);
      renderManager_ = (GLRenderManager *)draw_->GetNativeObject(Draw::NativeObject::RENDER_MANAGER);
      renderManager_->SetInflightFrames(g_Config.iInflightFrames);
 +    renderManager_->SetPicklesServiceCallback(picklesServiceCallback_, picklesServiceUserdata_);
      SetGPUBackend(GPUBackend::OPENGL);
-     draw_->CreatePresets();
  }
-diff --git a/libretro/LibretroGLCoreContext.h b/libretro/LibretroGLCoreContext.h
+ 
 --- a/libretro/LibretroGLCoreContext.h
 +++ b/libretro/LibretroGLCoreContext.h
-@@ -23,11 +23,19 @@
+@@ -25,6 +25,12 @@
  	void ThreadStart() override { renderManager_->ThreadStart(draw_); }
- 	bool ThreadFrame(bool waitIfEmpty) override { return renderManager_->ThreadFrame(waitIfEmpty); }
+ 	bool ThreadFramePending() override { return renderManager_->HasQueuedThreadWork(); }
  	void ThreadEnd() override { renderManager_->ThreadEnd(); }
 +	void SetPicklesServiceCallback(PicklesServiceCallback callback, void *userdata) override {
 +		picklesServiceCallback_ = callback;
@@ -204,8 +197,9 @@ diff --git a/libretro/LibretroGLCoreContext.h b/libretro/LibretroGLCoreContext.h
 +			renderManager_->SetPicklesServiceCallback(callback, userdata);
 +	}
  
- 	GPUCore GetGPUCore() override { return GPUCORE_GLES; }
- 	const char *Ident() override { return "OpenGL Core"; }
+    // Call from emu thread
+    void NotifyEmuThreadExit() override;
+@@ -34,5 +40,7 @@
  
  private:
  	GLRenderManager *renderManager_ = nullptr;
@@ -213,21 +207,19 @@ diff --git a/libretro/LibretroGLCoreContext.h b/libretro/LibretroGLCoreContext.h
 +	void *picklesServiceUserdata_ = nullptr;
  	bool glewInitDone = false;
  };
-diff --git a/libretro/LibretroGLCoreContext.cpp b/libretro/LibretroGLCoreContext.cpp
 --- a/libretro/LibretroGLCoreContext.cpp
 +++ b/libretro/LibretroGLCoreContext.cpp
-@@ -29,6 +29,7 @@
+@@ -36,6 +36,7 @@
  	draw_ = Draw::T3DCreateGLContext(false);
  	renderManager_ = (GLRenderManager *)draw_->GetNativeObject(Draw::NativeObject::RENDER_MANAGER);
  	renderManager_->SetInflightFrames(g_Config.iInflightFrames);
 +	renderManager_->SetPicklesServiceCallback(picklesServiceCallback_, picklesServiceUserdata_);
  	SetGPUBackend(GPUBackend::OPENGL);
- 	draw_->CreatePresets();
  }
-diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+ 
 --- a/libretro/libretro.cpp
 +++ b/libretro/libretro.cpp
-@@ -90,6 +90,13 @@
+@@ -104,6 +104,13 @@
     uint64_t frame_wait_peak_us;
     uint64_t poll_audio_drains;
     uint64_t poll_audio_frames;
@@ -241,7 +233,7 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
  };
  
  static PicklesPPSSPPPerfStats pickles_ppsspp_perf_stats{};
-@@ -97,7 +104,7 @@
+@@ -111,7 +118,7 @@
  extern "C" void pickles_ppsspp_perf_reset()
  {
     pickles_ppsspp_perf_stats = {};
@@ -250,7 +242,7 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
     pickles_ppsspp_perf_stats.size = sizeof(pickles_ppsspp_perf_stats);
  }
  
-@@ -197,12 +204,30 @@
+@@ -213,6 +220,17 @@
        return uploaded;
     }
  
@@ -268,32 +260,17 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
     static bool PicklesThreadFrameWithAudio()
     {
        const double started = time_now_d();
-       uint32_t polls = 0;
-+      uint64_t executeUs = 0;
-+
-+      while (true) {
-+         const double callStarted = time_now_d();
-+         if (ctx->ThreadFrame(false)) {
-+            executeUs = (uint64_t)((time_now_d() - callStarted) * 1000000.0);
-+            break;
-+         }
+@@ -233,7 +251,9 @@
+          sleep_ms(1, "pickles-frame-audio-poll");
+       }
  
--      while (!ctx->ThreadFrame(false)) {
-          const uint32_t uploaded = PicklesUploadOutputAudio();
-          if (uploaded > 0) {
-             pickles_ppsspp_perf_stats.poll_audio_drains++;
-@@ -211,8 +236,10 @@
++      const double callStarted = time_now_d();
+       const bool more = ctx->ThreadFrame();
++      const uint64_t executeUs = (uint64_t)((time_now_d() - callStarted) * 1000000.0);
  
-          if (++polls >= PICKLES_FRAME_POLL_FALLBACK_MS) {
-             pickles_ppsspp_perf_stats.frame_wait_fallbacks++;
-+            const double fallbackStarted = time_now_d();
-             if (!ctx->ThreadFrame(true))
-                return false;
-+            executeUs = (uint64_t)((time_now_d() - fallbackStarted) * 1000000.0);
-             break;
-          }
- 
-@@ -226,6 +253,14 @@
+       const uint64_t elapsedUs = (uint64_t)((time_now_d() - started) * 1000000.0);
+       pickles_ppsspp_perf_stats.frame_wait_calls++;
+@@ -242,6 +262,14 @@
        if (elapsedUs > pickles_ppsspp_perf_stats.frame_wait_peak_us)
           pickles_ppsspp_perf_stats.frame_wait_peak_us = elapsedUs;
  
@@ -305,10 +282,10 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 +      if (idleUs > pickles_ppsspp_perf_stats.frame_idle_peak_us)
 +         pickles_ppsspp_perf_stats.frame_idle_peak_us = idleUs;
 +
-       return true;
+       return more;
     }
  
-@@ -1610,6 +1645,8 @@
+@@ -1668,6 +1696,8 @@
     SetGPUBackend((GPUBackend)g_Config.iGPUBackend);
  
     useEmuThread              = ctx->GetGPUCore() == GPUCORE_GLES;

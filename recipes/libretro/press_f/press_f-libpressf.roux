@@ -3,4 +3,3 @@ url = https://codeload.github.com/celerizer/libpressf/tar.gz/{version}
 file = libpressf-175d07f1cc65.tar.gz
 sha256 = 26018b6d80216178a3e774d85f37d6a143c354c4f40b18529f31afb66ce341a4
 kind = source
-notes = celerizer/libpressf at a pinned commit, unpacked as a submodule by libretro-press_f. The archive is GitHub's for that commit; its embedded commit id was checked.

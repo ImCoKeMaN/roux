@@ -3,4 +3,3 @@ url = https://codeload.github.com/luginf/lugforth/tar.gz/{version}
 file = lugforth-3ca1a7790027.tar.gz
 sha256 = 4488985a4762ef61739de289f0150d8396f1821f57130c4e6888d8ba717f7607
 kind = source
-notes = luginf/lugforth at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

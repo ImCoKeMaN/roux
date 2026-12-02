@@ -1,18 +1,21 @@
-version = 1f9e10f636c4d719f21a426e6fd7235822c16909
+version = 7977d155e3c394fae248f426afe04e06cf66c3ff
 url = https://codeload.github.com/visualboyadvance-m/visualboyadvance-m/tar.gz/{version}
-file = visualboyadvance-m-1f9e10f636c4.tar.gz
-sha256 = c1125c61b47620a21d45e3d46771cb40194c3bdb41b36687fc0270a5e89f6725
+file = visualboyadvance-m-7977d155e3c3.tar.gz
+sha256 = 77fa37f846fd34028a4277c8475913989b7fb46c9e90f1bb4f26fa467916a92d
 style = libretro
+host_depends = host-ninja
 depends = toolchain
 sysroot = no
-makefile = Makefile
+makefile = none
 outputs = vbam_libretro.so
 extra = visualboyadvance-m-win32-deps@win32-deps visualboyadvance-m-googletest@third_party/googletest
-notes = The visualboyadvance-m libretro core from https://github.com/visualboyadvance-m/visualboyadvance-m, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u
 cd "$SRC"
-libretro_phase <<'LIBRETRO'
-cd src/libretro
-LIBRETRO
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release \
+	-DENABLE_LIBRETRO=ON -DENABLE_SDL=OFF -DENABLE_WX=OFF -DENABLE_QT=OFF -DBUILD_TESTING=OFF -DENABLE_LINK=OFF \
+	-DENABLE_FFMPEG=OFF -DENABLE_LUA=OFF -DENABLE_ONLINEUPDATES=OFF -DENABLE_ASM=OFF -DENABLE_DEBUGGER=OFF \
+	-DENABLE_BZ2=OFF -DENABLE_LZMA=OFF -DENABLE_WERROR=OFF -DENABLE_LTO=OFF -DVBAM_STATIC=OFF
+cmake --build build --parallel "$ROUX_JOBS" --target vbam_libretro
+find build -name vbam_libretro.so -exec cp {} . \;

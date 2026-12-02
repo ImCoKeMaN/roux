@@ -1,10 +1,9 @@
-version = 45d7556667549bb1c1b84d27fbffb7d2a633f5d3
+version = 27a062f6ae532e5028e4fb54f523cc689e78146a
 url = https://codeload.github.com/libretro/vemulator-libretro/tar.gz/{version}
-file = vemulator-libretro-45d755666754.tar.gz
-sha256 = a995684b16f27a2b982bfa806aee514a58409effdab744e2cf3849e42193d5bb
+file = vemulator-libretro-27a062f6ae53.tar.gz
+sha256 = 7920e7e1a82bc48107ce069596d54218c7c9d9b369134a543187be95dd7719cb
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = vemulator_libretro.so
-notes = The vemulator libretro core from https://github.com/libretro/vemulator-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

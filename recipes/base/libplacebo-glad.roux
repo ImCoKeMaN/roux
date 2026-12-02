@@ -3,4 +3,3 @@ url = https://github.com/Dav1dde/glad/archive/{version}.tar.gz
 file = glad-{version}.tar.gz
 sha256 = 33dbeae44d8315ece57e14eba4b1b4a02ac5406d1c4f49cd20048c91522a6b9a
 kind = source
-notes = Bundled in libplacebo as 3rdparty/glad at the commit libplacebo v7.387.0 pins. Release archives leave it out. The checksum is of GitHub's archive of that commit as downloaded on 2026-11-27.

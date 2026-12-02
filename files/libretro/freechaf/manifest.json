@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/FreeChaF",
-  "commit": "cdb8ad6fcecb276761b193650f5ce9ae8b878067",
+  "commit": "76c7a84f1f7e80f3e6f2bba96fe100cb24e99124",
   "outputs": [
     "freechaf_libretro.so"
   ],

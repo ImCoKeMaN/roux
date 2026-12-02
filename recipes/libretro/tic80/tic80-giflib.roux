@@ -3,4 +3,3 @@ url = https://codeload.github.com/nesbox/giflib/tar.gz/{version}
 file = giflib-1aa11b06d002.tar.gz
 sha256 = 0061d8b362e1edce6d47c2cf6df218c3d7d4494bacae98d2f0552b8bb1ebc319
 kind = source
-notes = nesbox/giflib at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

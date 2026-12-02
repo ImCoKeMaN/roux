@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MagnominusGit/armPSX",
-  "commit": "0cfe8391be39b2be3ef2b3e10e622bc6d6745c6c",
+  "commit": "69a7b43cd7db02dc6fd7d49cab3e05178e5d8987",
   "outputs": [
     "armpsx_archives_libretro.so",
     "armpsx_libretro.so"

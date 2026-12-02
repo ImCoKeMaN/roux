@@ -3,4 +3,3 @@ url = https://codeload.github.com/google/styleguide/tar.gz/{version}
 file = styleguide-105acb7bcaa6.tar.gz
 sha256 = 7c2d5ebdd5297858011b9518ba1708fea0b96cb1dc3877cb5a762a50911eefbc
 kind = source
-notes = google/styleguide at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

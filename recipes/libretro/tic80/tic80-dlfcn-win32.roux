@@ -3,4 +3,3 @@ url = https://codeload.github.com/dlfcn-win32/dlfcn-win32/tar.gz/{version}
 file = dlfcn-win32-048bff80f2bd.tar.gz
 sha256 = a6f8e00c0bf7b84a939036748a7ed472936157bc6b66c4f633d05743ead3bb9e
 kind = source
-notes = dlfcn-win32/dlfcn-win32 at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

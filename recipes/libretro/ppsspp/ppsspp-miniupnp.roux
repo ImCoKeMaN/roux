@@ -3,4 +3,3 @@ url = https://codeload.github.com/miniupnp/miniupnp/tar.gz/{version}
 file = miniupnp-27d13ca9beeb.tar.gz
 sha256 = a07a32b2db1f6c5f2823847d47ba6e326b08fbcfe78690801fda9c3aeddf25a3
 kind = source
-notes = miniupnp/miniupnp at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

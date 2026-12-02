@@ -7,7 +7,6 @@ optimise = speed
 host_depends = host-meson host-ninja
 depends = toolchain libglvnd
 extra = libplacebo-glad libplacebo-jinja libplacebo-markupsafe libplacebo-fast-float
-notes = GPU video rendering for mpv, which needs it since 0.37. OpenGL ES only. Its bundled glad, Jinja, MarkupSafe and fast_float come from the libplacebo-* source recipes at the pinned commits. Upstream publishes no archive checksum, so this is the v7.387.0 tag archive as downloaded on 2026-11-27.
 
 [options]
 -Dvulkan=disabled

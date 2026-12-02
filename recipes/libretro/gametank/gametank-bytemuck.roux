@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/bytemuck/bytemuck-{version}.crate
 file = bytemuck-{version}.tar.gz
 sha256 = 1fbdf580320f38b612e485521afda1ee26d10cc9884efaaa750d383e13e3c5f4
 kind = source
-notes = The bytemuck crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

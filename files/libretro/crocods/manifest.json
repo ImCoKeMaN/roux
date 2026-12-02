@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-crocods",
-  "commit": "a320f6e38af49af84a63f81329a1bdb9322022b4",
+  "commit": "a9c63b29443715ae2add392010fca4eae7f93e67",
   "outputs": [
     "crocods_libretro.so"
   ],

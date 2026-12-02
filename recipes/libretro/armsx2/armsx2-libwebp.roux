@@ -2,4 +2,3 @@ version = 1.6.0
 url = https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-{version}.tar.gz
 sha256 = e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564
 kind = source
-notes = libwebp for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

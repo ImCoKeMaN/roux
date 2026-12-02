@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-pcfx-libretro",
-  "commit": "dd04cef9355286488a1d78ff18c4c848a1575540",
+  "commit": "c1650bad5fbdcc3c3ccd45e29e3983e1ccf16cff",
   "outputs": [
     "mednafen_pcfx_libretro.so"
   ],

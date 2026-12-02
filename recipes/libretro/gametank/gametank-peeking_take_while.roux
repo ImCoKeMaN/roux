@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/peeking_take_while/peeking_take_while-{ver
 file = peeking_take_while-{version}.tar.gz
 sha256 = 19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099
 kind = source
-notes = The peeking_take_while crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

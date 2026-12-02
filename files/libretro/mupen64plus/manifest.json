@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/mupen64plus-libretro-nx",
-  "commit": "680e033fc8ed1a49df7b156d97164e0050ee13bc",
+  "commit": "8623e490a8773fcb6c10f424cebbdb0ac44e88ea",
   "outputs": [
     "mupen64plus_libretro.so"
   ],

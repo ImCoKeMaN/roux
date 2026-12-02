@@ -1,6 +1,5 @@
-version = 7931b9b3f4ca3b0685fe35f105a3e5c2a1e0d1ed
+version = ea3c9a56d03da035732a7d5bc6250791f45d139d
 url = https://codeload.github.com/icculus/physfs/tar.gz/{version}
-file = physfs-7931b9b3f4ca.tar.gz
-sha256 = 65d1aa6d9da38d2dbf36fba72de84a7fddd036e3d5737e485044d1b2e1b09ba6
+file = physfs-ea3c9a56d03d.tar.gz
+sha256 = 823ff588d9fd4cc241ee3d62c5eac0a8661545b887bb78e27093a975b7f38897
 kind = source
-notes = icculus/physfs at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

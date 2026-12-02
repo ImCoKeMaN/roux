@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-2048",
-  "commit": "e70c3f82d2b861c64943aaff7fcc29a63013997d",
+  "commit": "39333f7b13dc4daea7c151d9c38d22b961246343",
   "outputs": [
     "2048_libretro.so"
   ],

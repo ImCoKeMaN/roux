@@ -7,7 +7,6 @@ depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = uae4arm_libretro.so
-notes = The uae4arm libretro core from https://github.com/libretro/uae4arm-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [options]
 platform=unix-aarch64

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/version_check/version_check-{version}.crat
 file = version_check-{version}.tar.gz
 sha256 = 914b1a6776c4c929a602fafd8bc742e06365d4bcbe48c30f9cca5824f70dc9dd
 kind = source
-notes = The version_check crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

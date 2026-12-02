@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/uw8-libretro",
-  "commit": "2dced6e1b990222033e269d5fb269b2e2f9ee543",
+  "commit": "1a64f4bde9662cb3dc04214d2b9f8ead19c85f0a",
   "outputs": [
     "uw8_libretro.so"
   ],

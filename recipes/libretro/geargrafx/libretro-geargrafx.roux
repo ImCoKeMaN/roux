@@ -1,13 +1,12 @@
-version = 351c5449bc33427dc0062d2d8a11aca4d546839c
+version = 34b7c992b0dad5f358c359f407fd1bd9522d52a0
 url = https://codeload.github.com/drhelius/Geargrafx/tar.gz/{version}
-file = Geargrafx-351c5449bc33.tar.gz
-sha256 = a99de5c8ab254595f8b3b7f5d3a4e7f9a572b1075a1b80bf6a8e6e81fb9cd618
+file = Geargrafx-34b7c992b0da.tar.gz
+sha256 = 0230f44ff9c9d9438ea2bd49c0c1c173f8676fee04a7064351944ac634e16a45
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = geargrafx_libretro.so
-notes = The geargrafx libretro core from https://github.com/drhelius/Geargrafx, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

@@ -1,10 +1,9 @@
-version = a0709ec7dcd6de2fbebb43106bd757b649e3b7cf
+version = 6ffbf9ef4f0063e1f1b78a40d10c50fc52f2524c
 url = https://codeload.github.com/libretro/snes9x2002/tar.gz/{version}
-file = snes9x2002-a0709ec7dcd6.tar.gz
-sha256 = 58abd84309d0fafacccd94920aa4b99eeb935c4157971487c1052b6104de2412
+file = snes9x2002-6ffbf9ef4f00.tar.gz
+sha256 = 01c733054f8d02b26c53ab3f89ae0698e1f4edb55999dfa63c9a522fccb6382d
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = snes9x2002_libretro.so
-notes = The snes9x2002 libretro core from https://github.com/libretro/snes9x2002, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

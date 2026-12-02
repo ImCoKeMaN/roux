@@ -7,7 +7,6 @@ depends = linux-rk3326
 sysroot = no
 rootfs = no
 upstream = https://github.com/ROCKNIX/rocknix-joypad branch:main
-notes = ROCKNIX's joypad kernel modules (rocknix-joypad, rocknix-singleadc-joypad) for the GKD Pixel2, built against linux-rk3326, with the factory repository's compatibility patches. Pinned to the commit those patches were made against (2025-01-12); the archive's embedded commit id was checked.
 
 [build]
 kernel_module "$ROUX_OUT/build/linux-rk3326"

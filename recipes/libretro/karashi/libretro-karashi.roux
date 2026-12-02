@@ -1,10 +1,9 @@
-version = 693f860ba31b4a9a26779697822d1d3411887d97
+version = b80d4d7bad345014ffb1af9d92955f0fea8126ef
 url = https://codeload.github.com/MustardOS/karashi/tar.gz/{version}
-file = karashi-693f860ba31b.tar.gz
-sha256 = b2e8c457cd96440dbaf4b494da246dce160c68535c66dfebb05f342bf38ba378
+file = karashi-b80d4d7bad34.tar.gz
+sha256 = 7a50aa6cfb83ae50439339e435d81af72f77a76214bed73a127b6acfebbf11ae
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = build/karashi_libretro.so
-notes = The karashi libretro core from https://github.com/MustardOS/karashi. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.

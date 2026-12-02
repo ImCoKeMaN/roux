@@ -1,13 +1,12 @@
-version = 6a52dc21a5ff106137670bb600ab2ce3fcebeb1b
+version = 3106aa54ffb244cca4019a6e95dacaa698781bc3
 url = https://codeload.github.com/libretro/xmil-libretro/tar.gz/{version}
-file = xmil-libretro-6a52dc21a5ff.tar.gz
-sha256 = 96c2e1214248dbe29c08fd5913e7d4cb4efcc7c7993f6b5f007a151794687c13
+file = xmil-libretro-3106aa54ffb2.tar.gz
+sha256 = 3b0d4a94d3ba8293dbbe6e1dd7bd1cdd8ad3d70b52dc248299380d86b3e70812
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = x1_libretro.so
-notes = The x1 libretro core from https://github.com/libretro/xmil-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

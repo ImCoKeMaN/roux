@@ -1,10 +1,9 @@
-version = 0ac6a163490b4ffb1c09350e17bad060857c33d2
+version = baec09aa4796b7575aba1c1ae7335f493c2216af
 url = https://codeload.github.com/libretro/bsnes-libretro-cplusplus98/tar.gz/{version}
-file = bsnes-libretro-cplusplus98-0ac6a163490b.tar.gz
-sha256 = adbe5d419621c741ac5feea785aa7c94e1bd7a83bb5cebfec726188bd7fb5d39
+file = bsnes-libretro-cplusplus98-baec09aa4796.tar.gz
+sha256 = 5a7e692a4bc7ae3e8558ceb91056be9a2b882e77a470bc155df658bde34f71fc
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = bsnes_cplusplus98_libretro.so
-notes = The bsnes_cplusplus98 libretro core from https://github.com/libretro/bsnes-libretro-cplusplus98, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -9,7 +9,6 @@ sysroot = no
 makefile = none
 outputs = tic80_libretro.so
 extra = tic80-blip-buf@vendor/blip-buf tic80-dirent@vendor/dirent tic80-giflib@vendor/giflib tic80-lua@vendor/lua tic80-squirrel@vendor/squirrel tic80-wren@vendor/wren tic80-zlib@vendor/zlib tic80-zip@vendor/zip tic80-moonscript@vendor/moonscript tic80-argparse@vendor/argparse tic80-libpng@vendor/libpng tic80-sdl@vendor/sdl2 tic80-mruby@vendor/mruby tic80-wasm3@vendor/wasm3 tic80-janet@vendor/janet tic80-quickjs@vendor/quickjs tic80-test262@vendor/quickjs/test262 tic80-naett@vendor/naett tic80-dlfcn-win32@vendor/dlfcn tic80-jsmn@vendor/jsmn tic80-sdl-gpu@vendor/sdl-gpu tic80-pocketpy@vendor/pocketpy tic80-lz4@vendor/pocketpy/3rd/lz4/lz4 tic80-dmath@vendor/pocketpy/3rd/dmath/dmath tic80-musl@vendor/pocketpy/3rd/dmath/dmath/musl tic80-c-periphery@vendor/pocketpy/3rd/periphery/c-periphery tic80-yuescript@vendor/yuescript tic80-lpeg@vendor/lpeg tic80-miniscript2@vendor/miniscript2 tic80-sokol@vendor/sokol tic80-clay@vendor/clay tic80-gravity@vendor/gravity tic80-lugforth@vendor/lugforth
-notes = The tic80 libretro core from https://github.com/nesbox/TIC-80, built with CMake. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [configure]
 set +u

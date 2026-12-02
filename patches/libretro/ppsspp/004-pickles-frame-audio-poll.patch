@@ -1,7 +1,6 @@
-diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 --- a/libretro/libretro.cpp
 +++ b/libretro/libretro.cpp
-@@ -73,12 +73,43 @@
+@@ -87,12 +87,43 @@
  #define PICKLES_AUDIO_RING_FRAMES 16384U
  #define PICKLES_AUDIO_RING_MASK   (PICKLES_AUDIO_RING_FRAMES - 1U)
  #define PICKLES_AUDIO_MIN_LATENCY_MS 80U
@@ -45,7 +44,7 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
  // Calculated swap interval is 'stable' if the same
  // value is recorded for a number of retro_run()
  // calls equal to VSYNC_SWAP_INTERVAL_FRAMES
-@@ -136,8 +167,9 @@ namespace Libretro
+@@ -152,8 +183,9 @@
        pickles_audio_clear_pending.store(false, std::memory_order_relaxed);
     }
  
@@ -56,7 +55,7 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
        uint32_t read = pickles_audio_read_index.load(std::memory_order_relaxed);
        if (pickles_audio_clear_pending.exchange(false, std::memory_order_acquire)) {
           read = pickles_audio_clear_index.load(std::memory_order_relaxed);
-@@ -155,11 +187,46 @@ namespace Libretro
+@@ -171,11 +203,46 @@
           if (consumed == 0)
              break;
  
@@ -75,7 +74,7 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 +      const double started = time_now_d();
 +      uint32_t polls = 0;
 +
-+      while (!ctx->ThreadFrame(false)) {
++      while (!ctx->ThreadFramePending()) {
 +         const uint32_t uploaded = PicklesUploadOutputAudio();
 +         if (uploaded > 0) {
 +            pickles_ppsspp_perf_stats.poll_audio_drains++;
@@ -84,13 +83,13 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 +
 +         if (++polls >= PICKLES_FRAME_POLL_FALLBACK_MS) {
 +            pickles_ppsspp_perf_stats.frame_wait_fallbacks++;
-+            if (!ctx->ThreadFrame(true))
-+               return false;
 +            break;
 +         }
 +
 +         sleep_ms(1, "pickles-frame-audio-poll");
 +      }
++
++      const bool more = ctx->ThreadFrame();
 +
 +      const uint64_t elapsedUs = (uint64_t)((time_now_d() - started) * 1000000.0);
 +      pickles_ppsspp_perf_stats.frame_wait_calls++;
@@ -99,11 +98,11 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 +      if (elapsedUs > pickles_ppsspp_perf_stats.frame_wait_peak_us)
 +         pickles_ppsspp_perf_stats.frame_wait_peak_us = elapsedUs;
 +
-+      return true;
++      return more;
     }
  
  
-@@ -1315,6 +1382,7 @@ void retro_init(void)
+@@ -1315,6 +1382,7 @@
  
     g_threadManager.Init(cpu_info.num_cores, cpu_info.logical_cpu_count);
  
@@ -111,12 +110,12 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
     PicklesInitOutputAudio();
  }
  
-@@ -1798,7 +1866,7 @@ void retro_run(void)
-       if (emuThreadState != EmuThreadState::RUNNING)
+@@ -1882,7 +1950,7 @@
           EmuThreadStart();
+       }
  
--      if (!ctx->ThreadFrame(true))
-+      if (!PicklesThreadFrameWithAudio())
-       {
+-      if (!ctx->ThreadFrame()) {
++      if (!PicklesThreadFrameWithAudio()) {
+          // We're done processing the last frame from the emu thread.
           VsyncSwapIntervalDetect();
           return;

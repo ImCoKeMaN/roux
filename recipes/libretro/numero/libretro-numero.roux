@@ -1,10 +1,9 @@
-version = 867c40ad9cdfe5295e0be81e0a17b16964a4a33e
+version = c0b07a39782feafebcde0c8ccfa91fc92732c999
 url = https://codeload.github.com/nbarkhina/numero/tar.gz/{version}
-file = numero-867c40ad9cdf.tar.gz
-sha256 = 156d10d8a9c5447173bfabaf83b35b6842060cecf20fd6695c44b6f55bae2ba9
+file = numero-c0b07a39782f.tar.gz
+sha256 = 92f21abbd5ce1c715d1a4bb01b1a3048610670c693451136f28eebd7b4203b0c
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = numero_libretro.so
-notes = The numero libretro core from https://github.com/nbarkhina/numero, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -1,13 +1,12 @@
-version = 77167cea72e808384c136c8c163a6b4975ce7a84
+version = 0ce31536bef3162fe7e69ff5f555334ec4913cef
 url = https://codeload.github.com/libretro/fbalpha2012/tar.gz/{version}
-file = fbalpha2012-77167cea72e8.tar.gz
-sha256 = 14e19d8f2d9e464960ad504a4efb731ba63253c18be6bbfb33a6d70ce7d95d79
+file = fbalpha2012-0ce31536bef3.tar.gz
+sha256 = 6825b86c65887fc92ba02c07059d8225113bcca7764dab84ce21da18954c33af
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = makefile.libretro
 outputs = fbalpha2012_libretro.so
-notes = The fbalpha2012 libretro core from https://github.com/libretro/fbalpha2012, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

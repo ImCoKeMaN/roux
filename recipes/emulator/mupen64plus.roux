@@ -4,7 +4,6 @@ sha256 = 297e17180cd76a7b8ea809d1a1be2c98ed5c7352dc716965a80deb598b21e131
 style = custom
 optimise = speed
 depends = toolchain sdl2 libglvnd libpng zlib freetype
-notes = Mupen64Plus from its source bundle: the core, the console, and the SDL audio, SDL input, RSP HLE, Glide64mk2 and Rice video plugins, with the make settings of tool/mp64-scripts (GLES, the new dynarec, accurate FPU). It installs where internal ships it, as one build for every platform. The console's PIF fix and Rice's aspect ratio patch are in patches/mupen64plus. No checksum is published, so this is the release asset as downloaded on 2026-11-28.
 
 [build]
 for ROUX_MP_PART in core ui-console audio-sdl input-sdl rsp-hle video-glide64mk2 video-rice; do
@@ -25,3 +24,13 @@ for ROUX_MP_PART in audio-sdl input-sdl rsp-hle video-glide64mk2 video-rice; do
 	"$ROUX_TARGET-strip" -o "$ROUX_EMU_DIR/plugins/mupen64plus-$ROUX_MP_PART.so" "$SRC/source/mupen64plus-$ROUX_MP_PART/projects/unix/mupen64plus-$ROUX_MP_PART.so"
 done
 install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/mupen64plus/manifest.json"
+ROUX_MP_SRC=$SRC/source
+mkdir -p "$ROUX_EMU_DIR/configs" "$ROUX_EMU_DIR/doc"
+install -m 0644 "$ROUX_MP_SRC/mupen64plus-core/data/font.ttf" "$ROUX_MP_SRC/mupen64plus-core/data/mupencheat.txt" \
+	"$ROUX_MP_SRC/mupen64plus-rom/m64p_test_rom.v64" "$ROUX_EMU_DIR/"
+install -m 0644 "$ROUX_MP_SRC/mupen64plus-video-glide64mk2/data/Glide64mk2.ini" \
+	"$ROUX_MP_SRC/mupen64plus-video-rice/data/RiceVideoLinux.ini" "$ROUX_EMU_DIR/configs/"
+cp -a "$ROUX_MP_SRC/mupen64plus-core/doc/emuwiki-api-doc" "$ROUX_EMU_DIR/doc/"
+install -m 0644 "$ROUX_MP_SRC/mupen64plus-core/doc/font-license" "$ROUX_MP_SRC/mupen64plus-core/doc/lgpl-license" \
+	"$ROUX_MP_SRC/mupen64plus-core/doc/new_dynarec.mediawiki" "$ROUX_MP_SRC/mupen64plus-video-glide64mk2/doc/fxt1-license" \
+	"$ROUX_MP_SRC/mupen64plus-rom/gpl-license" "$ROUX_MP_SRC/mupen64plus-ui-console/doc/mupen64plus.6" "$ROUX_EMU_DIR/doc/"

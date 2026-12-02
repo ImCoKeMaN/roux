@@ -9,7 +9,6 @@ sysroot = no
 makefile = none
 outputs = armn64_libretro.so
 extra = armn64-armulators@armulators
-notes = armN64, MagnominusGit's libretro core for ARM handhelds (https://github.com/MagnominusGit/armN64), pinned to the main branch's commit current on 2026-12-01. Built with CMake for GLES, without the optional Vulkan renderer or the standalone app.
 
 [configure]
 set +u

@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/flac/tar.gz/{version}
 file = flac-dac59a8eb44f.tar.gz
 sha256 = ff19f945c7902277c3693541df3c8aa1214dff80f6d067a95a647cb64ef0588a
 kind = source
-notes = libsdl-org/flac at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/cexpr/cexpr-{version}.crate
 file = cexpr-{version}.tar.gz
 sha256 = 6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766
 kind = source
-notes = The cexpr crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

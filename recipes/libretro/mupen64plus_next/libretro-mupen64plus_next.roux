@@ -1,13 +1,13 @@
-version = 15bada85906593376e8fd697f1b0b3af3a20f512
+version = 8623e490a8773fcb6c10f424cebbdb0ac44e88ea
 url = https://codeload.github.com/libretro/mupen64plus-libretro-nx/tar.gz/{version}
-file = mupen64plus-libretro-nx-15bada859065.tar.gz
-sha256 = b378216a57db7301f62554f7e7688208bf3058b825dd14bb4aaf9ee8dd05d3df
+file = mupen64plus-libretro-nx-8623e490a877.tar.gz
+sha256 = 8a1221f45668effab37a0d1cf70585e8eb5b0402637c1dafbed9b6893f0c3533
+upstream = https://github.com/libretro/mupen64plus-libretro-nx branch:develop
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = mupen64plus_next_libretro.so
-notes = The mupen64plus_next libretro core from https://github.com/libretro/mupen64plus-libretro-nx, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 platform=arm64_cortex_a53_gles3

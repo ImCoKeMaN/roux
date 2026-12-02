@@ -1,7 +1,10 @@
 <p align="center"><img src="assets/logo.png" alt="Roux" width="640"></p>
 
-This is the typical MustardOS source (_sauce?_) for building the rootfs from source.  It is a small, self contained build system that is generally POSIX safe!  Trying to keep this as minimal as possible to keep it easy to maintain so we have:
-- One recipe per package
+This is the one and only MustardOS source (_sauce?_) for building the rootfs from source. 
+It is a small, self contained build system that is generally POSIX safe! 
+Trying to keep this as minimal as possible to keep it easy to maintain so we have:
+- One recipe per package and easy updatable
+- A fancy cookbook to keep your own personal builds
 - A cross toolchain that builds itself
 - Source cache so it can be built without being online
 
@@ -24,6 +27,7 @@ From inside a clone of Roux:
 ```
 
 - The first build takes a while, later builds reuse what is built.
+- Each image release checks the libretro core recipes once before building any devices.
 - Images go to `workspace/device`, shrunk downloads to `workspace/compress`.
 
 ## Requirements
@@ -41,9 +45,11 @@ Run `./roux` on its own for the menu:
 
 - Arrow keys move, Enter chooses, Esc goes back.
 - `/` filters a long list as you type.
-- Recipes lists every recipe; Enter on one shows its details, checks upstream, updates its version and checksum, or builds it.
+- The main menu starts with Build a device image and Package updates; everything else is grouped under Packages, System, Information and Settings.
+- When the last upstream check found newer releases, a toast in the bottom right says so. F2 or a click on it opens Package updates, and Esc returns to where you were.
+- Packages > Recipes lists every recipe; Enter on one shows its details, checks upstream, updates its version and checksum, or builds it.
 - Running work shows its log live; logs stay in `workspace/log/roux/`.
-- Settings edits `config/local.conf`.
+- Settings > Builder settings edits `config/local.conf`.
 - `ROUX_TUI=plain ./roux` uses numbered prompts instead.
 
 Or run commands directly:
@@ -124,6 +130,21 @@ tar -xzf my-tool-h700.tar.gz -C /                # on the device, as root
 - The archive carries the runtime dependencies MustardOS lacks.
 - Build for the same platform and release as the device.
 
+## Cookbooks
+
+A cookbook picks which emulators, applications and libretro cores an image carries. The MustardOS system is always in it.
+
+```sh
+./roux cookbook make gb-only libretro-gambatte   # cookbooks/gb-only.list
+./roux cookbook make no-cores --except 'libretro-*'
+./roux image --cookbook gb-only RG35XX-H
+```
+
+- What the picked packages need is added, such as zulu for libretro-freej2me.
+- `./roux cookbook list` and `show NAME` say what each holds. `mustardos` is everything.
+- The menu's Cookbooks entry ticks packages from a list, and image builds ask which cookbook to use.
+- The core catalogue lists only the installed cores and emulators.
+
 ## Libretro cores
 
 - One folder per core in `recipes/libretro/<core>/`, with its manifest in `files/libretro/<core>/` and patches in `patches/libretro/<core>/`.
@@ -146,6 +167,7 @@ tar -xzf my-tool-h700.tar.gz -C /                # on the device, as root
 - `patches/<package>/` holds patches, with `<arch>/` and `<platform>/` folders for one architecture or platform.
 - `files/<package>/` holds a recipe's support files, such as `files/busybox/busybox.config`.
 - `sets/<name>.list` lists the packages in a rootfs or overlay.
+- `cookbooks/<name>.list` are sets made by `./roux cookbook`.
 - `config/` holds shared, architecture, platform and release settings, with `config/local.conf` overriding any of them.
 - `release/` is the release builder. Good for what ails you!
 - `tools/` holds the base image, rip, catalogue and inventory tools.
@@ -156,3 +178,4 @@ tar -xzf my-tool-h700.tar.gz -C /                # on the device, as root
 - Every recipe pins a version and a SHA256.
 - Roux looks in `sources/`, then the mirror in `ROUX_MIRROR`, then upstream (`ROUX_UPSTREAM`, on by default).
 - `./roux mirror` lists files to publish on a mirror, `./roux fetch-all` fills `sources/` for an offline build.
+

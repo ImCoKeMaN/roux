@@ -3,4 +3,3 @@ url = https://dist.libuv.org/dist/v{version}/libuv-v{version}-dist.tar.gz
 file = libuv-v{version}-dist.tar.gz
 sha256 = 21425fa398be98b51181a1885df31428092d5435c4373a396351e427322e5f1b
 depends = toolchain
-notes = Signature verified (Santiago Gimeno).

@@ -1,10 +1,9 @@
-version = 139fe34c8dfc5585d6ee1793a7902bca79d544de
+version = a50d5ac288a81f2104ddf43195a4efdd15c72227
 url = https://codeload.github.com/libretro/beetle-ngp-libretro/tar.gz/{version}
-file = beetle-ngp-libretro-139fe34c8dfc.tar.gz
-sha256 = 5f0122405b18e0a95f4a5da2ef2f57b4bf1895a691370e65cc19fd5854a50412
+file = beetle-ngp-libretro-a50d5ac288a8.tar.gz
+sha256 = ffeabf2a357548f3a55423d542c31bb1e08571d81d7104f8213df3bfa2eb9c9f
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = mednafen_ngp_libretro.so
-notes = The mednafen_ngp libretro core from https://github.com/libretro/beetle-ngp-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

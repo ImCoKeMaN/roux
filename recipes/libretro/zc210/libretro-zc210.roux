@@ -8,7 +8,6 @@ sysroot = no
 makefile = Makefile
 outputs = zc210_libretro.so
 extra = zc210-libralport@alport
-notes = The zc210 libretro core from https://github.com/netux79/zc210-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [options]
 platform=unix

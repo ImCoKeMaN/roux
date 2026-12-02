@@ -3,7 +3,6 @@ url = https://downloads.sourceforge.net/project/mpg123/mpg123/{version}/mpg123-{
 sha256 = 31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee
 optimise = speed
 depends = toolchain alsa-lib
-notes = MP3 decoding for LAME and others, with the mpg123 command as on the stock images. Checksum from Buildroot, and the signature verified (Thomas Orgis).
 
 [options]
 --with-audio=alsa

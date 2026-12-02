@@ -3,4 +3,3 @@ url = https://codeload.github.com/vsergeev/c-periphery/tar.gz/{version}
 file = c-periphery-76c4edd4b5c4.tar.gz
 sha256 = 7bf10c88ac3088f24b2801e6217d44ede69b38fccaf407e91b6b99d91f3b143f
 kind = source
-notes = vsergeev/c-periphery at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

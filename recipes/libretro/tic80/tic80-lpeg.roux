@@ -3,4 +3,3 @@ url = https://codeload.github.com/roberto-ieru/LPeg/tar.gz/{version}
 file = LPeg-80ec9f932aa0.tar.gz
 sha256 = 90c17ee5719103b9b757b0d9c2994a862f68021922173b510cd4e714cb068e1e
 kind = source
-notes = roberto-ieru/LPeg at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

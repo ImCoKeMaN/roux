@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/icculus/DirkSimple",
-  "commit": "5aea3e2951ed641908a7bd2ca09019614003b5e3",
+  "commit": "d5d75f97af34690010166a786ee41e15dd142c15",
   "outputs": [
     "dirksimple_libretro.so"
   ],

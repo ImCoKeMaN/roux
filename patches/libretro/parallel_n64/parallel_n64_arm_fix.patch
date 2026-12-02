@@ -1,8 +1,6 @@
-diff --git a/Makefile b/Makefile
-index bf2d5c9d..135463f4 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -2,6 +2,7 @@ DEBUG=0
+@@ -2,6 +2,7 @@
  PERF_TEST=0
  HAVE_SHARED_CONTEXT=0
  WITH_CRC=brumme
@@ -10,15 +8,15 @@ index bf2d5c9d..135463f4 100644
  FORCE_GLES=0
  HAVE_OPENGL=1
  HAVE_VULKAN_DEBUG=0
-@@ -15,6 +16,7 @@ HAVE_GLN64=1
- HAVE_RICE=1
+@@ -16,6 +17,7 @@
  HAVE_PARALLEL?=0
  HAVE_PARALLEL_RSP?=0
+ HAVE_THR_AL?=1
 +HAVE_NEON = 1
  STATIC_LINKING=0
- WANT_LLVM_OVERRIDE=0
  HAVE_LTCG ?= 0
-@@ -22,8 +24,9 @@ HAVE_LTCG ?= 0
+ 
+@@ -26,8 +28,9 @@
  DYNAFLAGS :=
  INCFLAGS  :=
  COREFLAGS :=

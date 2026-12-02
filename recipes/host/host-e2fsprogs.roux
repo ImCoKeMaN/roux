@@ -2,7 +2,6 @@ version = 1.47.4
 url = https://www.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v{version}/e2fsprogs-{version}.tar.xz
 sha256 = fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b
 kind = host
-notes = mke2fs, debugfs, e2fsck and resize2fs for the rootfs, with e2fsprogs' own libuuid and libblkid. A newer mke2fs than the device kernel knows is held back by the feature list in tools/rootfs-ext4.sh.
 
 [options]
 --sbindir=$ROUX_HOST/bin

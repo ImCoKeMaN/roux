@@ -4,7 +4,6 @@ sha256 = 4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967
 style = meson
 host_depends = host-meson host-ninja
 depends = toolchain zlib xz zstd openssl
-notes = modprobe, insmod, rmmod, lsmod, modinfo and depmod as links to kmod, as on the stock images. Checksum verified against kernel.org's sha256sums.asc.
 
 [options]
 -Dmanpages=false

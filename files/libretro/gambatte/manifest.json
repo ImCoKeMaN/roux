@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/gambatte-libretro",
-  "commit": "13b7af780e9893ae62cc24d567591b5eb6a6dd72",
+  "commit": "b14881d382d251c75dcf465ccc9e0f1e1bb39ca9",
   "outputs": [
     "gambatte_libretro.so"
   ],

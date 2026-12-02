@@ -3,4 +3,3 @@ url = https://codeload.github.com/bellard/quickjs/tar.gz/{version}
 file = quickjs-3f81070e573e.tar.gz
 sha256 = d4604e6d5531a5b8324cf7adb4818035004a0a55316afccc4cefdb3d6174407f
 kind = source
-notes = bellard/quickjs at a pinned commit, unpacked as a submodule by libretro-puzzlescript. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -4,7 +4,6 @@ sha256 = ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95
 style = meson
 host_depends = host-meson host-ninja
 depends = toolchain
-notes = Only the core library. None of the handhelds use the desktop GPU helpers (Intel, AMD, Nouveau and others) the stock images carried.
 
 [options]
 -Dintel=disabled

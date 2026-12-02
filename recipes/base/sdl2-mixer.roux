@@ -4,7 +4,6 @@ sha256 = 938dff531d00ace2296557a6599abe6f34599e2f34f0a4a08a397e2ccac8b8f7
 style = cmake
 host_depends = host-ninja
 depends = toolchain sdl2
-notes = WAV, Ogg Vorbis (stb_vorbis), MP3 (minimp3), FLAC (dr_flac) and MIDI (Timidity) are built in, so no codec libraries are needed.
 upstream = https://github.com/libsdl-org/SDL_mixer release-2.
 
 [options]

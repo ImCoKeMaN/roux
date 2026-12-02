@@ -3,4 +3,3 @@ url = https://codeload.github.com/effolkronium/random/tar.gz/{version}
 file = random-1f8dc0b44dfe.tar.gz
 sha256 = 996c0dd50c65ee3a6ea0b9da4d23838b6c66ca1e63078b19d4cc8e1a9bff72e5
 kind = source
-notes = effolkronium/random at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

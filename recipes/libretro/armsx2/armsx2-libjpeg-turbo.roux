@@ -2,4 +2,3 @@ version = 3.2.0
 url = https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/{version}/libjpeg-turbo-{version}.tar.gz
 sha256 = 6f30092cef9fb839779646608f4ee14ae3cbac989c47fa05e841b0841f09878e
 kind = source
-notes = libjpeg-turbo for libretro-armsx2, at the version and checksum ArmSX2's own dependency script pins (.github/workflows/scripts/linux/build-dependencies-runner.sh). Built statically into the core.

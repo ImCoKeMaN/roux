@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/windows_x86_64_gnu/windows_x86_64_gnu-{ver
 file = windows_x86_64_gnu-{version}.tar.gz
 sha256 = 147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78
 kind = source
-notes = The windows_x86_64_gnu crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/ep128emu-core",
-  "commit": "edc6da073ec4e6120edfe6d063e49415f21bbdf4",
+  "commit": "6af5d03de220e6effcd0ffcd99e0fb8e8c77cc9e",
   "outputs": [
     "ep128emu_core_libretro.so"
   ],

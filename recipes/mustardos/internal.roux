@@ -4,7 +4,6 @@ style = custom
 repo = internal
 strip = no
 sysroot = no
-notes = MustardOS's own scripts, configuration, device packages and shared data from ROUX_REPO_ROOT/internal, laid out in /opt/muos the way the release builder does. Signing, core downloads, archives and library packs stay with ./roux release.
 
 [install]
 mkdir -p "$PKG/opt/muos"

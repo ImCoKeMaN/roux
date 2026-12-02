@@ -5,7 +5,6 @@ sha256 = 46ee2ed53ae43510b65c5907d15178f28310c541afabaf34ce57a32a6fc80e55
 style = custom
 depends = toolchain sdl2 sdl2-gfx libpng zlib libvorbis libogg libvpx
 upstream = none
-notes = OpenBOR build 7530 (https://github.com/DCurrent/openbor, BSD-3-Clause), one of the engine builds MustardOS keeps side by side because Paks target a particular build; installed as OpenBOR7530, the name internal's launcher runs. Built with the engine's Linux target and SDL2, without desktop OpenGL; the AArch64 compiler takes the Makefile's 64-bit branch, so ARCHFLAGS and TARGET_ARCH are overridden, and -Werror is dropped since GCC 14 warns about code older compilers accepted. The archive has no version control history, so version.sh is told the build number and the commit of the v7530 tag (9695908), which the archive's embedded commit id matches.
 
 [build]
 cd "$SRC/engine"
@@ -17,3 +16,4 @@ make BUILD_LINUX=1 GCC_TARGET=aarch64-linux-gnu TARGET_ARCH=arm64 ARCHFLAGS= LIB
 
 [install]
 install -Dm755 "$SRC/engine/OpenBOR" "$PKG/opt/muos/share/emulator/openbor/OpenBOR7530"
+install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/openbor/manifest-7530.json"

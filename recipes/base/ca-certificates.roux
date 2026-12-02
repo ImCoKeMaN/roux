@@ -3,7 +3,6 @@ url = https://curl.se/ca/cacert-{version}.pem
 file = cacert-{version}.pem
 sha256 = 427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285
 style = custom
-notes = Mozilla's trusted roots as extracted by the curl project, matching the checksum curl publishes beside each dated bundle. Installed where curl looks (/etc/ssl/certs/ca-certificates.crt) and where OpenSSL and Python look by default (/etc/ssl/cert.pem). Refresh by changing the date and checksum.
 upstream = none
 
 [install]

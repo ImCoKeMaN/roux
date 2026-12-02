@@ -1,13 +1,12 @@
-version = ad87bc6068ef126e48339b440465fb0bf5a2794f
+version = 227c5f6f3ce74d32e9002ce24c1420288559a860
 url = https://codeload.github.com/libretro/potator/tar.gz/{version}
-file = potator-ad87bc6068ef.tar.gz
-sha256 = a863462780ac042ad1a8defe1ab3e864fde060c645d605de3661962b72c4b808
+file = potator-227c5f6f3ce7.tar.gz
+sha256 = 8ce34084e6eaaa380b4c726d0632c0482393f3d23df2cac11eb6bad6952a8f21
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = potator_libretro.so
-notes = The potator libretro core from https://github.com/libretro/potator, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

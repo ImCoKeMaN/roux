@@ -5,7 +5,6 @@ sha256 = a9fc56b3b41e64e4f8cae57909c57f2b01784046550e1463cd342a1389b76e2b
 style = custom
 depends = love
 sysroot = no
-notes = muSudoku (https://github.com/ctanas/musudoku, MIT), a LÖVE sudoku game, preinstalled as an application with the author's permission. Laid out as its build.sh packs a muxapp, but without the bundled LÖVE: patches/musudoku makes the launcher fall back to MustardOS's shared runtime, which Roux's love recipe provides. The archive's embedded commit id matches the v1.4 tag.
 
 [install]
 ROUX_APP=$PKG/opt/muos/share/application/muSudoku

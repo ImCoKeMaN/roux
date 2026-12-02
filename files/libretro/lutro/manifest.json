@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-lutro",
-  "commit": "b84d0605e847e07657a44a1a11374a03a6e8a489",
+  "commit": "6224157a615b18507bc0b117a3398c7a324cd3e5",
   "outputs": [
     "lutro_libretro.so"
   ],

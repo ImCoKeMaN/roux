@@ -1,10 +1,9 @@
-version = a320f6e38af49af84a63f81329a1bdb9322022b4
+version = a9c63b29443715ae2add392010fca4eae7f93e67
 url = https://codeload.github.com/libretro/libretro-crocods/tar.gz/{version}
-file = libretro-crocods-a320f6e38af4.tar.gz
-sha256 = b2fb689f0a2d3d0496ee11330ed0d086d09dcd8cde1bce34f46f8a1db89aabbf
+file = libretro-crocods-a9c63b294437.tar.gz
+sha256 = e2d2ce649fa390e277ea7db15d376027b1f69b42c4767c5551e972015c6d2768
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = crocods_libretro.so
-notes = The crocods libretro core from https://github.com/libretro/libretro-crocods, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://codeload.github.com/vinniefalco/LuaBridge/tar.gz/{version}
 file = LuaBridge-5d21e35633a1.tar.gz
 sha256 = 75af9f79e1f818990fca3a9173dcc32a55f4ebd088c931193be4c9b2d8336abc
 kind = source
-notes = vinniefalco/LuaBridge at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

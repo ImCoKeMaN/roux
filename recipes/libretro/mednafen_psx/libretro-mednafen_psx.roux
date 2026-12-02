@@ -1,10 +1,9 @@
-version = d6383bff89a93e02aad10a586e804829861c3de1
+version = b76bfc5f3ea1e4894aa4dda5682cb3326d977921
 url = https://codeload.github.com/libretro/beetle-psx-libretro/tar.gz/{version}
-file = beetle-psx-libretro-d6383bff89a9.tar.gz
-sha256 = 9fbb96fd9da2d5ff3133bb735e845c0ea2ca30caf9c9527128372b7a1ce588e5
+file = beetle-psx-libretro-b76bfc5f3ea1.tar.gz
+sha256 = be39a7631dd96045cb4effcf8a75882e52e52530f6f50bcfe7e30f46bd4ac082
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = mednafen_psx_libretro.so
-notes = The mednafen_psx libretro core from https://github.com/libretro/beetle-psx-libretro, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.

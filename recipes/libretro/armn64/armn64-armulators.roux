@@ -3,4 +3,3 @@ url = https://codeload.github.com/MagnominusGit/Armulators/tar.gz/{version}
 file = Armulators-ebebf3b87abf.tar.gz
 sha256 = 00606f9e536c5aaed9cef4fa2f7da12c9e87dccc9b9435b53f722e653475394b
 kind = source
-notes = The armulators source libretro-armn64 unpacks at armulators, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

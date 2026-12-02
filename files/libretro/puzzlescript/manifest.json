@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/nwhitehead/pzretro",
-  "commit": "18b527180939775734a433fb8e96f7666c140416",
+  "commit": "6d859b47092f585a7ec05804c1d51a1676a06531",
   "outputs": [
     "puzzlescript_libretro.so"
   ],

@@ -3,4 +3,3 @@ url = https://codeload.github.com/flyinghead/mingw-breakpad/tar.gz/{version}
 file = mingw-breakpad-1ab24bcc817e.tar.gz
 sha256 = 3fbde8f8cc156cd257504a9f0e7d08b2ecb948d4e6473aea081eea70a9d9a6f0
 kind = source
-notes = flyinghead/mingw-breakpad at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

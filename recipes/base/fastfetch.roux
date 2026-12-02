@@ -5,7 +5,6 @@ sha256 = e71d93de41e8e4b2554c36d2ae51758112a21ecf3a8c98605a2c689251e62987
 style = cmake
 host_depends = host-ninja
 depends = toolchain zlib
-notes = The system summary shown at SSH and ADB logins. Optional libraries are loaded at run time when present. Upstream publishes no archive checksum, so this is GitHub's 2.71.0 tag archive as downloaded on 2026-11-28.
 
 [options]
 -DBUILD_TESTS=OFF

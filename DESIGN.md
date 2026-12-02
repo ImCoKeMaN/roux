@@ -172,7 +172,7 @@ make -C "$OBJ" -j"$ROUX_JOBS"
 | `rootfs` | `no` for build-only packages that reach the sysroot but never a rootfs, such as `libglvnd` and `gbm-headers` |
 | `sysroot` | `no` keeps a package out of the sysroot, for large runtime-only trees such as `internal` |
 | `repo` | Build from `ROUX_REPO_ROOT/<repo>` instead of an archive, such as `frontend`. These always run, their own build being incremental, and are never patched |
-| `notes` | Free text for maintainers |
+| `hold` | Keeps the recipe at its pin through updates, with the reason |
 | `upstream` | Where `./roux updates` checks for newer releases when the URL does not say: a git URL with an optional tag prefix (`https://github.com/libsdl-org/SDL_image release-2.`) or, for commit pins, the branch followed (`branch:SDL-1.2`), `release-monitoring NAME`, or `none`. Never part of the build hash |
 
 Blank lines and lines starting with `#` are ignored in the settings. Unknown keys and sections are errors.
@@ -246,6 +246,14 @@ package.
 - `sets/emulator.list` lays Roux's emulator builds over those `internal` ships. RetroArch, PPSSPP and ScummVM build per
   platform as `<name>-<variant>` archives; LÖVE and XRoar build once for the architecture.
 - XRoar is built with SDL2 only (no X11, OpenGL or GTK), as MustardOS runs no display server.
+- Also built from source and replacing internal's prebuilt binaries: Flycast standalone (from libretro-flycast's pinned
+  source and submodules), the four OpenBOR engine builds MustardOS keeps side by side (4432, 6412, 7142, 7530; 6412 is
+  the 6412th commit, as OpenBOR numbers builds by commit count), Crisp (crisp-game-lib's SDL2 port) and a jlink-trimmed
+  Zulu Java 17 runtime with Java's X11 libraries removed.
+- The emulator recipes install the data their sources carry, so internal keeps only MustardOS's own files: PPSSPP's
+  assets (with MustardOS's shader upscaling change as a patch), ScummVM's themes, engine data, shaders and licences,
+  Mupen64Plus's data, docs and video plugin configs, and RetroArch's audio and video filters, built from its source.
+- Standalone YabaSanshiro was removed; Saturn runs on the libretro cores.
 
 ## Applications
 
@@ -279,8 +287,8 @@ package.
   the same release; GitHub's published digest for release assets; a checksum file published beside the download
   (kernel.org's `sha256sums.asc`, `.sha256sum` files and similar); the project's signature (FFmpeg, chrony, libevdev,
   procps-ng, FreeType, mpg123) or Sigstore bundle (Python). Projects that publish none of these (mpv, libvpx,
-  libplacebo and its bundled projects, PipeWire, WirePlumber, LAME, hwdata, Mesa's `gbm.h`) have the checksum of the
-  archive as downloaded recorded in the recipe's notes, with the date.
+  libplacebo and its bundled projects, PipeWire, WirePlumber, LAME, hwdata, Mesa's `gbm.h`) are pinned to the
+  checksum of the archive as downloaded.
 - Major versions that rename libraries: OpenSSL 4 (`libssl.so.4`, `libcrypto.so.4`), Lua 5.5 (`liblua.so.5.5`) and
   FFmpeg 9.1. Anything prebuilt against the old names, such as the three RetroArch builds in `internal`, must be
   rebuilt against Roux's sysroot.
@@ -294,8 +302,12 @@ package.
   - New major versions are listed apart, since they may break what depends on them.
   - Sources pinned by another recipe (core submodules, Cargo crates) are skipped.
 - The menu's Recipes screen lists every recipe with its version and any known update; `/` filters it. A recipe's
-  screen shows its source, needs, notes and upstream state, and can check it, update it or build it.
+  screen shows its source, needs, upstream state and any hold, and can check it, update it or build it.
 - `./roux bump PACKAGE` does the same from the command line.
+- Package updates lists only recipes whose known update is still pending (the version checked is still the recipe's), and can
+  update every non-major one in a row, then build them. `recipes.py toast` writes the corner notice to
+  `workspace/var/updates.toast`. Menus show it when `UI_TOAST_ACTION` is set; F2 or a click makes `tui.py` exit 3, and
+  `UI_TUI` runs the action (with `UI_TOAST_BUSY` set, so it does not nest) and reopens the same menu at the same row.
 - Updating a recipe downloads the newer source into `sources/`, then rewrites `version` and `sha256` (and a core
   manifest's `commit`). The checksum is the download's own, so compare it with anything upstream publishes. A URL
   without `{version}` is left for a person to change.
@@ -528,6 +540,25 @@ were brought into the workspace, and Roux sets can be laid over them as overlays
   all of its sources, even one another core uses at the same commit (a shared folder was dropped on 2026-12-01 as
   likely to confuse); identical archives are still only downloaded once. The pinned commit is in each recipe's
   `version`.
+- Updating a core (`./roux bump`, Package updates, or the release's refresh) reads the new commit's submodule pins
+  from GitHub and updates every moved submodule recipe with it, following nested submodules through their own
+  repositories, plus any non-core recipe with the same url (the standalone flycast follows libretro-flycast). Every
+  archive is downloaded and checked before any recipe is written, so a failed download changes nothing. A submodule
+  that upstream dropped still stops the update for review, and one upstream added is noted for a person to add.
+- Submodule pins come from GitHub over git's smart HTTP protocol (a depth-1, blob-less fetch of the commit's trees,
+  read in Python), not the REST API, whose 60 requests an hour ran out checking 35 cores. Pins for a commit never
+  change, so they are cached in `output/gitlinks.json`; the API is only a fallback.
+- `./roux sync [CORE]...` moves a core's submodule recipes to the pins of the commit it is at, for cores updated
+  before updates moved submodules. The release refresh runs it over every core first.
+- `hold = REASON` keeps a recipe at its pin. It is still checked and listed as held, with the reason, but no update
+  moves it, including a core's submodule or follower.
+- A core that follows a branch other than the repository's default needs `upstream = URL branch:NAME`, or updates
+  move it to the default branch. yabasanshiro (`yabasanshiro` on libretro/yabause), yabadabadoo (`dev`), sameduck
+  (`SameDuck`), sameboy (`0.16.x`), puae2021 (`2.6.1`) and mupen64plus_next (`develop`) say so.
+- hatari, mgba and visualboyadvance-m build their libretro cores with CMake for the cross toolchain. hatari builds
+  capsimg in (the hatari-capsimg source recipe, handed to FetchContent so nothing is downloaded) instead of loading
+  a user-supplied library. The Pickles patches for libretro-ppsspp follow upstream's own fixes: the audio ring
+  replaces its mutex-guarded buffer, and the frame poll uses ThreadFramePending() now that ThreadFrame() blocks.
 - extra's patches moved to `patches/libretro/<core>/`, mirroring `recipes/libretro/<core>/`, so they never mix with
   the standalone emulators' `patches/ppsspp` and the like. A core's own files (its manifest) are likewise in
   `files/libretro/<core>/`. libretro recipes apply them with `patch --binary`, as
@@ -810,3 +841,11 @@ What Roux does with this:
 4. Recipes for the common userland, then the per-platform vendor overlays.
 5. A complete Roux rootfs for one platform, booted through the existing base images and release builder.
 6. The remaining platforms and x86_64.
+
+## Cookbooks
+
+- A cookbook is a set in `cookbooks/` that `lib/cookbook.py` writes: the fixed lines of `sets/mustardos.list` (`@base`, tool-utils, internal, frontend) plus the chosen members of `sets/emulator.list`, `sets/application.list` and `sets/libretro.list`.
+- Picks are closed over their recipes' `depends` within those three groups, so a core that runs on another package (libretro-freej2me on zulu) brings it along.
+- `ROUX_SET_FILE` looks in `sets/` then `cookbooks/`, so everything that takes a set takes a cookbook, and `./roux image --cookbook NAME` builds `rootfs NAME` instead of `rootfs mustardos`.
+- Emulator recipes install their own menu manifests (`files/<recipe>/manifest*.json`), so a cookbook without them leaves their systems out. OpenBOR's four builds each install `manifest-<build>.json` with their own entry; openbor-6412 holds the system definition.
+- When a system's defining core is not installed, `tools/catalogue.py` takes the definition from Roux's `files/` and falls back to an installed default.

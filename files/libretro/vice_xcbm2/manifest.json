@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/vice-libretro",
-  "commit": "e9f8ac034ddef3025f0567768f7af8219f7cfdb8",
+  "commit": "9dba3735d988a857a596cabcc0281ad20bcc90e4",
   "outputs": [
     "vice_xcbm2_libretro.so"
   ],

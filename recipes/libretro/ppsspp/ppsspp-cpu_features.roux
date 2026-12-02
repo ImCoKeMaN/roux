@@ -3,4 +3,3 @@ url = https://codeload.github.com/google/cpu_features/tar.gz/{version}
 file = cpu_features-fd4ffc1632db.tar.gz
 sha256 = 60b2e0e7adfbf40f0c69fb77ad197440a8435532285a83b19f99b4f886cca67a
 kind = source
-notes = google/cpu_features at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

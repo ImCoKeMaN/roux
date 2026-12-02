@@ -3,4 +3,3 @@ url = https://codeload.github.com/tc39/test262/tar.gz/{version}
 file = test262-5ef1e5723be9.tar.gz
 sha256 = d67ff29d7bcee3493f38b3ef54db068ea5ad6d5a67b67b3f505dfee581dd3879
 kind = source
-notes = tc39/test262 at a pinned commit, unpacked as a submodule by libretro-tic80. The archive is GitHub's for that commit; its embedded commit id was checked.

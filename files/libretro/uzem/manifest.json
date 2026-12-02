@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-uzem",
-  "commit": "cd6004ea143435cfdb6b12e7c6779dab499f7829",
+  "commit": "d991ee94547c8294abc1c4cb73d63116aa58b5bc",
   "outputs": [
     "uzem_libretro.so"
   ],

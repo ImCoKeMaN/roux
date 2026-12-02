@@ -1,13 +1,12 @@
-version = 572693112ca3a59525f4161bc0b25e7f632319ca
+version = ffe0b1c1de340eb80de1b32da7fd492eae19a4e3
 url = https://codeload.github.com/drhelius/Gearsystem/tar.gz/{version}
-file = Gearsystem-572693112ca3.tar.gz
-sha256 = a547cfc674365e2fb6cae922905751aec709eeff02ec9248e2a296872900d516
+file = Gearsystem-ffe0b1c1de34.tar.gz
+sha256 = 5522675ebfbac30b2861aac5c5f976f02fa7f822ef1dfee0270d56e25525f9e2
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = gearsystem_libretro.so
-notes = The gearsystem libretro core from https://github.com/drhelius/Gearsystem, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

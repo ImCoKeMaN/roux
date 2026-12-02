@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/stella2023",
-  "commit": "2c9fac4d696bf098927d047d5d3e3e21e0cd0c29",
+  "commit": "ba52c43b9eda950eb0c0eec69cda9b17dee8c39b",
   "outputs": [
     "stella_libretro.so"
   ],

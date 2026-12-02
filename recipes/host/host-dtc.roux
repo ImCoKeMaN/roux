@@ -4,7 +4,6 @@ sha256 = 23526015a6f1550e0541a53fe7acea1b5a11e3697cdf3a3bdc076abc38f6045d
 style = custom
 kind = host
 host_depends = host-flex host-bison host-pkgconf
-notes = The device tree compiler, for building and changing device trees in ./roux boot. Checksum matches kernel.org's signed sha256sums.asc.
 
 [build]
 make -C "$SRC" -j"$ROUX_JOBS" NO_PYTHON=1 NO_YAML=1 NO_VALGRIND=1 PREFIX="$ROUX_HOST"

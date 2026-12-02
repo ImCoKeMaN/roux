@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/zlib/tar.gz/{version}
 file = zlib-c4ea85eda90b.tar.gz
 sha256 = 23552589460a451ce6c17f33c69724253970e07cd52fa09132536809aa32edab
 kind = source
-notes = libsdl-org/zlib at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

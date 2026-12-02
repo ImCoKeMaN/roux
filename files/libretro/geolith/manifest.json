@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/geolith-libretro",
-  "commit": "96b2b5fd4ef9f205bc5e23cb7dbf123e04e13de0",
+  "commit": "b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43",
   "outputs": [
     "geolith_libretro.so"
   ],

@@ -3,4 +3,3 @@ url = https://codeload.github.com/herumi/xbyak/tar.gz/{version}
 file = xbyak-0d67fd153001.tar.gz
 sha256 = 18aa05ac8e4bd5f5cb52c5481b86ba02cac395ad8cdbec6fe5acac94ad546dc8
 kind = source
-notes = herumi/xbyak at a pinned commit, unpacked as a submodule by libretro-flycast. The archive is GitHub's for that commit; its embedded commit id was checked.

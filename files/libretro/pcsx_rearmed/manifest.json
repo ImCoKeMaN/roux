@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/pcsx_rearmed",
-  "commit": "94a7ee303c7852799caceb5af93cfd4f75c442e0",
+  "commit": "921faa093e588c892d702b96419af2196f3d08dc",
   "outputs": [
     "pcsx_rearmed_libretro.so"
   ],

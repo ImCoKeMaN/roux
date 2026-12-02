@@ -2,7 +2,6 @@ version = 3.5.2
 url = https://rsync.samba.org/ftp/rsync/src/rsync-{version}.tar.gz
 sha256 = a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 depends = toolchain zlib zstd lz4 openssl
-notes = Checksum from Buildroot.
 
 [options]
 --disable-xxhash

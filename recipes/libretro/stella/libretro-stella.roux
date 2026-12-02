@@ -1,13 +1,12 @@
-version = 2c9fac4d696bf098927d047d5d3e3e21e0cd0c29
+version = ba52c43b9eda950eb0c0eec69cda9b17dee8c39b
 url = https://codeload.github.com/libretro/stella2023/tar.gz/{version}
-file = stella2023-2c9fac4d696b.tar.gz
-sha256 = d6255b97ba41e18334160f1e01830d871370a1a3446d49c306773fef02d529ed
+file = stella2023-ba52c43b9eda.tar.gz
+sha256 = 1f3425b0ddab23dad3c46d08780cc01cb919c47cc04b3b1318e798e0c22c03c5
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = stella_libretro.so
-notes = The stella libretro core from https://github.com/libretro/stella2023, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

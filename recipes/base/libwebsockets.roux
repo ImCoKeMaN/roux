@@ -5,7 +5,6 @@ sha256 = 9acbba00aaa9e6178ae09c6f920d95449b527c1417e81d2cdd4103bc6d64d13f
 style = cmake
 host_depends = host-ninja
 depends = toolchain openssl zlib libuv
-notes = For ttyd's web terminal. Upstream publishes no archive checksum, so this is GitHub's v5.1.0 tag archive as downloaded on 2026-11-28.
 
 [options]
 -DLWS_WITH_LIBUV=ON

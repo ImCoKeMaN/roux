@@ -2,7 +2,6 @@ version = 4.0.7
 url = https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-{version}.tar.xz
 sha256 = 9d2021f47a4501c667862c9942a92d1953694b21d11bcd1702e83eb594e3d67d
 depends = toolchain
-notes = Only libproc2 and vmstat are kept. BusyBox provides ps, free, top, pidof, kill and the other procps commands, and MustardOS scripts expect BusyBox's versions.
 
 [options]
 --without-systemd

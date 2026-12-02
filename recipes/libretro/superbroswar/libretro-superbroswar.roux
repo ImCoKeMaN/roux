@@ -8,7 +8,6 @@ sysroot = no
 makefile = Makefile.libretro
 outputs = superbroswar_libretro.so
 extra = superbroswar-yaml-cpp@dependencies/yaml-cpp-noboost superbroswar-enet@dependencies/enet superbroswar-sdl_mixer@dependencies/SDL_mixer superbroswar-sdl_image@dependencies/SDL_image
-notes = The superbroswar libretro core from https://github.com/libretro/superbroswar-libretro. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source, so Roux now builds it from source, pinned to the upstream commit current on 2026-12-01.
 
 [options]
 platform=unix

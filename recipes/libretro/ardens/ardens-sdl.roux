@@ -1,6 +1,5 @@
-version = 76b35ae76fca6e2834adf39d90cfcc2395c56fe1
+version = f87239e71e42da91ca317a12eefb82cfbf3393eb
 url = https://codeload.github.com/libsdl-org/SDL/tar.gz/{version}
-file = SDL-76b35ae76fca.tar.gz
-sha256 = 12ab788030c1eab9eb43eed25eb34024754b992b506acefda57bb3b826e2af23
+file = SDL-f87239e71e42.tar.gz
+sha256 = 363ab3eb2225d700bf0b67bc16349f9949125c747ac50da3ba805c2d3a61b2a0
 kind = source
-notes = libsdl-org/SDL at a pinned commit, unpacked as a submodule by libretro-ardens. The archive is GitHub's for that commit; its embedded commit id was checked.

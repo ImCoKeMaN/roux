@@ -5,7 +5,6 @@ sha256 = 036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37
 style = cmake
 host_depends = host-ninja
 depends = toolchain bzip2
-notes = Info-ZIP unzip with Debian's security patches and Buildroot's CMake build, all in patches/unzip. Checksum from Buildroot.
 
 [options]
 -DCMAKE_C_FLAGS=$CFLAGS -DLARGE_FILE_SUPPORT

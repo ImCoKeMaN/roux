@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-vecx",
-  "commit": "841229a6a81a0461d08af6488f252dcec5266c6a",
+  "commit": "dccff5402a16d1ea7c112095a8e42632bf149506",
   "outputs": [
     "vecx_libretro.so"
   ],

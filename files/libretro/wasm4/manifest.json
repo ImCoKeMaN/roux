@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/aduros/wasm4",
-  "commit": "68cbe429fcbab3e80537282d2c21566f5ea216ea",
+  "commit": "a79314df03c7c859239f81a3958152c09c3aeaf9",
   "outputs": [
     "wasm4_libretro.so"
   ],

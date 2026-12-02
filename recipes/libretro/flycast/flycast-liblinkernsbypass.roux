@@ -3,4 +3,3 @@ url = https://codeload.github.com/bylaws/liblinkernsbypass/tar.gz/{version}
 file = liblinkernsbypass-aa3975893d83.tar.gz
 sha256 = da1128c8aa771c4d24766b53a47822d0717baa5c536ca8491220402942b80638
 kind = source
-notes = The liblinkernsbypass source libretro-flycast unpacks at core/deps/libadrenotools/lib/linkernsbypass, pinned to the commit that core records. The archive is GitHub's for that commit; its embedded commit id was checked.

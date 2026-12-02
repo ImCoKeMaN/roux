@@ -1,0 +1,25 @@
+{
+  "systems": {
+    "Game Engine": {
+      "OpenBOR": {
+        "catalogue": "OpenBOR",
+        "lookup": 0,
+        "default": "openbor v6412 - standalone",
+        "friendly": [
+          "openbeatsofrage",
+          "openbor"
+        ],
+        "bios": [],
+        "runtime": "external",
+        "external": {
+          "openbor v6412 - standalone": {
+            "name": "OpenBOR v6412 - Standalone",
+            "core": "ext-openbor6412",
+            "launcher": "openbor.sh",
+            "stage_overlay": 1
+          }
+        }
+      }
+    }
+  }
+}

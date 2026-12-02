@@ -2,7 +2,6 @@ version = 4.0.50
 url = https://ftp.gnu.org/gnu/mtools/mtools-{version}.tar.gz
 sha256 = 7f078accae7551c6b3a316ccd8296357329f7bbbc09583dcd1a2bbaeb081a7a4
 kind = host
-notes = mcopy, mdir, mtype and mdel for the FAT boot partitions, in image building and base rip.
 
 [options]
 --without-x

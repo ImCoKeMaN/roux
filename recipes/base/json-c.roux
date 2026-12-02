@@ -5,7 +5,6 @@ sha256 = f17a6d7d265cf840dfd8f0f46a606d98c6b5b26dc7cfe27275d1546a213086c8
 style = cmake
 host_depends = host-ninja
 depends = toolchain
-notes = Upstream publishes no archive checksum, so this is GitHub's json-c-0.19-20260627 tag archive as downloaded on 2026-11-28.
 
 [options]
 -DBUILD_TESTING=OFF

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/fuse-libretro",
-  "commit": "cad85b7b1b864c65734f71aa4a510b6f6536881c",
+  "commit": "39559bf211b1e9ede352898957f931f404a74fbc",
   "outputs": [
     "fuse_libretro.so"
   ],

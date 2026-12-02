@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/xmil-libretro",
-  "commit": "6a52dc21a5ff106137670bb600ab2ce3fcebeb1b",
+  "commit": "3106aa54ffb244cca4019a6e95dacaa698781bc3",
   "outputs": [
     "x1_libretro.so"
   ],

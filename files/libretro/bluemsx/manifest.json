@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/blueMSX-libretro",
-  "commit": "036376d6679c9e153712dbbb3fdca774afc49706",
+  "commit": "75de53a3c851e1e951f09add6b59314cdf06b46b",
   "outputs": [
     "bluemsx_libretro.so"
   ],

@@ -4,7 +4,6 @@ sha256 = d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da
 style = custom
 kind = host
 host_depends = host-ninja host-python host-zlib
-notes = clang and lld for the few cores that need clang-only features, such as libretro-armsx2 (preserve_most). AArch64 code generation only; it links against Roux's sysroot and GCC runtime through --gcc-toolchain, so cores built with it use the same libstdc++ as everything else. Checksum from the release's GitHub asset digest.
 
 [configure]
 cmake -S "$SRC/llvm" -B "$OBJ" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$ROUX_HOST" \

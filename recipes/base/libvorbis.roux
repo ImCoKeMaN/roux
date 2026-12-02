@@ -3,7 +3,6 @@ url = https://downloads.xiph.org/releases/vorbis/libvorbis-{version}.tar.xz
 sha256 = b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b
 optimise = speed
 depends = toolchain libogg
-notes = Checksum from Buildroot.
 
 [options]
 --disable-oggtest

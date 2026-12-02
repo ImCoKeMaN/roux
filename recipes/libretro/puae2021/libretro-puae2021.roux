@@ -1,13 +1,13 @@
-version = 297b34777372fd5f117785798f99b4c7433b6034
+version = 80a612b323d55d68fac818a5e147606585ea942a
 url = https://codeload.github.com/libretro/libretro-uae/tar.gz/{version}
-file = libretro-uae-297b34777372.tar.gz
-sha256 = 53a6e7f49e479af4c5f6e35dfef8ad7fc5ea95231440024bcc4f085375683d08
+file = libretro-uae-80a612b323d5.tar.gz
+sha256 = 3654f6f04d8a84bf37915632f7e74093a877df904f47bccf6edbe438d0327b2d
+upstream = https://github.com/libretro/libretro-uae branch:2.6.1
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = puae2021_libretro.so
-notes = The puae2021 libretro core from https://github.com/libretro/libretro-uae, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [install]
 set +u

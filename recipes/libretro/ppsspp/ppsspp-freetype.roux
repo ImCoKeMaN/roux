@@ -3,4 +3,3 @@ url = https://codeload.github.com/hrydgard/freetype/tar.gz/{version}
 file = freetype-063ed27f481f.tar.gz
 sha256 = 4a973f0bc38c32d56e8233c5f855c2487f2ba5a694e01e83e2c03783716cf691
 kind = source
-notes = hrydgard/freetype at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

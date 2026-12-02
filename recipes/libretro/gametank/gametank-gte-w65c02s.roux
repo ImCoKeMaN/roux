@@ -1,6 +1,0 @@
-version = 0.9.3
-url = https://static.crates.io/crates/gte-w65c02s/gte-w65c02s-{version}.crate
-file = gte-w65c02s-{version}.tar.gz
-sha256 = 9f74b29a43a0bb0de337df619d8b44009097c2a41160e251b08d92d79d4246e7
-kind = source
-notes = The gte-w65c02s crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

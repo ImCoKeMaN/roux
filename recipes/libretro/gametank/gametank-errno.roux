@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/errno/errno-{version}.crate
 file = errno-{version}.tar.gz
 sha256 = 39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb
 kind = source
-notes = The errno crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

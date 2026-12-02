@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/libavif/tar.gz/{version}
 file = libavif-5bcd7d031e05.tar.gz
 sha256 = 4a479f4322cd6c36520d29147b5bf826ed198ec76e0fbf7faec82ac2592a581d
 kind = source
-notes = libsdl-org/libavif at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.

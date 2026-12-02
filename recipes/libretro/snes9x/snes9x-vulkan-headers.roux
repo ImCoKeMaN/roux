@@ -3,4 +3,3 @@ url = https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/{version}
 file = Vulkan-Headers-577baa05033c.tar.gz
 sha256 = 82bb2262cfb72d2f6029533f757173b55b5fa866de224183cbaab17e179174b7
 kind = source
-notes = KhronosGroup/Vulkan-Headers at a pinned commit, unpacked as a submodule by libretro-snes9x. The archive is GitHub's for that commit; its embedded commit id was checked.

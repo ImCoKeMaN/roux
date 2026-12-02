@@ -3,7 +3,6 @@ url = http://download.savannah.gnu.org/releases/lzip/lzip-{version}.tar.gz
 sha256 = 09418a6d8fb83f5113f5bd856e09703df5d37bae0308c668d0f346e3d3f0a56f
 kind = host
 style = custom
-notes = Only to unpack .tar.lz sources such as wget's. Checksum from Buildroot.
 
 [build]
 cd "$SRC" && ./configure --prefix="$ROUX_HOST" && make -j"$ROUX_JOBS"

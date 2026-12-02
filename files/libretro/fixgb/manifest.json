@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/fixGB",
-  "commit": "983a7d5f0572fe16d0438ca9a89b43a8916245c5",
+  "commit": "c7865087b8c8126b8bc60fddb75b20efad992458",
   "outputs": [
     "fixgb_libretro.so"
   ],

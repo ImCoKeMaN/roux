@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/FreeIntv",
-  "commit": "1b51f41238ef9691d9fe16722f7d093bb6a6e379",
+  "commit": "23fdc03330c31dc7c866ef216a74baf25e4095e5",
   "outputs": [
     "freeintv_libretro.so"
   ],

@@ -1,14 +1,13 @@
-version = 9a1c46ad7c564d5f0b0b1546cca47d1d3c2d83ef
+version = 0af7b20e99fc98352c3f2eab8d76a50cbf6613d2
 url = https://codeload.github.com/tiberiusbrown/Ardens/tar.gz/{version}
-file = Ardens-9a1c46ad7c56.tar.gz
-sha256 = 560bb180eadc3adf2fdcf877e5ecb11773de906dda088e7df6855c14ed214d65
+file = Ardens-0af7b20e99fc.tar.gz
+sha256 = 860211dacb258b71cd4c1487503b01097e8dead96c735ec76960d51fdd54589e
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = ardens_libretro.so
 extra = ardens-miniz@deps/miniz ardens-fmt@deps/fmt ardens-sdl@deps/SDL ardens-benchmark@deps/benchmark
-notes = The ardens libretro core from https://github.com/tiberiusbrown/Ardens, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [configure]
 set +u

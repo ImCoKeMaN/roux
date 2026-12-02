@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-pce-fast-libretro",
-  "commit": "7e9b257b8a591cb7e00f9e55371edba19db9799c",
+  "commit": "2e08e70fdb558ad865b738d48ffab5b03c4716e7",
   "outputs": [
     "mednafen_pce_fast_libretro.so"
   ],

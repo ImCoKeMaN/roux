@@ -1,13 +1,12 @@
-version = 85c80181d26bb5c2147ebc76bfc48bce9f8d73a8
+version = 63d5988f74e1eea2ecd6ea0445a8ce260b0a9822
 url = https://codeload.github.com/timoinutilis/lowres-nx/tar.gz/{version}
-file = lowres-nx-85c80181d26b.tar.gz
-sha256 = 972359448fc9dfce73f765ef7a5a3a57b3b74054c7aa3ed4fdd4048fee9d8d75
+file = lowres-nx-63d5988f74e1.tar.gz
+sha256 = 17622db857bf41076c3bd33c6428c0922de3f1944f125f939cc9c3a6ebf5cf33
 style = libretro
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = lowresnx_libretro.so
-notes = The lowresnx libretro core from https://github.com/timoinutilis/lowres-nx, moved from the extra repository's data/core.json on 2026-12-01. It is pinned to the commit extra last built. The archive is GitHub's for that commit; its embedded commit id was checked.
 
 [options]
 -C

@@ -4,7 +4,6 @@ file = crisp-game-lib-portable-sdl-{version}.tar.gz
 sha256 = 54a5a1c609ab3a35413ad88183ab7d8863eb9a8d69095207d2cb68515d535171
 style = custom
 depends = toolchain sdl2
-notes = crisp-game-lib-portable-sdl (https://github.com/joyrider3774/crisp-game-lib-portable-sdl, MIT), the SDL2 port of the crisp game library, built without X11 (NOX11=1) since MustardOS has no display server. Replaces the prebuilt cglpsdl2 internal shipped; internal keeps its manifest, licence and README. The archive's embedded commit id matches the v4.0 tag.
 
 [build]
 mkdir -p "$OBJ/sdl"
@@ -15,3 +14,4 @@ make -C "$SRC" -f src/cglpSDL2/Makefile NOX11=1 CC="$CC" SDL_CONFIG="$OBJ/sdl/sd
 
 [install]
 install -Dm755 "$SRC/cglpsdl2" "$PKG/opt/muos/share/emulator/crisp/cglpsdl2"
+install -Dm644 "$FILES/manifest.json" "$PKG/opt/muos/share/emulator/crisp/manifest.json"

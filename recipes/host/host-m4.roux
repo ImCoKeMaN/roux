@@ -2,4 +2,3 @@ version = 1.4.21
 url = https://ftp.gnu.org/gnu/m4/m4-{version}.tar.xz
 sha256 = f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66
 kind = host
-notes = GNU m4 for bison and autotools, so an old host m4 is never used.

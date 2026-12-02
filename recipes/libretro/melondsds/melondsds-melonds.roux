@@ -3,4 +3,3 @@ url = https://codeload.github.com/JesseTG/melonDS/tar.gz/{version}
 file = melonDS-16f127dbb587.tar.gz
 sha256 = 618354a6853be72f7777c36914139405fb17e1058454f4af8eea3ac04871676e
 kind = source
-notes = JesseTG/melonDS at jtg/fix-uninitialized-opengl, which melonDS DS's cmake/FetchDependencies.cmake names, pinned to its commit. libretro-melondsds points CMake's FetchContent at this copy, so nothing downloads during the build.

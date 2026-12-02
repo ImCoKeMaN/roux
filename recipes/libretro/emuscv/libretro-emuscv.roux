@@ -7,7 +7,6 @@ depends = toolchain
 sysroot = no
 makefile = Makefile.libretro
 outputs = emuscv_libretro.so
-notes = The EmuSCV libretro core (Epoch Super Cassette Vision), a port of eSCV from the Common Source Code Project by Maxime Marconato. Its GitLab home (MaaaX-EmuSCV/libretro-emuscv) now asks for a sign-in, so this builds the public GitHub copy wzcwzc/emuscv, last changed in September 2022. It shipped in images before 2026-12-01 only as a prebuilt binary with no recorded source.
 
 [options]
 platform=unix

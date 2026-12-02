@@ -2,7 +2,6 @@ version = 1
 kind = target
 style = custom
 depends = toolchain
-notes = Small MustardOS programs kept in files/tool-utils (moved from the tool repository's utils folder on 2026-11-28), installed to /usr/bin. Only fnv1a is used (script/var/audio.sh), so only it is built. golden.c, listparam.c and waitout.c are kept for reference.
 
 [build]
 mkdir -p "$OBJ"

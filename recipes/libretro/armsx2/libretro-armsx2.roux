@@ -1,7 +1,7 @@
-version = c727c2d13c973a8144cf5abfb553b060d0c90d01
+version = b97f4f1e499da20c6a4e979a9340c26929ea7685
 url = https://codeload.github.com/ARMSX2/ARMSX2/tar.gz/{version}
-file = ARMSX2-c727c2d13c97.tar.gz
-sha256 = 2c563b263de6da40b1927148edc2d26d1376dfdb715a1b969e91fd7ab6c2252e
+file = ARMSX2-b97f4f1e499d.tar.gz
+sha256 = ebbd9e4c54f2681c4d69b75dbe280a4146ba42f3f3ed822c99193f72ec192e9c
 style = libretro
 host_depends = host-ninja host-clang
 depends = toolchain zlib curl fontconfig dbus eudev libglvnd
@@ -9,7 +9,6 @@ sysroot = no
 makefile = none
 outputs = armsx2_libretro.so
 extra = armsx2-freetype@deps/freetype armsx2-harfbuzz@deps/harfbuzz armsx2-libpng@deps/libpng armsx2-libpng-apng@deps/libpng-apng armsx2-libwebp@deps/libwebp armsx2-sdl3@deps/sdl3 armsx2-lz4@deps/lz4 armsx2-zstd@deps/zstd armsx2-plutovg@deps/plutovg armsx2-plutosvg@deps/plutosvg armsx2-libjpeg-turbo@deps/libjpeg-turbo armsx2-libpcap@deps/libpcap
-notes = ArmSX2, the PlayStation 2 emulator for ARM64 forked from PCSX2 (https://github.com/ARMSX2/ARMSX2), built as its libretro core. Its dependencies are the versions and checksums its own dependency script pins, built statically into a private prefix the way that script's static mode does; shaderc and libbacktrace are left out with the Vulkan renderer and backtraces, as upstream's libretro build does. The core itself needs clang (its ARM64 memory handlers use preserve_most), so it builds with host-clang against Roux's sysroot and GCC runtime. Roux's kernel headers are 4.9, older than the membarrier commands ArmSX2 names (4.14), so their values are defined; ArmSX2 queries the kernel at run time and falls back when they are missing. The user asked for it on 2026-12-02 knowing PS2 games may not run well on current devices.
 
 [configure]
 set +u

@@ -1,6 +1,5 @@
-version = ebfe8ca1bf944358e27200d66964fcb4e00e2487
+version = eea6461f172d37d36b0d56568f13a505e0a9fd86
 url = https://codeload.github.com/RetroAchievements/rcheevos/tar.gz/{version}
-file = rcheevos-ebfe8ca1bf94.tar.gz
-sha256 = 5a5afc951f1d485acd1b532a104a2a73b859a359ac0563704b1911c862c3854e
+file = rcheevos-eea6461f172d.tar.gz
+sha256 = b7ef4553facaf2fc05d0231e0df6d5d19ac7f140dd47fa40b396107dad5618b0
 kind = source
-notes = RetroAchievements/rcheevos at a pinned commit, unpacked as a submodule by libretro-ppsspp. The archive is GitHub's for that commit; its embedded commit id was checked.

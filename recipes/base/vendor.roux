@@ -4,7 +4,6 @@ style = custom
 per_platform = yes
 strip = no
 sysroot = no
-notes = Each platform's vendor parts (GPU drivers and their GL and GBM front libraries, Rockchip RGA and MPP, PowerVR, TrimUI input daemons, Realtek Bluetooth attach, kernel modules and firmware), taken from the stock images. Roux never builds these. They stay out of the sysroot, so programs link the standard libglvnd and GBM names, which resolve to these libraries on the device. Rockchip's Mali blob cannot be linked by binutils 2.45 in any case. files/vendor/<platform>/files.list names every path; refresh the overlay with ./roux vendor-export <platform>.
 
 [install]
 [ -n "$ROUX_PLATFORM" ] || ROUX_DIE "vendor is per platform, so build it with -p <platform>"

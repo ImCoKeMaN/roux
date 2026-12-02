@@ -3,4 +3,3 @@ url = https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/{version}
 file = SPIRV-Cross-bccaa94db814.tar.gz
 sha256 = b2455457ff31704c4a2ad22f58387fd57b76f0c342ddf9c50af94f13e241268f
 kind = source
-notes = KhronosGroup/SPIRV-Cross at a pinned commit, unpacked as a submodule by libretro-snes9x. The archive is GitHub's for that commit; its embedded commit id was checked.

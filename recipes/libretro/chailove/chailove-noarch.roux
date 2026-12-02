@@ -3,4 +3,3 @@ url = https://codeload.github.com/RobLoach/noarch/tar.gz/{version}
 file = noarch-3c12f25e393a.tar.gz
 sha256 = f3e8d1e1e9d121ac2780ec9618060ec28a6cfb98051bd1b1b568267153be1485
 kind = source
-notes = RobLoach/noarch at a pinned commit, unpacked as a submodule by libretro-chailove. The archive is GitHub's for that commit; its embedded commit id was checked.

@@ -3,4 +3,3 @@ url = https://static.crates.io/crates/syn/syn-{version}.crate
 file = syn-{version}.tar.gz
 sha256 = 2a26dbd934e5451d21ef060c018dae56fc073894c5a7896f882928a76e6d081b
 kind = source
-notes = The syn crate from crates.io, at the version and checksum gametank's Cargo.lock records. libretro-gametank vendors it so Cargo builds offline.

@@ -26,7 +26,16 @@ UI_RELEASE() {
 }
 
 UI_TUI() {
-	python3 -I "$UI_PROGRAM" "$@"
+	while :; do
+		python3 -I "$UI_PROGRAM" "$@"
+		UI_TUI_CODE=$?
+		[ "$UI_TUI_CODE" -eq 3 ] && [ -n "${UI_TOAST_ACTION:-}" ] || return "$UI_TUI_CODE"
+		(
+			UI_TOAST_BUSY=1
+			export UI_TOAST_BUSY
+			"$UI_TOAST_ACTION"
+		) >/dev/null
+	done
 }
 
 UI_MENU() {

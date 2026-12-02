@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/dwbrite/gametank-sdk",
-  "commit": "e4b3b7e0e3b83efc0dac561bc35888cc54efe91d",
+  "commit": "638062aebfffa46100133d625842ca58c370dff3",
   "outputs": [
     "gametank_libretro.so"
   ],

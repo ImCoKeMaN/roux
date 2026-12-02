@@ -3,7 +3,6 @@ url = https://downloads.sourceforge.net/project/lame/lame/{version}/lame-{versio
 sha256 = 3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb
 optimise = speed
 depends = toolchain mpg123
-notes = The latest LAME, as the libmp3lame library only. The 4.0 release's lame command does not build: it calls functions its own library no longer has (the UTF-8 ID3 tag setters and hip_finish_pinfo). Nothing in MustardOS calls lame, and FFmpeg encodes MP3 through the library. No checksum or signature is published, so this is the archive as downloaded from SourceForge on 2026-11-27.
 
 [options]
 --disable-frontend

@@ -3,4 +3,3 @@ url = https://codeload.github.com/libsdl-org/libtiff/tar.gz/{version}
 file = libtiff-ad7a6b4850fa.tar.gz
 sha256 = 478fc277b8ceb940d0b13351b6585a9158552d3a954157e08e93121f45c86f29
 kind = source
-notes = libsdl-org/libtiff at a pinned commit, unpacked as a submodule by libretro-onsyuri. The archive is GitHub's for that commit; its embedded commit id was checked.
