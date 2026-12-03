@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MagnominusGit/armGBA",
-  "commit": "f9343cc3cb1bd83678be6c225ecdc07dc0443c83",
+  "commit": "acdc4036ba17275819d3b195618efe1c0417eb81",
   "outputs": [
     "armgba_libretro.so"
   ],

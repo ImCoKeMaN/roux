@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-uae",
-  "commit": "d366f77c60e5a5f059f129cc3773d3048306083b",
+  "commit": "f239f06419b39829881cd3b4d4511ea4a54df4a3",
   "outputs": [
     "puae_libretro.so"
   ],

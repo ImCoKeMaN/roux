@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MagnominusGit/armSNES",
-  "commit": "dc6cb12c78bcbbb48c81893f486a5e060daa22ef",
+  "commit": "090f92fe9dc2cdb5148f9f443d19d1883413f335",
   "outputs": [
     "armsnes_libretro.so"
   ],

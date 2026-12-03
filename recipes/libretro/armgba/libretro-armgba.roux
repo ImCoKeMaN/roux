@@ -1,7 +1,7 @@
-version = f9343cc3cb1bd83678be6c225ecdc07dc0443c83
+version = acdc4036ba17275819d3b195618efe1c0417eb81
 url = https://codeload.github.com/MagnominusGit/armGBA/tar.gz/{version}
-file = armGBA-f9343cc3cb1b.tar.gz
-sha256 = 1301fd38910e4f3cf332eb615853ca528d1f062627f8690826db7b1fb653b75b
+file = armGBA-acdc4036ba17.tar.gz
+sha256 = be621dd463d118cd37d07a88775d904b5659ef9995e90c802dcfe891608b4de1
 style = libretro
 host_depends = host-ninja
 depends = toolchain

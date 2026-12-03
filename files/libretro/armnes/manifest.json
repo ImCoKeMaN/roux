@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MagnominusGit/armNES",
-  "commit": "37f029aff7194036845fbd4fc505a36719d63a7b",
+  "commit": "2bd7f2f2615979d559305d0bf0d481c933c1cbde",
   "outputs": [
     "armnes_arcade_libretro.so",
     "armnes_libretro.so"

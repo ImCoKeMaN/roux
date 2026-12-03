@@ -1,7 +1,7 @@
-version = d366f77c60e5a5f059f129cc3773d3048306083b
+version = f239f06419b39829881cd3b4d4511ea4a54df4a3
 url = https://codeload.github.com/libretro/libretro-uae/tar.gz/{version}
-file = libretro-uae-d366f77c60e5.tar.gz
-sha256 = 65fc607cce8e0e9614b089674e63c90651f62e91dfdb88c2df1e9bd09d511e60
+file = libretro-uae-f239f06419b3.tar.gz
+sha256 = 8aa783f0da01beeda3db0a76d14f8709518de83f6b0b7754c55034f3d8fc6473
 style = libretro
 depends = toolchain
 sysroot = no

@@ -1,7 +1,7 @@
-version = 39559bf211b1e9ede352898957f931f404a74fbc
+version = 17dc5532aa29448a764a922a1b99f57d5e308dde
 url = https://codeload.github.com/libretro/fuse-libretro/tar.gz/{version}
-file = fuse-libretro-39559bf211b1.tar.gz
-sha256 = aad648c4380409b33b6c2d21010f4deab26c09240227be332e05c9508a64fa13
+file = fuse-libretro-17dc5532aa29.tar.gz
+sha256 = c6216c9f31d40001d132b031ccfebab509c89a53293fcfcd4c2fb26da05d03d3
 style = libretro
 depends = toolchain
 sysroot = no

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/beetle-vb-libretro",
-  "commit": "d5ae54c8e23b573a3b34e888b2d48a588027e92c",
+  "commit": "3d8052cfee21bf3987545edc684c37f150155d4f",
   "outputs": [
     "mednafen_vb_libretro.so"
   ],

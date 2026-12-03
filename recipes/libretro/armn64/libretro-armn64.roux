@@ -1,7 +1,7 @@
-version = 79e2213ab4228b07f3702022627ba67fabf2a9d1
+version = 7aaeef38c66f88d8f38b8f2c442bcbb4bb70ae0a
 url = https://codeload.github.com/MagnominusGit/armN64/tar.gz/{version}
-file = armN64-79e2213ab422.tar.gz
-sha256 = c25d857420ace5df4b86b96462542055e687d47a8a9ee0abfbad4daaa933df24
+file = armN64-7aaeef38c66f.tar.gz
+sha256 = 061863e38954fa27d4a15d1ceaa3923fbccc1d0e13d57969add1779bda7d0f5a
 style = libretro
 host_depends = host-ninja
 depends = toolchain libglvnd

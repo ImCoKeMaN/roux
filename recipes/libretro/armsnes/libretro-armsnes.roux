@@ -1,7 +1,7 @@
-version = dc6cb12c78bcbbb48c81893f486a5e060daa22ef
+version = 090f92fe9dc2cdb5148f9f443d19d1883413f335
 url = https://codeload.github.com/MagnominusGit/armSNES/tar.gz/{version}
-file = armSNES-dc6cb12c78bc.tar.gz
-sha256 = 817a1222b26547a0830db632347277d7d10c128004a2a1fd3ddc4c4010d97165
+file = armSNES-090f92fe9dc2.tar.gz
+sha256 = 8c18fe7765152d03893ab3b8391fb1d709a6551ee20ac887eeea22cc318789b0
 style = libretro
 host_depends = host-ninja
 depends = toolchain
