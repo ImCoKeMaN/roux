@@ -844,6 +844,29 @@ What Roux does with this:
 
 ## Cookbooks
 
+- A cookbook file has up to three parts: packages (with `@set` and `-package` lines), `[capability]` and `[prune]`.
+  `ROUX_SET_EXPAND` reads only the packages, and `lib/cookbook.py apply` handles the other two while the rootfs is
+  assembled, before the core catalogue is built, so pruned emulators' systems never reach it.
+- Capabilities are written to `/opt/muos/capability/<name>` as 0 or 1. A missing file means available, so builds
+  without a capability section are unchanged. The names are network, bluetooth, hdmi, portmaster, theme,
+  application, external and retroarch.
+- internal reads them with `CAPABLE name`, and `GET_VAR device board/{network,bluetooth,hdmi,portmaster}` returns 0
+  when the capability is off, so every script that already checks the board flag follows. The frontend reads them
+  with `capable()` (`common/config/capability.c`); `load_device` masks the same four board flags, `load_config`
+  fixes the theme to MustardOS, and `muxfrontend` refuses to dispatch modules for a missing capability.
+- What each capability switches off:
+  - network, bluetooth, hdmi, portmaster: the board flags, so their services, menus and device settings follow;
+    Bluetooth start-up and the HDMI audio sink also check directly.
+  - theme: the theme picker, theme downloads, alternates and random themes; `package/theme.sh` and `.muxthm`/`.muxalt`
+    archives are refused.
+  - application: apps on storage cards are not listed, and `.muxapp`/`.muxzip` archives are refused by both the
+    archive manager and `extract.sh`; only `/opt/muos/share/application` is used.
+  - external: PICO-8 archives are refused; standalone emulators are left out by the cookbook.
+  - retroarch: the RetroArch runtime disappears from the core database, content assigned to it runs under Pickles,
+    and its settings, backup and per-content options are hidden.
+- The catalogue leaves out an external entry whose `ext-<launcher>` is not in the rootfs, so pruning a launcher
+  removes its menu entry.
+
 - A cookbook is a set in `cookbooks/` that `lib/cookbook.py` writes: the fixed lines of `sets/mustardos.list` (`@base`, tool-utils, internal, frontend) plus the chosen members of `sets/emulator.list`, `sets/application.list` and `sets/libretro.list`.
 - Picks are closed over their recipes' `depends` within those three groups, so a core that runs on another package (libretro-freej2me on zulu) brings it along.
 - `ROUX_SET_FILE` looks in `sets/` then `cookbooks/`, so everything that takes a set takes a cookbook, and `./roux image --cookbook NAME` builds `rootfs NAME` instead of `rootfs mustardos`.

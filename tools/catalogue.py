@@ -9,6 +9,7 @@ CORES = os.path.join(SHARE, "core")
 MANIFEST = os.path.join(SHARE, "info/manifest")
 SYSTEMS = os.path.join(MANIFEST, "core")
 CORE_PARTS = os.path.join(MANIFEST, "libretro")
+LAUNCHERS = os.path.join(ROOT, "opt/muos/script/launch")
 ORDER = ("catalogue", "lookup", "default", "friendly", "bios", "libretro", "external", "extra", "runtime")
 
 
@@ -61,6 +62,10 @@ for owner, path in parts:
             for key, entry in block.get(section, {}).items():
                 if section == "libretro" and entry.get("core") not in installed:
                     say(f"left out {system}: {key}, as {entry.get('core')} is not installed")
+                    continue
+                if section == "external" and os.path.isdir(LAUNCHERS) and entry.get("launcher") \
+                        and not os.path.exists(os.path.join(LAUNCHERS, "ext-" + entry["launcher"])):
+                    say(f"left out {system}: {key}, as its launcher ext-{entry['launcher']} is not in this rootfs")
                     continue
                 target = entries.setdefault(system, {"libretro": {}, "external": {}})[section]
                 if key in target:

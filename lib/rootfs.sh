@@ -1,14 +1,15 @@
 #!/bin/sh
 
 ROUX_SET_PACKAGES() {
-	ROUX_SET_EXPAND "$1" | awk '!seen[$0]++'
+	ROUX_SET_EXPAND "$1" | awk '/^-/ { drop[substr($0, 2)] = 1; next } { order[++n] = $0 } END { for (i = 1; i <= n; i++) if (!drop[order[i]] && !seen[order[i]]++) print order[i] }'
 }
 
 ROUX_SET_EXPAND() {
 	ROUX_SET_FILE=$ROUX_ROOT/sets/$1.list
 	[ -r "$ROUX_SET_FILE" ] || ROUX_SET_FILE=$ROUX_ROOT/cookbooks/$1.list
 	[ -r "$ROUX_SET_FILE" ] || ROUX_DIE "No package set named $1 in sets or cookbooks"
-	sed -e 's/#.*//' -e 's/[[:space:]]//g' "$ROUX_SET_FILE" | grep -v '^$' | while read -r ROUX_SET_ITEM; do
+	awk '/^\[/ { section = $0; next } section == "" || section == "[packages]"' "$ROUX_SET_FILE" |
+		sed -e 's/#.*//' -e 's/[[:space:]]//g' | grep -v '^$' | while read -r ROUX_SET_ITEM; do
 		case "$ROUX_SET_ITEM" in
 			@*) ROUX_SET_EXPAND "${ROUX_SET_ITEM#@}" ;;
 			*) printf '%s\n' "$ROUX_SET_ITEM" ;;
@@ -112,6 +113,7 @@ ROUX_ROOTFS() {
 	mkdir -p "$ROUX_RF_ROOT"
 
 	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT"
+	ROUX_COOKBOOK apply "$ROUX_RF_SET" "$ROUX_RF_ROOT" || ROUX_DIE "The $ROUX_RF_SET cookbook did not apply"
 	python3 -I "$ROUX_ROOT/tools/catalogue.py" "$ROUX_RF_ROOT" "$ROUX_ROOT/files" || ROUX_DIE "The core catalogue for $ROUX_RF_SET did not build"
 	if [ -f "$ROUX_RF_ROOT/etc/inittab" ]; then
 		for ROUX_RF_DIR in dev proc sys run; do mkdir -p "$ROUX_RF_ROOT/$ROUX_RF_DIR"; done

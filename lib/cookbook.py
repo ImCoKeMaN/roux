@@ -3,11 +3,13 @@ import glob
 import os
 import re
 import shlex
+import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FULL = "mustardos"
 GROUPS = ("emulator", "application", "libretro")
+CAPABILITIES = ("network", "bluetooth", "hdmi", "portmaster", "theme", "application", "external", "retroarch")
 TITLES = {"emulator": "Emulators", "application": "Applications", "libretro": "Libretro cores"}
 SINGLE = {"emulator": "emulator", "application": "application", "libretro": "libretro core"}
 
@@ -16,12 +18,24 @@ def count(group, number):
     return f"{number} {SINGLE[group]}{'' if number == 1 else 's'}"
 
 
-def set_lines(name):
+def sections(path):
+    found, current = {"packages": []}, "packages"
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            text = line.split("#", 1)[0].strip()
+            if text.startswith("[") and text.endswith("]"):
+                current = text[1:-1]
+                found.setdefault(current, [])
+            elif text:
+                found.setdefault(current, []).append(text)
+    return found
+
+
+def set_lines(name, section="packages"):
     for folder in ("sets", "cookbooks"):
         path = os.path.join(ROOT, folder, name + ".list")
         if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                return [line.split("#", 1)[0].strip() for line in handle if line.split("#", 1)[0].strip()]
+            return sections(path).get(section, [])
     sys.exit(f"No set or cookbook named {name}")
 
 
@@ -82,12 +96,22 @@ def make(cache, name, picks, invert):
                 pending.append(need)
                 added.append(f"{need} (for {package})")
     os.makedirs(os.path.join(ROOT, "cookbooks"), exist_ok=True)
+    existing = os.path.join(ROOT, "cookbooks", name + ".list")
+    kept, extra = [], {}
+    if os.path.exists(existing):
+        found = sections(existing)
+        kept = [line for line in found["packages"] if line.startswith("-")]
+        extra = {key: value for key, value in found.items() if key != "packages" and value}
     lines = [f"# Roux cookbook {name}: the MustardOS system with the packages below. Made with ./roux cookbook.", ""]
     lines += fixed()
+    if kept:
+        lines += ["", "# Left out of the system"] + kept
     for group in GROUPS:
         picked = [package for package in members(group) if package in selected]
         if picked:
             lines += ["", f"# {TITLES[group]}"] + picked
+    for key, value in extra.items():
+        lines += ["", f"[{key}]"] + value
     path = os.path.join(ROOT, "cookbooks", name + ".list")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
@@ -129,6 +153,48 @@ def names(tabs):
         print(f"{name}\t{summary(name)}" if tabs else f"{name:<{width}}  {summary(name)}")
 
 
+def side_file(name, kind):
+    for folder in ("sets", "cookbooks"):
+        path = os.path.join(ROOT, folder, name + ".list")
+        if os.path.exists(path):
+            return sections(path).get(kind, [])
+    return []
+
+
+def apply(name, root):
+    root = os.path.realpath(root)
+    removed = 0
+    for pattern in side_file(name, "prune"):
+        if pattern.startswith("/") or ".." in pattern.split("/"):
+            sys.exit(f"cookbooks/{name}.list [prune]: {pattern} must be a path inside the image")
+        matches = sorted(glob.glob(os.path.join(root, pattern)))
+        if not matches:
+            print(f"cookbook {name}: nothing matches {pattern}", file=sys.stderr)
+        for path in matches:
+            if not os.path.realpath(os.path.dirname(path)).startswith(root):
+                sys.exit(f"cookbooks/{name}.list [prune]: {pattern} leaves the image")
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            removed += 1
+    settings = {}
+    for line in side_file(name, "capability"):
+        key, sep, value = (part.strip() for part in line.partition("="))
+        if not sep or key not in CAPABILITIES or value not in ("yes", "no"):
+            sys.exit(f"cookbooks/{name}.list [capability]: {line!r} is not one of {', '.join(CAPABILITIES)} = yes or no")
+        settings[key] = value
+    if settings:
+        folder = os.path.join(root, "opt/muos/capability")
+        os.makedirs(folder, exist_ok=True)
+        for key, value in settings.items():
+            with open(os.path.join(folder, key), "w", encoding="utf-8") as handle:
+                handle.write("1\n" if value == "yes" else "0\n")
+    if removed or settings:
+        off = sorted(key for key, value in settings.items() if value == "no")
+        print(f"cookbook {name}: removed {removed} paths" + (f"; without {', '.join(off)}" if off else ""))
+
+
 def main():
     usage = "Usage: cookbook.py CACHE list | show NAME | rows NAME | make NAME [--except] PACKAGE... | remove NAME"
     if len(sys.argv) < 3:
@@ -143,6 +209,8 @@ def main():
     elif command == "make" and args:
         invert = "--except" in args
         make(cache, args[0], [arg for arg in args[1:] if arg != "--except"], invert)
+    elif command == "apply" and len(args) == 2:
+        apply(args[0], args[1])
     elif command == "remove" and args:
         path = os.path.join(ROOT, "cookbooks", args[0] + ".list")
         if not os.path.exists(path):

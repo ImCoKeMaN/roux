@@ -141,6 +141,12 @@ A cookbook picks which emulators, applications and libretro cores an image carri
 ```
 
 - What the picked packages need is added, such as zulu for libretro-freej2me.
+- A cookbook is one file, `cookbooks/<name>.list`. Packages come first; `-name` lines leave a package out of what an
+  `@set` brings in. An optional `[capability]` section switches features off (`network = no`), and `[prune]` lists
+  paths to take out of the image.
+- `cookbooks/low-fat-mustard.list` is a complete example: Pickles as the only emulator, the standard theme, four
+  applications, no networking, Bluetooth, HDMI, PortMaster, themes or third-party applications. Build it with
+  `./roux image --cookbook low-fat-mustard RG35XX-H`.
 - `./roux cookbook list` and `show NAME` say what each holds. `mustardos` is everything.
 - The menu's Cookbooks entry ticks packages from a list, and image builds ask which cookbook to use.
 - The core catalogue lists only the installed cores and emulators.

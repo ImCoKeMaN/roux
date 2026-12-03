@@ -1,0 +1,143 @@
+# Low Fat Mustard: MustardOS with Pickles as its only emulator, the standard theme, four applications and no
+# networking, Bluetooth, HDMI, PortMaster or third-party applications. The packages come first; [capability]
+# switches features off and [prune] takes out what they leave unused.
+
+@base
+tool-utils
+internal
+frontend
+
+# Left out of the system: networking, remote access, HDMI-CEC and Ports, which nothing kept depends on
+-wpa-supplicant
+-dhcpcd
+-iw
+-wireless-tools
+-libnl
+-libmnl
+-iptables
+-dropbear
+-openssh-sftp
+-wget
+-macchanger
+-ttyd
+-libwebsockets
+-libuv
+-avahi
+-libdaemon
+-miniupnpc
+-ntp
+-libcec
+-enet
+-frotz
+
+# Applications, and the LÖVE runtime musudoku and 2048plus are written for
+musudoku
+2048plus
+love
+luajit
+libmodplug
+
+# Libretro cores, one per system, each the system's default core
+libretro-fceumm
+libretro-snes9x
+libretro-gambatte
+libretro-mgba
+libretro-karashi
+libretro-mednafen_pce_fast
+libretro-pcsx_rearmed
+libretro-scummvm
+libretro-dosbox_pure
+libretro-picante8
+libretro-vice_x64
+libretro-handy
+libretro-stella2014
+libretro-km_fbneo_xtreme_amped
+
+[capability]
+# What Low Fat Mustard leaves out. Roux writes each line to /opt/muos/capability, where the frontend and
+# internal's scripts read it; a capability that is not listed stays available.
+network = no
+bluetooth = no
+hdmi = no
+portmaster = no
+theme = no
+application = no
+external = no
+retroarch = no
+
+[prune]
+# Paths taken out of the image, relative to its root.
+
+# Themes other than the standard MustardOS theme
+opt/muos/share/theme/C64
+opt/muos/share/theme/Dracula
+opt/muos/share/theme/GB Dark
+opt/muos/share/theme/mubiOS
+opt/muos/share/theme/Orange
+
+# Standalone emulators and Ports; Media Player (Wasabi) and Book Reader (Chutney) stay
+opt/muos/share/emulator/azahar
+opt/muos/share/emulator/crisp
+opt/muos/share/emulator/drastic-legacy
+opt/muos/share/emulator/drastic-trngaje
+opt/muos/share/emulator/flycast
+opt/muos/share/emulator/mupen64plus
+opt/muos/share/emulator/openbor
+opt/muos/share/emulator/pico8
+opt/muos/share/emulator/ports
+opt/muos/share/emulator/ppsspp
+opt/muos/share/emulator/pyxel
+opt/muos/share/emulator/scummvm
+opt/muos/share/emulator/xroar
+
+# RetroArch; Pickles keeps reading core information from its info folder, and the folders storage binds onto stay
+opt/muos/share/emulator/retroarch/assets
+opt/muos/share/emulator/retroarch/autoconfig
+opt/muos/share/emulator/retroarch/retroarch.default.cfg
+opt/muos/share/emulator/retroarch/overlays/*
+opt/muos/share/emulator/retroarch/shaders/*
+
+# Launchers for what is left out: RetroArch, standalone emulators, Ports and other media players
+opt/muos/script/launch/lr-*
+opt/muos/script/launch/ext-azahar.sh
+opt/muos/script/launch/ext-crisp.sh
+opt/muos/script/launch/ext-drastic*.sh
+opt/muos/script/launch/ext-ffplay.sh
+opt/muos/script/launch/ext-flycast.sh
+opt/muos/script/launch/ext-frotz.sh
+opt/muos/script/launch/ext-general.sh
+opt/muos/script/launch/ext-mpv.sh
+opt/muos/script/launch/ext-mupen64plus.sh
+opt/muos/script/launch/ext-openbor.sh
+opt/muos/script/launch/ext-pico8.sh
+opt/muos/script/launch/ext-ppsspp.sh
+opt/muos/script/launch/ext-pyxel.sh
+opt/muos/script/launch/ext-scummvm.sh
+opt/muos/script/launch/ext-terminal.sh
+opt/muos/script/launch/ext-xroar.sh
+opt/muos/script/launch/mu-easyrpg.sh
+opt/muos/script/launch/mu-ecwolf.sh
+opt/muos/script/launch/mu-nxengine.sh
+opt/muos/script/launch/mu-prboom.sh
+opt/muos/script/launch/*-provision.sh
+opt/muos/script/control/retroarch.sh
+
+# Network daemons, web pages, and tasks for what is left out
+opt/muos/frontend/daemon/muweb
+opt/muos/frontend/daemon/mudns
+opt/muos/frontend/daemon/mulink
+opt/muos/share/web
+opt/muos/share/task/Network Tasks
+opt/muos/share/task/Migration Tasks
+opt/muos/share/task/Clear Tasks/Clear Network Profiles.sh
+opt/muos/share/task/Diagnostics/Bluetooth Report.sh
+opt/muos/share/task/Diagnostics/Network Report.sh
+opt/muos/share/task/Restore Tasks/Restore DraStic Configuration.sh
+opt/muos/share/task/Restore Tasks/Restore Emulator Binaries.sh
+opt/muos/share/task/Restore Tasks/Restore Network Configuration.sh
+opt/muos/share/task/Restore Tasks/Restore OpenBOR Configuration.sh
+opt/muos/share/task/Restore Tasks/Restore PortMaster.sh
+opt/muos/share/task/Restore Tasks/Restore PPSSPP Configuration.sh
+opt/muos/share/task/Restore Tasks/Restore RetroArch Configuration.sh
+opt/muos/share/task/Restore Tasks/Restore RetroArch Overrides.sh
+opt/muos/share/task/Restore Tasks/Restore Themes.sh
