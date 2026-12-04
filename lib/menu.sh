@@ -206,7 +206,7 @@ ROUX_MENU_TARGET() {
 		ROUX_MT_NAME=$(basename "$ROUX_MT_FILE" .conf)
 		set -- "$@" "$ROUX_MT_NAME" "architecture only, no platform"
 	done
-	ROUX_MT_PICK=$(UI_MENU "Build for" "A platform builds its own variants of the packages that need them." "$@") || return 0
+	ROUX_MT_PICK=$(UI_MENU "Architecture and platform" "A platform builds its own variants of the packages that need them." "$@") || return 0
 	if [ -f "$ROUX_ROOT/config/platform/$ROUX_MT_PICK.conf" ]; then
 		ROUX_PLATFORM=$ROUX_MT_PICK
 		ROUX_ARCH=$(sed -n 's/^ROUX_ARCH=//p' "$ROUX_ROOT/config/platform/$ROUX_PLATFORM.conf")
@@ -226,14 +226,15 @@ ROUX_LOCAL_SET() {
 }
 
 ROUX_MENU_SETTINGS() {
-	ROUX_MS_RESULT=$(UI_FORM "Roux settings" "Saved to config/local.conf. Environment variables still win for a single run. Compile jobs are shared by every package building at once." \
+	ROUX_MS_RESULT=$(UI_FORM "Builder settings" "Saved to config/local.conf. Environment variables still win for a single run. Compile jobs are shared by every package building at once." \
 		ROUX_REPO_ROOT "Repositories folder" "$ROUX_REPO_ROOT" '' \
 		ROUX_WORKSPACE "Workspace folder" "$ROUX_WORKSPACE" '' \
 		ROUX_PARALLEL "Packages at once" "$ROUX_PARALLEL" '#' \
 		ROUX_JOBS "Compile jobs" "$ROUX_JOBS" '#' \
 		ROUX_CCACHE "ccache" "$ROUX_CCACHE" 'auto:When installed|1:Always|0:Never' \
 		ROUX_CCACHE_SIZE "ccache size" "$ROUX_CCACHE_SIZE" '' \
-		ROUX_RELEASE_TOOLCHAIN "Old builder toolchain" "$ROUX_RELEASE_TOOLCHAIN" 'roux:Roux|builder:Release builder') || return 0
+		ROUX_RELEASE_TOOLCHAIN "Old builder toolchain" "$ROUX_RELEASE_TOOLCHAIN" 'roux:Roux|builder:Release builder' \
+		ROUX_SELF_UPDATE "Update Roux on launch" "$ROUX_SELF_UPDATE" 'yes:Yes|no:No') || return 0
 	ROUX_MS_IFS=$IFS
 	IFS='
 '
@@ -243,7 +244,7 @@ ROUX_MENU_SETTINGS() {
 	done
 	IFS=$ROUX_MS_IFS
 	export ROUX_WORKSPACE ROUX_JOBS
-	UI_MESSAGE "Roux settings" "Saved to $ROUX_ROOT/config/local.conf"
+	UI_MESSAGE "Builder settings" "Saved to $ROUX_ROOT/config/local.conf"
 }
 
 ROUX_MENU_RECIPES() {
@@ -385,7 +386,7 @@ ROUX_MENU_DISK() {
 		ROUX_MENU_DISK_MEASURE "$ROUX_DK_TEXT" || return 0
 	fi
 	while :; do
-		ROUX_DK_PICK=$(UI_MENU "Disk use" "$(sed -n '/^Measured/p;/^WHERE/,/^Free space/p' "$ROUX_DK_TEXT" | grep -v '^-')" \
+		ROUX_DK_PICK=$(UI_MENU "Disk use and cleanup" "$(sed -n '/^Measured/p;/^WHERE/,/^Free space/p' "$ROUX_DK_TEXT" | grep -v '^-')" \
 			measure "Measure again" \
 			sources "Remove unused sources: $(awk '$1 == "sources" { print $3, $4 }' "$ROUX_DK_TEXT")" \
 			builds "Remove finished build trees: $(awk '$1 == "builds" { print $3, $4 }' "$ROUX_DK_TEXT")" \
@@ -523,19 +524,19 @@ ROUX_MENU() {
 	while :; do
 		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
 			image "Build device images" \
-			updates "Check and apply recipe updates" \
+			updates "Package updates" \
 			packages "Recipes, cookbooks, sets and overlays" \
 			system "Toolchain, base images, boot and kernels, release images" \
 			info "Devices, health, disk use, build history" \
-			settings "Builder settings, target, repositories" \
+			settings "Builder settings, architecture and platform, repositories" \
 			quit "Quit") || return 0
 		case "$ROUX_MN" in
 			packages)
 				ROUX_MENU_GROUP "Packages" "Recipes build the packages; cookbooks and sets pick which go into an image." \
-					recipes "Browse recipes, check and update them" \
-					cookbooks "Cookbooks: pick the emulators and cores an image carries" \
+					recipes "Recipes" \
+					cookbooks "Cookbooks" \
 					set "Build a package set" \
-					overlay "Build an overlay to lay over a rootfs"
+					overlay "Build an overlay"
 				;;
 			system)
 				ROUX_MENU_GROUP "System" "The parts underneath every image, and full release builds." \
@@ -554,7 +555,7 @@ ROUX_MENU() {
 			settings)
 				ROUX_MENU_GROUP "Settings" "How and for what Roux builds." \
 					settings "Builder settings" \
-					target "Change architecture or platform" \
+					target "Architecture and platform" \
 					repos "Update the MustardOS repositories"
 				;;
 			quit) return 0 ;;

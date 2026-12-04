@@ -202,6 +202,14 @@ A cookbook picks which emulators, applications, cores an image carries.
 - Its manifest in `files/libretro/<core>/` and patches in `patches/libretro/<core>/`.
 - See `recipes/libretro/README.md` to add one.
 
+## Staying up to date
+
+- Roux checks for a newer version of itself every time you start it, as long as there is a network connection.
+- When there is one, it pulls it down, says what changed and starts again on the new version.
+- It leaves things alone when your checkout has its own commits, or local changes that clash with the update.
+  - It also skips the check while another Roux is running from the same checkout.
+- Set `ROUX_SELF_UPDATE=no` in `config/local.conf` (or Settings > Builder settings) to turn it off.
+
 ## Moving the builder
 
 ```sh

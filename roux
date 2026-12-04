@@ -20,6 +20,7 @@ export ROUX_ROOT
 . "$ROUX_ROOT/lib/update.sh"
 . "$ROUX_ROOT/lib/frontend.sh"
 . "$ROUX_ROOT/lib/lib32.sh"
+. "$ROUX_ROOT/lib/self.sh"
 
 USAGE() {
 	cat <<USAGE_TEXT
@@ -42,7 +43,7 @@ Release images:
   shrink DEVICE...|all  Shrink device images into workspace/compress for release
   release [--kernel stock|roux] [--cookbook NAME] DEVICE...|all
                         Build, verify and shrink in one go, stopping at the first failure
-  cookbook list          List cookbooks: chosen emulators, applications and libretro cores for an image
+  cookbook list         List cookbooks: chosen emulators, applications and libretro cores for an image
   cookbook show NAME    What a cookbook includes (mustardos is everything)
   cookbook make NAME [--except] PACKAGE...
                         Save a cookbook of the named packages (globs such as libretro-gambatte or 'libretro-*'),
@@ -150,6 +151,8 @@ ROUX_MAIN() {
 	fi
 
 	ROUX_LOAD_CONFIG
+	# Only the Roux started by hand checks for updates; the ones it runs inherit its session and its lock.
+	[ -n "${ROUX_SESSION:-}" ] || ROUX_SELF_UPDATE_CHECK "$@"
 	if [ -z "${ROUX_SESSION:-}" ] || [ ! -d "$ROUX_SESSION" ] || [ "${ROUX_SESSION_KEY:-}" != "$ROUX_ARCH/$ROUX_PLATFORM" ]; then
 		# Cancelled runs can leave a session behind while their children still write to it.
 		find "$ROUX_OUT" -maxdepth 1 -name '.session.*' -type d -mmin +720 -exec rm -rf {} +
@@ -165,6 +168,10 @@ ROUX_MAIN() {
 		UI_HOLD
 		trap 'UI_RELEASE; rm -rf "$ROUX_SESSION"' EXIT
 		trap 'exit 130' INT TERM
+		if [ -n "${ROUX_UPDATED:-}" ]; then
+			UI_MESSAGE "Roux updated" "$ROUX_UPDATED"
+			unset ROUX_UPDATED
+		fi
 		ROUX_MENU
 		exit 0
 	fi
