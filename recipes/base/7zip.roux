@@ -4,7 +4,7 @@ sha256 = a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4
 depends = toolchain
 
 [build]
-make -C "$SRC/CPP/7zip/Bundles/Alone2" -f makefile.gcc -j"$ROUX_JOBS" O="$OBJ" CC="$CC" CXX="$CXX" CFLAGS_BASE2="$CFLAGS" CXXFLAGS_BASE2="$CXXFLAGS"
+make -C "$SRC/CPP/7zip/Bundles/Alone2" -f makefile.gcc $ROUX_MAKE_J O="$OBJ" CC="$CC" CXX="$CXX" CFLAGS_BASE2="$CFLAGS" CXXFLAGS_BASE2="$CXXFLAGS"
 
 [install]
 install -Dm755 "$OBJ/7zz" "$PKG/usr/bin/7zz"

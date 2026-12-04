@@ -29,8 +29,8 @@ ROUX_PRUNE_RUNTIME() {
 }
 
 ROUX_STRIP_RUNTIME() {
-	find "$1" -type f ! -name '*.ko' ! -path '*/lib/firmware/*' ! -name '*.py' ! -name '*.lua' ! -name '*.conf' -print0 |
-		xargs -0 -r -n 64 -P "$ROUX_JOBS" "$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-strip" --strip-unneeded 2>/dev/null || :
+	python3 -I "$ROUX_ROOT/lib/elf.py" "$1" |
+		xargs -0 -r -n 16 -P "$ROUX_JOBS" "$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-strip" --strip-unneeded 2>/dev/null || :
 }
 
 ROUX_CHECK_ROOT() {
@@ -41,20 +41,34 @@ ROUX_CHECK_ROOT() {
 		ROUX_DIE "root's password in $1 is not root, which every MustardOS rootfs needs"
 }
 
+# Bump when ROUX_PRUNE_RUNTIME or ROUX_STRIP_RUNTIME change what they leave behind.
+ROUX_RUNTIME_FORMAT=1
+
 ROUX_COPY_RUNTIME() {
 	if [ "${NO_STRIP:-0}" = 1 ]; then
-		cp -a --remove-destination "$PKG/." "$1/"
-	else
-		# Strip a private copy so overlays always land in set order and
-		# neither the install tree nor its sysroot hardlinks are changed.
-		cp -a --reflink=auto "$PKG" "$2/pkg"
-		ROUX_PRUNE_RUNTIME "$2/pkg"
+		cp -a --reflink=auto --remove-destination "$PKG/." "$1/"
+		return
+	fi
+	# Strip a private copy once per build, so overlays always land in set order and
+	# neither the install tree nor its sysroot hardlinks are changed.
+	ROUX_CR_CACHE=$ROUX_KIND_OUT/runtime/$NAME
+	ROUX_CR_KEY="$ROUX_RUNTIME_FORMAT $(cat "$STAMP" 2>/dev/null) $(date -r "$STAMP" +%s%N 2>/dev/null)"
+	mkdir -p "${ROUX_CR_CACHE%/*}"
+	(
+		flock 7
+		[ "$(cat "$ROUX_CR_CACHE.key" 2>/dev/null)" != "$ROUX_CR_KEY" ] || exit 0
+		rm -rf "$ROUX_CR_CACHE" "$ROUX_CR_CACHE.key" "$2/pkg" || exit 1
+		cp -a --reflink=auto "$PKG" "$2/pkg" || exit 1
+		ROUX_PRUNE_RUNTIME "$2/pkg" || exit 1
 		if [ -d "$2/pkg" ]; then
 			ROUX_STRIP_RUNTIME "$2/pkg"
-			cp -a --remove-destination "$2/pkg/." "$1/"
-			rm -rf "$2/pkg"
+		else
+			mkdir "$2/pkg" || exit 1
 		fi
-	fi
+		mv "$2/pkg" "$ROUX_CR_CACHE" || exit 1
+		printf '%s\n' "$ROUX_CR_KEY" >"$ROUX_CR_CACHE.key"
+	) 7>"$ROUX_CR_CACHE.lock" || ROUX_DIE "Could not prepare the runtime files of $NAME"
+	cp -a --reflink=auto --remove-destination "$ROUX_CR_CACHE/." "$1/"
 }
 
 ROUX_ROOTFS_COPY() {
@@ -77,23 +91,8 @@ ROUX_COPY_PACKAGES() (
 )
 
 ROUX_CHECK_SET() {
-	ROUX_CS_LIST=$(ROUX_SET_PACKAGES "$1" | tr '\n' ' ')
-	ROUX_CS_MISSING=$(
-		for ROUX_CS_PKG in $ROUX_CS_LIST; do
-			(
-				ROUX_LOAD_RECIPE "$ROUX_CS_PKG"
-				case "$RECIPE" in */recipes/toolchain/*) exit 0 ;; esac
-				for ROUX_CS_DEP in $DEPENDS; do
-					(
-						ROUX_LOAD_RECIPE "$ROUX_CS_DEP"
-						case "$KIND" in toolchain | meta | host) exit 0 ;; esac
-						[ "${BUILD_ONLY:-0}" = 0 ] || exit 0
-						case " $ROUX_CS_LIST " in *" $ROUX_CS_DEP "*) ;; *) printf '%s (for %s)\n' "$ROUX_CS_DEP" "$ROUX_CS_PKG" ;; esac
-					)
-				done
-			)
-		done | sort -u
-	)
+	# shellcheck disable=SC2046
+	ROUX_CS_MISSING=$(ROUX_FRESH check-set $(ROUX_SET_PACKAGES "$1")) || ROUX_DIE "Could not check set $1"
 	[ -z "$ROUX_CS_MISSING" ] || ROUX_DIE "Set $1 leaves out packages its members need at run time: $(printf '%s' "$ROUX_CS_MISSING" | tr '\n' ' ')"
 }
 

@@ -13,3 +13,9 @@ kind = host
 --with-systemd-unit-dir=no
 --with-udev-rules-dir=no
 --with-crond-dir=no
+
+[post_install]
+# Its programs link these libraries statically. Left in place, the non-PIC libuuid.a breaks host-python's _uuid module.
+rm -rf "$ROUX_HOST/lib/libuuid.a" "$ROUX_HOST/lib/libblkid.a" "$ROUX_HOST/include/uuid" "$ROUX_HOST/include/blkid" \
+	"$ROUX_HOST/include/et" "$ROUX_HOST/include/ext2fs" "$ROUX_HOST/lib/pkgconfig/uuid.pc" "$ROUX_HOST/lib/pkgconfig/blkid.pc" \
+	"$ROUX_HOST/lib/pkgconfig/ext2fs.pc" "$ROUX_HOST/lib/pkgconfig/com_err.pc" "$ROUX_HOST/lib/pkgconfig/ss.pc"

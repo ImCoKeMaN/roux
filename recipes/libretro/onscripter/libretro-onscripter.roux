@@ -18,6 +18,6 @@ cp -r deps.overlay/* deps/
 sed -i 's#vf, char \*initial#vf, const char *initial#' deps/sdl-mixer/dynamic_ogg.h
 sed -i 's#^	return;#	return 0;#' deps/sdl-mixer/music_mad.c
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 
-cmake --build build --parallel "$ROUX_JOBS"
+cmake_build build
 cd "$SRC"
 cp "build/onscripter_libretro.so" .

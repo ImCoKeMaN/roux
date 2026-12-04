@@ -15,7 +15,7 @@ ac_cv_header_sha2_h=no ac_cv_search_SHA256Update=no LDFLAGS="$LDFLAGS -static" \
 	--without-openssl --without-zlib --without-pam --without-selinux --without-kerberos5 --without-libedit
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS" sftp-server
+make -C "$OBJ" $ROUX_MAKE_J sftp-server
 
 [install]
 install -D -m 0755 "$OBJ/sftp-server" "$PKG/usr/libexec/sftp-server"

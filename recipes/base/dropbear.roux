@@ -9,7 +9,7 @@ mkdir -p "$OBJ"
 cd "$OBJ" && "$SRC/configure" --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" --prefix=/usr --disable-harden --disable-static --disable-pam 	--enable-zlib --disable-lastlog --disable-utmp --disable-utmpx --disable-wtmp --disable-wtmpx
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS" MULTI=1 SCPPROGRESS=1 PROGRAMS="dropbear dbclient dropbearkey dropbearconvert scp"
+make -C "$OBJ" $ROUX_MAKE_J MULTI=1 SCPPROGRESS=1 PROGRAMS="dropbear dbclient dropbearkey dropbearconvert scp"
 
 [install]
 mkdir -p "$PKG/usr/bin" "$PKG/usr/sbin"

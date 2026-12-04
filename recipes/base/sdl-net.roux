@@ -1,6 +1,6 @@
-version = 620b0ba7dd84a0fdbd4cc8ef1b2be1cc10f90ae3
+version = 8363cd02baf1b65c287691bdd22c3dc87da9759d
 url = https://github.com/libsdl-org/SDL_net/archive/{version}/SDL_net-{version}.tar.gz
-sha256 = 7549dbc91813c37986300e7f34e63a068b42fd91abb41cabcaca63b4c7404ea5
+sha256 = 4f03401aaf9e092523bb3f13123ac3f5b7565b5ce6f6a743b94344b6c938414f
 depends = toolchain sdl12-compat
 upstream = https://github.com/libsdl-org/SDL_net branch:SDL-1.2
 

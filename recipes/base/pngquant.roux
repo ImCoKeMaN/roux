@@ -6,7 +6,7 @@ depends = toolchain libpng
 [build]
 cd "$SRC"
 CC="${ROUX_CROSS}gcc" CFLAGS="$CFLAGS --sysroot=$ROUX_SYSROOT" LDFLAGS="$LDFLAGS --sysroot=$ROUX_SYSROOT" ./configure --prefix=/usr --without-lcms2 --disable-sse
-make -j"$ROUX_JOBS"
+make $ROUX_MAKE_J
 
 [install]
 install -Dm755 "$SRC/pngquant" "$PKG/usr/bin/pngquant"

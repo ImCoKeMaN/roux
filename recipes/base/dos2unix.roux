@@ -4,7 +4,7 @@ sha256 = 669ee27120ae71589f638fe3a167d6ea54f8633f5ab1b282551bd7a7c9510dfa
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" ENABLE_NLS=
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" ENABLE_NLS=
 
 [install]
 make -C "$SRC" CC="$CC" ENABLE_NLS= prefix=/usr DESTDIR="$PKG" install

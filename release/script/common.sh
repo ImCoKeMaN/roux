@@ -63,7 +63,7 @@ RUN_IMAGE_TASK() {
 ELEVATE_PID=
 
 # Asks for the password once, in the terminal, before an action starts, then refreshes
-# the sudo login in the background so a long bulk run never sees it expire
+# the sudo login in the background so a long run never sees it expire
 ELEVATE_START() {
 	[ "$(id -u)" -eq 0 ] && return 0
 	[ "$BUILDER_DRY_RUN" -eq 1 ] && return 0

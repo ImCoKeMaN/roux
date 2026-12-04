@@ -1,6 +1,6 @@
-version = 2.45.1
+version = 2.47
 url = https://ftp.gnu.org/gnu/binutils/binutils-{version}.tar.xz
-sha256 = 5fe101e6fe9d18fdec95962d81ed670fdee5f37e3f48f0bef87bddf862513aa5
+sha256 = 154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff
 kind = toolchain
 
 [configure]
@@ -23,7 +23,7 @@ cd "$OBJ"
 	--without-zstd
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS" MAKEINFO=true
+make -C "$OBJ" $ROUX_MAKE_J MAKEINFO=true
 
 [install]
 make -C "$OBJ" MAKEINFO=true install

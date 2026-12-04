@@ -1,10 +1,10 @@
-version = 2.2.1
+version = 2.3.2
 url = http://oldmanprogrammer.net/tar/tree/tree-{version}.tgz
-sha256 = 68ac45dc78c0c311ada06200ffc3c285e74223ba208061f8d15ffac25e44b2ec
+sha256 = 6b941dd6cbecfb4d3250700e4d08d8e0c251488981dd4868b90d744234300e21
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -std=c99"
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS -std=c99"
 
 [install]
 install -Dm755 "$SRC/tree" "$PKG/usr/bin/tree"

@@ -1,7 +1,6 @@
 version = 5.8.4
 url = https://github.com/tukaani-project/xz/releases/download/v{version}/xz-{version}.tar.bz2
 sha256 = 3340ae48f88665abc78d71dc43446fb3f7e70b48fd59844ac0e14958cef6e00b
-optimise = speed
 depends = toolchain
 
 [options]

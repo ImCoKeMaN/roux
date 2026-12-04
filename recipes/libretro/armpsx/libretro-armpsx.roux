@@ -14,5 +14,5 @@ extra = armpsx-armulators@armulators
 set +u
 cd "$SRC"
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMPSX_APP=OFF -DARMPSX_VULKAN=OFF
-cmake --build build --parallel "$ROUX_JOBS" --target armpsx_libretro armpsx_archives_libretro
+cmake_build build --target armpsx_libretro armpsx_archives_libretro
 find build \( -name armpsx_libretro.so -o -name armpsx_archives_libretro.so \) -exec cp {} . \;

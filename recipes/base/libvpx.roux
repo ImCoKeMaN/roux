@@ -15,7 +15,7 @@ mkdir -p "$OBJ"
 cd "$OBJ" && CROSS="$ROUX_TARGET-" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" "$SRC/configure" --target="$ROUX_VPX_TARGET" --prefix=/usr 	--enable-shared --disable-static --enable-pic --disable-examples --disable-tools --disable-docs --disable-unit-tests 	--enable-vp8 --enable-vp9 --enable-runtime-cpu-detect
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" DESTDIR="$PKG" install

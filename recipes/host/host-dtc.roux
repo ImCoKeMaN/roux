@@ -6,7 +6,7 @@ kind = host
 host_depends = host-flex host-bison host-pkgconf
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" NO_PYTHON=1 NO_YAML=1 NO_VALGRIND=1 PREFIX="$ROUX_HOST"
+make -C "$SRC" $ROUX_MAKE_J NO_PYTHON=1 NO_YAML=1 NO_VALGRIND=1 PREFIX="$ROUX_HOST"
 
 [install]
 make -C "$SRC" install-bin install-lib NO_PYTHON=1 NO_YAML=1 NO_VALGRIND=1 PREFIX="$ROUX_HOST"

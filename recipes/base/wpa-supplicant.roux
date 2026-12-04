@@ -1,6 +1,6 @@
-version = 2.12
+version = 2.12.1
 url = http://w1.fi/releases/wpa_supplicant-{version}.tar.gz
-sha256 = 08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6
+sha256 = 0685fa6cdc89e22e0c90d94f6ae90b12c8f52dbfc41178d61336950e3c8d23da
 style = custom
 depends = toolchain libnl openssl dbus
 upstream = release-monitoring wpa_supplicant
@@ -28,7 +28,7 @@ ROUX_WPA
 sed -i -e '/^CONFIG_READLINE=/d' -e '/^CONFIG_P2P=/d' -e '/^CONFIG_WIFI_DISPLAY=/d' .config
 
 [build]
-make -C "$SRC/wpa_supplicant" -j"$ROUX_JOBS" CC="$CC" EXTRA_CFLAGS="$CFLAGS -I$ROUX_SYSROOT/usr/include/libnl3" LDFLAGS="$LDFLAGS" PKG_CONFIG=pkg-config BINDIR=/usr/sbin
+make -C "$SRC/wpa_supplicant" $ROUX_MAKE_J CC="$CC" EXTRA_CFLAGS="$CFLAGS -I$ROUX_SYSROOT/usr/include/libnl3" LDFLAGS="$LDFLAGS" PKG_CONFIG=pkg-config BINDIR=/usr/sbin
 
 [install]
 make -C "$SRC/wpa_supplicant" DESTDIR="$PKG" BINDIR=/usr/sbin install

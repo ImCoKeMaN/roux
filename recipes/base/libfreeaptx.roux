@@ -6,7 +6,7 @@ optimise = speed
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -fPIC" LDFLAGS="$LDFLAGS" PREFIX=/usr
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS -fPIC" LDFLAGS="$LDFLAGS" PREFIX=/usr
 
 [install]
 make -C "$SRC" CC="$CC" CFLAGS="$CFLAGS -fPIC" LDFLAGS="$LDFLAGS" PREFIX=/usr DESTDIR="$PKG" install

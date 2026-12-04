@@ -8,7 +8,7 @@ cd "$SRC"
 ./configure --prefix="$ROUX_HOST" --libdir="$ROUX_HOST/lib"
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 make -C "$SRC" install

@@ -86,25 +86,69 @@ ROUX_IMAGE() {
 	for ROUX_IM_P in $ROUX_IM_PLATFORMS; do
 		ROUX_LOG "Building the $ROUX_IM_P rootfs from the $ROUX_IO_COOKBOOK cookbook"
 		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_IM_P" rootfs "$ROUX_IO_COOKBOOK" || ROUX_DIE "The $ROUX_IM_P rootfs did not build"
+		if ROUX_IMAGE_WANTS_LIB32 "$ROUX_IM_P"; then
+			ROUX_LOG "Building the $ROUX_IM_P 32-bit library pack"
+			"$ROUX_ROOT/roux" -a armhf -p "$ROUX_IM_P" lib32 || ROUX_DIE "The $ROUX_IM_P 32-bit library pack did not build"
+		fi
 	done
-	for ROUX_IM_D in $ROUX_IM_DEVICES; do
-		ROUX_IM_P=$(ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]')
-		ROUX_IM_LOWER=$(printf '%s' "$ROUX_IM_D" | tr '[:upper:]' '[:lower:]')
-		ROUX_IMAGE_KERNEL_DIR=
-		if [ "$ROUX_IO_KERNEL" = roux ]; then
+	if [ "$ROUX_IO_KERNEL" = roux ]; then
+		for ROUX_IM_D in $ROUX_IM_DEVICES; do
+			ROUX_IM_LOWER=$(printf '%s' "$ROUX_IM_D" | tr '[:upper:]' '[:lower:]')
 			if [ "$(ROUX_BOOT_FIELD "$ROUX_IM_LOWER" kind 2>/dev/null)" = rockchip ]; then
 				ROUX_BOOT_BUILD "$ROUX_IM_LOWER"
-				ROUX_IMAGE_KERNEL_DIR=$ROUX_WORKSPACE/boot/$ROUX_IM_LOWER
 			else
 				ROUX_LOG "$ROUX_IM_D keeps its vendor kernel; Roux builds kernels from source only for devices whose boot/ sources say rockchip"
 			fi
+		done
+	fi
+	# Each image is single threaded, so several devices are built side by side.
+	ROUX_IM_STATUS=$(mktemp -d "$ROUX_WORKSPACE/.images.XXXXXX")
+	ROUX_IM_BATCH=0
+	for ROUX_IM_D in $ROUX_IM_DEVICES; do
+		ROUX_IMAGE_DEVICE "$ROUX_IM_D" "$ROUX_IM_STATUS/$ROUX_IM_D" &
+		ROUX_IM_BATCH=$((ROUX_IM_BATCH + 1))
+		if [ "$ROUX_IM_BATCH" -ge "${ROUX_IMAGE_PARALLEL:-3}" ]; then
+			wait
+			ROUX_IM_BATCH=0
 		fi
-		export ROUX_IMAGE_KERNEL_DIR
-		sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_IM_P/rootfs/$ROUX_IO_COOKBOOK" \
-			"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$ROUX_IM_D" "$ROUX_IM_P" ||
-			ROUX_DIE "The $ROUX_IM_D image did not build"
 	done
+	wait
+	ROUX_IM_FAILED=
+	for ROUX_IM_D in $ROUX_IM_DEVICES; do
+		[ "$(cat "$ROUX_IM_STATUS/$ROUX_IM_D" 2>/dev/null)" = 0 ] || ROUX_IM_FAILED="$ROUX_IM_FAILED $ROUX_IM_D"
+	done
+	rm -rf "$ROUX_IM_STATUS"
+	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These images did not build:$ROUX_IM_FAILED"
 	ROUX_LOG "Images are in $ROUX_WORKSPACE/device"
+}
+
+# Platforms listed in config/release/lib32.list get the 32-bit pack, unless the cookbook says lib32 = no.
+ROUX_IMAGE_WANTS_LIB32() {
+	ROUX_LIB32_OPTIONS "$1" >/dev/null || return 1
+	[ "$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" lib32)" = yes ]
+}
+
+ROUX_IMAGE_DEVICE() {
+	ROUX_ID_P=$(ROUX_DEVICE_FIELD "$1" 1 | tr '[:upper:]' '[:lower:]')
+	ROUX_ID_LOWER=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+	ROUX_IMAGE_KERNEL_DIR=
+	if [ "$ROUX_IO_KERNEL" = roux ] && [ "$(ROUX_BOOT_FIELD "$ROUX_ID_LOWER" kind 2>/dev/null)" = rockchip ]; then
+		ROUX_IMAGE_KERNEL_DIR=$ROUX_WORKSPACE/boot/$ROUX_ID_LOWER
+	fi
+	ROUX_IMAGE_LIB32=
+	if ROUX_IMAGE_WANTS_LIB32 "$ROUX_ID_P"; then
+		ROUX_IMAGE_LIB32=$ROUX_OUT_ROOT/armhf/platform/$ROUX_ID_P/lib32.sqfs
+	fi
+	export ROUX_IMAGE_KERNEL_DIR ROUX_IMAGE_LIB32
+	{
+		if sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_ID_P/rootfs/$ROUX_IO_COOKBOOK" \
+			"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$1" "$ROUX_ID_P" 2>&1; then
+			printf '0\n' >"$2"
+		else
+			printf '1\n' >"$2"
+			printf 'The %s image did not build\n' "$1"
+		fi
+	} | sed -u "s|^|$1: |"
 }
 
 ROUX_RELEASE_IMAGES() {

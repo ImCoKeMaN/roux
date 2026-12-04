@@ -2,11 +2,10 @@ version = 1.6.0
 url = https://github.com/facebook/zstd/releases/download/v{version}/zstd-{version}.tar.gz
 sha256 = 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
 style = custom
-optimise = speed
 depends = toolchain
 
 [build]
-CC="$CC" AR="$AR" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" make -C "$SRC/lib" -j"$ROUX_JOBS" PREFIX=/usr libzstd
+CC="$CC" AR="$AR" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" make -C "$SRC/lib" $ROUX_MAKE_J PREFIX=/usr libzstd
 
 [install]
 CC="$CC" AR="$AR" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" make -C "$SRC/lib" PREFIX=/usr LIBDIR=/usr/lib DESTDIR="$PKG" install-pc install-includes install-shared

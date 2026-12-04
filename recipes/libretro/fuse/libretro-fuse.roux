@@ -9,4 +9,4 @@ makefile = Makefile.libretro
 outputs = fuse_libretro.so
 
 [build]
-ROUX_JOBS=1 libretro_make
+ROUX_MAKE_J=-j1 libretro_make

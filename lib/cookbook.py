@@ -10,6 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FULL = "mustardos"
 GROUPS = ("emulator", "application", "libretro")
 CAPABILITIES = ("network", "bluetooth", "hdmi", "portmaster", "theme", "application", "external", "retroarch")
+# Settings for the image itself, in a cookbook's [image] section, with their defaults
+IMAGE_OPTIONS = {"lib32": "yes"}
 TITLES = {"emulator": "Emulators", "application": "Applications", "libretro": "Libretro cores"}
 SINGLE = {"emulator": "emulator", "application": "application", "libretro": "libretro core"}
 
@@ -161,6 +163,19 @@ def side_file(name, kind):
     return []
 
 
+def image_option(name, key):
+    if key not in IMAGE_OPTIONS:
+        sys.exit(f"[image] has no setting {key}; it takes {', '.join(IMAGE_OPTIONS)}")
+    value = IMAGE_OPTIONS[key]
+    for line in side_file(name, "image"):
+        found, sep, given = (part.strip() for part in line.partition("="))
+        if not sep or found not in IMAGE_OPTIONS or given not in ("yes", "no"):
+            sys.exit(f"cookbooks/{name}.list [image]: {line!r} is not one of {', '.join(IMAGE_OPTIONS)} = yes or no")
+        if found == key:
+            value = given
+    return value
+
+
 def apply(name, root):
     root = os.path.realpath(root)
     removed = 0
@@ -196,7 +211,7 @@ def apply(name, root):
 
 
 def main():
-    usage = "Usage: cookbook.py CACHE list | show NAME | rows NAME | make NAME [--except] PACKAGE... | remove NAME"
+    usage = "Usage: cookbook.py CACHE list | show NAME | rows NAME | make NAME [--except] PACKAGE... | remove NAME | option NAME KEY"
     if len(sys.argv) < 3:
         sys.exit(usage)
     cache, command, args = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -209,6 +224,8 @@ def main():
     elif command == "make" and args:
         invert = "--except" in args
         make(cache, args[0], [arg for arg in args[1:] if arg != "--except"], invert)
+    elif command == "option" and len(args) == 2:
+        print(image_option(args[0], args[1]))
     elif command == "apply" and len(args) == 2:
         apply(args[0], args[1])
     elif command == "remove" and args:

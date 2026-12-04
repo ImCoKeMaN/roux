@@ -18,6 +18,8 @@ export ROUX_ROOT
 . "$ROUX_ROOT/lib/base.sh"
 . "$ROUX_ROOT/lib/boot.sh"
 . "$ROUX_ROOT/lib/update.sh"
+. "$ROUX_ROOT/lib/frontend.sh"
+. "$ROUX_ROOT/lib/lib32.sh"
 
 USAGE() {
 	cat <<USAGE_TEXT
@@ -25,7 +27,7 @@ Usage: roux [-a ARCH] [-p PLATFORM] COMMAND [ARGUMENT]...
        roux                (in a terminal, opens a menu)
   setup                 Check the host and fetch the MustardOS repositories beside Roux (run this first)
 
-  ARCH is aarch64 (default) or x86_64, from config/arch
+  ARCH is aarch64 (default), x86_64 or armhf (the 32-bit side of aarch64 devices), from config/arch
   PLATFORM is one of config/platform (./roux devices shows them), and sets ARCH
 
 Release images:
@@ -51,16 +53,28 @@ Release images:
                         Make a .muxupd for the selected platform (-p) from the named packages and those built
                         since DATE (or since the last update), into workspace/update; users install it from the
                         Archive Manager. --script adds a script the device runs once after installing
+  frontend [build]      Build the frontend from the repository beside Roux (-p picks the platform)
+  frontend push [HOST] [--reboot]
+                        Build the frontend and lay it over /opt/muos/frontend on a device over SSH (HOST such as
+                        root@192.168.0.10, or ROUX_PUSH_HOST), then restart the frontend, or reboot with --reboot
+  frontend database     Write the frontend's compile_commands.json with Roux's toolchain
+  frontend format [--check] [FILE]...
+                        Format the frontend's sources with its pinned clang-format, or only check them
   test-image            The same as image ROUX_TEST_DEVICE (config/roux.conf, RG35XX-H unless changed)
 
 Building:
   build PACKAGE...      Build packages and everything they depend on
   rebuild PACKAGE...    Build packages again, ignoring what was built before
+  plan [--summary] PACKAGE|@SET...
+                        List what a build would rebuild and why, in build order, with an estimate of the time
+                        from past builds; --summary prints only the count and time
   toolchain             Build the cross toolchain
   fetch PACKAGE...      Download and check the sources of packages
   fetch-all             Download and check every source the recipes name
   mirror                List the source files to publish on the mirror
   package NAME          Pack an installable runtime tarball for the selected platform or architecture
+  lib32                 With -a armhf -p PLATFORM: build sets/lib32.list and pack it as the platform's 32-bit
+                        library squashfs, which images mount at /usr/lib32
   rootfs SET            Assemble a runtime tree from a package set in sets/
   xtool [DIR]           Write the emulator toolchain environments config/release/platforms.conf names (default output/<arch>/xtool)
   overlay SET           Assemble a set and pack it as a tarball to lay over a rootfs
@@ -107,7 +121,8 @@ ROUX_MAIN() {
 			-a)
 				[ $# -ge 2 ] || USAGE
 				ROUX_ARCH=$2
-				export ROUX_ARCH
+				ROUX_ARCH_GIVEN=$2
+				export ROUX_ARCH ROUX_ARCH_GIVEN
 				shift 2
 				;;
 			-p)
@@ -136,6 +151,8 @@ ROUX_MAIN() {
 
 	ROUX_LOAD_CONFIG
 	if [ -z "${ROUX_SESSION:-}" ] || [ ! -d "$ROUX_SESSION" ] || [ "${ROUX_SESSION_KEY:-}" != "$ROUX_ARCH/$ROUX_PLATFORM" ]; then
+		# Cancelled runs can leave a session behind while their children still write to it.
+		find "$ROUX_OUT" -maxdepth 1 -name '.session.*' -type d -mmin +720 -exec rm -rf {} +
 		ROUX_SESSION=$(mktemp -d "$ROUX_OUT/.session.XXXXXX")
 		ROUX_SESSION_KEY=$ROUX_ARCH/$ROUX_PLATFORM
 		export ROUX_SESSION ROUX_SESSION_KEY
@@ -155,12 +172,16 @@ ROUX_MAIN() {
 	shift
 
 	case "$COMMAND" in
-		build | toolchain | package | rootfs | image | verify | shrink | test-image | overlay | xtool | release | base | boot | update) ROUX_BUILD host-tools ;;
+		build | toolchain | package | rootfs | image | verify | shrink | test-image | overlay | xtool | release | base | boot | update | frontend | lib32) ROUX_BUILD host-tools ;;
 	esac
 
 	case "$COMMAND" in
 		build) [ $# -gt 0 ] || USAGE; ROUX_BUILD_MANY "$@" ;;
 		build-one) [ $# -eq 1 ] || USAGE; ROUX_BUILD "$1" ;;
+		plan)
+			[ $# -gt 0 ] || USAGE
+			ROUX_FRESH plan $(for P in "$@"; do case "$P" in @*) ROUX_SET_PACKAGES "${P#@}" ;; *) printf '%s\n' "$P" ;; esac; done)
+			;;
 		rebuild) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; ROUX_BUILD "$P"; done ;;
 		toolchain) ROUX_BUILD_MANY toolchain ;;
 		fetch) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_LOAD_RECIPE "$P"; ROUX_FETCH; done ;;
@@ -170,7 +191,7 @@ ROUX_MAIN() {
 		rootfs) [ $# -eq 1 ] || USAGE; ROUX_ROOTFS "$1" ;;
 		devices) ROUX_INFO devices ;;
 		device) [ $# -eq 1 ] || USAGE; ROUX_INFO device "$1" ;;
-		disk) ROUX_INFO disk ;;
+		disk) ROUX_INFO disk "$@" ;;
 		tidy) [ $# -ge 1 ] || USAGE; ROUX_INFO tidy "$@" ;;
 		history) ROUX_INFO history "$@" ;;
 		health) ROUX_INFO health ;;
@@ -188,7 +209,7 @@ ROUX_MAIN() {
 		clean) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done ;;
 		release)
 			case "${1:-}" in
-				'' | help | -h | --help | list | run | bulk) ROUX_RELEASE "$@" ;;
+				'' | help | -h | --help | list | run) ROUX_RELEASE "$@" ;;
 				*) ROUX_RELEASE_IMAGES "$@" ;;
 			esac
 			;;
@@ -198,6 +219,8 @@ ROUX_MAIN() {
 		boot) ROUX_BOOT "$@" ;;
 		update) ROUX_UPDATE "$@" ;;
 		cookbook) [ $# -ge 1 ] || USAGE; ROUX_COOKBOOK "$@" ;;
+		frontend) ROUX_FRONTEND "$@" ;;
+		lib32) [ $# -eq 0 ] || USAGE; ROUX_LIB32 ;;
 		sync) ROUX_SYNC "$@" ;;
 		*) USAGE ;;
 	esac

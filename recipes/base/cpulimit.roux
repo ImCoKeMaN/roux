@@ -4,7 +4,7 @@ sha256 = 64312f9ac569ddcadb615593cd002c94b76e93a0d4625d3ce1abb49e08e2c2da
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -D_GNU_SOURCE"
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS -D_GNU_SOURCE"
 
 [install]
 install -Dm755 "$SRC/src/cpulimit" "$PKG/usr/bin/cpulimit"

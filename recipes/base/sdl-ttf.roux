@@ -1,6 +1,6 @@
-version = 70b2940cc75e92aab02a67d2f827caf2836a2c74
+version = 3af6dd26174bb719c241447d1ea55e40597bb9a6
 url = https://github.com/libsdl-org/SDL_ttf/archive/{version}/sdl_ttf-{version}.tar.gz
-sha256 = c24e3b48f5ffa5afb3256d23700506fad72117ac2834147c2e46ee94c3cb12b5
+sha256 = 52c42068bf9ac0a5bf6d98fb893cc1715589ca2c2d279019d8b193297f5f3aa3
 depends = toolchain sdl12-compat freetype
 upstream = https://github.com/libsdl-org/SDL_ttf branch:SDL-1.2
 

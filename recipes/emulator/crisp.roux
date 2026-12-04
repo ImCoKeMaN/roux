@@ -10,7 +10,7 @@ mkdir -p "$OBJ/sdl"
 sed "s|^prefix=.*|prefix=$ROUX_SYSROOT/usr|" "$ROUX_SYSROOT/usr/bin/sdl2-config" >"$OBJ/sdl/sdl2-config"
 chmod 0755 "$OBJ/sdl/sdl2-config"
 make -C "$SRC" -f src/cglpSDL2/Makefile NOX11=1 CC="$CC" SDL_CONFIG="$OBJ/sdl/sdl2-config" \
-	CFLAGS="$CFLAGS -Wall $("$OBJ/sdl/sdl2-config" --cflags)" LDFLAGS="$LDFLAGS" -j"$ROUX_JOBS"
+	CFLAGS="$CFLAGS -Wall $("$OBJ/sdl/sdl2-config" --cflags)" LDFLAGS="$LDFLAGS" $ROUX_MAKE_J
 
 [install]
 install -Dm755 "$SRC/cglpsdl2" "$PKG/opt/muos/share/emulator/crisp/cglpsdl2"

@@ -6,7 +6,7 @@ optimise = speed
 depends = toolchain
 
 [build]
-make -C "$SRC" -f Makefile-libbz2_so -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -fPIC -D_FILE_OFFSET_BITS=64" all
+make -C "$SRC" -f Makefile-libbz2_so $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS -fPIC -D_FILE_OFFSET_BITS=64" all
 
 [install]
 install -D -m 0755 "$SRC/libbz2.so.1.0.8" "$PKG/usr/lib/libbz2.so.1.0.8"

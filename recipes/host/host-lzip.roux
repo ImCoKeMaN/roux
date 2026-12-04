@@ -1,11 +1,11 @@
-version = 1.25
+version = 1.26
 url = http://download.savannah.gnu.org/releases/lzip/lzip-{version}.tar.gz
-sha256 = 09418a6d8fb83f5113f5bd856e09703df5d37bae0308c668d0f346e3d3f0a56f
+sha256 = 641cf30961525cbe3b340cc883436c8854e9f5032f459f444de4782b621e6572
 kind = host
 style = custom
 
 [build]
-cd "$SRC" && ./configure --prefix="$ROUX_HOST" && make -j"$ROUX_JOBS"
+cd "$SRC" && ./configure --prefix="$ROUX_HOST" && make $ROUX_MAKE_J
 
 [install]
 make -C "$SRC" install

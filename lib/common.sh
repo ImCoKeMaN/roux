@@ -20,10 +20,17 @@ ROUX_LOAD_CONFIG() {
 		ROUX_PLATFORM_CONF=$ROUX_ROOT/config/platform/$ROUX_PLATFORM.conf
 		[ -r "$ROUX_PLATFORM_CONF" ] || ROUX_DIE "No platform named $ROUX_PLATFORM in config/platform"
 		. "$ROUX_PLATFORM_CONF"
+		# A platform names its own architecture, unless -a picked one built beside it, such as armhf on aarch64.
+		if [ -n "${ROUX_ARCH_GIVEN:-}" ] && [ "$ROUX_ARCH_GIVEN" != "$ROUX_ARCH" ] &&
+			[ "$(cat "$ROUX_ROOT/config/arch/$ROUX_ARCH_GIVEN.compat" 2>/dev/null)" = "$ROUX_ARCH" ]; then
+			ROUX_ARCH=$ROUX_ARCH_GIVEN
+		fi
 	fi
 	ROUX_ARCH_CONF=$ROUX_ROOT/config/arch/$ROUX_ARCH.conf
 	[ -r "$ROUX_ARCH_CONF" ] || ROUX_DIE "No architecture named $ROUX_ARCH in config/arch"
 	. "$ROUX_ARCH_CONF"
+	# Where target libraries install: /usr/lib, or /usr/lib32 for the 32-bit side kept beside a 64-bit system.
+	ROUX_LIBDIR=${ROUX_LIBDIR:-/usr/lib}
 
 	ROUX_SOURCES=${ROUX_SOURCES:-$ROUX_ROOT/sources}
 	ROUX_OUT_ROOT=${ROUX_OUT_ROOT:-$ROUX_ROOT/output}
@@ -38,6 +45,10 @@ ROUX_LOAD_CONFIG() {
 	ROUX_PLATFORM_OUT=
 	[ -z "$ROUX_PLATFORM" ] || ROUX_PLATFORM_OUT=$ROUX_OUT/platform/$ROUX_PLATFORM
 	ROUX_JOBS=${ROUX_JOBS:-$(nproc 2>/dev/null || echo 4)}
+	# Under the scheduler's jobserver, make takes its jobs from it rather than from -j. Only
+	# commands that ask for parallel jobs join it, so serial makes stay serial.
+	ROUX_MAKE_J=-j$ROUX_JOBS
+	[ -z "${ROUX_JOBSERVER_AUTH:-}" ] || ROUX_MAKE_J=--jobserver-auth=$ROUX_JOBSERVER_AUTH
 	ROUX_BUILD_TRIPLET=${ROUX_BUILD_TRIPLET:-$(cc -dumpmachine)}
 
 	export ROUX_ROOT ROUX_PLATFORM ROUX_PLATFORM_OUT ROUX_ARCH_SYSROOT ROUX_KERNEL_HEADERS ROUX_ARCH ROUX_SOURCES ROUX_OUT ROUX_HOST ROUX_TOOLCHAIN ROUX_SYSROOT ROUX_JOBS ROUX_TARGET ROUX_BUILD_TRIPLET
@@ -178,6 +189,12 @@ ROUX_IS_VARIANT() {
 	[ "$ROUX_IV_RESULT" = 1 ]
 }
 
+ROUX_FRESH() {
+	ROUX_ARCH_CONF=$ROUX_ARCH_CONF ROUX_PLATFORM_CONF=${ROUX_PLATFORM_CONF:-} ROUX_HOST_OUT=$ROUX_HOST_OUT \
+		ROUX_OPT_FLAGS=$ROUX_OPT_FLAGS ROUX_SPEED_FLAGS=$ROUX_SPEED_FLAGS ROUX_LTO_FLAGS=$ROUX_LTO_FLAGS \
+		ROUX_LINK_FLAGS=$ROUX_LINK_FLAGS ROUX_PARALLEL=$ROUX_PARALLEL python3 -I "$ROUX_ROOT/lib/fresh.py" "$@"
+}
+
 ROUX_LIST() {
 	python3 -I "$ROUX_ROOT/lib/recipes.py" list "$ROUX_RECIPE_CACHE" "$ROUX_OUT_ROOT/updates.json"
 }
@@ -213,7 +230,8 @@ ROUX_TARGET_ENV() {
 		ROUX_LAUNCHER=ccache
 		CCACHE_DIR=$ROUX_OUT_ROOT/ccache
 		CCACHE_BASEDIR=$ROUX_OUT
-		export CCACHE_DIR CCACHE_BASEDIR
+		CCACHE_MAXSIZE=$ROUX_CCACHE_SIZE
+		export CCACHE_DIR CCACHE_BASEDIR CCACHE_MAXSIZE
 	elif [ "$ROUX_CCACHE" = 1 ]; then
 		ROUX_DIE "ROUX_CCACHE=1 but ccache is not installed"
 	fi
@@ -239,6 +257,10 @@ ROUX_TARGET_ENV() {
 	PKG_CONFIG=pkg-config
 	PKG_CONFIG_SYSROOT_DIR=$ROUX_SYSROOT
 	PKG_CONFIG_LIBDIR=$ROUX_SYSROOT/usr/lib/pkgconfig:$ROUX_SYSROOT/usr/share/pkgconfig
+	if [ "$ROUX_LIBDIR" != /usr/lib ]; then
+		PKG_CONFIG_LIBDIR=$ROUX_SYSROOT$ROUX_LIBDIR/pkgconfig:$PKG_CONFIG_LIBDIR
+		LDFLAGS="$LDFLAGS -L$ROUX_SYSROOT$ROUX_LIBDIR -Wl,-rpath-link,$ROUX_SYSROOT$ROUX_LIBDIR"
+	fi
 	unset PKG_CONFIG_PATH
 	export CC CXX CPP AR AS LD NM RANLIB STRIP OBJCOPY OBJDUMP READELF CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
 	export PKG_CONFIG PKG_CONFIG_SYSROOT_DIR PKG_CONFIG_LIBDIR
@@ -278,7 +300,7 @@ cpp_link_args = [$(ROUX_MESON_LIST $LDFLAGS "--sysroot=$ROUX_SYSROOT")]
 
 [properties]
 sys_root = '$ROUX_SYSROOT'
-pkg_config_libdir = '$ROUX_SYSROOT/usr/lib/pkgconfig:$ROUX_SYSROOT/usr/share/pkgconfig'
+pkg_config_libdir = '$PKG_CONFIG_LIBDIR'
 needs_exe_wrapper = true
 
 [host_machine]

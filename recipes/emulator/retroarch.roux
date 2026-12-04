@@ -45,7 +45,7 @@ cd "$SRC" && CROSS_COMPILE="$ROUX_TARGET-" PKG_CONF_PATH=pkg-config CFLAGS="$CFL
 	./configure --host="$ROUX_TARGET" --prefix=/usr "$@"
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/retroarch
@@ -56,6 +56,6 @@ mkdir -p "$PKG/opt/muos/share/application"
 cp -a "$FILES/application/." "$PKG/opt/muos/share/application/"
 for ROUX_RA_FILTER in libretro-common/audio/dsp_filters:audio gfx/video_filters:video; do
 	ROUX_RA_DIR=$SRC/${ROUX_RA_FILTER%%:*}
-	make -C "$ROUX_RA_DIR" platform=unix compiler="$CC" -j"$ROUX_JOBS"
+	make -C "$ROUX_RA_DIR" platform=unix compiler="$CC" $ROUX_MAKE_J
 	make -C "$ROUX_RA_DIR" platform=unix install DESTDIR= INSTALLDIR="$ROUX_EMU_DIR/filters/${ROUX_RA_FILTER#*:}"
 done

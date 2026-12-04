@@ -39,6 +39,15 @@ def main():
     graph = closure(cache, targets)
 
     session = os.environ.get("ROUX_SESSION", "")
+    jobserver = None
+    if slots > 1 and session:
+        # One pool of compile jobs shared by every package that builds at once.
+        jobs = max(1, int(os.environ.get("ROUX_JOBS") or os.cpu_count() or 4))
+        fifo = os.path.join(session, f"jobserver.{os.getpid()}")
+        os.mkfifo(fifo, 0o600)
+        jobserver = os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
+        os.write(jobserver, b"+" * max(1, jobs - 1))
+        os.environ["ROUX_JOBSERVER_AUTH"] = f"fifo:{fifo}"
     done = {name for name in graph if session and os.path.exists(os.path.join(session, name))}
     running, failed = {}, []
     while len(done) < len(graph):
@@ -60,6 +69,9 @@ def main():
             else:
                 failed.append(name)
 
+    if jobserver is not None:
+        os.close(jobserver)
+        os.unlink(fifo)
     if failed:
         sys.exit(f"Failed: {' '.join(failed)}")
     missing = set(graph) - done

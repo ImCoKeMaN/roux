@@ -1,6 +1,6 @@
-version = 5d792dde2f764daf15dc48521774a3354330db69
+version = 2ffb2e3e1eba037897164e3ac6c67570d8bccd79
 url = https://github.com/libsdl-org/SDL_image/archive/{version}/sdl_image-{version}.tar.gz
-sha256 = abaf55f6c3bbd7c7271b523767f360317f1fbb2a79e74c38c0523a123970ac89
+sha256 = 4ab41fac9f1b6b527b327ab48eaeeb33d247a8cc4de53f58d27680f3db36292d
 depends = toolchain sdl12-compat libpng jpeg-turbo
 upstream = https://github.com/libsdl-org/SDL_image branch:SDL-1.2
 

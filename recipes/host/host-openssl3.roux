@@ -11,7 +11,7 @@ cd "$OBJ" && "$SRC/Configure" --prefix="$ROUX_HOST/openssl3" --openssldir="$ROUX
 	no-shared no-zlib no-tests no-docs no-apps no-fuzz-libfuzzer no-fuzz-afl no-afalgeng
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" install_sw

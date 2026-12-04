@@ -1,0 +1,14 @@
+version = 1.6.59
+url = https://downloads.sourceforge.net/project/libpng/libpng16/{version}/libpng-{version}.tar.xz
+sha256 = d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389
+kind = host
+host_depends = host-zlib
+
+[options]
+--libdir=$ROUX_HOST/lib
+--disable-static
+--disable-tools
+
+[post_install]
+# Roux's host bin comes first on PATH, so target builds must never find host libpng through these.
+rm -f "$ROUX_HOST/bin/libpng-config" "$ROUX_HOST/bin/libpng16-config"

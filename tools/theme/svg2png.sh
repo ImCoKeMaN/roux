@@ -102,8 +102,8 @@ fi
 
 IDX=0
 
-find "$SEARCH_ROOT" -type d -name __MACOSX -prune -o -type f -iname '*.svg' ! -name '._*' -print0 |
-	while IFS= read -r -d '' SVG; do
+find "$SEARCH_ROOT" -type d -name __MACOSX -prune -o -type f -iname '*.svg' ! -name '._*' -print |
+	while IFS= read -r SVG; do
 		[ "$STOP" -ne 0 ] && break
 		IDX=$((IDX + 1))
 

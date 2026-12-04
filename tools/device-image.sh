@@ -43,6 +43,12 @@ printf '\nBuilding %s\n' "$IMAGE_NAME"
 cp --reflink=auto "$WORKSPACE/base/$DEVICE_PACKAGE.img" "$DEVICE_IMAGE"
 cp -a --reflink=auto "$MUSTARDOS_TREE" "$MOUNT_POINT"
 INSTALL_DEVICE_TREE
+if [ -n "${ROUX_IMAGE_LIB32:-}" ]; then
+	install -m 644 "$ROUX_IMAGE_LIB32" "$OPT/share/lib32.sqfs"
+	mkdir -p "$MOUNT_POINT/lib" "$MOUNT_POINT/usr/lib32"
+	ln -sfn /usr/lib32/ld-linux-armhf.so.3 "$MOUNT_POINT/lib/ld-linux-armhf.so.3"
+	printf '\t- Added the 32-bit library pack\n'
+fi
 for DIR in boot mmc sdcard usb; do mkdir -p "$MOUNT_POINT/mnt/$DIR"; done
 for REQUIRED in init sbin/init bin/sh sbin/udevd lib/ld-linux-aarch64.so.1 opt/muos/script/init/sysinit opt/muos/frontend/module/muxfrontend; do
 	[ -x "$MOUNT_POINT/$REQUIRED" ] || { echo "Missing boot executable /$REQUIRED" >&2; exit 1; }

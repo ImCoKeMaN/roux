@@ -4,7 +4,7 @@ sha256 = b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" shared-lib
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" shared-lib
 
 [install]
 make -C "$SRC" CC="$CC" PREFIX=/usr DESTDIR="$PKG" install-include install-shared-lib

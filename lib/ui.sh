@@ -18,7 +18,7 @@ UI_HOLD() {
 
 UI_RELEASE() {
 	[ "${UI_HOLD_OWNER:-}" = "$$" ] || return 0
-	printf '\033[?25h\033[?1049l' >&2
+	printf '\033[?1003l\033[?1006l\033[?2026l\033[0m\033[H\033[2J\033[?25h\033[?1049l' >&2
 	[ -z "${UI_STTY:-}" ] || stty "$UI_STTY" </dev/tty 2>/dev/null || :
 	rm -f "$UI_STATE" "$UI_STATE.new" "$UI_STATE.stats"
 	UI_HELD=0
@@ -83,19 +83,12 @@ UI_LOG_SUMMARY() {
 		/^Specialising [^ ]+\.img$/ { release = 1 }
 		/^Verified / { release = 1; built[++b] = $2 }
 		/^Compressing: / { release = 1; compressed[++c] = $2 }
-		/^Uploaded: / { release = 1; uploaded[++u] = $2 }
-		/Upload failed after retry: / { release = 1; sub(/.*Upload failed after retry: /, ""); failed[++f] = $0 }
 		END {
 			if (!release) exit
 			print ""
 			print "Summary"
 			printf "\tImages built and verified: %d\n", b
 			printf "\tImages compressed: %d\n", c
-			printf "\tFiles uploaded: %d\n", u
-			if (f) {
-				printf "\tUploads that failed after a retry: %d\n", f
-				for (i = 1; i <= f; i++) printf "\t\t%s\n", failed[i]
-			}
 		}' "$1"
 }
 
@@ -171,6 +164,10 @@ UI_RUN_ACTION() {
 			return 130
 			;;
 		*)
+			UI_FAILED_LOG=$(sed -n 's/^[0-9:]*  Error: [^ ]* failed, the full log is //p' "$UI_ACTION_LOG" | head -n 1)
+			if [ -n "$UI_FAILED_LOG" ] && [ -f "$UI_FAILED_LOG" ]; then
+				UI_TEXT_FILE "${UI_FAILED_LOG##*/} at its first error (q for the whole action log)" "$UI_FAILED_LOG" error
+			fi
 			UI_TEXT_FILE "$UI_ACTION_TITLE failed after $UI_ELAPSED (exit $UI_ACTION_RESULT)" "$UI_ACTION_LOG"
 			printf '%s failed with exit %s after %s. Log: %s\n' "$UI_ACTION_TITLE" "$UI_ACTION_RESULT" "$UI_ELAPSED" "$UI_ACTION_LOG" >&2
 			return "$UI_ACTION_RESULT"

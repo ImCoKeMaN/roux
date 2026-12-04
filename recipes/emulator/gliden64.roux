@@ -12,7 +12,7 @@ cmake -S "$SRC/src" -B "$OBJ" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS
 	-DNOHQ=On -DCRC_ARMV8=On -DEGL=On -DNEON_OPT=On -DMUPENPLUSAPI=On -DUSE_SYSTEM_LIBS=On
 
 [build]
-ninja -C "$OBJ" -j "$ROUX_JOBS"
+ninja_build -C "$OBJ"
 
 [install]
 ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/mupen64plus

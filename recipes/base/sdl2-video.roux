@@ -45,7 +45,7 @@ case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
 		cmake -S "$SRC/sdl2" -B "$OBJ" -G Ninja \
 			-DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" \
 			-DCMAKE_INSTALL_PREFIX=/usr \
-			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_INSTALL_LIBDIR="${ROUX_LIBDIR#/usr/}" \
 			-DCMAKE_BUILD_TYPE=Release \
 			-DSDL_STATIC=OFF -DSDL_TEST=OFF -DSDL_TESTS=OFF -DSDL_RPATH=OFF \
 			-DSDL_MALI=ON -DSDL_KMSDRM=OFF -DSDL_VIVANTE=OFF -DSDL_RPI=OFF -DSDL_DIRECTFB=OFF \
@@ -59,12 +59,12 @@ case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
 	kmsdrm-rga)
 		meson setup "$OBJ/rga" "$SRC/rga" --cross-file "$ROUX_MESON_CROSS" --prefix=/usr --libdir=lib \
 			--buildtype=release -Dlibdrm=false -Dlibrga_demo=false
-		ninja -C "$OBJ/rga" -j "$ROUX_JOBS"
+		ninja_build -C "$OBJ/rga"
 		DESTDIR="$OBJ/rga-install" ninja -C "$OBJ/rga" install
 		cmake -S "$SRC/sdl2" -B "$OBJ" -G Ninja \
 			-DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" \
 			-DCMAKE_INSTALL_PREFIX=/usr \
-			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_INSTALL_LIBDIR="${ROUX_LIBDIR#/usr/}" \
 			-DCMAKE_BUILD_TYPE=Release \
 			-DCMAKE_C_FLAGS="-I$OBJ/rga-install/usr/include" \
 			-DCMAKE_SHARED_LINKER_FLAGS="-L$OBJ/rga-install/usr/lib -Wl,-rpath-link,$OBJ/rga-install/usr/lib" \
@@ -80,7 +80,7 @@ esac
 [build]
 case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
 	mali-fbdev) default_build ;;
-	mali | kmsdrm-rga) ninja -C "$OBJ" -j "$ROUX_JOBS" ;;
+	mali | kmsdrm-rga) ninja_build -C "$OBJ" ;;
 	*) return 0 ;;
 esac
 
@@ -90,6 +90,6 @@ case "${ROUX_SDL2_VIDEO:-kmsdrm}" in
 	mali | kmsdrm-rga) DESTDIR="$OBJ/install" ninja -C "$OBJ" install ;;
 	*) return 0 ;;
 esac
-mkdir -p "$PKG/usr/lib"
-cp -a "$OBJ"/install/usr/lib/libSDL2-2.0.so.0* "$PKG/usr/lib/"
-[ "${ROUX_SDL2_VIDEO:-kmsdrm}" != kmsdrm-rga ] || cp -a "$OBJ"/rga-install/usr/lib/librga.so.2* "$PKG/usr/lib/"
+mkdir -p "$PKG$ROUX_LIBDIR"
+cp -a "$OBJ/install$ROUX_LIBDIR"/libSDL2-2.0.so.0* "$PKG$ROUX_LIBDIR/"
+[ "${ROUX_SDL2_VIDEO:-kmsdrm}" != kmsdrm-rga ] || cp -a "$OBJ"/rga-install/usr/lib/librga.so.2* "$PKG$ROUX_LIBDIR/"

@@ -459,7 +459,8 @@ def actions(recipe, result, text):
 
 
 def fill(template, version):
-    return template.replace("{version}", version).replace("{major}", version.split(".")[0])
+    return (template.replace("{version}", version).replace("{major}", version.split(".")[0])
+            .replace("{series}", ".".join(version.split(".")[:2])))
 
 
 def bump(cache, state_path, name, sources):

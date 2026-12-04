@@ -1,0 +1,4 @@
+# Platforms whose images carry a 32-bit library pack (./roux -a armhf -p PLATFORM lib32).
+# "mugl" adds the frontend's 32-bit GLES forwarder, for GPUs with no 32-bit driver.
+h700
+a133 mugl

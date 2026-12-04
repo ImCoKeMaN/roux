@@ -18,5 +18,5 @@ cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_
 	-DENABLE_STATIC_SDL2=OFF -DENABLE_STATIC_ZLIB=OFF -DENABLE_STATIC_CAPSIMAGE=ON \
 	-DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_CAPSIMG="$SRC/deps/capsimg" \
 	-DCMAKE_DISABLE_FIND_PACKAGE_Readline=ON
-cmake --build build --parallel "$ROUX_JOBS" --target retro-hatari
+cmake_build build --target retro-hatari
 find build -name hatari_libretro.so -exec cp {} . \;

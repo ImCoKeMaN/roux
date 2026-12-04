@@ -146,8 +146,9 @@ def parse(path):
 
     source = recipe.get("source") or {}
     major = version.split(".", 1)[0]
-    url = source.get("url", "").replace("{version}", version).replace("{major}", major)
-    file = source.get("file", url.rsplit("/", 1)[-1] if url else "").replace("{version}", version).replace("{major}", major)
+    series = ".".join(version.split(".")[:2])
+    url = source.get("url", "").replace("{version}", version).replace("{major}", major).replace("{series}", series)
+    file = source.get("file", url.rsplit("/", 1)[-1] if url else "").replace("{version}", version).replace("{major}", major).replace("{series}", series)
     sha256 = source.get("sha256", "")
     if isinstance(sha256, dict):
         sha256 = sha256.get(version, "")

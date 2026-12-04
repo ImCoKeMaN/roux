@@ -8,7 +8,7 @@ depends = toolchain
 cd "$SRC" && CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" ./configure --host-system=Linux --host-machine="$ROUX_ARCH" 	--prefix=/usr --sysconfdir=/etc --localstatedir=/var --chronyrundir=/run/chrony --without-readline --without-editline 	--without-nss --without-tomcrypt --without-gnutls --without-libcap --without-seccomp --disable-privdrop --disable-sechash
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 make -C "$SRC" DESTDIR="$PKG" install

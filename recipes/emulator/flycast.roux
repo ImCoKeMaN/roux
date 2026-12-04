@@ -1,7 +1,7 @@
-version = ecd369ff8dc5f41c450b88ef11bc0aed091bb064
+version = 14c8bd6071d35e0c21dfab77a7991cbe52cc3e83
 url = https://codeload.github.com/flyinghead/flycast/tar.gz/{version}
-file = flycast-ecd369ff8dc5.tar.gz
-sha256 = 5f3084871aa9a75376e02f2ac8dee593fdd675c41e97ede94b1b830ad59014b0
+file = flycast-14c8bd6071d3.tar.gz
+sha256 = f541c403a2e722094166f1ad252baa07b61823172f055a0ca206291c28c4798e
 style = custom
 host_depends = host-ninja
 depends = toolchain sdl2 alsa-lib libao curl libzip miniupnpc zlib libglvnd gbm-headers
@@ -15,7 +15,7 @@ cmake -S "$SRC" -B "$OBJ" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -D
 	-DUSE_OPENMP=ON -DENABLE_CTEST=OFF -DBUILD_TESTING=OFF
 
 [build]
-ninja -C "$OBJ" -j"$ROUX_JOBS"
+ninja_build -C "$OBJ"
 
 [install]
 install -Dm755 "$OBJ/flycast" "$PKG/opt/muos/share/emulator/flycast/flycast"

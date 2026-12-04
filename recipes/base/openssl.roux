@@ -1,6 +1,6 @@
-version = 4.1.0
+version = 4.1.1
 url = https://github.com/openssl/openssl/releases/download/openssl-{version}/openssl-{version}.tar.gz
-sha256 = 50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd
+sha256 = cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
 style = custom
 depends = toolchain zlib
 
@@ -8,6 +8,7 @@ depends = toolchain zlib
 case "$ROUX_ARCH" in
 	aarch64) ROUX_OPENSSL_TARGET=linux-aarch64 ;;
 	x86_64) ROUX_OPENSSL_TARGET=linux-x86_64 ;;
+	armhf) ROUX_OPENSSL_TARGET=linux-armv4 ;;
 	*) ROUX_DIE "OpenSSL has no target for $ROUX_ARCH" ;;
 esac
 mkdir -p "$OBJ"
@@ -15,7 +16,7 @@ cd "$OBJ" && CC="$CC" AR="$AR" RANLIB="$RANLIB" CFLAGS="$CFLAGS" LDFLAGS="$LDFLA
 	--prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic no-tests no-docs no-fuzz-libfuzzer no-fuzz-afl no-afalgeng no-rc5
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" DESTDIR="$PKG" install_sw install_ssldirs

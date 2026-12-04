@@ -4,7 +4,7 @@ sha256 = 39e6a89e06b53f99816f110af6743d1adc82220b26c51b0c3fd0a11ccf4206c2
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" C=0
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" C=0
 
 [install]
 install -Dm755 "$SRC/mmc" "$PKG/usr/bin/mmc"

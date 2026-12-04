@@ -22,7 +22,7 @@ armsx2_dep() {
 	shift
 	cmake -S "$SRC/deps/$armsx2_dir" -B "$BLD/deps-build/$armsx2_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$BLD/armsx2.cmake" \
 		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=OFF "$@"
-	cmake --build "$BLD/deps-build/$armsx2_dir" --parallel "$ROUX_JOBS"
+	cmake_build "$BLD/deps-build/$armsx2_dir"
 	DESTDIR="$LIBRETRO_DEPS" cmake --install "$BLD/deps-build/$armsx2_dir"
 }
 gzip -dc deps/libpng-apng/libpng-1.6.51-apng.patch.gz | patch -d deps/libpng -p1
@@ -48,5 +48,5 @@ cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$BLD/armsx2-clang.cmake" -D
 	-DENABLE_QT_UI=OFF -DENABLE_SDL_FRONTEND=OFF -DENABLE_LIBRETRO=ON -DENABLE_GSRUNNER=OFF -DENABLE_TESTS=OFF \
 	-DENABLE_RECOMPILER_TEST_HOOKS=OFF -DENABLE_SETCAP=OFF -DUSE_BACKTRACE=OFF -DUSE_VULKAN=OFF -DX11_API=OFF -DWAYLAND_API=OFF \
 	-DDISABLE_ADVANCE_SIMD=TRUE -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
-cmake --build build --parallel "$ROUX_JOBS" --target pcsx2-libretro
+cmake_build build --target pcsx2-libretro
 find build -name armsx2_libretro.so -exec cp {} . \;

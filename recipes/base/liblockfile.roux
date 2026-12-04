@@ -9,7 +9,7 @@ autoconf
 ./configure --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET" --prefix=/usr --mandir=/usr/share/man
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 make -C "$SRC" DESTDIR="$PKG" install

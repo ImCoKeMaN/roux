@@ -38,7 +38,7 @@ ROUX_MENU_PICK_DEVICES() {
 		set -- "$@" "${ROUX_MPD_REST%%|*}" "$ROUX_MPD_PLATFORM, rootfs on partition ${ROUX_MPD_REST#*|}" off
 	done
 	IFS=$ROUX_MPD_IFS
-	UI_CHECKLIST "$ROUX_MPD_TITLE" "Space ticks a device, a ticks them all, Enter carries on." "$@" | tr '\n' ' '
+	UI_CHECKLIST "$ROUX_MPD_TITLE" "Space ticks a device, p ticks its whole platform, a ticks them all, Enter carries on." "$@" | tr '\n' ' '
 }
 
 ROUX_MENU_TOAST() {
@@ -226,13 +226,14 @@ ROUX_LOCAL_SET() {
 }
 
 ROUX_MENU_SETTINGS() {
-	ROUX_MS_RESULT=$(UI_FORM "Roux settings" "Saved to config/local.conf. Environment variables still win for a single run." \
+	ROUX_MS_RESULT=$(UI_FORM "Roux settings" "Saved to config/local.conf. Environment variables still win for a single run. Compile jobs are shared by every package building at once." \
 		ROUX_REPO_ROOT "Repositories folder" "$ROUX_REPO_ROOT" '' \
 		ROUX_WORKSPACE "Workspace folder" "$ROUX_WORKSPACE" '' \
 		ROUX_PARALLEL "Packages at once" "$ROUX_PARALLEL" '#' \
-		ROUX_JOBS "Jobs per package" "$ROUX_JOBS" '#' \
+		ROUX_JOBS "Compile jobs" "$ROUX_JOBS" '#' \
 		ROUX_CCACHE "ccache" "$ROUX_CCACHE" 'auto:When installed|1:Always|0:Never' \
-		ROUX_RELEASE_TOOLCHAIN "Frontend toolchain" "$ROUX_RELEASE_TOOLCHAIN" 'roux:Roux|builder:Release builder') || return 0
+		ROUX_CCACHE_SIZE "ccache size" "$ROUX_CCACHE_SIZE" '' \
+		ROUX_RELEASE_TOOLCHAIN "Old builder toolchain" "$ROUX_RELEASE_TOOLCHAIN" 'roux:Roux|builder:Release builder') || return 0
 	ROUX_MS_IFS=$IFS
 	IFS='
 '
@@ -445,6 +446,18 @@ ROUX_MENU_BASE() {
 	done
 }
 
+# Shows what each platform would build for these devices, with a time estimate, and asks to carry on.
+ROUX_MENU_CONFIRM_PLAN() {
+	ROUX_CP_BOOK=$1
+	shift
+	ROUX_CP_TEXT=
+	for ROUX_CP_P in $(for ROUX_CP_D in "$@"; do ROUX_DEVICE_FIELD "$ROUX_CP_D" 1 | tr '[:upper:]' '[:lower:]'; done | sort -u); do
+		ROUX_CP_LINE=$("$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_CP_P" plan --summary "@$ROUX_CP_BOOK" 2>&1 | tail -n 1)
+		ROUX_CP_TEXT="$ROUX_CP_TEXT$ROUX_CP_P: $ROUX_CP_LINE\n"
+	done
+	UI_CONFIRM "Build $# image$([ "$#" -eq 1 ] || echo s)" "${ROUX_CP_TEXT}\nEach image then takes a few minutes. Carry on?"
+}
+
 ROUX_MENU_DO() {
 	case "$1" in
 		image | release)
@@ -452,6 +465,7 @@ ROUX_MENU_DO() {
 			[ -n "${ROUX_MN_DEVICES% }" ] || return 0
 			ROUX_MCP_TITLE="Which cookbook?"
 			ROUX_MN_BOOK=$(ROUX_MENU_COOKBOOK_PICK) || return 0
+			ROUX_MENU_CONFIRM_PLAN "$ROUX_MN_BOOK" $ROUX_MN_DEVICES || return 0
 			if [ "$1" = image ]; then
 				ROUX_MENU_RUN "Building images" image --cookbook "$ROUX_MN_BOOK" $ROUX_MN_DEVICES
 			else
@@ -468,7 +482,6 @@ ROUX_MENU_DO() {
 			;;
 		cookbooks) ROUX_MENU_COOKBOOKS ;;
 		toolchain) ROUX_MENU_RUN "Building the toolchain" toolchain ;;
-		builder) "$ROUX_ROOT/roux" -a "$ROUX_ARCH" release || : ;;
 		devices) ROUX_MENU_DEVICES ;;
 		base) ROUX_MENU_BASE ;;
 		boot) ROUX_MENU_BOOT ;;
@@ -508,13 +521,13 @@ ROUX_MENU() {
 	mkdir -p "$ROUX_WORKSPACE/var"
 	ROUX_MENU_TOAST
 	while :; do
-		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}. To make an image for a device, choose Build a device image." \
-			image "Build a device image" \
-			updates "Package updates" \
-			packages "Packages: recipes, cookbooks, sets and overlays" \
-			system "System: toolchain, base images, boot and kernels, release images" \
-			info "Information: devices, health, disk use, build history" \
-			settings "Settings: builder settings, target, repositories" \
+		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
+			image "Build device images" \
+			updates "Check and apply recipe updates" \
+			packages "Recipes, cookbooks, sets and overlays" \
+			system "Toolchain, base images, boot and kernels, release images" \
+			info "Devices, health, disk use, build history" \
+			settings "Builder settings, target, repositories" \
 			quit "Quit") || return 0
 		case "$ROUX_MN" in
 			packages)
@@ -529,8 +542,7 @@ ROUX_MENU() {
 					release "Build, verify and shrink release images" \
 					toolchain "Build the cross toolchain" \
 					base "Base images" \
-					boot "Boot and kernels" \
-					builder "Open the release builder"
+					boot "Boot and kernels"
 				;;
 			info)
 				ROUX_MENU_GROUP "Information" "What Roux knows about devices, this machine and past builds." \

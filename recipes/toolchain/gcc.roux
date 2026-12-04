@@ -27,7 +27,7 @@ cd "$OBJ"
 	$ROUX_GCC_OPTS
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" install

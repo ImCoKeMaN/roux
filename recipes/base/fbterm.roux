@@ -1,6 +1,7 @@
-version = 1.7.0
-url = https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/fbterm/fbterm-{version}.tar.gz
-sha256 = 720f600817217257aa4c822e67814495dcb6c8d6326cdde5fe3ba1e457d9915d
+version = 1.8
+url = https://github.com/sfzhi/fbterm/archive/refs/tags/{version}.tar.gz
+file = fbterm-{version}.tar.gz
+sha256 = 8d39ce050a37ff214e3f63557adfbcfa590e26b49e7b5eef2542953a05b089c7
 style = autotools
 depends = toolchain fontconfig freetype
 

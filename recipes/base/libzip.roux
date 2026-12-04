@@ -1,6 +1,6 @@
-version = 1.11.4
+version = 1.12.1
 url = https://libzip.org/download/libzip-{version}.tar.xz
-sha256 = 8a247f57d1e3e6f6d11413b12a6f28a9d388de110adc0ec608d893180ed7097b
+sha256 = c40062022a1963c80573d48f6070792297cecd7c6bffe3aefcac0d8b9bee8913
 style = cmake
 depends = toolchain zlib bzip2 xz zstd openssl
 host_depends = host-ninja

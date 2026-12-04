@@ -4,7 +4,7 @@ sha256 = 4da29745c782b7db18f5f37c49e77bf163121dd3761e2fc7636fa0cbf35c2456
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS -std=gnu99" DISABLE_INPUTATTACH=1
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS -std=gnu99" DISABLE_INPUTATTACH=1
 
 [install]
 make -C "$SRC" CC="$CC" DISABLE_INPUTATTACH=1 PREFIX=/usr DESTDIR="$PKG" install

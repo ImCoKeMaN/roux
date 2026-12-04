@@ -1,16 +1,10 @@
-version = 0.15.1b
-url = http://snapshot.debian.org/archive/debian/20190310T213528Z/pool/main/libm/libmad/libmad_{version}.orig.tar.gz
-sha256 = bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690
-style = autotools
+version = 0.16.5
+url = https://codeberg.org/tenacityteam/libmad/releases/download/{version}/libmad-{version}.tar.gz
+sha256 = f401b2ccf49c26ad0c3a6ef0179b1cbbff2406338b0603bb2033e6dcaf706114
+style = cmake
 depends = toolchain
+host_depends = host-ninja
 upstream = release-monitoring libmad
 
 [options]
---disable-debugging
---enable-fpm=64bit
-
-[configure]
-cp "$(automake --print-libdir)/config.sub" "$SRC/config.sub"
-CFLAGS="$CFLAGS -std=gnu99"
-default_configure
-sed -i 's/-fforce-mem//g' "$OBJ/Makefile"
+-DEXAMPLE=OFF

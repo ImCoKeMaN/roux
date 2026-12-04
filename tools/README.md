@@ -10,7 +10,7 @@ replaced by Roux on 2026-11-28, so that repository is no longer needed.
 | `larrikin/` | Turns annotated shell scripts into documentation pages |
 | `rootfs/` | `grow_rootfs.sh`, `grow_all.sh` and `expand_rootfs.sh` for resizing rootfs images by hand |
 | `theme/` | Glyph tools for themes: `gen_glyph.sh`, `svg2png.sh`, `check_csv.sh` and `glyph.csv` |
-| `collect.py`, `inventory.py` | The rootfs inventory (see `docs/inventory`) |
+| `collect.py`, `inventory.py` | The rootfs inventory of stock images |
 | `catalogue.py` | Merges each installed core's manifest into the system definitions while a rootfs is assembled |
 | `device-image.sh` | Builds one complete device image, behind `./roux image DEVICE` |
 | `bootimg.py` | Unpacks and packs Android boot images (headers 0 to 2), behind `./roux boot` |
@@ -26,6 +26,6 @@ replaced by Roux on 2026-11-28, so that repository is no longer needed.
 | `utils/*.c` | `files/tool-utils/`, built by the `tool-utils` recipe |
 | `update_rootfs.sh`, `update_all.sh` | `./roux release run rootfs-*` |
 | `gen_update.sh` | Nothing: MustardOS ships full images only, so the update builder was removed on 2026-12-01 |
-| `update_cores.sh` | Nothing: cores are now Roux recipes in `recipes/libretro` (see `DESIGN.md`), built into every image |
+| `update_cores.sh` | Nothing: cores are now Roux recipes in `recipes/libretro` (see `recipes/libretro/README.md`), built into every image |
 | `update_pm.sh`, `gen_cheat.sh`, `gen_lang.sh`, `update_translations.sh` | The release builder's `portmaster.sh`, `cheat.sh`, `language.sh` and `translation.sh`, which use the same sources |
-| `compress_gzip.sh`, `upload_all.sh`, `upload_gofile.sh`, `upload_mega.sh` | The release builder's `compress.sh`, `gofile.sh` and `mega.sh` |
+| `compress_gzip.sh`, `upload_all.sh`, `upload_gofile.sh`, `upload_mega.sh` | The release builder's `compress.sh`; uploading was dropped |

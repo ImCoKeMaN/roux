@@ -1,6 +1,7 @@
 # Low Fat Mustard: MustardOS with Pickles as its only emulator, the standard theme, four applications and no
-# networking, Bluetooth, HDMI, PortMaster or third-party applications. The packages come first; [capability]
-# switches features off and [prune] takes out what they leave unused.
+# networking, Bluetooth, HDMI, PortMaster, 32-bit programs or third-party applications. The packages come first;
+# [image] leaves out the 32-bit library pack, [capability] switches features off and [prune] takes out what
+# they leave unused.
 
 @base
 tool-utils
@@ -52,6 +53,10 @@ libretro-vice_x64
 libretro-handy
 libretro-stella2014
 libretro-km_fbneo_xtreme_amped
+
+[image]
+# No 32-bit library pack: nothing in Low Fat Mustard runs 32-bit programs
+lib32 = no
 
 [capability]
 # What Low Fat Mustard leaves out. Roux writes each line to /opt/muos/capability, where the frontend and
@@ -121,6 +126,10 @@ opt/muos/script/launch/mu-nxengine.sh
 opt/muos/script/launch/mu-prboom.sh
 opt/muos/script/launch/*-provision.sh
 opt/muos/script/control/retroarch.sh
+
+# The vendor's 32-bit GPU libraries and the frontend's 32-bit GLES forwarder, with no 32-bit userland to use them
+usr/lib32
+opt/muos/frontend/lib32
 
 # Network daemons, web pages, and tasks for what is left out
 opt/muos/frontend/daemon/muweb

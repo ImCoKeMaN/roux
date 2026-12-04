@@ -1,6 +1,6 @@
-version = 4.6.3
+version = 4.7.4
 url = https://github.com/libxmp/libxmp/releases/download/libxmp-{version}/libxmp-{version}.tar.gz
-sha256 = b189a2ff3f3eef0008512e0fb27c2cdc27480bc1066b82590a84d02548fab96d
+sha256 = a25583aa3b031c78ba0b4e83387fa596fb05742622e60f60d1540ee2af79b8d9
 style = cmake
 host_depends = host-ninja
 depends = toolchain

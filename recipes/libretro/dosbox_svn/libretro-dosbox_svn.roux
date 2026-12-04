@@ -12,6 +12,7 @@ extra = dosbox_svn-embedded_sdl@libretro/deps/embedded_sdl dosbox_svn-libretro-c
 [options]
 -C
 libretro
+NUMPROC=4
 
 [install]
 set +u

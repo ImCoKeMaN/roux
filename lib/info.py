@@ -232,22 +232,25 @@ def candidates(out_root, workspace):
                 found["orphans"].append(entry.path)
             elif os.path.exists(os.path.join(kind_out, "stamp", entry.name)) and not entry.name.startswith("linux-"):
                 found["builds"].append(entry.path)
-        for folder in ("pkg", "stamp", "log"):
+        for folder in ("pkg", "stamp", "log", "runtime"):
             for entry in os.scandir(os.path.join(kind_out, folder)) if os.path.isdir(os.path.join(kind_out, folder)) else []:
                 base = entry.name
-                for suffix in (".log", ".files", ".lock"):
+                for suffix in (".log", ".files", ".lock", ".key"):
                     base = base.removesuffix(suffix)
                 if base not in names:
                     found["orphans"].append(entry.path)
     for path in glob.glob(os.path.join(workspace, "base", "*.img")):
         found["base"].append(path)
+    # Downloaded libretro cores from before they became recipes; nothing reads this folder now.
+    if os.path.isdir(os.path.join(workspace, "core")):
+        found["orphans"].append(os.path.join(workspace, "core"))
     return found
 
 
 WHAT = {
     "sources": "Source archives no recipe names any more, and unfinished downloads",
     "builds": "Build trees of packages already built; their installed files stay, and kernel trees are kept for modules",
-    "orphans": "Build trees, installs, stamps and logs of recipes that no longer exist",
+    "orphans": "Build trees, installs, stamps and logs of recipes that no longer exist, and the old downloaded core cache",
     "base": "Base images joined from images/base; the next image build joins them again",
 }
 
@@ -482,7 +485,16 @@ def health(out_root, workspace, repo_root):
     if os.path.exists(updates):
         with open(updates, encoding="utf-8") as handle:
             data = json.load(handle)
-        count = sum(1 for r in data.get("results", {}).values() if r.get("status") in ("update", "major"))
+        versions = {}
+        for path in glob.glob(os.path.join(out_root, "*", ".recipes", "all", "*.sh")):
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    if line.startswith("VERSION="):
+                        versions[os.path.basename(path)[:-3]] = line[8:].strip().strip("'")
+                        break
+        # As the update notice counts: a recipe already moved since the check is not counted.
+        count = sum(1 for name, r in data.get("results", {}).items()
+                    if r.get("status") in ("update", "major") and r.get("current") == versions.get(name, r.get("current")))
         age = (time.time() - os.stat(updates).st_mtime) / 86400
         check(results, "ok" if age < 14 else "warn", "Upstream check", f"{count} recipes could be updated, checked {age:.0f} days ago")
     else:

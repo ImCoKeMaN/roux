@@ -28,19 +28,6 @@ SELECT_DEVICE() {
 	UI_MENU 'Release Device' 'Select a single device image.' "$@"
 }
 
-SELECT_BULK_DEVICES() {
-	DEVICE_LINES=$(awk -F'|' '$1 !~ /^#/ && $1 != "" && $2 != "" && !SEEN[$2]++ { print $2; print $1 " image"; print "on" }' "$PROJECT_CONF_ROOT/image.conf")
-	DEVICE_OLD_IFS=$IFS
-	IFS='
-'
-	set -f
-	# shellcheck disable=SC2086
-	set -- $DEVICE_LINES
-	set +f
-	IFS=$DEVICE_OLD_IFS
-	UI_CHECKLIST 'Bulk Release Devices' 'Select the device images to build, verify, compress, and upload.' "$@"
-}
-
 SELECT_ROOTFS_MODE() {
 	UI_MENU 'Rootfs Source' 'Choose whether to refresh the rootfs or reuse the images already prepared in rootfs.' \
 		refresh 'Refresh rootfs images from current source' \
@@ -136,45 +123,6 @@ TOOL_MENU() {
 	esac
 }
 
-SELECT_UPLOAD_PROVIDER() {
-	UI_MENU 'Upload Provider' 'Select the release upload service.' \
-		gofile 'Upload with GoFile' \
-		mega 'Upload with MEGA' \
-		back 'Return to the main menu'
-}
-
-UPLOAD_MENU() {
-	UPLOAD_PROVIDER=$(SELECT_UPLOAD_PROVIDER) || return 0
-	[ "$UPLOAD_PROVIDER" = back ] && return 0
-	UI_CONFIRM 'Confirm Upload' "Upload every compressed release through $UPLOAD_PROVIDER?" && \
-		RUN_ACTION upload "$UPLOAD_PROVIDER"
-}
-
-BULK_MENU() {
-	BULK_PROVIDER=$(SELECT_UPLOAD_PROVIDER) || return 0
-	[ "$BULK_PROVIDER" = back ] && return 0
-	BULK_DEVICES=$(SELECT_BULK_DEVICES) || return 0
-	[ -n "$BULK_DEVICES" ] || { UI_MESSAGE 'No Devices Selected' 'Select at least one device image for the bulk release.'; return 0; }
-	ROOTFS_MODE=$(SELECT_ROOTFS_MODE) || return 0
-	BULK_OLD_IFS=$IFS
-	IFS='
-'
-	set -f
-	# shellcheck disable=SC2086
-	set -- $BULK_DEVICES
-	set +f
-	IFS=$BULK_OLD_IFS
-	BULK_SUMMARY=$(printf '%s, ' "$@")
-	BULK_SUMMARY=${BULK_SUMMARY%, }
-	if [ "$ROOTFS_MODE" = reuse ]; then
-		UI_CONFIRM 'Confirm Bulk Release' "Reuse the prepared rootfs images, then build, verify, compress, and upload these images through $BULK_PROVIDER:\n\n$BULK_SUMMARY" && \
-			RUN_ACTION bulk "$BULK_PROVIDER" --reuse-rootfs "$@"
-	else
-		UI_CONFIRM 'Confirm Bulk Release' "Refresh every platform rootfs, then build, verify, compress, and upload these images through $BULK_PROVIDER:\n\n$BULK_SUMMARY" && \
-			RUN_ACTION bulk "$BULK_PROVIDER" "$@"
-	fi
-}
-
 SETTINGS_MENU() {
 	SETTINGS_RESULT=$(UI_FORM 'Builder Settings' "Saved to $BUILDER_SETTINGS" \
 		MUOS_REPO_ROOT 'Repository root' "$MUOS_REPO_ROOT" '' \
@@ -216,21 +164,17 @@ BUILDER_MENU() {
 		MAIN_CHOICE=$(UI_MENU 'MustardOS Builder' 'Build, create and maintain MustardOS releases.' \
 			build 'Build source components' \
 			images 'Create and update release images' \
-			bulk 'Update, compress, and upload all images' \
 			packages 'Refresh device package checksums' \
 			maintenance 'Update maintained release data' \
 			tools 'Build emulator and system tools' \
-			uploads 'Upload compressed releases' \
 			settings 'Change builder variables' \
 			quit 'Exit') || return 0
 		case "$MAIN_CHOICE" in
 			build) BUILD_MENU ;;
 			images) IMAGE_MENU ;;
-			bulk) BULK_MENU ;;
 			packages) UI_CONFIRM 'Confirm Checksum Refresh' 'Refresh and verify device package checksums?' && RUN_ACTION packages ;;
 			maintenance) MAINTENANCE_MENU ;;
 			tools) TOOL_MENU ;;
-			uploads) UPLOAD_MENU ;;
 			settings) SETTINGS_MENU ;;
 			quit) return 0 ;;
 		esac

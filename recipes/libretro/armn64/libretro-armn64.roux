@@ -14,5 +14,5 @@ extra = armn64-armulators@armulators
 set +u
 cd "$SRC"
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMN64_APP=OFF -DARMN64_VULKAN=OFF
-cmake --build build --parallel "$ROUX_JOBS" --target armn64_libretro
+cmake_build build --target armn64_libretro
 find build \( -name armn64_libretro.so \) -exec cp {} . \;

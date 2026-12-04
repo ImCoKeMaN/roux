@@ -15,7 +15,7 @@ cd "$OBJ" && PATH="$OBJ/sdl:$PATH" "$SRC/configure" --host="$ROUX_TARGET" --buil
 	--with-libpng --with-zlib --disable-wasm
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 install -Dm755 "$OBJ/src/xroar" "$PKG/opt/muos/share/emulator/xroar/xroar"

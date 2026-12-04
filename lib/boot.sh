@@ -19,16 +19,16 @@ ROUX_BOOT_DEVICES() {
 }
 
 ROUX_BOOT_LIST() {
-	printf '%-14s %-6s %-10s %s\n' DEVICE CHIP KIND BUILDS
-	for ROUX_BL in $(ROUX_BOOT_DEVICES); do
-		ROUX_BL_KIND=$(ROUX_BOOT_FIELD "$ROUX_BL" kind)
-		if [ "$ROUX_BL_KIND" = rockchip ]; then
-			ROUX_BL_WHAT="kernel $(ROUX_BOOT_FIELD "$ROUX_BL" kernel), device tree, bootloader"
-		else
-			ROUX_BL_WHAT="device tree, boot package, boot image"
-		fi
-		printf '%-14s %-6s %-10s %s\n' "$ROUX_BL" "$(ROUX_BOOT_FIELD "$ROUX_BL" chip)" "$ROUX_BL_KIND" "$ROUX_BL_WHAT"
-	done
+	python3 -I -c '
+import glob, json, os, sys
+print("%-14s %-6s %-10s %s" % ("DEVICE", "CHIP", "KIND", "BUILDS"))
+for path in sorted(glob.glob(os.path.join(sys.argv[1], "*", "boot.json"))):
+    with open(path, encoding="utf-8") as handle:
+        boot = json.load(handle)
+    kind = boot.get("kind", "")
+    what = "kernel %s, device tree, bootloader" % boot.get("kernel", "") if kind == "rockchip" else "device tree, boot package, boot image"
+    print("%-14s %-6s %-10s %s" % (os.path.basename(os.path.dirname(path)), boot.get("chip", ""), kind, what))
+' "$ROUX_BOOT_ROOT"
 }
 
 ROUX_BOOT_CHECK() {

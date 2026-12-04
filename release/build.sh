@@ -38,16 +38,6 @@ case "${1:-menu}" in
 		CHECK_PREREQUISITES
 		RUN_ACTION "$@"
 		;;
-	bulk)
-		shift
-		[ "$#" -ge 1 ] || {
-			printf 'Usage: %s bulk gofile|mega [--reuse-rootfs] [DEVICE...]\n' "$0" >&2
-			exit 1
-		}
-		ENSURE_SETUP
-		CHECK_PREREQUISITES
-		RUN_ACTION bulk "$@"
-		;;
 	*)
 		printf "Unknown builder command: %s\n\n" "$1" >&2
 		BUILDER_USAGE >&2

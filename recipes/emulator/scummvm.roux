@@ -15,7 +15,7 @@ cd "$SRC" && CXXFLAGS="$CXXFLAGS -mtune=$ROUX_EMU_TUNE" ./configure --host="$ROU
 	--opengl-mode=gles2 --with-sdl-prefix="$OBJ/sdl" --with-libcurl-prefix="$ROUX_SYSROOT/usr"
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 ROUX_EMU_DIR=$PKG/opt/muos/share/emulator/scummvm

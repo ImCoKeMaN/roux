@@ -5,7 +5,7 @@ style = custom
 depends = toolchain libnl
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" PKG_CONFIG=pkg-config
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" PKG_CONFIG=pkg-config
 
 [install]
 make -C "$SRC" DESTDIR="$PKG" PREFIX=/usr SBINDIR=/usr/sbin install

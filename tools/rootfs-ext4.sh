@@ -7,6 +7,10 @@ EXT4=$2
 SIZE=$3
 FS_UUID=${4:-}
 FS_LABEL=${5:-ROOTFS}
+# Copy-on-write makes mke2fs's many small writes about three times slower on btrfs.
+rm -f "$EXT4"
+: >"$EXT4"
+chattr +C "$EXT4" 2>/dev/null || :
 truncate -s "${SIZE}M" "$EXT4"
 FAKEROOT=$(command -v fakeroot-sysv || command -v fakeroot)
 "$FAKEROOT" -- sh -eu -c '

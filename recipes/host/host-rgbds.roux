@@ -3,9 +3,10 @@ url = https://github.com/gbdev/rgbds/releases/download/v{version}/rgbds-{version
 sha256 = cc9340534f24b6b1ce8a6d8c4d4d92b2ef6c5dcf1c3e3709ea362626a3435a96
 kind = host
 style = custom
+host_depends = host-libpng
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" rgbasm rgblink rgbfix rgbgfx
+make -C "$SRC" $ROUX_MAKE_J rgbasm rgblink rgbfix rgbgfx
 
 [install]
 mkdir -p "$ROUX_HOST/bin"

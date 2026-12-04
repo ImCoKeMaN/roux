@@ -6,7 +6,7 @@ depends = toolchain
 upstream = none
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CC="$CC" CFLAGS="$CFLAGS" iwmulticall ifrename
+make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS" iwmulticall ifrename
 
 [install]
 mkdir -p "$PKG/sbin"

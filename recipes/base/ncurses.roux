@@ -1,4 +1,4 @@
-version = 6.6-20251231
+version = 6.6.20261128
 url = https://github.com/ThomasDickey/ncurses-snapshots/archive/v6_6_20251231/ncurses-{version}.tar.gz
 sha256 = 9796dfb0e790bac2a994a86df83adddc1a96021cbc02c44c4f2ea886069bd91d
 depends = toolchain
@@ -14,7 +14,7 @@ depends = toolchain
 --without-tests
 --enable-widec
 --enable-pc-files
---with-pkg-config-libdir=/usr/lib/pkgconfig
+--with-pkg-config-libdir=$ROUX_LIBDIR/pkgconfig
 --with-default-terminfo-dir=/usr/share/terminfo
 --disable-stripping
 
@@ -30,7 +30,7 @@ if [ -d "$PKG/usr/share/terminfo" ]; then
 	rm -rf "$PKG/usr/share/terminfo"
 	mv "$ROUX_TI_KEEP" "$PKG/usr/share/terminfo"
 fi
-rm -rf "$PKG/usr/share/tabset" "$PKG/usr/lib/terminfo"
-ln -sf libncursesw.so.6 "$PKG/usr/lib/libtinfo.so.6"
-ln -sf libncursesw.so "$PKG/usr/lib/libtinfo.so"
-ln -sf ncursesw.pc "$PKG/usr/lib/pkgconfig/tinfo.pc"
+rm -rf "$PKG/usr/share/tabset" "$PKG$ROUX_LIBDIR/terminfo"
+ln -sf libncursesw.so.6 "$PKG$ROUX_LIBDIR/libtinfo.so.6"
+ln -sf libncursesw.so "$PKG$ROUX_LIBDIR/libtinfo.so"
+ln -sf ncursesw.pc "$PKG$ROUX_LIBDIR/pkgconfig/tinfo.pc"

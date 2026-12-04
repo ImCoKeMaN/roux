@@ -25,7 +25,7 @@ CFLAGS="-O2 $ROUX_CPU_FLAGS" CXXFLAGS="-O2 $ROUX_CPU_FLAGS" "$SRC/configure" \
 	libc_cv_rtlddir=/lib
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" install_root="$PKG" install

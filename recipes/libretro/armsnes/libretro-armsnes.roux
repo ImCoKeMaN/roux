@@ -14,5 +14,5 @@ extra = armsnes-armulators@armulators
 set +u
 cd "$SRC"
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DARMSNES_APP=OFF
-cmake --build build --parallel "$ROUX_JOBS" --target armsnes_libretro
+cmake_build build --target armsnes_libretro
 find build \( -name armsnes_libretro.so \) -exec cp {} . \;

@@ -13,5 +13,5 @@ outputs = armsat_libretro.so
 set +u
 cd "$SRC"
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release 
-cmake --build build --parallel "$ROUX_JOBS" --target armsat_libretro
+cmake_build build --target armsat_libretro
 find build \( -name armsat_libretro.so \) -exec cp {} . \;

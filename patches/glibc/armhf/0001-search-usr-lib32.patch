@@ -1,0 +1,12 @@
+--- a/elf/Makefile
++++ b/elf/Makefile
+@@ -1675,6 +1675,9 @@
+ # libraries when using LD_LIBRARY_PATH in a setuid program.  The user can
+ # add directories to the list by defining $(user-defined-trusted-dirs)
+ # before starting make.
++# MustardOS mounts its 32-bit libraries at /usr/lib32 beside the 64-bit system.
++user-defined-trusted-dirs += /usr/lib32
++
+ $(objpfx)trusted-dirs.h: $(objpfx)trusted-dirs.st; @:
+ $(objpfx)trusted-dirs.st: Makefile $(..)Makeconfig
+ 	$(make-target-directory)

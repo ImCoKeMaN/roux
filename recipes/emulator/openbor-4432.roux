@@ -12,7 +12,7 @@ sed -i "s/-Werror//g" Makefile
 sed -i "s/^get_revnum$/get_revnum; VERSION_BUILD=4432; VERSION_COMMIT=887d3dd/" version.sh
 bash version.sh </dev/null
 make BUILD_LINUX=1 GCC_TARGET=aarch64-linux-gnu TARGET_ARCH=arm64 ARCHFLAGS= LIBRARIES= SDKPATH="$ROUX_SYSROOT/usr" \
-	LNXDEV="$ROUX_TOOLCHAIN/bin" PREFIX="$ROUX_TARGET-" CC="$CC -fcommon" BUILD_OPENGL= BUILD_LOADGL= YASM=true -j"$ROUX_JOBS"
+	LNXDEV="$ROUX_TOOLCHAIN/bin" PREFIX="$ROUX_TARGET-" CC="$CC -fcommon" BUILD_OPENGL= BUILD_LOADGL= YASM=true $ROUX_MAKE_J
 
 [install]
 install -Dm755 "$SRC/engine/OpenBOR" "$PKG/opt/muos/share/emulator/openbor/OpenBOR4432"

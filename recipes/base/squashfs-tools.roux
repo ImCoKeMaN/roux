@@ -4,7 +4,7 @@ sha256 = 547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
 depends = toolchain zlib xz zstd lz4
 
 [build]
-make -C "$SRC/squashfs-tools" -j"$ROUX_JOBS" CC="$CC" EXTRA_CFLAGS="$CFLAGS" EXTRA_LDFLAGS="$LDFLAGS" XZ_SUPPORT=1 LZ4_SUPPORT=1 ZSTD_SUPPORT=1 LZO_SUPPORT=0
+make -C "$SRC/squashfs-tools" $ROUX_MAKE_J CC="$CC" EXTRA_CFLAGS="$CFLAGS" EXTRA_LDFLAGS="$LDFLAGS" XZ_SUPPORT=1 LZ4_SUPPORT=1 ZSTD_SUPPORT=1 LZO_SUPPORT=0
 
 [install]
 for tool in mksquashfs unsquashfs; do

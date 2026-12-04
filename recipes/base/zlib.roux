@@ -9,7 +9,7 @@ cd "$SRC"
 CHOST="$ROUX_TARGET" ./configure --prefix=/usr --libdir=/usr/lib --shared
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS"
+make -C "$SRC" $ROUX_MAKE_J
 
 [install]
 make -C "$SRC" DESTDIR="$PKG" install

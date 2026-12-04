@@ -37,7 +37,7 @@ cd "$OBJ"
 	$ROUX_GCC_OPTS
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS" all-gcc all-target-libgcc
+make -C "$OBJ" $ROUX_MAKE_J all-gcc all-target-libgcc
 
 [install]
 make -C "$OBJ" install-gcc install-target-libgcc

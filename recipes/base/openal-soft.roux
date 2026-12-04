@@ -1,6 +1,6 @@
-version = 1.24.3
+version = 1.25.2
 url = https://openal-soft.org/openal-releases/openal-soft-{version}.tar.bz2
-sha256 = cb5e6197a1c0da0edcf2a81024953cc8fa8545c3b9474e48c852af709d587892
+sha256 = 1dbaac44e7579d5bc8847ca8db4b2e8b9fd3961041f35ee20def4958301e1089
 style = cmake
 host_depends = host-ninja
 depends = toolchain pipewire alsa-lib

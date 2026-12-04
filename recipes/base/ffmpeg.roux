@@ -16,7 +16,7 @@ cd "$OBJ" && "$SRC/configure" --prefix=/usr --enable-cross-compile --cross-prefi
 	--enable-libfreetype --enable-libharfbuzz --enable-libfontconfig --enable-libfribidi --disable-vulkan
 
 [build]
-make -C "$OBJ" -j"$ROUX_JOBS"
+make -C "$OBJ" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ" DESTDIR="$PKG" install

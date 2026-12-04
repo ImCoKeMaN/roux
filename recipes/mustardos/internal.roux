@@ -9,6 +9,8 @@ sysroot = no
 mkdir -p "$PKG/opt/muos"
 for ROUX_INTERNAL_DIR in config device frontend kiosk script share update; do
 	[ -e "$SRC/$ROUX_INTERNAL_DIR" ] || continue
-	rsync -a --delete-delay --exclude='.git/' --exclude='.gitmodules' --exclude='LICENSE' --exclude='README.md' \
-		--exclude='**/.gitkeep' --exclude='device/common/pack/' --exclude='/share/runtime/love/' "$SRC/$ROUX_INTERNAL_DIR" "$PKG/opt/muos/"
+	cp -a --reflink=auto "$SRC/$ROUX_INTERNAL_DIR" "$PKG/opt/muos/"
 done
+find "$PKG/opt/muos" \( -name .git -type d -prune -o -name .gitmodules -o -name LICENSE -o -name README.md -o -name .gitkeep \) \
+	-exec rm -rf {} +
+rm -rf "$PKG/opt/muos/device/common/pack" "$PKG/opt/muos/share/runtime/love"

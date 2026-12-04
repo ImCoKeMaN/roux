@@ -125,9 +125,10 @@ def main():
             destination = os.path.join(store, name)
             if os.path.exists(destination) and same_file(source, destination):
                 continue
-            shutil.copyfile(source, destination + ".tmp")
-            os.chmod(destination + ".tmp", 0o644)
-            os.replace(destination + ".tmp", destination)
+            partial = "%s.%d.tmp" % (destination, os.getpid())
+            shutil.copyfile(source, partial)
+            os.chmod(partial, 0o644)
+            os.replace(partial, destination)
             changed = True
 
         print("\t  Library pack %s (%d libraries, %d aliases, %d bytes)" % (

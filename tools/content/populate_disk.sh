@@ -40,7 +40,8 @@ C_256MB=0
 C_512MB=0
 
 while [ "$USED_KB" -lt "$TARGET_USE_KB" ]; do
-	FILE_SIZE_KB=$(printf "%s\n" $SIZE_OPTIONS | awk -v r=$((RANDOM % 10)) 'NR==r+1')
+	PICK=$(od -An -N1 -tu1 /dev/urandom | tr -d ' ')
+	FILE_SIZE_KB=$(printf "%s\n" $SIZE_OPTIONS | awk -v r=$((PICK % 10)) 'NR==r+1')
 
 	REMAINING_KB=$((TARGET_USE_KB - USED_KB))
 	[ "$FILE_SIZE_KB" -gt "$REMAINING_KB" ] && break

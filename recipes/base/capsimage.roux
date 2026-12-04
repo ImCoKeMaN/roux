@@ -12,7 +12,7 @@ cp "$(automake --print-libdir)/config.sub" config.sub
 ./configure --prefix=/usr --host="$ROUX_TARGET" --build="$ROUX_BUILD_TRIPLET"
 
 [build]
-make -C "$SRC/CAPSImg" -j"$ROUX_JOBS"
+make -C "$SRC/CAPSImg" $ROUX_MAKE_J
 
 [install]
 make -C "$SRC/CAPSImg" DESTDIR="$PKG" install

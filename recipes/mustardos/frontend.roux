@@ -8,13 +8,16 @@ depends = toolchain sdl2 sdl2-image sdl2-ttf sdl2-mixer harfbuzz freetype libpng
 ROUX_FE_LIBS=$(find "$ROUX_SYSROOT/lib" "$ROUX_SYSROOT/usr/lib" -maxdepth 1 -name 'lib*.so.*' 2>/dev/null | sed 's|.*/||' | grep -E '\.so\.[0-9]+$' | LC_ALL=C sort | sha256sum | cut -d ' ' -f 1)
 ROUX_FE_MARK=$BLD/sysroot-libraries
 if [ "$(cat "$ROUX_FE_MARK" 2>/dev/null)" != "$ROUX_FE_LIBS" ]; then
-	find "$SRC/bin" -type f -exec sh -c 'head -c 4 "$1" | grep -q ELF && rm -f "$1"' _ {} \;
+	[ ! -d "$SRC/bin" ] || find "$SRC/bin" -type f -exec sh -c 'head -c 4 "$1" | grep -q ELF && rm -f "$1"' _ {} \;
 	rm -f "$SRC/external/prefix/$ROUX_FRONTEND_DEVICE/.stamp-muadb" "$SRC/external/prefix/$ROUX_FRONTEND_DEVICE/.stamp-umtprd"
 fi
 (
-	unset CC CXX CPP AR AS LD NM RANLIB STRIP OBJCOPY OBJDUMP CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
-	cd "$SRC" && DEVICE="$ROUX_FRONTEND_DEVICE" BUILD=release DEBUG=1 XTOOL="$ROUX_OUT" XDIR=toolchain \
-		sh ./build.sh make -j"$ROUX_JOBS"
+	ROUX_FRONTEND_ENV
+	DEVICE=$ROUX_FRONTEND_DEVICE
+	export DEVICE
+	cd "$SRC"
+	sh tooling/prebuild.sh
+	make $ROUX_MAKE_J BUILD=release DEBUG=1
 )
 
 printf '%s\n' "$ROUX_FE_LIBS" >"$ROUX_FE_MARK"

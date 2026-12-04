@@ -192,38 +192,12 @@ ROUX_CLEAN() {
 		done <"$STAMP.files"
 	fi
 	[ ! -d "$BLD" ] || chmod -R u+w "$BLD"
-	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files"
+	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files" "$ROUX_KIND_OUT/runtime/$NAME" "$ROUX_KIND_OUT/runtime/$NAME.key"
 	exec 7>&-
 }
 
-ROUX_MARK_CURRENT() {
-	[ ! -e "$ROUX_SESSION/$1" ] || return 0
-	[ ! -e "$ROUX_SESSION/$1.stale" ] || return 1
-	case " ${ROUX_CHAIN:-} " in
-		*" $1 "*) return 1 ;;
-	esac
-	ROUX_LOAD_RECIPE "$1"
-	ROUX_MC_FRESH=1
-	for ROUX_MC_DEP in $HOST_DEPENDS $DEPENDS; do
-		(
-			ROUX_CHAIN="${ROUX_CHAIN:-} $1"
-			ROUX_MARK_CURRENT "$ROUX_MC_DEP"
-		) || ROUX_MC_FRESH=0
-	done
-	ROUX_LOAD_RECIPE "$1"
-	if [ "$ROUX_MC_FRESH" -eq 1 ] && ROUX_STAMP_CURRENT; then
-		: >"$ROUX_SESSION/$1"
-		return 0
-	fi
-	: >"$ROUX_SESSION/$1.stale"
-	return 1
-}
-
 ROUX_BUILD_MANY() {
-	(
-		for ROUX_BM in "$@"; do ROUX_MARK_CURRENT "$ROUX_BM" || :; done
-	)
-	find "$ROUX_SESSION" -name '*.stale' -delete
+	ROUX_FRESH mark "$@" || ROUX_DIE "Could not check which packages are current"
 	if [ "${ROUX_PARALLEL:-1}" -le 1 ]; then
 		for ROUX_BM in "$@"; do ROUX_BUILD "$ROUX_BM"; done
 		return

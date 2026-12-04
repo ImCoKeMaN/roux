@@ -10,9 +10,9 @@ mkdir -p "$OBJ"
 cd "$OBJ" && "$SRC/configure" --prefix="$ROUX_HOST" --without-readline --without-libedit --disable-nls
 
 [build]
-make -C "$OBJ/lib" -j"$ROUX_JOBS"
-make -C "$OBJ/bc" -j"$ROUX_JOBS"
-make -C "$OBJ/dc" -j"$ROUX_JOBS"
+make -C "$OBJ/lib" $ROUX_MAKE_J
+make -C "$OBJ/bc" $ROUX_MAKE_J
+make -C "$OBJ/dc" $ROUX_MAKE_J
 
 [install]
 make -C "$OBJ/bc" install-binPROGRAMS

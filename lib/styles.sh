@@ -1,5 +1,22 @@
 #!/bin/sh
 
+# ninja and cmake --build join the scheduler's jobserver through MAKEFLAGS for this command only.
+ninja_build() {
+	if [ -n "${ROUX_JOBSERVER_AUTH:-}" ]; then
+		MAKEFLAGS="-j$ROUX_JOBS --jobserver-auth=$ROUX_JOBSERVER_AUTH" ninja "$@"
+	else
+		ninja -j"$ROUX_JOBS" "$@"
+	fi
+}
+
+cmake_build() {
+	if [ -n "${ROUX_JOBSERVER_AUTH:-}" ]; then
+		MAKEFLAGS="-j$ROUX_JOBS --jobserver-auth=$ROUX_JOBSERVER_AUTH" cmake --build "$@"
+	else
+		cmake --build "$@" --parallel "$ROUX_JOBS"
+	fi
+}
+
 ROUX_PREFIX() {
 	case "$KIND" in
 		host) printf '%s' "$ROUX_HOST" ;;
@@ -27,7 +44,7 @@ default_configure() {
 					--prefix=/usr \
 					--sysconfdir=/etc \
 					--localstatedir=/var \
-					--libdir=/usr/lib \
+					--libdir="$ROUX_LIBDIR" \
 					--disable-static \
 					--enable-shared \
 					--disable-nls \
@@ -44,7 +61,7 @@ default_configure() {
 					--prefix=/usr \
 					--sysconfdir=/etc \
 					--localstatedir=/var \
-					--libdir=lib \
+					--libdir="${ROUX_LIBDIR#/usr/}" \
 					--buildtype=release \
 					--wrap-mode=nodownload \
 					-Ddefault_library=shared \
@@ -58,7 +75,7 @@ default_configure() {
 				cmake -S "$SRC" -B "$OBJ" -G Ninja \
 					-DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" \
 					-DCMAKE_INSTALL_PREFIX=/usr \
-					-DCMAKE_INSTALL_LIBDIR=lib \
+					-DCMAKE_INSTALL_LIBDIR="${ROUX_LIBDIR#/usr/}" \
 					-DCMAKE_BUILD_TYPE=Release \
 					-DBUILD_SHARED_LIBS=ON \
 					"$@"
@@ -74,9 +91,9 @@ default_configure() {
 
 default_build() {
 	case "$STYLE" in
-		autotools) make -C "$OBJ" -j"$ROUX_JOBS" ;;
-		meson | cmake) ninja -C "$OBJ" -j "$ROUX_JOBS" ;;
-		make) make -C "$SRC" -j"$ROUX_JOBS" ;;
+		autotools) make -C "$OBJ" $ROUX_MAKE_J ;;
+		meson | cmake) ninja_build -C "$OBJ" ;;
+		make) make -C "$SRC" $ROUX_MAKE_J ;;
 		libretro) libretro_make ;;
 		custom | none) ;;
 	esac
@@ -155,7 +172,7 @@ libretro_make() {
 		LIBRETRO_COUNT=$((LIBRETRO_COUNT - 1))
 	done
 	[ -z "$MAKE_TARGET" ] || set -- "$@" "$MAKE_TARGET"
-	make -j"$ROUX_JOBS" -f "$MAKEFILE" "CC=$CC" "CXX=$CXX" "AR=$AR" "RANLIB=$RANLIB" "STRIP=$STRIP" "$@"
+	make $ROUX_MAKE_J -f "$MAKEFILE" "CC=$CC" "CXX=$CXX" "AR=$AR" "RANLIB=$RANLIB" "STRIP=$STRIP" "$@"
 }
 
 libretro_install() {
@@ -182,7 +199,7 @@ kernel_make() {
 		make -C "$SRC" O="$OBJ" ARCH="$ROUX_KERNEL_ARCH" CROSS_COMPILE="$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-" \
 		HOSTCFLAGS="-I$ROUX_HOST/openssl3/include -I$ROUX_HOST/include" HOSTLDFLAGS="-L$ROUX_HOST/openssl3/lib -L$ROUX_HOST/lib" \
 		KCFLAGS="-Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=int-conversion" \
-		-j"$ROUX_JOBS" "$@"
+		$ROUX_MAKE_J "$@"
 }
 
 kernel_configure() {
@@ -214,5 +231,5 @@ kernel_module() {
 	shift
 	env -u CC -u CXX -u CPP -u LD -u AR -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS \
 		make -C "$ROUX_KM_KERNEL/src" O="$ROUX_KM_KERNEL/obj" M="$SRC" ARCH="$ROUX_KERNEL_ARCH" \
-		CROSS_COMPILE="$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-" -j"$ROUX_JOBS" "$@"
+		CROSS_COMPILE="$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-" $ROUX_MAKE_J "$@"
 }

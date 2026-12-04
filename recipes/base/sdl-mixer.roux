@@ -1,6 +1,6 @@
-version = d1725fcb7c4e987aeb7ecdc94cb8b6375b702170
+version = f80faaf047ed51e61f9727b7dcc19048f94743d5
 url = https://github.com/libsdl-org/SDL_mixer/archive/{version}/sdl_mixer-{version}.tar.gz
-sha256 = b3c0f36500b23a6f5832d472f3e07b74f1d3f6bd00bf6700bc5e99babc9ba2ab
+sha256 = dc046ccd94e57b05b375c7e48223364f0c5b02bb9a00c0bde12e77e6d7a688ce
 depends = toolchain sdl12-compat libvorbis flac
 upstream = https://github.com/libsdl-org/SDL_mixer branch:SDL-1.2
 

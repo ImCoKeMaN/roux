@@ -1,10 +1,10 @@
-version = 7.2.6
+version = 7.3.2
 url = https://www.rarlab.com/rar/unrarsrc-{version}.tar.gz
-sha256 = d1afa67ef4121ebc5986815699e05db0ce8648499e5dca854f282a4c3f72c003
+sha256 = f61a1160d6e2ebbda2ad353c8e82f62ab4312f97fde23c6c2c982d25e0014f99
 depends = toolchain
 
 [build]
-make -C "$SRC" -j"$ROUX_JOBS" CXX="$CXX" STRIP=true CXXFLAGS="$CXXFLAGS -pthread -std=c++11" LDFLAGS="$LDFLAGS -pthread"
+make -C "$SRC" $ROUX_MAKE_J CXX="$CXX" STRIP=true CXXFLAGS="$CXXFLAGS -pthread -std=c++11" LDFLAGS="$LDFLAGS -pthread"
 
 [install]
 install -Dm755 "$SRC/unrar" "$PKG/usr/bin/unrar"

@@ -21,11 +21,11 @@ ROUX_RELEASE() {
 	case "${ROUX_RELEASE_TOOLCHAIN:-roux}" in
 		roux)
 			[ -x "$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-gcc" ] ||
-				ROUX_DIE "The release builds the frontend with the Roux toolchain, so run ./roux toolchain first, or set ROUX_RELEASE_TOOLCHAIN=builder"
+				ROUX_DIE "The release builder uses the Roux toolchain, so run ./roux toolchain first, or set ROUX_RELEASE_TOOLCHAIN=builder"
 			MUOS_TOOLCHAIN_ROOT=$ROUX_OUT
 			XDIR=toolchain
 			export MUOS_TOOLCHAIN_ROOT XDIR
-			ROUX_LOG "The frontend builds with the Roux toolchain ($ROUX_TARGET)"
+			ROUX_LOG "The release builder uses the Roux toolchain ($ROUX_TARGET)"
 			;;
 		builder) ;;
 		*) ROUX_DIE "ROUX_RELEASE_TOOLCHAIN must be roux or builder" ;;
