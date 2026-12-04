@@ -1,0 +1,6 @@
+version = 0.1.11
+url = https://static.crates.io/crates/unicode-width/unicode-width-{version}.crate
+file = unicode-width-{version}.tar.gz
+sha256 = e51733f11c9c4f72aa0c160008246859e340b00807569a0da0e7a1079b27ba85
+kind = source
+upstream = none

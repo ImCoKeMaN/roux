@@ -1,0 +1,6 @@
+version = 1.1.9
+url = https://static.crates.io/crates/libpng-sys/libpng-sys-{version}.crate
+file = libpng-sys-{version}.tar.gz
+sha256 = b531eb8c558e697d1fc6a642b260426aa85ba4d054a8f0db66f5866918332674
+kind = source
+upstream = none

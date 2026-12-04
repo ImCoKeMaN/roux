@@ -1,0 +1,6 @@
+version = 4.0.3
+url = https://static.crates.io/crates/lcms2-sys/lcms2-sys-{version}.crate
+file = lcms2-sys-{version}.tar.gz
+sha256 = 137dae56197ab9e66729ff73e2942e26f16f9ddcd14a53295c35f53dcd067b58
+kind = source
+upstream = none

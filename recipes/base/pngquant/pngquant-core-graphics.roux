@@ -1,0 +1,6 @@
+version = 0.23.1
+url = https://static.crates.io/crates/core-graphics/core-graphics-{version}.crate
+file = core-graphics-{version}.tar.gz
+sha256 = 970a29baf4110c26fedbc7f82107d42c23f7e88e404c4577ed73fe99ff85a212
+kind = source
+upstream = none

@@ -1,0 +1,6 @@
+version = 1.14.0
+url = https://static.crates.io/crates/bytemuck/bytemuck-{version}.crate
+file = bytemuck-{version}.tar.gz
+sha256 = 374d28ec25809ee0e23827c2ab573d729e293f281dfe393500e7ad618baa61c6
+kind = source
+upstream = none

@@ -1,0 +1,6 @@
+version = 0.2.7
+url = https://static.crates.io/crates/objc/objc-{version}.crate
+file = objc-{version}.tar.gz
+sha256 = 915b1b472bc21c53464d6c8461c9d3af805ba1ef837e1cac254428f4a77177b1
+kind = source
+upstream = none

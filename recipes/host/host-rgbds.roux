@@ -1,6 +1,7 @@
-version = 0.8.0
-url = https://github.com/gbdev/rgbds/releases/download/v{version}/rgbds-{version}.tar.gz
-sha256 = cc9340534f24b6b1ce8a6d8c4d4d92b2ef6c5dcf1c3e3709ea362626a3435a96
+version = 1.0.4
+url = https://github.com/gbdev/rgbds/releases/download/v{version}/rgbds-source.tar.gz
+file = rgbds-{version}.tar.gz
+sha256 = 17a92be6ef6b3c15b90ef01808359d981c5399b19d7ba17aa36e676aa0911e04
 kind = host
 style = custom
 host_depends = host-libpng

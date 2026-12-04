@@ -1,0 +1,6 @@
+version = 0.8.3
+url = https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-{version}.crate
+file = crossbeam-deque-{version}.tar.gz
+sha256 = ce6fd6f855243022dcecf8702fef0c297d4338e226845fe067f6341ad9fa0cef
+kind = source
+upstream = none

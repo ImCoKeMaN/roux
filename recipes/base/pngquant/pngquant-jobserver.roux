@@ -1,0 +1,6 @@
+version = 0.1.27
+url = https://static.crates.io/crates/jobserver/jobserver-{version}.crate
+file = jobserver-{version}.tar.gz
+sha256 = 8c37f63953c4c63420ed5fd3d6d398c719489b9f872b9fa683262f8edd363c7d
+kind = source
+upstream = none

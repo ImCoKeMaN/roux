@@ -1,0 +1,6 @@
+version = 0.2.149
+url = https://static.crates.io/crates/libc/libc-{version}.crate
+file = libc-{version}.tar.gz
+sha256 = a08173bc88b7955d1b3145aa561539096c421ac8debde8cbc3612ec635fee29b
+kind = source
+upstream = none

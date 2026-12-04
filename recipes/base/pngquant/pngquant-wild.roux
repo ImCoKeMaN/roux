@@ -1,0 +1,6 @@
+version = 2.2.0
+url = https://static.crates.io/crates/wild/wild-{version}.crate
+file = wild-{version}.tar.gz
+sha256 = 10d01931a94d5a115a53f95292f51d316856b68a035618eb831bbba593a30b67
+kind = source
+upstream = none

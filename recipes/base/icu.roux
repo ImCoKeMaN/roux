@@ -1,15 +1,23 @@
-version = 78.2
+version = 79.1
 url = https://github.com/unicode-org/icu/releases/download/release-{version}/icu4c-{version}-sources.tgz
-sha256 = 3e99687b5c435d4b209630e2d2ebb79906c984685e78635078b672e03c89df35
+sha256 = 06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99
 style = autotools
 depends = toolchain
-host_depends = host-icu
 
 [options]
 --disable-tests
 --disable-samples
---with-cross-build=$ROUX_HOST_OUT/build/host-icu/obj
+--with-cross-build=$BLD/native
 
 [configure]
+# A cross build of ICU needs a native build of the same version for its data tools, so it makes one first.
+(
+	unset CC CXX CPP AR AS LD NM RANLIB STRIP OBJCOPY OBJDUMP READELF CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+	unset PKG_CONFIG PKG_CONFIG_SYSROOT_DIR PKG_CONFIG_LIBDIR
+	mkdir -p "$BLD/native"
+	cd "$BLD/native"
+	"$SRC/source/configure" --disable-tests --disable-samples --disable-extras --disable-icuio --disable-layoutex
+	make $ROUX_MAKE_J
+)
 SRC="$SRC/source"
 default_configure

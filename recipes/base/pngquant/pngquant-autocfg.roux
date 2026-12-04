@@ -1,0 +1,6 @@
+version = 1.1.0
+url = https://static.crates.io/crates/autocfg/autocfg-{version}.crate
+file = autocfg-{version}.tar.gz
+sha256 = d468802bab17cbc0cc575e9b053f41e72aa36bfa6b7f55e3529ffa43161b97fa
+kind = source
+upstream = none

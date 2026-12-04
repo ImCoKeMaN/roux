@@ -1,0 +1,6 @@
+version = 0.7.4
+url = https://static.crates.io/crates/arrayvec/arrayvec-{version}.crate
+file = arrayvec-{version}.tar.gz
+sha256 = 96d30a06541fbafbc7f82ed10c06164cfbd2c401138f6addd8404629c4b16711
+kind = source
+upstream = none

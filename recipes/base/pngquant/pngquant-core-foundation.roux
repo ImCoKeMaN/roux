@@ -1,0 +1,6 @@
+version = 0.9.3
+url = https://static.crates.io/crates/core-foundation/core-foundation-{version}.crate
+file = core-foundation-{version}.tar.gz
+sha256 = 194a7a9e6de53fa55116934067c844d9d749312f75c6f6d0980e8c252f8c2146
+kind = source
+upstream = none

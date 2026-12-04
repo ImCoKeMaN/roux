@@ -1,0 +1,6 @@
+version = 0.8.37
+url = https://static.crates.io/crates/rgb/rgb-{version}.crate
+file = rgb-{version}.tar.gz
+sha256 = 05aaa8004b64fd573fc9d002f4e632d51ad4f026c2b5ba95fcb6c2f32c2c47d8
+kind = source
+upstream = none

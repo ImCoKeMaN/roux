@@ -1,4 +1,5 @@
 version = 14.4.0
+hold = staying on GCC 14 for the production release; GCC 15 and later compile C as C23 by default, which breaks older code, so test 16 in a separate output tree first
 url = https://ftp.gnu.org/gnu/gcc/gcc-{version}/gcc-{version}.tar.xz
 sha256 = 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9
 kind = toolchain

@@ -1,9 +1,11 @@
-version = 2.0.3
+version = 3.2.0
 url = https://github.com/libcgroup/libcgroup/releases/download/v{version}/libcgroup-{version}.tar.gz
-sha256 = b29b5704de3d0fadf199fe4e17eeeaecba7f0dd1b85569c96eec37c7672e3026
+sha256 = 9a0fc2d6c377215c3e0d849f9189ecd91fd075f1da0a24b73f56c8892e86bdfe
 depends = toolchain
 
 [options]
 --disable-pam
 --disable-daemon
 --disable-initscript-install
+--disable-systemd
+--disable-tests

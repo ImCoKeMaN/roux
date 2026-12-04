@@ -1,0 +1,6 @@
+version = 0.2.3
+url = https://static.crates.io/crates/foreign-types-macros/foreign-types-macros-{version}.crate
+file = foreign-types-macros-{version}.tar.gz
+sha256 = 1a5c6c585bc94aaf2c7b51dd4c2ba22680844aba4c687be581871a6f518c5742
+kind = source
+upstream = none

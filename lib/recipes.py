@@ -242,9 +242,10 @@ def check_upstream(recipe):
         return {**base, "status": "skipped", "why": "no upstream source"}
     if recipe.get("PINNED"):
         return {**base, "status": "skipped", "why": "pinned by the recipe that unpacks it"}
-    if "crates.io" in source:
-        return {**base, "status": "skipped", "why": "pinned by Cargo.lock"}
     upstream = recipe.get("UPSTREAM", [])
+    # Crates a lock file pins are never bumped alone; a program shipped as a crate names its upstream.
+    if "crates.io" in source and not upstream:
+        return {**base, "status": "skipped", "why": "pinned by Cargo.lock"}
     if upstream == ["none"]:
         return {**base, "status": "skipped", "why": "upstream = none"}
     only = ""

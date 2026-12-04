@@ -1,0 +1,6 @@
+version = 1.1.12
+url = https://static.crates.io/crates/libz-sys/libz-sys-{version}.crate
+file = libz-sys-{version}.tar.gz
+sha256 = d97137b25e321a73eef1418d1d5d2eda4d77e12813f8e6dead84bc52c5870a7b
+kind = source
+upstream = none

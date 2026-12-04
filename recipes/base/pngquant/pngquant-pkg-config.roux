@@ -1,0 +1,6 @@
+version = 0.3.27
+url = https://static.crates.io/crates/pkg-config/pkg-config-{version}.crate
+file = pkg-config-{version}.tar.gz
+sha256 = 26072860ba924cbfa98ea39c8c19b4dd6a4a25423dbdf219c1eca91aa0cf6964
+kind = source
+upstream = none

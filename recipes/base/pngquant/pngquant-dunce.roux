@@ -1,0 +1,6 @@
+version = 1.0.4
+url = https://static.crates.io/crates/dunce/dunce-{version}.crate
+file = dunce-{version}.tar.gz
+sha256 = 56ce8c6da7551ec6c462cbaf3bfbc75131ebbfa1c944aeaa9dab51ca1c5f0c3b
+kind = source
+upstream = none

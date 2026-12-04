@@ -1,0 +1,6 @@
+version = 4.2.2
+url = https://static.crates.io/crates/imagequant/imagequant-{version}.crate
+file = imagequant-{version}.tar.gz
+sha256 = 84d51957ac48371e8e2eaaeb4eba56150ff2109c1c8c200002afb7dd6e2d260f
+kind = source
+upstream = none

@@ -1,0 +1,6 @@
+version = 1.0.69
+url = https://static.crates.io/crates/proc-macro2/proc-macro2-{version}.crate
+file = proc-macro2-{version}.tar.gz
+sha256 = 134c189feb4956b20f6f547d2cf727d4c0fe06722b20a0eec87ed445a97f92da
+kind = source
+upstream = none

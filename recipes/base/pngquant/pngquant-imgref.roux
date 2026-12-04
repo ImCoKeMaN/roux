@@ -1,0 +1,6 @@
+version = 1.10.0
+url = https://static.crates.io/crates/imgref/imgref-{version}.crate
+file = imgref-{version}.tar.gz
+sha256 = 90d944e334f00f4449c9640b440a171f816be0152305c12ef90424fc35fd035c
+kind = source
+upstream = none

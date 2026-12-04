@@ -1,0 +1,6 @@
+version = 1.8.0
+url = https://static.crates.io/crates/rayon/rayon-{version}.crate
+file = rayon-{version}.tar.gz
+sha256 = 9c27db03db7734835b3f53954b534c91069375ce6ccaa2e065441e07d9b6cdb1
+kind = source
+upstream = none

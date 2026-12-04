@@ -1,0 +1,6 @@
+version = 2.0.38
+url = https://static.crates.io/crates/syn/syn-{version}.crate
+file = syn-{version}.tar.gz
+sha256 = e96b79aaa137db8f61e26363a0c9b47d8b4ec75da28b7d1d614c2303e232408b
+kind = source
+upstream = none

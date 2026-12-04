@@ -1,0 +1,6 @@
+version = 1.0.6
+url = https://static.crates.io/crates/cocoa_image/cocoa_image-{version}.crate
+file = cocoa_image-{version}.tar.gz
+sha256 = ea3dcd9c6980e6b9152a61476163a7039bdd73b4508f699b4b3b102d53490839
+kind = source
+upstream = none

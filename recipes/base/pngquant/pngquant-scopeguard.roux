@@ -1,0 +1,6 @@
+version = 1.2.0
+url = https://static.crates.io/crates/scopeguard/scopeguard-{version}.crate
+file = scopeguard-{version}.tar.gz
+sha256 = 94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49
+kind = source
+upstream = none

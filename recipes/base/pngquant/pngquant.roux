@@ -1,0 +1,37 @@
+version = 3.0.3
+url = https://static.crates.io/crates/pngquant/pngquant-{version}.crate
+file = pngquant-{version}.tar.gz
+sha256 = 68a12bdd8825f9989f4ee9a6ab0b42727dae57728b939ef63453366697a07232
+style = custom
+upstream = https://github.com/kornelski/pngquant
+host_depends = host-rust
+depends = toolchain libpng zlib
+extra = pngquant-arrayvec@vendor/arrayvec-0.7.4 pngquant-autocfg@vendor/autocfg-1.1.0 pngquant-bitflags-1.3.2@vendor/bitflags-1.3.2 pngquant-bitflags-2.4.1@vendor/bitflags-2.4.1 pngquant-bytemuck@vendor/bytemuck-1.14.0 pngquant-cc@vendor/cc-1.0.83 pngquant-cfg-if@vendor/cfg-if-1.0.0 pngquant-cocoa_image@vendor/cocoa_image-1.0.6 pngquant-core-foundation@vendor/core-foundation-0.9.3 pngquant-core-foundation-sys@vendor/core-foundation-sys-0.8.4 pngquant-core-graphics@vendor/core-graphics-0.23.1 pngquant-core-graphics-types@vendor/core-graphics-types-0.1.2 pngquant-crossbeam-deque@vendor/crossbeam-deque-0.8.3 pngquant-crossbeam-epoch@vendor/crossbeam-epoch-0.9.15 pngquant-crossbeam-utils@vendor/crossbeam-utils-0.8.16 pngquant-dunce@vendor/dunce-1.0.4 pngquant-either@vendor/either-1.9.0 pngquant-foreign-types@vendor/foreign-types-0.5.0 pngquant-foreign-types-macros@vendor/foreign-types-macros-0.2.3 pngquant-foreign-types-shared@vendor/foreign-types-shared-0.3.1 pngquant-getopts@vendor/getopts-0.2.21 pngquant-glob@vendor/glob-0.3.1 pngquant-imagequant@vendor/imagequant-4.2.2 pngquant-imagequant-sys@vendor/imagequant-sys-4.0.3 pngquant-imgref@vendor/imgref-1.10.0 pngquant-jobserver@vendor/jobserver-0.1.27 pngquant-lcms2-sys@vendor/lcms2-sys-4.0.3 pngquant-libc@vendor/libc-0.2.149 pngquant-libpng-sys@vendor/libpng-sys-1.1.9 pngquant-libz-sys@vendor/libz-sys-1.1.12 pngquant-malloc_buf@vendor/malloc_buf-0.0.6 pngquant-memoffset@vendor/memoffset-0.9.0 pngquant-objc@vendor/objc-0.2.7 pngquant-once_cell@vendor/once_cell-1.18.0 pngquant-pkg-config@vendor/pkg-config-0.3.27 pngquant-proc-macro2@vendor/proc-macro2-1.0.69 pngquant-quote@vendor/quote-1.0.33 pngquant-rayon@vendor/rayon-1.8.0 pngquant-rayon-core@vendor/rayon-core-1.12.0 pngquant-rgb@vendor/rgb-0.8.37 pngquant-scopeguard@vendor/scopeguard-1.2.0 pngquant-syn@vendor/syn-2.0.38 pngquant-thread_local@vendor/thread_local-1.1.7 pngquant-unicode-ident@vendor/unicode-ident-1.0.12 pngquant-unicode-width@vendor/unicode-width-0.1.11 pngquant-vcpkg@vendor/vcpkg-0.2.15 pngquant-wild@vendor/wild-2.2.0
+
+[build]
+cd "$SRC"
+python3 -I - "$SRC/Cargo.lock" "$SRC/vendor" <<'PYTHON'
+import json, sys, tomllib
+for package in tomllib.load(open(sys.argv[1], "rb"))["package"]:
+    if package.get("checksum"):
+        with open(f"{sys.argv[2]}/{package['name']}-{package['version']}/.cargo-checksum.json", "w") as handle:
+            json.dump({"files": {}, "package": package["checksum"]}, handle)
+PYTHON
+ROUX_PQ_TARGET=$ROUX_ARCH-unknown-linux-gnu
+mkdir -p .cargo
+cat >.cargo/config.toml <<CONFIG
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "$SRC/vendor"
+
+[target.$ROUX_PQ_TARGET]
+linker = "${ROUX_CROSS}gcc"
+rustflags = ["-C", "link-arg=--sysroot=$ROUX_SYSROOT"]
+CONFIG
+PKG_CONFIG_ALLOW_CROSS=1 CC="${ROUX_CROSS}gcc --sysroot=$ROUX_SYSROOT" CFLAGS="$CFLAGS" PATH="$ROUX_HOST/lib/rust/bin:$PATH" \
+	CARGO_HOME="$BLD/cargo-home" cargo build --release --offline --locked --no-default-features --target "$ROUX_PQ_TARGET" --jobs "$ROUX_JOBS"
+
+[install]
+install -Dm755 "$SRC/target/$ROUX_ARCH-unknown-linux-gnu/release/pngquant" "$PKG/usr/bin/pngquant"

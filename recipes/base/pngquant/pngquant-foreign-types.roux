@@ -1,0 +1,6 @@
+version = 0.5.0
+url = https://static.crates.io/crates/foreign-types/foreign-types-{version}.crate
+file = foreign-types-{version}.tar.gz
+sha256 = d737d9aa519fb7b749cbc3b962edcf310a8dd1f4b67c91c4f83975dbdd17d965
+kind = source
+upstream = none

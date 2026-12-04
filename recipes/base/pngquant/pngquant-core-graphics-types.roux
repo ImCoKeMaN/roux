@@ -1,0 +1,6 @@
+version = 0.1.2
+url = https://static.crates.io/crates/core-graphics-types/core-graphics-types-{version}.crate
+file = core-graphics-types-{version}.tar.gz
+sha256 = 2bb142d41022986c1d8ff29103a1411c8a3dfad3552f87a4f8dc50d61d4f4e33
+kind = source
+upstream = none
