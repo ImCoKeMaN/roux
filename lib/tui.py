@@ -252,7 +252,7 @@ class Status:
         self.spans = []
         self.text = ""
         self.when = 0
-        self.origin = 0
+        self.origin = None
 
     def sample(self):
         now = time.time()
@@ -354,7 +354,7 @@ class Status:
         return []
 
     def overlay(self, mouse, columns):
-        if not mouse or mouse[1] != 0:
+        if self.origin is None or not mouse or mouse[1] != 0:
             return []
         column = mouse[0]
         for name, start, end in self.spans:
@@ -433,10 +433,13 @@ class Activity:
             with open("/proc/locks", encoding="utf-8") as handle:
                 for line in handle:
                     field = line.split()
-                    if len(field) > 5 and field[1] == "FLOCK":
+                    if len(field) > 5 and field[1] == "FLOCK" and field[3] == "WRITE":
                         held.add(int(field[5].rsplit(":", 1)[-1]))
         except (OSError, ValueError):
             held = set()
+        if not held:
+            self.names = []
+            return self.names
         names = []
         for pattern in ("*/stamp/*.lock", "*/platform/*/stamp/*.lock"):
             for path in glob.glob(os.path.join(self.root, pattern)):
@@ -466,14 +469,16 @@ class ToastOpened(Exception):
 def header(title, columns):
     brand = f" {C['accent']}{BOLD}MustardOS{RESET} {C['dim']}│{RESET} "
     stats = STATUS.line()
-    room = columns - 14 - len(stats) - 2
-    if room < 20:
-        stats, room = "", columns - 14
-    name = fit(title, room)
-    gap = columns - 13 - len(name) - len(stats) - 1
-    STATUS.origin = columns - 1 - len(stats)
-    if not stats:
-        STATUS.spans = []
+    # Keep the title readable and show as many complete metrics as fit beside it.
+    brand_width = len(ANSI.sub("", brand))
+    available = columns - brand_width - 1
+    budget = available - min(len(title), 20) - 2
+    if len(stats) > budget:
+        end = max((end for _, _, end in STATUS.spans if end <= budget), default=0)
+        stats = stats[:end]
+    name = fit(title, available - len(stats) - (2 if stats else 0))
+    gap = available - len(name) - len(stats)
+    STATUS.origin = columns - 1 - len(stats) if stats else None
     return f"{brand}{C['text']}{BOLD}{name}{RESET}{' ' * max(1, gap)}{C['dim']}{stats}{RESET}"
 
 
@@ -1026,8 +1031,9 @@ def run_follow(screen, title, path, pid):
     tail, start, back, cancelling = Tail(path, merge=True), time.time(), 0, [False]
     signal.signal(signal.SIGINT, lambda *_: cancelling.__setitem__(0, True))
     spin = 0
+    last_view = None
     while True:
-        tail.poll()
+        changed = tail.poll()
         running = alive(pid)
         rows, columns = screen.size()
         spin = (spin + 1) % len(SPINNER)
@@ -1047,22 +1053,25 @@ def run_follow(screen, title, path, pid):
         else:
             out.append(f" {C['dim']}{'─' * (columns - 2)}{RESET}")
         height = rows - len(out) - 1
-        lines = [record[0] for record in tail.lines]
-        rows_needed = height + back
-        view = []
-        for line in reversed(lines):
-            view[:0] = wrap_log(line, columns - 2)
-            if len(view) >= rows_needed:
-                break
-        back = max(0, min(back, max(0, len(view) - height)))
-        end = len(view) - back
-        out += [" " + row for row in view[max(0, end - height):end]]
+        if changed or last_view != (columns, height, back):
+            view = collections.deque()
+            for record in reversed(tail.lines):
+                view.extendleft(reversed(wrap_log(record[0], columns - 2)))
+                if len(view) >= height + back:
+                    break
+            back = min(back, max(0, len(view) - height))
+            end = len(view) - back
+            visible = list(view)[max(0, end - height):end]
+            last_view = (columns, height, back)
+        out += [" " + row for row in visible]
         out += [""] * (rows - len(out) - 1)
         where = "following" if back == 0 else f"{back} rows back, End follows"
         out.append(" " + keys_text(fit(f'Ctrl+C cancel   ↑↓ scroll   ? keys   {where}   Log: {path}', columns - 2)))
         screen.draw(out)
-        if not running and not tail.poll():
-            return
+        if not running:
+            if not tail.poll():
+                return
+            last_view = None
         key = screen.key(0.1)
         if key == "?":
             run_keys(screen, title, "follow")
@@ -1071,7 +1080,7 @@ def run_follow(screen, title, path, pid):
         if key in step:
             back = max(0, back + step[key])
         elif key == "home":
-            back = len(lines)
+            back = sys.maxsize
         elif key == "end":
             back = 0
 
@@ -1196,10 +1205,16 @@ def plain_heading(title, text):
 def plain_pick(items, many):
     width = label_width(items)
     for number, item in enumerate(items, 1):
-        sys.stderr.write(f"  {number:2d}) {item_text(item[0], item[1], width)}\n")
-    answer = ask("Choose numbers separated by spaces [all]: " if many else f"Choose 1-{len(items)}: ")
-    if many and not answer.strip():
-        return [item[0] for item in items]
+        box = ("[x] " if item[2] == "on" else "[ ] ") if many else ""
+        sys.stderr.write(f"  {number:2d}) {box}{item_text(item[0], item[1], width)}\n")
+    answer = ask("Choose numbers, all, or none [keep selection]: " if many else f"Choose 1-{len(items)}: ")
+    if many:
+        if not answer.strip():
+            return [tag for tag, _, state in items if state == "on"]
+        if answer.strip().lower() == "all":
+            return [item[0] for item in items]
+        if answer.strip().lower() == "none":
+            return []
     picks = []
     for word in answer.split():
         if not word.isdigit() or not 1 <= int(word) <= len(items):
@@ -1275,14 +1290,12 @@ def stamp():
         if not chunk:
             break
         pending += chunk
-        while True:
-            ends = [i for i in (pending.find(b"\n"), pending.find(b"\r")) if i >= 0]
-            if not ends:
-                break
-            end = min(ends)
-            line = ANSI.sub("", pending[:end].decode("utf-8", "replace"))
-            redraw = pending[end:end + 1] == b"\r" and pending[end + 1:end + 2] != b"\n"
-            pending = pending[end + 1:]
+        start = 0
+        for match in re.finditer(rb"\r\n|[\r\n]", pending):
+            end = match.start()
+            line = ANSI.sub("", pending[start:end].decode("utf-8", "replace"))
+            redraw = match.group() == b"\r"
+            start = match.end()
             if not line.strip():
                 if not redraw and not blank and not progress:
                     sys.stdout.write("\n")
@@ -1293,6 +1306,7 @@ def stamp():
             last = time.time() if redraw else last
             blank, progress = False, bool(PERCENT.search(line))
             sys.stdout.write(time.strftime("%H:%M:%S") + "  " + line + "\n")
+        pending = pending[start:]
         sys.stdout.flush()
     if pending.strip():
         sys.stdout.write(time.strftime("%H:%M:%S") + "  " + ANSI.sub("", pending.decode("utf-8", "replace")) + "\n")

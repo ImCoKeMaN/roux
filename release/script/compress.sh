@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+STAGING_DIR=
 OUTPUT_TEMP=
 HASH_TEMP=
 CHECKSUM_TEMP=
@@ -13,6 +14,7 @@ CLEAN_UP() {
 	EXIT_STATUS=$?
 	trap - EXIT HUP INT TERM
 	rm -f "$OUTPUT_TEMP" "$HASH_TEMP" "$CHECKSUM_TEMP" "$CHECKSUM_SORTED" "$TORRENT_TEMP" "$DIGEST_TEMP" "$FAIL_MARKER"
+	[ -z "$STAGING_DIR" ] || rmdir "$STAGING_DIR"
 	exit "$EXIT_STATUS"
 }
 
@@ -41,10 +43,18 @@ UPDATE_CHECKSUM() {
 	CHECKSUM_TEMP=$(mktemp "$COMPRESS_DIR/.checksums.XXXXXX")
 	CHECKSUM_SORTED=$(mktemp "$COMPRESS_DIR/.checksums.XXXXXX")
 	if [ -f "$CHECKSUM_FILE" ]; then
-		awk -v STEM="$CHECKSUM_PREFIX" '{ PREFIX = STEM "_"; REST = substr($2, length(PREFIX) + 1); if (index($2, PREFIX) != 1 || REST !~ /^[0-9]/) print }' "$CHECKSUM_FILE" >"$CHECKSUM_TEMP"
+		while read -r OLD_DIGEST OLD_NAME; do
+			case "$OLD_NAME" in "${CHECKSUM_PREFIX}_"[0-9]*) continue ;; esac
+			if [ ! -f "$COMPRESS_DIR/$OLD_NAME" ]; then
+				printf 'Warning: omitting missing archive %s from checksums\n' "$OLD_NAME" >&2
+				continue
+			fi
+			printf '%s  %s\n' "$OLD_DIGEST" "$OLD_NAME"
+		done <"$CHECKSUM_FILE" >"$CHECKSUM_TEMP"
 	fi
 	printf '%s  %s\n' "$CHECKSUM_VALUE" "$CHECKSUM_NAME" >>"$CHECKSUM_TEMP"
 	LC_ALL=C sort -k2,2 "$CHECKSUM_TEMP" >"$CHECKSUM_SORTED"
+	chmod 0644 "$CHECKSUM_SORTED"
 	mv "$CHECKSUM_SORTED" "$CHECKSUM_FILE"
 	CHECKSUM_SORTED=
 	rm -f "$CHECKSUM_TEMP"
@@ -53,7 +63,6 @@ UPDATE_CHECKSUM() {
 
 CREATE_TORRENT() {
 	TORRENT_SOURCE=$1
-	TORRENT_TARGET=$2
 	TORRENT_TEMP=$(mktemp "$TORRENT_DIR/.torrent.XXXXXX")
 	set -- transmission-create --anonymize
 	TRACKER_COUNT=0
@@ -74,8 +83,6 @@ CREATE_TORRENT() {
 		return 1
 	fi
 	chmod 0644 "$TORRENT_TEMP"
-	mv "$TORRENT_TEMP" "$TORRENT_TARGET"
-	TORRENT_TEMP=
 }
 
 [ "$#" -ge 3 ] || {
@@ -103,8 +110,9 @@ case "$RELEASE_ASSET_LIMIT" in ''|*[!0-9]*) printf 'Error: release asset limit m
 BUILD_ID=$(tr -d '\r\n' <"$BUILD_ID_FILE")
 case "$BUILD_ID" in ''|*[!A-Za-z0-9._-]*) printf 'Error: invalid build ID\n' >&2; exit 1 ;; esac
 
-REQUIRE_COMMANDS awk cp dirname mktemp pv sha256sum sort stat tee transmission-create xz
+REQUIRE_COMMANDS flock cp dirname mktemp pv sha256sum sort stat tee transmission-create xz
 mkdir -p "$COMPRESS_DIR" "$TORRENT_DIR"
+exec 9<"$COMPRESS_DIR"
 CHECKSUM_FILE=$COMPRESS_DIR/SHA256SUMS
 HASH_FILE=$COMPRESS_DIR/hash.txt
 
@@ -118,7 +126,8 @@ for IMAGE_PATH in "$@"; do
 	OUTPUT_NAME=${IMAGE_STEM}_${MUOS_VERSION}_${MUOS_CODENAME}-$BUILD_ID.img.xz
 	OUTPUT_PATH=$COMPRESS_DIR/$OUTPUT_NAME
 	TORRENT_PATH=$TORRENT_DIR/$OUTPUT_NAME.torrent
-	OUTPUT_TEMP=$(mktemp "$COMPRESS_DIR/.image.XXXXXX")
+	STAGING_DIR=$(mktemp -d "$COMPRESS_DIR/.image.XXXXXX")
+	OUTPUT_TEMP=$STAGING_DIR/$OUTPUT_NAME
 	DIGEST_TEMP=$(mktemp "$COMPRESS_DIR/.digest.XXXXXX")
 	FAIL_MARKER=$DIGEST_TEMP.failed
 
@@ -126,24 +135,13 @@ for IMAGE_PATH in "$@"; do
 	printf 'Compressing: %s (%s MiB)\n' "$OUTPUT_NAME" "$IMAGE_MIB"
 	# Hash the compressed stream while it is written instead of reading the whole file back afterwards
 	# A pipeline only reports its last command, so each earlier stage records its own failure
-	{ pv -f -i 2 -bep --width 75 "$IMAGE_PATH" | xz "-$COMPRESS_LEVEL" -T "$COMPRESS_JOBS" --memlimit-compress=60% -c || : >"$FAIL_MARKER"; } |
+	{ pv -f -i 2 -bep --width 75 "$IMAGE_PATH" || : >"$FAIL_MARKER"; } |
+		{ xz "-$COMPRESS_LEVEL" -T "$COMPRESS_JOBS" --memlimit-compress=60% -c || : >"$FAIL_MARKER"; } |
 		{ tee "$OUTPUT_TEMP" || : >"$FAIL_MARKER"; } | sha256sum >"$DIGEST_TEMP"
 	if [ -e "$FAIL_MARKER" ]; then
 		printf "Error: compression failed for %s\n" "$OUTPUT_NAME" >&2
 		exit 1
 	fi
-	for STALE_PATH in "$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz \
-		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz.torrent \
-		"$TORRENT_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz.torrent \
-		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz \
-		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz.torrent \
-		"$TORRENT_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz.torrent; do
-		[ -e "$STALE_PATH" ] || continue
-		rm -f "$STALE_PATH"
-	done
-	chmod 0644 "$OUTPUT_TEMP"
-	mv "$OUTPUT_TEMP" "$OUTPUT_PATH"
-	OUTPUT_TEMP=
 	IFS=' ' read -r CHECKSUM_VALUE _ <"$DIGEST_TEMP"
 	rm -f "$DIGEST_TEMP"
 	DIGEST_TEMP=
@@ -153,22 +151,40 @@ for IMAGE_PATH in "$@"; do
 	esac
 
 	printf 'Generating torrent: %s\n' "${TORRENT_PATH##*/}"
-	CREATE_TORRENT "$OUTPUT_PATH" "$TORRENT_PATH"
+	CREATE_TORRENT "$OUTPUT_TEMP"
+	OUTPUT_SIZE=$(stat -c '%s' "$OUTPUT_TEMP")
+	chmod 0644 "$OUTPUT_TEMP"
+	# Compress independently, then take the lock before updating the shared release files.
+	flock -x 9
+	mv "$OUTPUT_TEMP" "$OUTPUT_PATH"
+	OUTPUT_TEMP=
+	rmdir "$STAGING_DIR"
+	STAGING_DIR=
+	mv "$TORRENT_TEMP" "$TORRENT_PATH"
+	TORRENT_TEMP=
+	for STALE_PATH in "$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz \
+		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz.torrent \
+		"$TORRENT_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz.torrent \
+		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz \
+		"$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz.torrent \
+		"$TORRENT_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz.torrent; do
+		[ -e "$STALE_PATH" ] || continue
+		[ "$STALE_PATH" = "$OUTPUT_PATH" ] || [ "$STALE_PATH" = "$TORRENT_PATH" ] || rm -f "$STALE_PATH"
+	done
 	UPDATE_CHECKSUM "$CHECKSUM_FILE" "$IMAGE_STEM" "$OUTPUT_NAME" "$CHECKSUM_VALUE"
+	HASH_TEMP=$(mktemp "$COMPRESS_DIR/.hash.XXXXXX")
+	cp "$CHECKSUM_FILE" "$HASH_TEMP"
+	chmod 0644 "$HASH_TEMP"
+	mv "$HASH_TEMP" "$HASH_FILE"
+	HASH_TEMP=
+	flock -u 9
 	printf 'SHA-256: %s\n' "$CHECKSUM_VALUE"
-	OUTPUT_SIZE=$(stat -c '%s' "$OUTPUT_PATH")
 	printf 'Size: %s MiB\n\n' $((OUTPUT_SIZE / 1024 / 1024))
 	if [ "$OUTPUT_SIZE" -ge "$RELEASE_ASSET_LIMIT" ]; then
 		printf 'Warning: %s is larger than the release asset limit of %s MiB\n\n' "$OUTPUT_NAME" $((RELEASE_ASSET_LIMIT / 1024 / 1024)) >&2
 		OVERSIZED="${OVERSIZED}${OVERSIZED:+ }$OUTPUT_NAME"
 	fi
 done
-
-HASH_TEMP=$(mktemp "$COMPRESS_DIR/.hash.XXXXXX")
-cp "$CHECKSUM_FILE" "$HASH_TEMP"
-chmod 0644 "$CHECKSUM_FILE" "$HASH_TEMP"
-mv "$HASH_TEMP" "$HASH_FILE"
-HASH_TEMP=
 
 printf 'SHA-256 manifest: %s\n' "$HASH_FILE"
 printf 'Compression complete: %s\n' "$COMPRESS_DIR"
