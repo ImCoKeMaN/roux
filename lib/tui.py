@@ -946,6 +946,7 @@ def alive(pid):
 
 
 FIRST_ERROR = re.compile(r"(?i)(\berror\b[:\]]|\*\*\* |\bfatal\b|\bundefined reference\b|\bFAILED\b|Hunk #\d+ FAILED|can't find file to patch)")
+PROGRESS = re.compile(r"\d+(\.\d+)?%.*(ETA|\]|\|)|\[[=> ]+\]")
 BUILDING = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Building (\S+)( .*)?$")
 BUILT = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Built (\S+) in (\S+)$")
 FAILED = re.compile(r"^(\d\d:\d\d:\d\d  )?Error: (\S+) failed, the full log is (.*)$")
@@ -974,6 +975,9 @@ class Tail:
                     record[0] = f"{start.group(1) or ''}✓ Built {what} in {done.group(3)}"
                 else:
                     record[0] = f"{start.group(1) or ''}✗ {what} failed, log {done.group(3)}"
+                return
+            if PROGRESS.search(segment) and self.lines and PROGRESS.search(self.lines[-1][0]):
+                self.lines[-1][0] = segment
                 return
             start = BUILDING.match(segment)
             if start:
@@ -1256,19 +1260,36 @@ def plain(command, args):
 
 
 def stamp():
-    blank, progress = False, False
-    for raw in sys.stdin.buffer:
-        text = raw.decode("utf-8", "replace").rstrip("\n")
-        for line in text.split("\r"):
-            line = ANSI.sub("", line)
+    """Stamps each output line with the time. Progress bars that redraw with a carriage return, such as pv's,
+    are passed on as they happen, at most twice a second, instead of waiting for the end of the line."""
+    blank, progress, pending, last = False, False, b"", 0.0
+    fd = sys.stdin.fileno()
+    while True:
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            break
+        pending += chunk
+        while True:
+            ends = [i for i in (pending.find(b"\n"), pending.find(b"\r")) if i >= 0]
+            if not ends:
+                break
+            end = min(ends)
+            line = ANSI.sub("", pending[:end].decode("utf-8", "replace"))
+            redraw = pending[end:end + 1] == b"\r" and pending[end + 1:end + 2] != b"\n"
+            pending = pending[end + 1:]
             if not line.strip():
-                if not blank and not progress:
+                if not redraw and not blank and not progress:
                     sys.stdout.write("\n")
-                blank, progress = True, False
+                blank, progress = not redraw, False
                 continue
-            blank = False
-            progress = bool(PERCENT.search(line))
+            if redraw and time.time() - last < 0.5:
+                continue
+            last = time.time() if redraw else last
+            blank, progress = False, bool(PERCENT.search(line))
             sys.stdout.write(time.strftime("%H:%M:%S") + "  " + line + "\n")
+        sys.stdout.flush()
+    if pending.strip():
+        sys.stdout.write(time.strftime("%H:%M:%S") + "  " + ANSI.sub("", pending.decode("utf-8", "replace")) + "\n")
         sys.stdout.flush()
 
 

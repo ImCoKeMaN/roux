@@ -84,11 +84,15 @@ ROUX_IMAGE() {
 	ROUX_IMAGE_SETUP
 	ROUX_IM_PLATFORMS=$(for ROUX_IM_D in $ROUX_IM_DEVICES; do ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]'; done | sort -u)
 	for ROUX_IM_P in $ROUX_IM_PLATFORMS; do
-		ROUX_LOG "Building the $ROUX_IM_P rootfs from the $ROUX_IO_COOKBOOK cookbook"
+		ROUX_IM_START=$(date +%s)
+		ROUX_LOG "Building $ROUX_IM_P-rootfs ($ROUX_IO_COOKBOOK cookbook)"
 		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "$ROUX_IM_P" rootfs "$ROUX_IO_COOKBOOK" || ROUX_DIE "The $ROUX_IM_P rootfs did not build"
+		ROUX_LOG "Built $ROUX_IM_P-rootfs in $(($(date +%s) - ROUX_IM_START))s"
 		if ROUX_IMAGE_WANTS_LIB32 "$ROUX_IM_P"; then
-			ROUX_LOG "Building the $ROUX_IM_P 32-bit library pack"
+			ROUX_IM_START=$(date +%s)
+			ROUX_LOG "Building $ROUX_IM_P-lib32 (32-bit library pack)"
 			"$ROUX_ROOT/roux" -a armhf -p "$ROUX_IM_P" lib32 || ROUX_DIE "The $ROUX_IM_P 32-bit library pack did not build"
+			ROUX_LOG "Built $ROUX_IM_P-lib32 in $(($(date +%s) - ROUX_IM_START))s"
 		fi
 	done
 	if [ "$ROUX_IO_KERNEL" = roux ]; then
@@ -101,7 +105,8 @@ ROUX_IMAGE() {
 			fi
 		done
 	fi
-	# Each image is single threaded, so several devices are built side by side.
+	# Each image is single threaded, so several devices are built side by side, each with its own log.
+	mkdir -p "$ROUX_WORKSPACE/log/image"
 	ROUX_IM_STATUS=$(mktemp -d "$ROUX_WORKSPACE/.images.XXXXXX")
 	ROUX_IM_BATCH=0
 	for ROUX_IM_D in $ROUX_IM_DEVICES; do
@@ -140,15 +145,18 @@ ROUX_IMAGE_DEVICE() {
 		ROUX_IMAGE_LIB32=$ROUX_OUT_ROOT/armhf/platform/$ROUX_ID_P/lib32.sqfs
 	fi
 	export ROUX_IMAGE_KERNEL_DIR ROUX_IMAGE_LIB32
-	{
-		if sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_ID_P/rootfs/$ROUX_IO_COOKBOOK" \
-			"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$1" "$ROUX_ID_P" 2>&1; then
-			printf '0\n' >"$2"
-		else
-			printf '1\n' >"$2"
-			printf 'The %s image did not build\n' "$1"
-		fi
-	} | sed -u "s|^|$1: |"
+	ROUX_ID_LOG=$ROUX_WORKSPACE/log/image/$1.log
+	ROUX_ID_START=$(date +%s)
+	ROUX_LOG "Building $1 image"
+	if sh "$ROUX_ROOT/tools/device-image.sh" "$ROUX_OUT/platform/$ROUX_ID_P/rootfs/$ROUX_IO_COOKBOOK" \
+		"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$1" "$ROUX_ID_P" >"$ROUX_ID_LOG" 2>&1; then
+		printf '0\n' >"$2"
+		ROUX_LOG "Built $1 in $(($(date +%s) - ROUX_ID_START))s"
+	else
+		printf '1\n' >"$2"
+		tail -n 30 "$ROUX_ID_LOG" >&2
+		printf '\033[1;31mError:\033[0m %s failed, the full log is %s\n' "$1" "$ROUX_ID_LOG" >&2
+	fi
 }
 
 ROUX_RELEASE_IMAGES() {

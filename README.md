@@ -45,12 +45,12 @@ Run `./roux` on its own for the menu:
 
 - Arrow keys move, Enter chooses, Esc goes back, and `?` lists every key on the current screen.
 - `/` filters a long list as you type. In the device list, `p` ticks every device of a platform.
-- The main menu starts with Build device images and recipe updates; everything else is grouped under Packages, System, Information and Settings.
-- When the last upstream check found newer releases, a line above the keys says so. F2 or a click on it opens Package updates, and Esc returns to where you were.
+- The main menu starts with Build device images and recipe updates
+  - Everything else is grouped under Packages, System, Information and Settings.
+- When the last upstream check found newer releases, a line above the keys says so.
+  - F2 or a click on it opens Package updates, and Esc returns to where you were.
 - Before images build, Roux shows how many packages each platform needs and about how long they will take.
 - When another Roux is building, every screen names what it is building.
-- Packages > Recipes lists every recipe; Enter on one shows its details, checks upstream, updates its version and checksum, or builds it.
-- Running work shows its log live, each package's line turning into a tick or a cross when it finishes; logs stay in `workspace/log/roux/`. A failed build opens the package's own log at its first error.
 - Settings > Builder settings edits `config/local.conf`.
 - `ROUX_TUI=plain ./roux` uses numbered prompts instead.
 
@@ -70,7 +70,8 @@ Or run commands directly:
 ./roux bump portmaster         # move a recipe to the newer version found
 ```
 
-- `ROUX_PARALLEL` sets how many packages build at once (four by default). They share `ROUX_JOBS` compile jobs (one per core by default) through a make and ninja jobserver.
+- `ROUX_PARALLEL` sets how many packages build at once (four by default).
+  - They share `ROUX_JOBS` compile jobs (one per core by default) through a make and ninja job server.
 - `ROUX_CCACHE_SIZE` caps the compiler cache in `output/ccache` (30G by default).
 - `ROUX_IMAGE_PARALLEL` sets how many device images build at once (three by default).
 - `ccache` is used when installed (`ROUX_CCACHE`).
@@ -102,9 +103,9 @@ Or run commands directly:
 
 ```sh
 ./roux health                          # host, toolchains, repositories, cores, kits and boot sources
-./roux devices                         # every device at a glance; ./roux device RG35XX-H for one
+./roux devices                         # every device listed - ./roux device RG35XX-H for one
 ./roux disk                            # where the space goes
-./roux tidy builds                     # list finished build trees; add --yes to remove them
+./roux tidy builds                     # list finished build trees - add --yes to remove them
 ./roux history failed                  # packages failing now (also: recent, slow)
 ```
 
@@ -125,21 +126,25 @@ Or run commands directly:
 
 ## 32-bit libraries
 
-PortMaster and other 32-bit ARM programs need a 32-bit userland. Roux builds one with its armhf toolchain and packs it as a squashfs per platform, which the device mounts read-only at `/usr/lib32` during boot.
+- PortMaster and other 32-bit ARM programs need a 32-bit userland.
+- Roux builds one with its armhf toolchain and packs it as a squashfs per platform
+- The device, where needed, mounts this read only at `/usr/lib32` during boot.
 
 ```sh
 ./roux -a armhf toolchain          # the 32-bit ARM toolchain, beside the aarch64 one
 ./roux -a armhf -p h700 lib32      # sets/lib32.list for h700, into output/armhf/platform/h700/lib32.sqfs
 ```
 
-- `config/release/lib32.list` names the platforms that get the pack. Their images carry it unless the cookbook turns it off with `lib32 = no` under `[image]`, as Low Fat Mustard does.
-- armhf libraries install into `/usr/lib32`, so their plugin folders (ALSA, PipeWire, SPA) never point at the 64-bit ones.
-- The pack holds the set's libraries, the platform's 32-bit SDL2 video driver, its vendor 32-bit GPU libraries and, where `lib32.list` says `mugl`, the frontend's 32-bit GLES forwarder.
+- `config/release/lib32.list` names the platforms that get the pack.
+  - The images carry it unless the cookbook turns it off with `lib32 = no` under `[image]`.
+- The pack holds the sets libraries and the platforms 32-bit SDL2 video driver.
+  - It also brings along any vendor 32-bit GPU libraries and whatever else is required.
 - `/lib/ld-linux-armhf.so.3` in the image points into the pack.
 
 ## Testing frontend changes
 
-Roux builds the frontend from `../frontend`; it has no build script of its own. To try a change on a device without building an image:
+- Roux builds the frontend from `../frontend`.
+- You can try a change on a device without (re)building an image:
 
 ```sh
 ./roux -p h700 frontend                        # build only, into ../frontend/bin
@@ -147,13 +152,13 @@ Roux builds the frontend from `../frontend`; it has no build script of its own. 
 ./roux -p h700 frontend push --reboot          # the same, rebooting so the daemons restart too
 ```
 
-- Pick the device's platform with `-p`; `./roux devices` lists them.
+- Pick the device's platform with `-p` or use `./roux devices` to list them.
 - Set `ROUX_PUSH_HOST=root@192.168.0.10` in `config/local.conf` to leave the address out.
-- The push lays the build over `/opt/muos/frontend`, keeps setuid files and groups as they were, and checks that `module/muxfrontend` arrived intact.
-- The first push saves the device's own frontend to `/mnt/mmc/roux-frontend-backup.tar.gz`. To go back, run
-  `gzip -dc /mnt/mmc/roux-frontend-backup.tar.gz | tar -xf - -C /opt/muos` on the device and reboot.
-- A plain push restarts only the frontend. Daemons such as `muinput`, `muhotkey` and `muweb` keep the old files until `--reboot`.
-- `./roux frontend database` writes `compile_commands.json` for an editor, and `./roux frontend format --check` checks formatting as CI does.
+- The push lays the build over `/opt/muos/frontend`, keeps the same UID and GID where set.
+- The _first_ push backs up the frontend to primary storage just in case something stuffs up.
+- Use `--reboot` to restart the frontend and other running daemons.
+- The `./roux frontend database` command writes `compile_commands.json` for an editor
+- And `./roux frontend format --check` checks formatting where needed.
 
 ## Optional packages
 
@@ -164,12 +169,11 @@ Put a recipe in `recipes/custom/`. It replaces the built-in recipe of the same n
 tar -xzf my-tool-h700.tar.gz -C /                # on the device, as root
 ```
 
-- The archive carries the runtime dependencies MustardOS lacks.
-- Build for the same platform and release as the device.
+- The archive will also carry whatever else the runtime dependencies need for what was built.
 
 ## Cookbooks
 
-A cookbook picks which emulators, applications and libretro cores an image carries. The MustardOS system is always in it.
+A cookbook picks which emulators, applications, cores an image carries.
 
 ```sh
 ./roux cookbook make gb-only libretro-gambatte   # cookbooks/gb-only.list
@@ -178,19 +182,24 @@ A cookbook picks which emulators, applications and libretro cores an image carri
 ```
 
 - What the picked packages need is added, such as zulu for libretro-freej2me.
-- A cookbook is one file, `cookbooks/<name>.list`. Packages come first; `-name` lines leave a package out of what an
-  `@set` brings in. An optional `[image]` section sets `lib32 = no` to leave out the 32-bit library pack,
-  `[capability]` switches features off (`network = no`), and `[prune]` lists paths to take out of the image.
-- `cookbooks/low-fat-mustard.list` is a complete example: Pickles as the only emulator, the standard theme, four
-  applications, no networking, Bluetooth, HDMI, PortMaster, 32-bit libraries, themes or third-party applications. Build it with
-  `./roux image --cookbook low-fat-mustard RG35XX-H`.
-- `./roux cookbook list` and `show NAME` say what each holds. `mustardos` is everything.
-- The menu's Cookbooks entry ticks packages from a list, and image builds ask which cookbook to use.
+- A cookbook is one file, `cookbooks/<name>.list`. Packages come first:
+  - `-name` lines leave a package out of what a `@set` brings in.
+  - An optional `[image]` section sets `lib32 = no` to leave out the 32-bit library pack.
+  - The `[capability]` section switches features off (`network = no`).
+  - And `[prune]` lists paths to take out of the image.
+- `cookbooks/low-fat-mustard.list` is a complete example
+  - Pickles as the only emulator, the standard theme, four applications.
+  - No networking, Bluetooth, HDMI, PortMaster, 32-bit libraries.
+  - No themes or third party applications support.
+  - Build it with `./roux image --cookbook low-fat-mustard RG35XX-H`.
+- `./roux cookbook list` and `show NAME` say what each holds. `mustardos` is the everything bagel.
+- The Cookbook entry ticks packages from a list, and image builds ask which cookbook to use.
 - The core catalogue lists only the installed cores and emulators.
 
 ## Libretro cores
 
-- One folder per core in `recipes/libretro/<core>/`, with its manifest in `files/libretro/<core>/` and patches in `patches/libretro/<core>/`.
+- One folder per core in `recipes/libretro/<core>/`.
+- Its manifest in `files/libretro/<core>/` and patches in `patches/libretro/<core>/`.
 - See `recipes/libretro/README.md` to add one.
 
 ## Moving the builder
@@ -220,7 +229,6 @@ A cookbook picks which emulators, applications and libretro cores an image carri
 - Every recipe pins a version and a SHA256.
 - Roux looks in `sources/`, then the mirror in `ROUX_MIRROR`, then upstream (`ROUX_UPSTREAM`, on by default).
 - `./roux mirror` lists files to publish on a mirror, `./roux fetch-all` fills `sources/` for an offline build.
-
 
 ## Licence
 
