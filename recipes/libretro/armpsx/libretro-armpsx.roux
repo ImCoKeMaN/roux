@@ -1,7 +1,7 @@
-version = c2dc507414206532c294c0dfd816b59740cb404d
+version = fe09f142d7045b3c3fa2a942099ab3e04dab8c93
 url = https://codeload.github.com/MagnominusGit/armPSX/tar.gz/{version}
-file = armPSX-c2dc50741420.tar.gz
-sha256 = a86fd7f281542e57d6536d470bbb5eb1c33929677a2d82b0fb054c8fc5a299f3
+file = armPSX-fe09f142d704.tar.gz
+sha256 = a9bd5c1e7ff9c589dd1093158131c52eb01d22d4ebe4f2805be0dbb2fc62bc7b
 style = libretro
 host_depends = host-ninja
 depends = toolchain libglvnd

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/vitaquake2",
-  "commit": "4b333fe18e8816974f04432af01f87654ae16e21",
+  "commit": "058bbf257d0e517426ba445dd2d47b3a90a5c977",
   "outputs": [
     "vitaquake2-xatrix_libretro.so"
   ],

@@ -1,7 +1,7 @@
-version = 4b333fe18e8816974f04432af01f87654ae16e21
+version = 058bbf257d0e517426ba445dd2d47b3a90a5c977
 url = https://codeload.github.com/libretro/vitaquake2/tar.gz/{version}
-file = vitaquake2-4b333fe18e88.tar.gz
-sha256 = c91570472a0f9265d9166496bd80b7950e52555d8ea521ae0a62feade4468429
+file = vitaquake2-058bbf257d0e.tar.gz
+sha256 = fae0054bd725d7e8ae2a58ba1c24eae5375a85d0721dd740a55ac1f3e30b8111
 style = libretro
 depends = toolchain libglvnd
 sysroot = no

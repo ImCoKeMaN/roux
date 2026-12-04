@@ -1,7 +1,7 @@
-version = ff997ace9c4de29a4305f9c81c84d0ed9b1ac444
+version = e0ae8b2ad42d9e437a01d9ff27cc4cb39f27f7a3
 url = https://codeload.github.com/drhelius/Gearcoleco/tar.gz/{version}
-file = Gearcoleco-ff997ace9c4d.tar.gz
-sha256 = a878368db22c2dbd8d77d55d7f87f7ddbe866813b2c335e4206d308f48b1f298
+file = Gearcoleco-e0ae8b2ad42d.tar.gz
+sha256 = 9de8657341b52ecee71f446fbf200fd4928d855cad7b25ee610a620a3d702a55
 style = libretro
 depends = toolchain
 sysroot = no

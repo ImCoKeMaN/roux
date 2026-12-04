@@ -1,7 +1,7 @@
-version = 0.413
+version = 0.414
 url = https://github.com/vcrhonek/hwdata/archive/v{version}.tar.gz
 file = hwdata-{version}.tar.gz
-sha256 = 5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350
+sha256 = 553944a95d4ffedab13745a16a9fa552394f05b273b4a8318b11b0d456b23159
 style = custom
 strip = no
 

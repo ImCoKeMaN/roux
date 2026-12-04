@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/FBNeo",
-  "commit": "19d8c553077f69e9fff1c2d40e370510605cd4cd",
+  "commit": "9792e0b0f10e985299278fd772f3b4425b9ed8dd",
   "outputs": [
     "fbneo_libretro.so"
   ],

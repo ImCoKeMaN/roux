@@ -1,7 +1,7 @@
-version = 2bd7f2f2615979d559305d0bf0d481c933c1cbde
+version = fa9188a5260765677e535adacc326919d3b487b9
 url = https://codeload.github.com/MagnominusGit/armNES/tar.gz/{version}
-file = armNES-2bd7f2f26159.tar.gz
-sha256 = 6d10c9c00c019937ecbf32b9c2e459026ad5230085e2f56a96d8ee6a57bebf0d
+file = armNES-fa9188a52607.tar.gz
+sha256 = 522f7278553ba836a9700aa2c5df617836463394d3823728c8da523fac08497d
 style = libretro
 host_depends = host-ninja
 depends = toolchain

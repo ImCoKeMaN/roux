@@ -1,7 +1,7 @@
-version = 3594d1396216397f800cd0867bb0805ffa46b3b8
+version = 60c68396397659aae75fc6f694fe8d5a219e440f
 url = https://codeload.github.com/MagnominusGit/armSAT/tar.gz/{version}
-file = armSAT-3594d1396216.tar.gz
-sha256 = 2e96640a6791edbc39d4256f86e6d97542315d699555f269f2948176d4451542
+file = armSAT-60c683963976.tar.gz
+sha256 = 1bc977f1fcf90b1378ee0ca93d75aa7d8f8a1be096eb3fa519390505ebe47204
 style = libretro
 host_depends = host-ninja
 depends = toolchain libglvnd

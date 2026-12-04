@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MagnominusGit/armN64",
-  "commit": "7aaeef38c66f88d8f38b8f2c442bcbb4bb70ae0a",
+  "commit": "7fdcce9b0fa315886eebd43a89a6c8f687900f4f",
   "outputs": [
     "armn64_libretro.so"
   ],
