@@ -50,7 +50,7 @@ ROUX_SETUP() {
 	ROUX_BUILD host-tools
 	ROUX_LOG "The MustardOS repositories go in $ROUX_REPO_ROOT"
 	ROUX_REPOS
-	ROUX_LOG "Ready. Build and check an image with ./roux release $ROUX_TEST_DEVICE (./roux devices lists every device)"
+	ROUX_OK "Ready. Build and check an image with ./roux release $ROUX_TEST_DEVICE (./roux devices lists every device)"
 }
 
 ROUX_REPOS() {

@@ -2,7 +2,7 @@
 
 for CMD in git mv; do
 	if ! command -v "$CMD" >/dev/null 2>&1; then
-		printf "Missing '%s' command\n" "$CMD"
+		printf "Error: the %s command is missing\n" "$CMD" >&2
 		exit 1
 	fi
 done
@@ -15,23 +15,22 @@ LANGUAGE_REPO=$MUOS_REPO_ROOT/language
 
 TR_RENAME() {
 	TR_DEST="$INTERNAL_REPO/share/language/$2"
-	printf "\033[1mUpdating '\033[0m%s\033[1m' to '\033[0m%s\033[1m'\033[0m\n" "$1" "$TR_DEST"
-	cp "$1" "$TR_DEST" || printf "\033[1m\t- Failed on '%s'\033[0m\n" "$1"
+	printf '\t- Updating %s to %s\n' "$1" "$TR_DEST"
+	cp "$1" "$TR_DEST" || printf 'Error: could not copy %s\n' "$1" >&2
 }
 
-printf "\n=============== \033[1mUpdating Languages\033[0m ==============\n\n"
+printf '\033[1;33m>>>\033[0m Updating languages\n'
 
 cd "$LANGUAGE_REPO" || {
-	printf "Language repository missing (%s)\n" "$LANGUAGE_REPO"
+	printf "Error: the language repository is missing (%s)\n" "$LANGUAGE_REPO" >&2
 	exit 1
 }
 
-printf "\033[1mUpdating languages from '%s' repository\033[0m\n" "$REPO_LANGUAGE"
+printf '\t- From the %s repository\n' "$REPO_LANGUAGE"
 git pull
-printf "\n"
 
 cd "mux" || {
-	printf "Languages for component 'muX' missing (%s)\n" "$LANGUAGE_REPO/mux"
+	printf "Error: the muX languages are missing (%s)\n" "$LANGUAGE_REPO/mux" >&2
 	exit 1
 }
 
@@ -43,4 +42,4 @@ done <"$LANGUAGE_REPO/tr_map.txt"
 
 cd "$CURR_DIR" || exit
 
-printf "\n=============== \033[1mLanguages Updated\033[0m ==============\n\n"
+printf '\033[1;32m✓\033[0m Languages updated\n'

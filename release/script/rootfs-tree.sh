@@ -66,7 +66,7 @@ INSTALL_DEVICE_TREE() {
 	DEVICE_ROOT=$MOUNT_POINT/opt/muos/device
 	DEVICE_SOURCE=$DEVICE_ROOT/$DEVICE_PACKAGE
 	DEVICE_COMMON=$DEVICE_ROOT/common
-	[ -d "$DEVICE_SOURCE" ] || { printf "Device package is absent from rootfs: %s\n" "$DEVICE_PACKAGE" >&2; return 1; }
+	[ -d "$DEVICE_SOURCE" ] || { printf "Error: device package is absent from rootfs: %s\n" "$DEVICE_PACKAGE" >&2; return 1; }
 
 	for DEVICE_DIRECTORY in "$DEVICE_ROOT"/*/; do
 		[ -d "$DEVICE_DIRECTORY" ] || continue
@@ -119,7 +119,7 @@ UPDATE_DEVICE_HEAD() {
 	if [ -n "$DEVICE_BOOT_FILES" ]; then
 		HEAD_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" "$DEVICE_BOOT_PARTITION") || HEAD_OFFSET=
 		case "$HEAD_OFFSET" in
-			'' | *[!0-9]*) printf 'Unable to locate the FAT %s partition in %s\n' "$DEVICE_BOOT_PARTITION" "$IMAGE_NAME" >&2; return 1 ;;
+			'' | *[!0-9]*) printf 'Error: unable to locate the FAT %s partition in %s\n' "$DEVICE_BOOT_PARTITION" "$IMAGE_NAME" >&2; return 1 ;;
 		esac
 		HEAD_IMAGE=$DEVICE_IMAGE@@$HEAD_OFFSET
 		HEAD_ENTRIES=$(printf '%s\n' "$DEVICE_BOOT_FILES" | tr ' ' '\n')
@@ -135,7 +135,7 @@ UPDATE_DEVICE_HEAD() {
 				MTOOLS_SKIP_CHECK=1 mcopy -o -i "$HEAD_IMAGE" "$HEAD_FILE" "::${HEAD_DEST:-${HEAD_FILE##*/}}" || return 1
 			done
 			[ "$HEAD_FOUND" -eq 1 ] || [ "$DEVICE_BOOT_REQUIRED" != yes ] || {
-				printf '%s is absent from the %s device package\n' "$HEAD_NAME" "$DEVICE_PACKAGE" >&2
+				printf 'Error: %s is absent from the %s device package\n' "$HEAD_NAME" "$DEVICE_PACKAGE" >&2
 				return 1
 			}
 		done <<HEAD_LIST
@@ -148,7 +148,7 @@ HEAD_LIST
 		if [ ! -f "$PACKAGE_DTB" ]; then
 			case "$DEVICE_RESOURCE_DTB" in
 				*'*'*) continue ;;
-				*) printf '%s is absent from the %s device package\n' "$DEVICE_RESOURCE_DTB" "$DEVICE_PACKAGE" >&2; return 1 ;;
+				*) printf 'Error: %s is absent from the %s device package\n' "$DEVICE_RESOURCE_DTB" "$DEVICE_PACKAGE" >&2; return 1 ;;
 			esac
 		fi
 		python3 "$SCRIPT_ROOT/resource.py" "$DEVICE_IMAGE" "$PACKAGE_DTB" || return 1
@@ -158,10 +158,10 @@ HEAD_LIST
 	if [ -f "$PACKAGE_KERNEL" ]; then
 		KERNEL_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" boot) || KERNEL_OFFSET=
 		case "$KERNEL_OFFSET" in
-			'' | *[!0-9]*) printf 'Unable to locate boot partition in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
+			'' | *[!0-9]*) printf 'Error: unable to locate boot partition in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
 		esac
 		[ "$(dd if="$DEVICE_IMAGE" bs=1 skip="$KERNEL_OFFSET" count=8 2>/dev/null)" = 'ANDROID!' ] || {
-			printf 'Boot partition is not an Android boot image in %s\n' "$IMAGE_NAME" >&2
+			printf 'Error: boot partition is not an Android boot image in %s\n' "$IMAGE_NAME" >&2
 			return 1
 		}
 		KERNEL_SIZE=$(stat -c '%s' "$PACKAGE_KERNEL")
@@ -177,7 +177,7 @@ HEAD_LIST
 		KERNEL_HASH=$(dd if="$DEVICE_IMAGE" bs=1M iflag=skip_bytes,count_bytes skip=$((KERNEL_OFFSET + KERNEL_PAGE)) \
 			count="$KERNEL_SIZE" 2>/dev/null | sha256sum)
 		[ "${KERNEL_HASH%% *}" = "$(sha256sum "$PACKAGE_KERNEL" | cut -d ' ' -f1)" ] || {
-			printf 'Kernel verification failed for %s\n' "$IMAGE_NAME" >&2
+			printf 'Error: kernel verification failed for %s\n' "$IMAGE_NAME" >&2
 			return 1
 		}
 		printf '\t- Updated and verified the kernel\n'
@@ -186,25 +186,25 @@ HEAD_LIST
 	PACKAGE_BOOT=$MUOS_REPO_ROOT/internal/device/$DEVICE_PACKAGE/package/boot_package.fex
 	if [ -f "$PACKAGE_BOOT" ]; then
 		[ "$(dd if="$PACKAGE_BOOT" bs=1 count=13 2>/dev/null)" = sunxi-package ] || {
-			printf 'Invalid boot package for %s\n' "$DEVICE_PACKAGE" >&2
+			printf 'Error: invalid boot package for %s\n' "$DEVICE_PACKAGE" >&2
 			return 1
 		}
 		BOOT_PACKAGE_OFFSET=$(dd if="$DEVICE_IMAGE" bs=1M count=64 2>/dev/null |
 			grep -aboF sunxi-package | awk -F: '$1 % 512 == 0 { print $1; exit }')
 		case "$BOOT_PACKAGE_OFFSET" in
-			'' | *[!0-9]*) printf 'Unable to locate boot package in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
+			'' | *[!0-9]*) printf 'Error: unable to locate boot package in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
 		esac
 		BOOT_PACKAGE_SIZE=$(stat -c '%s' "$PACKAGE_BOOT")
 		[ $((BOOT_PACKAGE_SIZE % 512)) -eq 0 ] || {
-			printf 'Boot package is not sector aligned for %s\n' "$DEVICE_PACKAGE" >&2
+			printf 'Error: boot package is not sector aligned for %s\n' "$DEVICE_PACKAGE" >&2
 			return 1
 		}
 		FIRST_PARTITION_OFFSET=$(GET_OFFSET_BYTES "$DEVICE_IMAGE" 1) || FIRST_PARTITION_OFFSET=
 		case "$FIRST_PARTITION_OFFSET" in
-			'' | *[!0-9]*) printf 'Unable to locate first partition in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
+			'' | *[!0-9]*) printf 'Error: unable to locate first partition in %s\n' "$IMAGE_NAME" >&2; return 1 ;;
 		esac
 		[ $((BOOT_PACKAGE_OFFSET + BOOT_PACKAGE_SIZE)) -le "$FIRST_PARTITION_OFFSET" ] || {
-			printf 'Boot package does not fit before the first partition in %s\n' "$IMAGE_NAME" >&2
+			printf 'Error: boot package does not fit before the first partition in %s\n' "$IMAGE_NAME" >&2
 			return 1
 		}
 		dd if="$PACKAGE_BOOT" of="$DEVICE_IMAGE" bs=512 seek=$((BOOT_PACKAGE_OFFSET / 512)) \
@@ -212,14 +212,14 @@ HEAD_LIST
 		BOOT_PACKAGE_HASH=$(dd if="$DEVICE_IMAGE" bs=512 skip=$((BOOT_PACKAGE_OFFSET / 512)) \
 			count=$((BOOT_PACKAGE_SIZE / 512)) 2>/dev/null | sha256sum)
 		[ "${BOOT_PACKAGE_HASH%% *}" = "$(sha256sum "$PACKAGE_BOOT" | cut -d ' ' -f1)" ] || {
-			printf 'Boot package verification failed for %s\n' "$IMAGE_NAME" >&2
+			printf 'Error: boot package verification failed for %s\n' "$IMAGE_NAME" >&2
 			return 1
 		}
 		printf '\t- Updated and verified the boot package\n'
 	fi
 
 	HEAD_CLEARED=$(python3 "$IMAGE_TOOL" clean "$DEVICE_IMAGE") || {
-		printf 'Unable to clear free space in the head of %s\n' "$IMAGE_NAME" >&2
+		printf 'Error: unable to clear free space in the head of %s\n' "$IMAGE_NAME" >&2
 		return 1
 	}
 	[ "$HEAD_CLEARED" -eq 0 ] || printf '\t- Cleared %s bytes of unused space in the head\n' "$HEAD_CLEARED"

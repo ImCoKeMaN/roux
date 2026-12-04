@@ -124,7 +124,7 @@ ROUX_IMAGE() {
 	done
 	rm -rf "$ROUX_IM_STATUS"
 	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These images did not build:$ROUX_IM_FAILED"
-	ROUX_LOG "Images are in $ROUX_WORKSPACE/device"
+	ROUX_OK "Images are in $ROUX_WORKSPACE/device"
 }
 
 # Platforms listed in config/release/lib32.list get the 32-bit pack, unless the cookbook says lib32 = no.
@@ -179,7 +179,7 @@ ROUX_RELEASE_IMAGES() {
 	ROUX_VERIFY $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
 	ROUX_SHRINK $ROUX_RI_DEVICES
-	ROUX_LOG "Release files for $ROUX_RI_DEVICES are in $ROUX_WORKSPACE/compress and $ROUX_WORKSPACE/torrent"
+	ROUX_OK "Release files for $ROUX_RI_DEVICES are in $ROUX_WORKSPACE/compress and $ROUX_WORKSPACE/torrent"
 }
 
 ROUX_VERIFY() {

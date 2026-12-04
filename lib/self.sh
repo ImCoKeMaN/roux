@@ -40,12 +40,12 @@ ROUX_SELF_UPDATE() {
 	ROUX_SU_OLD=$(ROUX_SELF_GIT rev-parse --short HEAD)
 	ROUX_SU_NEW=$(ROUX_SELF_GIT rev-parse --short '@{u}')
 	if [ "$(ROUX_SELF_GIT rev-list --count '@{u}..HEAD')" -gt 0 ]; then
-		ROUX_LOG "A Roux update is available ($ROUX_SU_BEHIND new commits), but this checkout has its own commits too"
+		ROUX_WARN "A Roux update is available ($ROUX_SU_BEHIND new commits), but this checkout has its own commits too"
 		ROUX_LOG "Carrying on with the current version; run git pull in $ROUX_ROOT to merge them"
 		return 0
 	fi
 	if ! ROUX_SU_ERROR=$(ROUX_SELF_GIT merge --ff-only --quiet '@{u}' 2>&1); then
-		ROUX_LOG "A Roux update is available ($ROUX_SU_BEHIND new commits), but local changes are in the way:"
+		ROUX_WARN "A Roux update is available ($ROUX_SU_BEHIND new commits), but local changes are in the way:"
 		printf '%s\n' "$ROUX_SU_ERROR" | sed -n 's/^\t/    /p' | head -n 10
 		ROUX_LOG "Carrying on with the current version; commit or put those changes aside, then start Roux again"
 		return 0
@@ -54,8 +54,8 @@ ROUX_SELF_UPDATE() {
 	ROUX_SU_LIST=$(ROUX_SELF_GIT log --format='- %s' -n 8 "$ROUX_SU_OLD..HEAD")
 	[ "$ROUX_SU_BEHIND" -le 8 ] || ROUX_SU_LIST="$ROUX_SU_LIST
 - and $((ROUX_SU_BEHIND - 8)) more"
-	printf '\033[1;32m✓\033[0m Roux updated from %s to %s (%s new %s):\n%s\n' \
-		"$ROUX_SU_OLD" "$ROUX_SU_NEW" "$ROUX_SU_BEHIND" "$ROUX_SU_PLURAL" "$ROUX_SU_LIST"
+	ROUX_OK "Roux updated from $ROUX_SU_OLD to $ROUX_SU_NEW ($ROUX_SU_BEHIND new $ROUX_SU_PLURAL):"
+	printf '%s\n' "$ROUX_SU_LIST"
 	ROUX_LOG "Starting Roux again on the new version"
 	ROUX_UPDATED="Roux was updated from $ROUX_SU_OLD to $ROUX_SU_NEW, $ROUX_SU_BEHIND new $ROUX_SU_PLURAL:
 

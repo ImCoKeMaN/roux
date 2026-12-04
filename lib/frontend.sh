@@ -87,7 +87,8 @@ ROUX_FRONTEND_PUSH() {
 
 	ROUX_FP_LOCAL=$(md5sum "$ROUX_FP_TREE/module/muxfrontend" | cut -d ' ' -f 1)
 	ROUX_FP_REMOTE=$(ssh "$ROUX_FP_HOST" 'md5sum /opt/muos/frontend/module/muxfrontend' | cut -d ' ' -f 1)
-	[ "$ROUX_FP_LOCAL" = "$ROUX_FP_REMOTE" ] || ROUX_DIE "module/muxfrontend on $ROUX_FP_HOST does not match the build"
+	[ "$ROUX_FP_LOCAL" = "$ROUX_FP_REMOTE" ] || ROUX_DIE "The frontend on $ROUX_FP_HOST does not match the build (module/muxfrontend differs)"
+	ROUX_OK "The frontend on $ROUX_FP_HOST matches the build"
 
 	if [ "$ROUX_FP_REBOOT" -eq 1 ]; then
 		ROUX_LOG "Rebooting $ROUX_FP_HOST through quit.sh, so the daemons start from the new files too"

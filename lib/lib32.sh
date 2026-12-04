@@ -52,5 +52,5 @@ ROUX_LIB32() {
 		-all-time 0 -mkfs-time 0 -reproducible -quiet -no-progress || ROUX_DIE "mksquashfs could not pack the 32-bit libraries"
 	mv -f "$ROUX_L32_FILE.new" "$ROUX_L32_FILE"
 	rm -rf "$ROUX_L32_STAGE"
-	ROUX_LOG "Packed $ROUX_L32_FILE ($(du -h "$ROUX_L32_FILE" | cut -f 1))"
+	ROUX_OK "Packed $ROUX_L32_FILE ($(du -h "$ROUX_L32_FILE" | cut -f 1))"
 }

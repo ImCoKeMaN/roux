@@ -22,7 +22,7 @@ RUN_WORKER() {
 		return 0
 	fi
 	[ -d "$WORK_DIRECTORY" ] || {
-		printf "Working directory not found: %s\n" "$WORK_DIRECTORY" >&2
+		printf "Error: working directory not found: %s\n" "$WORK_DIRECTORY" >&2
 		return 1
 	}
 	(
@@ -55,7 +55,7 @@ RUN_IMAGE_TASK() {
 	elif "$SUDO_COMMAND" -n true 2>/dev/null; then
 		"$SUDO_COMMAND" -n "$@"
 	else
-		printf 'Image tasks need root, and %s is not authorised\n' "$SUDO_COMMAND" >&2
+		printf 'Error: image tasks need root, and %s is not authorised\n' "$SUDO_COMMAND" >&2
 		return 1
 	fi
 }
@@ -93,7 +93,7 @@ ELEVATE_STOP() {
 VALIDATE_PATH() {
 	case "$2" in
 		/*) ;;
-		*) printf "%s must be an absolute path: %s\n" "$1" "$2" >&2; return 1 ;;
+		*) printf "Error: %s must be an absolute path: %s\n" "$1" "$2" >&2; return 1 ;;
 	esac
 }
 
@@ -102,16 +102,16 @@ VALIDATE_SETTINGS() {
 	VALIDATE_PATH MUOS_TOOLCHAIN_ROOT "$MUOS_TOOLCHAIN_ROOT"
 	for REQUIRED_REPOSITORY in frontend internal tool; do
 		[ -d "$MUOS_REPO_ROOT/$REQUIRED_REPOSITORY" ] || {
-			printf "Required repository not found: %s\n" "$MUOS_REPO_ROOT/$REQUIRED_REPOSITORY" >&2
+			printf "Error: required repository not found: %s\n" "$MUOS_REPO_ROOT/$REQUIRED_REPOSITORY" >&2
 			return 1
 		}
 	done
-	case "$BUILDER_JOBS" in ''|*[!0-9]*|0) printf 'BUILDER_JOBS must be a positive number\n' >&2; return 1 ;; esac
-	case "$FRONTEND_BUILD" in release|test) ;; *) printf 'FRONTEND_BUILD must be release or test\n' >&2; return 1 ;; esac
-	case "$FRONTEND_DEBUG" in 0|1|2) ;; *) printf 'FRONTEND_DEBUG must be 0, 1, or 2\n' >&2; return 1 ;; esac
-	case "$COMPRESS_LEVEL" in 1|2|3|4|5|6|7|8|9) ;; *) printf 'COMPRESS_LEVEL must be from 1 to 9\n' >&2; return 1 ;; esac
-	case "$MUOS_VERSION" in ''|[!0-9]*|*[!A-Za-z0-9.-]*) printf 'MUOS_VERSION must start with a number and contain only letters, numbers, dots, or hyphens\n' >&2; return 1 ;; esac
-	case "$MUOS_CODENAME" in ''|*[!A-Z0-9-]*) printf 'MUOS_CODENAME must contain only uppercase letters, numbers, or hyphens\n' >&2; return 1 ;; esac
+	case "$BUILDER_JOBS" in ''|*[!0-9]*|0) printf 'Error: BUILDER_JOBS must be a positive number\n' >&2; return 1 ;; esac
+	case "$FRONTEND_BUILD" in release|test) ;; *) printf 'Error: FRONTEND_BUILD must be release or test\n' >&2; return 1 ;; esac
+	case "$FRONTEND_DEBUG" in 0|1|2) ;; *) printf 'Error: FRONTEND_DEBUG must be 0, 1, or 2\n' >&2; return 1 ;; esac
+	case "$COMPRESS_LEVEL" in 1|2|3|4|5|6|7|8|9) ;; *) printf 'Error: COMPRESS_LEVEL must be from 1 to 9\n' >&2; return 1 ;; esac
+	case "$MUOS_VERSION" in ''|[!0-9]*|*[!A-Za-z0-9.-]*) printf 'Error: MUOS_VERSION must start with a number and contain only letters, numbers, dots, or hyphens\n' >&2; return 1 ;; esac
+	case "$MUOS_CODENAME" in ''|*[!A-Z0-9-]*) printf 'Error: MUOS_CODENAME must contain only uppercase letters, numbers, or hyphens\n' >&2; return 1 ;; esac
 }
 
 CHECK_PREREQUISITES() {
@@ -172,7 +172,7 @@ ENSURE_SETUP() {
 		return 0
 	fi
 	SETUP_WIZARD || {
-		printf 'MustardOS Builder setup was not completed.\n' >&2
+		printf 'Error: MustardOS Builder setup was not completed\n' >&2
 		return 1
 	}
 }

@@ -16,13 +16,15 @@ ROUX_BASE_PRINT() {
 }
 
 ROUX_BASE_LIST() {
-	printf '%-16s %s\n' DEVICE PARTS
-	for ROUX_BL_KIT in "$ROUX_ROOT"/images/base/*/; do
-		[ -f "$ROUX_BL_KIT/layout.json" ] || continue
-		ROUX_BL_NAME=$(basename "$ROUX_BL_KIT")
-		ROUX_BL_PARTS=$(cd "$ROUX_BL_KIT" && ls ./*.img.xz | sed 's#^\./##; s#\.img\.xz$##' | tr '\n' ' ')
-		printf '%-16s %s\n' "$ROUX_BL_NAME" "$ROUX_BL_PARTS"
-	done
+	{
+		printf 'DEVICE\tPARTS\n'
+		for ROUX_BL_KIT in "$ROUX_ROOT"/images/base/*/; do
+			[ -f "$ROUX_BL_KIT/layout.json" ] || continue
+			ROUX_BL_NAME=$(basename "$ROUX_BL_KIT")
+			ROUX_BL_PARTS=$(cd "$ROUX_BL_KIT" && ls ./*.img.xz | sed 's#^\./##; s#\.img\.xz$##' | tr '\n' ' ')
+			printf '%s\t%s\n' "$ROUX_BL_NAME" "${ROUX_BL_PARTS% }"
+		done
+	} | ROUX_INFO table
 }
 
 ROUX_BASE_NEW() {
@@ -53,7 +55,7 @@ ROUX_BASE_UNPACK() {
 		[ -f "$ROUX_BU_KIT/layout.json" ] || ROUX_DIE "No base image for $1 in images/base (see ./roux base list)"
 		python3 -I "$ROUX_BASE_TOOL" unpack "$ROUX_BU_KIT" "$ROUX_BU_EDIT" || ROUX_DIE "Could not unpack $1"
 	fi
-	ROUX_LOG "Unpacked into $ROUX_BU_EDIT. Edit the .img files (or layout.json), then run ./roux base pack $1"
+	ROUX_OK "Unpacked into $ROUX_BU_EDIT. Edit the .img files (or layout.json), then run ./roux base pack $1"
 }
 
 ROUX_BASE_PACK() {
@@ -63,14 +65,14 @@ ROUX_BASE_PACK() {
 	if [ "$1" = userdata ]; then
 		xz -9e -T1 -c "$ROUX_BK_EDIT/userdata.img" >"$ROUX_ROOT/images/user/userdata.img.xz.new" || ROUX_DIE "Could not pack userdata"
 		mv -f "$ROUX_ROOT/images/user/userdata.img.xz.new" "$ROUX_ROOT/images/user/userdata.img.xz"
-		ROUX_LOG "Packed images/user/userdata.img.xz"
+		ROUX_OK "Packed images/user/userdata.img.xz"
 		return
 	fi
 	ROUX_BK_KIT=$(ROUX_BASE_KIT "$1")
 	python3 -I "$ROUX_BASE_TOOL" pack "$ROUX_BK_EDIT" "$ROUX_BK_KIT" || ROUX_DIE "Could not pack $1"
 	python3 -I "$ROUX_BASE_TOOL" join "$ROUX_BK_KIT" "$ROUX_BK_EDIT/.check.img" >/dev/null || ROUX_DIE "The packed base image for $1 does not join, see the message above"
 	rm -f "$ROUX_BK_EDIT/.check.img"
-	ROUX_LOG "Packed $ROUX_BK_KIT"
+	ROUX_OK "Packed $ROUX_BK_KIT"
 }
 
 ROUX_BASE_RIP() {
@@ -126,7 +128,7 @@ ROUX_BASE_RIP() {
 		python3 -I "$ROUX_ROOT/tools/basekit.py" root "$ROUX_BR_KIT" "$ROUX_BR_OUT/root.json" || ROUX_DIE "Could not record how the bootloader finds the rootfs"
 		ROUX_LOG "Made $ROUX_BR_KIT"
 		find "$ROUX_BR_KIT" -name '*.xz' -size +95M | while read -r ROUX_BR_BIG; do
-			ROUX_LOG "Warning: $(basename "$ROUX_BR_BIG") is $(($(stat -c %s "$ROUX_BR_BIG") / 1048576)) MiB, over GitHub's 100MB file limit. Trim it with ./roux base unpack $1 and ./roux base pack $1"
+			ROUX_WARN "$(basename "$ROUX_BR_BIG") is $(($(stat -c %s "$ROUX_BR_BIG") / 1048576)) MiB, over GitHub's 100MB file limit. Trim it with ./roux base unpack $1 and ./roux base pack $1"
 		done
 	else
 		ROUX_LOG "No base image: the rootfs is the last partition and the table has no room for a userdata partition after it"
@@ -134,7 +136,7 @@ ROUX_BASE_RIP() {
 	{ cat "$ROUX_BR_OUT/boot.txt" 2>/dev/null; [ -z "$ROUX_BR_NOTE" ] || printf '%s\n' "$ROUX_BR_NOTE"; cat "$ROUX_BR_OUT/rootfs/report.txt"; } >"$ROUX_BR_OUT/report.txt"
 	rm -f "$ROUX_BR_OUT/head.img" "$ROUX_BR_OUT/rootfs.img" "$ROUX_BR_OUT/table.txt"
 	cat "$ROUX_BR_OUT/report.txt"
-	ROUX_LOG "The report, boot files, stock modules, firmware and vendor libraries are in $ROUX_BR_OUT"
+	ROUX_OK "The report, boot files, stock modules, firmware and vendor libraries are in $ROUX_BR_OUT"
 }
 
 ROUX_BASE() {

@@ -21,14 +21,14 @@ ROUX_BOOT_DEVICES() {
 ROUX_BOOT_LIST() {
 	python3 -I -c '
 import glob, json, os, sys
-print("%-14s %-6s %-10s %s" % ("DEVICE", "CHIP", "KIND", "BUILDS"))
+print("DEVICE\tCHIP\tKIND\tBUILDS")
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "*", "boot.json"))):
     with open(path, encoding="utf-8") as handle:
         boot = json.load(handle)
     kind = boot.get("kind", "")
     what = "kernel %s, device tree, bootloader" % boot.get("kernel", "") if kind == "rockchip" else "device tree, boot package, boot image"
-    print("%-14s %-6s %-10s %s" % (os.path.basename(os.path.dirname(path)), boot.get("chip", ""), kind, what))
-' "$ROUX_BOOT_ROOT"
+    print("\t".join((os.path.basename(os.path.dirname(path)), boot.get("chip", ""), kind, what)))
+' "$ROUX_BOOT_ROOT" | ROUX_INFO table
 }
 
 ROUX_BOOT_CHECK() {
@@ -111,6 +111,8 @@ ROUX_BOOT_BUILD() {
 	ROUX_BUILD host-dtc
 	for ROUX_BB in "$@"; do
 		ROUX_BB_OUT=$ROUX_WORKSPACE/boot/$ROUX_BB
+		ROUX_BB_START=$(date +%s)
+		ROUX_LOG "Building $ROUX_BB-boot"
 		rm -rf "$ROUX_BB_OUT"
 		mkdir -p "$ROUX_BB_OUT"
 		case "$(ROUX_BOOT_FIELD "$ROUX_BB" kind)" in
@@ -120,8 +122,9 @@ ROUX_BOOT_BUILD() {
 		esac
 		rm -rf "$ROUX_BB_OUT/work"
 		(cd "$ROUX_BB_OUT" && find . -type f ! -path './lib/*' | LC_ALL=C sort | xargs sha256sum) >"$ROUX_BB_OUT/SHA256SUMS"
-		ROUX_LOG "Built the $ROUX_BB boot parts into $ROUX_BB_OUT"
+		ROUX_LOG "Built $ROUX_BB-boot in $(($(date +%s) - ROUX_BB_START))s"
 	done
+	ROUX_OK "Boot parts are in $ROUX_WORKSPACE/boot"
 }
 
 ROUX_BOOT_UNPACK() {
@@ -143,7 +146,7 @@ ROUX_BOOT_UNPACK() {
 		rm -f "$ROUX_BK_OUT/boot.part"
 		ROUX_LOG "Copied the FAT boot partition's files"
 	fi
-	ROUX_LOG "The $1 base kit's boot partition is unpacked in $ROUX_BK_OUT"
+	ROUX_OK "The $1 base kit's boot partition is unpacked in $ROUX_BK_OUT"
 }
 
 ROUX_BOOT_SHOW() {

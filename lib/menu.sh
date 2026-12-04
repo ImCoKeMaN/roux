@@ -354,9 +354,9 @@ ROUX_MENU_DEVICE() {
 ROUX_MENU_BOOT() {
 	ROUX_MENU_LOGS
 	while :; do
-		ROUX_MB_ROWS=$(printf 'all\tBuild the boot parts of every device\n'; ROUX_BOOT_LIST | tail -n +2 | sed -E 's/^([^ ]+) +/\1\t/')
+		ROUX_MB_ROWS=$(printf 'all\tBuild the boot parts of every device\n'; ROUX_BOOT_LIST | tail -n +3 | sed -E 's/^([^ ]+) +/\1\t/')
 		ROUX_MB_PICK=$(ROUX_MENU_PICK_ROWS "$ROUX_MB_ROWS" "Boot and kernels" \
-			"Sources in boot/ (from the factory repository): Allwinner device trees and boot packages around the vendor kernels, and Rockchip kernels built from source. Output goes to workspace/boot.") || return 0
+			"Sources in boot/: Allwinner device trees and boot packages around the vendor kernels, and Rockchip kernels built from source. Output goes to workspace/boot.") || return 0
 		if [ "$ROUX_MB_PICK" = all ]; then
 			ROUX_MENU_RUN "Building every device's boot parts" boot build all
 			continue

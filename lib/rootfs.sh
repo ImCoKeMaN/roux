@@ -135,7 +135,7 @@ ROUX_OVERLAY() {
 	ROUX_OV_SET=$1
 	ROUX_OV_TAR=$ROUX_OUT/$ROUX_OV_SET-${ROUX_PLATFORM:-$ROUX_ARCH}.tar.gz
 	tar -C "$(ROUX_ROOTFS_DIR "$ROUX_OV_SET")" --owner=0 --group=0 -czf "$ROUX_OV_TAR" .
-	ROUX_LOG "Packed $ROUX_OV_TAR"
+	ROUX_OK "Packed $ROUX_OV_TAR"
 }
 
 # Walk runtime dependencies in installation order. A stock MustardOS image
@@ -182,5 +182,5 @@ ROUX_PACKAGE() (
 	ROUX_PK_FILE="$ROUX_PK_NAME-${ROUX_PLATFORM:-$ROUX_ARCH}.tar.gz"
 	tar --owner=0 --group=0 -czf "$ROUX_PK_STAGE/archive" --null -T "$ROUX_PK_STAGE/entries"
 	mv -f "$ROUX_PK_STAGE/archive" "$ROUX_PK_DIR/$ROUX_PK_FILE"
-	ROUX_LOG "Packed $ROUX_PK_DIR/$ROUX_PK_FILE"
+	ROUX_OK "Packed $ROUX_PK_DIR/$ROUX_PK_FILE"
 )

@@ -16,21 +16,21 @@ RELEASE_METADATA=$MANIFEST_DIR/release.txt
 TREE_TOOL=$SCRIPT_DIR/tree-digest.sh
 TREE_CACHE=${MUOS_TREE_CACHE:-}
 
-[ -d "$PACKAGE" ] || { printf 'Device package not found: %s\n' "$PACKAGE" >&2; exit 1; }
-[ -d "$ROOTFS/opt/muos" ] || { printf 'MustardOS rootfs not mounted at: %s\n' "$ROOTFS" >&2; exit 1; }
+[ -d "$PACKAGE" ] || { printf 'Error: device package not found: %s\n' "$PACKAGE" >&2; exit 1; }
+[ -d "$ROOTFS/opt/muos" ] || { printf 'Error: MustardOS rootfs not mounted at: %s\n' "$ROOTFS" >&2; exit 1; }
 
 if ! (
 	cd "$PACKAGE"
 	sha256sum -c SHA256SUMS >/dev/null
 ); then
-	printf 'Package checksum verification failed: %s\n' "$DEVICE" >&2
+	printf 'Error: package checksum verification failed: %s\n' "$DEVICE" >&2
 	exit 1
 fi
 
 ROOT_OFFSET=$(python3 "$SCRIPT_DIR/image.py" locate "$IMAGE" rootfs 2>/dev/null) || ROOT_OFFSET=
 ROOT_OFFSET=${ROOT_OFFSET%% *}
 case "$ROOT_OFFSET" in
-	''|*[!0-9]*) printf 'Unable to find rootfs offset in %s\n' "$IMAGE" >&2; exit 1 ;;
+	''|*[!0-9]*) printf 'Error: unable to find rootfs offset in %s\n' "$IMAGE" >&2; exit 1 ;;
 esac
 
 mkdir -p "$MANIFEST_DIR"
@@ -41,7 +41,7 @@ IMAGE_NAME=${IMAGE_STEM}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 STAMP_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 ROOT_DEVICE=$(tr -d '\r\n' <"$ROOTFS/opt/muos/device/config/storage/root/dev")
 case "$ROOT_DEVICE" in
-	''|*[!A-Za-z0-9]*) printf 'Invalid root device name: %s\n' "$ROOT_DEVICE" >&2; exit 1 ;;
+	''|*[!A-Za-z0-9]*) printf 'Error: invalid root device name: %s\n' "$ROOT_DEVICE" >&2; exit 1 ;;
 esac
 BOOT_DEVICE=/dev/$ROOT_DEVICE
 

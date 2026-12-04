@@ -2,7 +2,7 @@
 
 for CMD in find jq mv; do
 	command -v "$CMD" >/dev/null 2>&1 || {
-		printf "Error: Missing required command '%s'\n" "$CMD" >&2
+		printf "Error: the %s command is missing\n" "$CMD" >&2
 		exit 1
 	}
 done

@@ -8,22 +8,22 @@ PLATFORM_DETAILS() {
 	PLATFORM_PARTITION=
 	PLATFORM_IMAGES=
 	[ -r "$PLATFORM_MAP" ] || {
-		printf "Image mapping not found: %s\n" "$PLATFORM_MAP" >&2
+		printf "Error: image mapping not found: %s\n" "$PLATFORM_MAP" >&2
 		return 1
 	}
 	while IFS='|' read -r MAP_NAME MAP_DEVICE MAP_PARTITION; do
 		case "$MAP_NAME" in ''|'#'*) continue ;; esac
-		case "$MAP_NAME" in *[!A-Z0-9_]*) printf "Invalid platform name in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
+		case "$MAP_NAME" in *[!A-Z0-9_]*) printf "Error: invalid platform name in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
 		[ "$PLATFORM_REQUEST" = ALL ] || [ "$MAP_NAME" = "$PLATFORM_REQUEST" ] || continue
-		case "$MAP_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Invalid device name in image mapping: %s\n" "$MAP_DEVICE" >&2; return 1 ;; esac
-		case "$MAP_PARTITION" in ''|*[!0-9]*) printf "Invalid partition in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
+		case "$MAP_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Error: invalid device name in image mapping: %s\n" "$MAP_DEVICE" >&2; return 1 ;; esac
+		case "$MAP_PARTITION" in ''|*[!0-9]*) printf "Error: invalid partition in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
 		MAP_ROOTFS_PATH=$RELEASE_ROOT/rootfs/$(printf '%s' "$MAP_NAME" | tr '[:upper:]' '[:lower:]').img
 		MAP_IMAGE_PATH=$RELEASE_ROOT/device/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 		MAP_BASE_PATH=$RELEASE_ROOT/base/$(printf '%s' "$MAP_DEVICE" | tr '[:upper:]' '[:lower:]').img
-		[ -f "$MAP_BASE_PATH" ] || { printf "Base image not found: %s\n" "$MAP_BASE_PATH" >&2; return 1; }
+		[ -f "$MAP_BASE_PATH" ] || { printf "Error: base image not found: %s\n" "$MAP_BASE_PATH" >&2; return 1; }
 		if [ "$PLATFORM_REQUEST" != ALL ]; then
 			if [ -n "$PLATFORM_ROOTFS" ] && { [ "$PLATFORM_ROOTFS" != "$MAP_ROOTFS_PATH" ] || [ "$PLATFORM_PARTITION" != "$MAP_PARTITION" ]; }; then
-				printf "Inconsistent mapping for platform: %s\n" "$MAP_NAME" >&2
+				printf "Error: inconsistent mapping for platform: %s\n" "$MAP_NAME" >&2
 				return 1
 			fi
 			PLATFORM_ROOTFS=$MAP_ROOTFS_PATH
@@ -34,7 +34,7 @@ PLATFORM_DETAILS() {
 }$MAP_IMAGE_PATH"
 	done <"$PLATFORM_MAP"
 	[ -n "$PLATFORM_NAME" ] || {
-		printf "Unknown release platform: %s\n" "$PLATFORM_REQUEST" >&2
+		printf "Error: unknown release platform: %s\n" "$PLATFORM_REQUEST" >&2
 		return 1
 	}
 }
@@ -56,15 +56,15 @@ DEVICE_DETAILS() {
 	DEVICE_PARTITION=
 	DEVICE_IMAGE=
 	[ -r "$DEVICE_MAP" ] || {
-		printf "Image mapping not found: %s\n" "$DEVICE_MAP" >&2
+		printf "Error: image mapping not found: %s\n" "$DEVICE_MAP" >&2
 		return 1
 	}
 	DEVICE_WANTED=$(printf '%s' "$DEVICE_REQUEST" | tr '[:lower:]' '[:upper:]')
 	while IFS='|' read -r MAP_NAME MAP_DEVICE MAP_PARTITION; do
 		case "$MAP_NAME" in ''|'#'*) continue ;; esac
-		case "$MAP_NAME" in *[!A-Z0-9_]*) printf "Invalid platform name in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
-		case "$MAP_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Invalid device name in image mapping: %s\n" "$MAP_DEVICE" >&2; return 1 ;; esac
-		case "$MAP_PARTITION" in ''|*[!0-9]*) printf "Invalid partition in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
+		case "$MAP_NAME" in *[!A-Z0-9_]*) printf "Error: invalid platform name in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
+		case "$MAP_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Error: invalid device name in image mapping: %s\n" "$MAP_DEVICE" >&2; return 1 ;; esac
+		case "$MAP_PARTITION" in ''|*[!0-9]*) printf "Error: invalid partition in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
 		[ "$(printf '%s' "$MAP_DEVICE" | tr '[:lower:]' '[:upper:]')" = "$DEVICE_WANTED" ] || continue
 		DEVICE_NAME=$MAP_DEVICE
 		DEVICE_PLATFORM=$MAP_NAME
@@ -75,11 +75,11 @@ DEVICE_DETAILS() {
 		break
 	done <"$DEVICE_MAP"
 	[ -n "$DEVICE_NAME" ] || {
-		printf "Unknown release device: %s\n" "$DEVICE_REQUEST" >&2
+		printf "Error: unknown release device: %s\n" "$DEVICE_REQUEST" >&2
 		printf "Available devices: %s\n" "$(DEVICE_LIST)" >&2
 		return 1
 	}
-	[ -f "$DEVICE_BASE" ] || { printf "Base image not found: %s\n" "$DEVICE_BASE" >&2; return 1; }
+	[ -f "$DEVICE_BASE" ] || { printf "Error: base image not found: %s\n" "$DEVICE_BASE" >&2; return 1; }
 }
 
 # Roux builds the frontend; its device type comes from Roux's architecture config.
@@ -103,7 +103,7 @@ PARSE_ROOTFS_REUSE_OPTION() {
 		REUSE_PREPARED_ROOTFS=1
 		return 0
 	fi
-	printf 'Expected no rootfs option or --reuse-rootfs\n' >&2
+	printf 'Error: expected no rootfs option or --reuse-rootfs\n' >&2
 	return 1
 }
 
@@ -111,9 +111,9 @@ PREPARE_PLATFORM_INPUT() (
 	platform=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
 	image=$RELEASE_ROOT/rootfs/$platform.img
 	if [ "$REUSE_PREPARED_ROOTFS" -eq 1 ]; then
-		[ -f "$image" ] || { printf 'No prepared rootfs to reuse: %s\n' "$image" >&2; return 1; }
+		[ -f "$image" ] || { printf 'Error: no prepared rootfs to reuse: %s\n' "$image" >&2; return 1; }
 	elif [ -z "${ROUX_ROOT:-}" ]; then
-		[ -f "$image" ] || { printf 'Missing platform rootfs: %s\n' "$image" >&2; return 1; }
+		[ -f "$image" ] || { printf 'Error: missing platform rootfs: %s\n' "$image" >&2; return 1; }
 	elif [ ! -f "$image" ]; then
 		RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$ROUX_ROOT/tools/workspace-rootfs.sh" "$platform" "$image"
 	else
@@ -224,7 +224,7 @@ ACTION_COMPRESS_SELECTED() {
 		COMPRESS_IMAGES="${COMPRESS_IMAGES}${COMPRESS_IMAGES:+
 }$DEVICE_IMAGE"
 	done
-	[ -n "$COMPRESS_IMAGES" ] || { printf 'No release images were selected for compression\n' >&2; return 1; }
+	[ -n "$COMPRESS_IMAGES" ] || { printf 'Error: no release images were selected for compression\n' >&2; return 1; }
 	COMPRESS_OLD_IFS=$IFS
 	IFS='
 '
@@ -252,11 +252,11 @@ ACTION_VERIFY_ALL() {
 	set --
 	while IFS='|' read -r VERIFY_PLATFORM VERIFY_DEVICE VERIFY_PARTITION; do
 		case "$VERIFY_PLATFORM" in ''|'#'*) continue ;; esac
-		case "$VERIFY_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Invalid device name in image mapping: %s\n" "$VERIFY_DEVICE" >&2; return 1 ;; esac
-		case "$VERIFY_PARTITION" in ''|*[!0-9]*) printf "Invalid partition in image mapping: %s\n" "$VERIFY_PLATFORM" >&2; return 1 ;; esac
+		case "$VERIFY_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Error: invalid device name in image mapping: %s\n" "$VERIFY_DEVICE" >&2; return 1 ;; esac
+		case "$VERIFY_PARTITION" in ''|*[!0-9]*) printf "Error: invalid partition in image mapping: %s\n" "$VERIFY_PLATFORM" >&2; return 1 ;; esac
 		set -- "$@" "$RELEASE_ROOT/device/MustardOS_${VERIFY_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img" "$VERIFY_PARTITION"
 	done <"$VERIFY_MAP"
-	[ "$#" -gt 0 ] || { printf 'No release images are mapped\n' >&2; return 1; }
+	[ "$#" -gt 0 ] || { printf 'Error: no release images are mapped\n' >&2; return 1; }
 	RUN_IMAGE_TASK "$SH_COMMAND" "$SCRIPT_ROOT/verify.sh" "$@"
 }
 
@@ -266,7 +266,7 @@ ACTION_BASE_CLEAN() {
 	for BASE_IMAGE in "$BASE_ROOT"/*.img; do
 		[ -f "$BASE_IMAGE" ] && set -- "$@" "$BASE_IMAGE"
 	done
-	[ "$#" -gt 0 ] || { printf 'No base images found in %s\n' "$BASE_ROOT" >&2; return 1; }
+	[ "$#" -gt 0 ] || { printf 'Error: no base images found in %s\n' "$BASE_ROOT" >&2; return 1; }
 	for BASE_IMAGE in "$@"; do
 		if [ "$BUILDER_DRY_RUN" -eq 1 ]; then
 			PRINT_COMMAND python3 "$SCRIPT_ROOT/image.py" clean "$BASE_IMAGE"
@@ -287,7 +287,7 @@ ACTION_MAINTENANCE() {
 		language-source) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/language.sh" "$@" ;;
 		cheats) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/cheat.sh" "$@" ;;
 		portmaster) RUN_WORKER "$RELEASE_ROOT" "$SH_COMMAND" "$SCRIPT_ROOT/portmaster.sh" "$@" ;;
-		*) printf "Unknown maintenance action: %s\n" "$MAINTENANCE_ACTION" >&2; return 1 ;;
+		*) printf "Error: unknown maintenance action: %s\n" "$MAINTENANCE_ACTION" >&2; return 1 ;;
 	esac
 }
 
@@ -301,7 +301,7 @@ ACTION_TOOL() {
 		scummvm) TOOL_SCRIPT=build_scummvm.sh ;;
 		mupen64plus) TOOL_SCRIPT=build_mupen64plussa.sh; TOOL_INTERPRETER=$BASH_SHELL ;;
 		mke2fs) TOOL_SCRIPT=build_mke2fs.sh ;;
-		*) printf "Unknown tool build: %s\n" "$TOOL_ACTION" >&2; return 1 ;;
+		*) printf "Error: unknown tool build: %s\n" "$TOOL_ACTION" >&2; return 1 ;;
 	esac
 	RUN_WORKER "$TOOL_ROOT" "$ENV_COMMAND" "XTOOL=$MUOS_TOOLCHAIN_ROOT" "$TOOL_INTERPRETER" "$TOOL_ROOT/$TOOL_SCRIPT" "$@"
 }
@@ -335,7 +335,7 @@ RUN_ACTION_DISPATCH() {
 		verify-all) [ "$#" -eq 0 ] || { printf 'Usage: verify-all\n' >&2; return 1; }; ACTION_VERIFY_ALL ;;
 		maintenance) [ "$#" -gt 0 ] || { printf 'Usage: maintenance ACTION [arguments]\n' >&2; return 1; }; ACTION_MAINTENANCE "$@" ;;
 		tool) [ "$#" -gt 0 ] || { printf 'Usage: tool NAME [device]\n' >&2; return 1; }; ACTION_TOOL "$@" ;;
-		*) printf "Unknown builder action: %s\n" "$ACTION_NAME" >&2; return 1 ;;
+		*) printf "Error: unknown builder action: %s\n" "$ACTION_NAME" >&2; return 1 ;;
 	esac
 }
 

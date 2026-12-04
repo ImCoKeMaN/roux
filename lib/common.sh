@@ -7,6 +7,14 @@ ROUX_LOG() {
 	printf '\033[1;33m>>>\033[0m %s\n' "$*"
 }
 
+ROUX_OK() {
+	printf '\033[1;32m✓\033[0m %s\n' "$*"
+}
+
+ROUX_WARN() {
+	printf '\033[1;33mWarning:\033[0m %s\n' "$*" >&2
+}
+
 ROUX_DIE() {
 	printf '\033[1;31mError:\033[0m %s\n' "$*" >&2
 	exit 1

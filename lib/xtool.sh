@@ -14,7 +14,7 @@ ROUX_XTOOL_ALL() {
 		"$ROUX_ROOT/roux" -a "$ROUX_ARCH" -p "${ROUX_XA_REST%%:*}" xtool-one "$ROUX_XA_DIR" "$ROUX_XA_SOC" "${ROUX_XA_REST#*:}" ||
 			ROUX_DIE "Could not prepare the $ROUX_XA_SOC toolchain environment"
 	done
-	ROUX_LOG "Emulator toolchain environments are in $ROUX_XA_DIR, so build with XTOOL=$ROUX_XA_DIR"
+	ROUX_OK "Emulator toolchain environments are in $ROUX_XA_DIR, so build with XTOOL=$ROUX_XA_DIR"
 }
 
 ROUX_XTOOL_ONE() {

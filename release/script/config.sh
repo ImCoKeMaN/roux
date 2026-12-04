@@ -34,7 +34,7 @@ BUILDER_SETTINGS=$LOCAL_CONF_ROOT/builder.conf
 RELEASE_SETTINGS=$PROJECT_CONF_ROOT/release.conf
 
 [ -r "$RELEASE_SETTINGS" ] || {
-	printf "Release settings not found: %s\n" "$RELEASE_SETTINGS" >&2
+	printf "Error: release settings not found: %s\n" "$RELEASE_SETTINGS" >&2
 	exit 1
 }
 # shellcheck source=/dev/null

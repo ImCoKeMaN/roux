@@ -496,7 +496,9 @@ def health(out_root, workspace, repo_root):
         count = sum(1 for name, r in data.get("results", {}).items()
                     if r.get("status") in ("update", "major") and r.get("current") == versions.get(name, r.get("current")))
         age = (time.time() - os.stat(updates).st_mtime) / 86400
-        check(results, "ok" if age < 14 else "warn", "Upstream check", f"{count} recipes could be updated, checked {age:.0f} days ago")
+        when = "today" if age < 1 else "1 day ago" if age < 2 else f"{age:.0f} days ago"
+        check(results, "ok" if age < 14 else "warn", "Upstream check",
+              f"{count} recipe{'' if count == 1 else 's'} could be updated, checked {when}")
     else:
         check(results, "warn", "Upstream check", "never run; ./roux updates")
     last = {}
@@ -505,7 +507,7 @@ def health(out_root, workspace, repo_root):
     failing = sorted(row["name"] for row in last.values() if row["result"] == "failed")
     check(results, "warn" if failing else "ok", "Package builds", f"last build failed: {' '.join(failing)}" if failing else "no package is failing")
     check(results, "ok" if shutil.which("ccache") else "warn", "ccache", "installed" if shutil.which("ccache") else "not installed; rebuilds are slower")
-    marks = {"ok": "ok  ", "warn": "warn", "fail": "FAIL"}
+    marks = {"ok": "✓", "warn": "!", "fail": "✗"}
     width = max(len(label) for _, label, _ in results)
     for state, label, detail in results:
         print(f"{marks[state]}  {label:<{width}}  {detail}")
@@ -516,7 +518,7 @@ def health(out_root, workspace, repo_root):
 
 
 def main():
-    usage = "Usage: info.py OUT_ROOT WORKSPACE REPO_ROOT devices|device NAME|device-rows|disk|tidy KIND [--yes]|history [recent|failed|slow]|failed-rows|health"
+    usage = "Usage: info.py OUT_ROOT WORKSPACE REPO_ROOT devices|device NAME|device-rows|disk|tidy KIND [--yes]|history [recent|failed|slow]|failed-rows|health|table"
     if len(sys.argv) < 5:
         sys.exit(usage)
     out_root, workspace, repo_root, command, args = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
@@ -534,6 +536,11 @@ def main():
         history(out_root, args[0] if args else "recent")
     elif command == "failed-rows":
         failed_rows(out_root)
+    elif command == "table":
+        # Tab separated rows on stdin, the first being the header, printed like every other Roux table.
+        rows = [line.rstrip("\n").split("\t") for line in sys.stdin if line.strip()]
+        if rows:
+            print(table(rows[1:], rows[0]))
     elif command == "health":
         sys.exit(health(out_root, workspace, repo_root))
     else:

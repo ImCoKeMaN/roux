@@ -37,7 +37,7 @@ OPT_STAGE=
 REQUIRE_CMDS() {
 	for COMMAND_NAME in "$@"; do
 		command -v "$COMMAND_NAME" >/dev/null 2>&1 || {
-			printf "Missing required command: %s\n" "$COMMAND_NAME" >&2
+			printf "Error: the %s command is missing\n" "$COMMAND_NAME" >&2
 			exit 1
 		}
 	done
@@ -49,7 +49,7 @@ NORMALISE_ROOTFS_OWNERSHIP() {
 
 	OWNERSHIP_LEFT=$(RUN_ROOT find "$MOUNT_POINT" -xdev \( ! -uid 0 -o ! -gid 0 \) -print | head -n 5)
 	if [ -n "$OWNERSHIP_LEFT" ]; then
-		printf "Rootfs still has entries not owned by root:root:\n%s\n" "$OWNERSHIP_LEFT" >&2
+		printf "Error: the rootfs still has entries not owned by root:root:\n%s\n" "$OWNERSHIP_LEFT" >&2
 		return 1
 	fi
 }
@@ -60,7 +60,7 @@ MOUNT_IMAGE() {
 	if ! RUN_ROOT mount -o loop,rw "$MOUNT_IMAGE_PATH" "$MOUNT_POINT"; then
 		rmdir "$MOUNT_POINT"
 		MOUNT_POINT=
-		printf "Unable to mount image: %s\n" "$MOUNT_IMAGE_PATH" >&2
+		printf "Error: unable to mount image: %s\n" "$MOUNT_IMAGE_PATH" >&2
 		return 1
 	fi
 	MOUNTED=1
@@ -93,7 +93,7 @@ CLEAR_FREE_SPACE() {
 	CLEAR_STATUS=0
 	e2fsck -f -y -E discard "$CLEAR_IMAGE" >/dev/null 2>&1 || CLEAR_STATUS=$?
 	[ "$CLEAR_STATUS" -le 1 ] || {
-		printf "Unable to clear free space in %s (e2fsck status %s)\n" "$CLEAR_IMAGE" "$CLEAR_STATUS" >&2
+		printf "Error: unable to clear free space in %s (e2fsck status %s)\n" "$CLEAR_IMAGE" "$CLEAR_STATUS" >&2
 		return 1
 	}
 	python3 "$IMAGE_TOOL" journal "$CLEAR_IMAGE" >/dev/null ||
@@ -138,7 +138,7 @@ BUILD_OPT_STAGE() {
 	for EMULATOR_PKG in "$EMULATOR_ROOT/platform/$ROOTFS_PLATFORM/pkg/retroarch" "$EMULATOR_ROOT/platform/$ROOTFS_PLATFORM/pkg/ppsspp" \
 		"$EMULATOR_ROOT/platform/$ROOTFS_PLATFORM/pkg/scummvm" "$EMULATOR_ROOT/pkg/mupen64plus" "$EMULATOR_ROOT/pkg/gliden64"; do
 		[ -d "$EMULATOR_PKG/opt/muos" ] || {
-			printf 'Emulator build missing: %s, so run ./roux -p %s rootfs emulator\n' "$EMULATOR_PKG" "$ROOTFS_PLATFORM" >&2
+			printf 'Error: emulator build missing: %s, so run ./roux -p %s rootfs emulator\n' "$EMULATOR_PKG" "$ROOTFS_PLATFORM" >&2
 			return 1
 		}
 		rsync -a "$EMULATOR_PKG/opt/muos/" "$OPT_ROOT/"
@@ -192,7 +192,7 @@ PREPARE_ROOTFS() {
 	if [ -f "$LIBPACK_LIST" ]; then
 		printf '\t- Building compressed library pack\n'
 		python3 -I "$SCRIPT_ROOT/libpack.py" "$MOUNT_POINT" "$LIBPACK_LIST" "$LIBPACK_STORE" "$(LIBPACK_NAME)" || {
-			printf "Unable to build the library pack for %s\n" "${ROOTFS_IMAGE##*/}" >&2
+			printf "Error: unable to build the library pack for %s\n" "${ROOTFS_IMAGE##*/}" >&2
 			return 1
 		}
 		chown -R "$BUILD_OWNER:$BUILD_GROUP" "$LIBPACK_STORE" 2>/dev/null || true
@@ -227,7 +227,7 @@ RESIZE_STAGE_ROOTFS() {
 		shrink) [ "$RESIZE_BYTES" -lt "$RESIZE_CURRENT" ] || return 0 ;;
 	esac
 	e2fsck -fp "$RESIZE_IMAGE" >/dev/null 2>&1 || {
-		printf 'The rootfs filesystem failed its check before resizing\n' >&2
+		printf 'Error: the rootfs filesystem failed its check before resizing\n' >&2
 		return 1
 	}
 	[ "$RESIZE_MODE" = shrink ] || truncate -s "$RESIZE_BYTES" "$RESIZE_IMAGE"
@@ -236,13 +236,13 @@ RESIZE_STAGE_ROOTFS() {
 	resize2fs $RESIZE_FORCE "$RESIZE_IMAGE" "$((RESIZE_BYTES / 1048576))M" >"$RESIZE_IMAGE.log" 2>&1 || {
 		cat "$RESIZE_IMAGE.log" >&2
 		rm -f "$RESIZE_IMAGE.log"
-		printf 'The rootfs content does not fit in %s MiB, so raise ROOTFS_SIZE in config/settings.conf\n' "$((RESIZE_BYTES / 1048576))" >&2
+		printf 'Error: the rootfs content does not fit in %s MiB, so raise ROOTFS_SIZE in config/settings.conf\n' "$((RESIZE_BYTES / 1048576))" >&2
 		return 1
 	}
 	rm -f "$RESIZE_IMAGE.log"
 	[ "$RESIZE_MODE" = grow ] || truncate -s "$RESIZE_BYTES" "$RESIZE_IMAGE"
 	e2fsck -fn "$RESIZE_IMAGE" >/dev/null 2>&1 || {
-		printf 'The rootfs filesystem is not clean after resizing to %s MiB\n' "$((RESIZE_BYTES / 1048576))" >&2
+		printf 'Error: the rootfs filesystem is not clean after resizing to %s MiB\n' "$((RESIZE_BYTES / 1048576))" >&2
 		return 1
 	}
 	printf '\t- Resized the rootfs from %s MiB to %s MiB\n' "$((RESIZE_CURRENT / 1048576))" "$((RESIZE_BYTES / 1048576))"
@@ -256,8 +256,8 @@ SPECIALISE_ROOTFS() {
 		*) DEVICE_NAME= ;;
 	esac
 	DEVICE_IMAGE=$BASE_DIR/$(printf '%s' "$DEVICE_NAME" | tr '[:upper:]' '[:lower:]').img
-	[ -f "$DEVICE_IMAGE" ] || { printf "Base image not found: %s\n" "$DEVICE_IMAGE" >&2; return 1; }
-	[ -n "$DEVICE_NAME" ] || { printf "Unable to identify device image: %s\n" "$IMAGE_NAME" >&2; return 1; }
+	[ -f "$DEVICE_IMAGE" ] || { printf "Error: base image not found: %s\n" "$DEVICE_IMAGE" >&2; return 1; }
+	[ -n "$DEVICE_NAME" ] || { printf "Error: unable to identify device image: %s\n" "$IMAGE_NAME" >&2; return 1; }
 	DEVICE_PACKAGE=$(printf '%s' "${DEVICE_NAME%%_*}" | tr '[:upper:]' '[:lower:]')
 	DEVICE_SOURCE=
 
@@ -285,29 +285,29 @@ SPECIALISE_ROOTFS() {
 	CHECK_ROOTFS_FREE "$STAGE_ROOTFS" "$ROOTFS_MIN_FREE_MIB"
 	CLEAR_FREE_SPACE "$STAGE_ROOTFS"
 	HEAD_MOVED=$(python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$ROOTFS_SIZE_BYTES") || {
-		printf 'Unable to set the rootfs partition size in %s\n' "$IMAGE_NAME" >&2
+		printf 'Error: unable to set the rootfs partition size in %s\n' "$IMAGE_NAME" >&2
 		return 1
 	}
 	[ "$HEAD_MOVED" -eq 0 ] || printf '\t- Set the rootfs partition to %s MiB\n' "$((ROOTFS_SIZE_BYTES / 1048576))"
 	ROOTFS_LAYOUT=$(python3 "$IMAGE_TOOL" locate "$DEVICE_IMAGE" "$ROOTFS_PARTITION") || {
-		printf "Unable to locate partition %s in %s\n" "$ROOTFS_PARTITION" "$IMAGE_NAME" >&2
+		printf "Error: unable to locate partition %s in %s\n" "$ROOTFS_PARTITION" "$IMAGE_NAME" >&2
 		return 1
 	}
 	[ "$ROOTFS_LAYOUT" = "$(python3 "$IMAGE_TOOL" locate "$DEVICE_IMAGE" rootfs)" ] || {
-		printf "Partition %s is not the rootfs partition in %s\n" "$ROOTFS_PARTITION" "$IMAGE_NAME" >&2
+		printf "Error: partition %s is not the rootfs partition in %s\n" "$ROOTFS_PARTITION" "$IMAGE_NAME" >&2
 		return 1
 	}
 	[ "$(stat -c '%s' "$DEVICE_IMAGE")" -eq "${ROOTFS_LAYOUT%% *}" ] || {
-		printf "Device image %s must end where the rootfs partition starts\n" "$IMAGE_NAME" >&2
+		printf "Error: device image %s must end where the rootfs partition starts\n" "$IMAGE_NAME" >&2
 		return 1
 	}
 	[ "$(stat -c '%s' "$STAGE_ROOTFS")" -eq "${ROOTFS_LAYOUT##* }" ] || {
-		printf "Rootfs image does not match the rootfs partition size in %s\n" "$IMAGE_NAME" >&2
+		printf "Error: the rootfs image does not match the rootfs partition size in %s\n" "$IMAGE_NAME" >&2
 		return 1
 	}
 	mkdir -p "$(dirname "$OUTPUT_IMAGE")"
 	python3 "$IMAGE_TOOL" assemble "$DEVICE_IMAGE" "$STAGE_ROOTFS" "$USERDATA_IMAGE" "$OUTPUT_IMAGE" >/dev/null || {
-		printf "Unable to assemble %s\n" "$OUTPUT_IMAGE" >&2
+		printf "Error: unable to assemble %s\n" "$OUTPUT_IMAGE" >&2
 		return 1
 	}
 	chown "$BUILD_OWNER:$BUILD_GROUP" "$OUTPUT_IMAGE" 2>/dev/null || true
@@ -326,7 +326,7 @@ ROOTFS_PREPARE_ONLY=${ROOTFS_PREPARE_ONLY:-0}
 ROOTFS_SKIP_PREPARE=${ROOTFS_SKIP_PREPARE:-0}
 case "$ROOTFS_PREPARE_ONLY:$ROOTFS_SKIP_PREPARE" in
 	0:0 | 0:1 | 1:0) ;;
-	*) printf 'Invalid rootfs preparation mode\n' >&2; exit 1 ;;
+	*) printf 'Error: invalid rootfs preparation mode\n' >&2; exit 1 ;;
 esac
 if [ "$ROOTFS_PREPARE_ONLY" -eq 1 ]; then
 	[ "$#" -eq 2 ] || {
@@ -351,22 +351,22 @@ ROOTFS_SIZE_BYTES=$(($(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM") * 104857
 ROOTFS_MIN_FREE_MIB=$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")
 
 REQUIRE_CMDS awk chgrp chown cmp cp cut debugfs depmod dumpe2fs e2fsck find git grep mcopy mksquashfs mount openssl python3 resize2fs rsync sed sha256sum sort stat strings touch tr truncate umount unzip zip
-[ -x "$STAMP_SCRIPT" ] || { printf "Stamp worker is not executable: %s\n" "$STAMP_SCRIPT" >&2; exit 1; }
-[ -x "$IMAGE_TOOL" ] || { printf "Image tool is not executable: %s\n" "$IMAGE_TOOL" >&2; exit 1; }
-[ -x "$SCRIPT_ROOT/verify.sh" ] || { printf "Image verifier is not executable: %s\n" "$SCRIPT_ROOT/verify.sh" >&2; exit 1; }
-[ -f "$ROOTFS_IMAGE" ] || { printf "Rootfs image not found: %s\n" "$ROOTFS_IMAGE" >&2; exit 1; }
-case "$ROOTFS_PARTITION" in ''|*[!0-9]*) printf "Invalid rootfs partition: %s\n" "$ROOTFS_PARTITION" >&2; exit 1 ;; esac
+[ -x "$STAMP_SCRIPT" ] || { printf "Error: stamp worker is not executable: %s\n" "$STAMP_SCRIPT" >&2; exit 1; }
+[ -x "$IMAGE_TOOL" ] || { printf "Error: image tool is not executable: %s\n" "$IMAGE_TOOL" >&2; exit 1; }
+[ -x "$SCRIPT_ROOT/verify.sh" ] || { printf "Error: image verifier is not executable: %s\n" "$SCRIPT_ROOT/verify.sh" >&2; exit 1; }
+[ -f "$ROOTFS_IMAGE" ] || { printf "Error: rootfs image not found: %s\n" "$ROOTFS_IMAGE" >&2; exit 1; }
+case "$ROOTFS_PARTITION" in ''|*[!0-9]*) printf "Error: invalid rootfs partition: %s\n" "$ROOTFS_PARTITION" >&2; exit 1 ;; esac
 if [ "$ROOTFS_PREPARE_ONLY" -eq 0 ]; then
 	for DEVICE_IMAGE in "$@"; do
 		BASE_CHECK=${DEVICE_IMAGE##*/MustardOS_}
 		BASE_CHECK=$BASE_DIR/$(printf '%s' "${BASE_CHECK%%_*}" | tr '[:upper:]' '[:lower:]').img
-		[ -f "$BASE_CHECK" ] || { printf "Base image not found: %s\n" "$BASE_CHECK" >&2; exit 1; }
+		[ -f "$BASE_CHECK" ] || { printf "Error: base image not found: %s\n" "$BASE_CHECK" >&2; exit 1; }
 	done
-	[ -f "$USERDATA_IMAGE" ] || { printf "Userdata image not found: %s\n" "$USERDATA_IMAGE" >&2; exit 1; }
+	[ -f "$USERDATA_IMAGE" ] || { printf "Error: userdata image not found: %s\n" "$USERDATA_IMAGE" >&2; exit 1; }
 fi
 
 BUILD_ID=$(git -c safe.directory="$INTERNAL_REPO" -C "$INTERNAL_REPO" rev-parse --short HEAD)
-[ -n "$BUILD_ID" ] || { printf 'Unable to determine build ID\n' >&2; exit 1; }
+[ -n "$BUILD_ID" ] || { printf 'Error: unable to determine build ID\n' >&2; exit 1; }
 TREE_CACHE=$(mktemp)
 trap CLEAN_UP EXIT HUP INT TERM
 PREPARE_MEMORY

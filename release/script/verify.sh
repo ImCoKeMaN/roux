@@ -24,7 +24,7 @@ CLEAN_UP() {
 }
 
 FAIL() {
-	printf 'Integrity verification failed: %s\n' "$*" >&2
+	printf 'Error: integrity verification failed: %s\n' "$*" >&2
 	exit 1
 }
 

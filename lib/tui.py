@@ -868,14 +868,18 @@ def wrap_log(line, width):
         indent = " " * 10
         plain = plain[stamp.end():]
     room = max(10, width - len(indent))
-    colour = C["text"]
+    colour, mark = C["text"], ""
     lower = plain.lower()
-    if plain.startswith("✓"):
-        colour = C["good"]
-    elif plain.startswith("✗"):
+    if plain.startswith("✓ "):
+        mark = C["good"] + "✓" + RESET + C["text"]
+    elif plain.startswith("! "):
+        mark = C["accent"] + "!" + RESET + C["text"]
+    elif plain.startswith("✗ ") or lower.startswith("error:"):
         colour = C["bad"]
     elif plain.startswith(">>>"):
-        colour = C["accent"]
+        mark = C["accent"] + ">>>" + RESET + C["text"]
+    elif lower.startswith("warning:"):
+        mark = C["accent"] + plain[:8] + RESET + C["text"]
     elif "error" in lower or "failed" in lower or "fatal" in lower:
         colour = C["bad"]
     elif lower.startswith(("built ", "verified ", "complete")):
@@ -884,6 +888,8 @@ def wrap_log(line, width):
     hang = " " * columns[-1].end() if columns and len(plain) > room else ""
     pieces = textwrap.wrap(plain, room, break_long_words=True, break_on_hyphens=False, replace_whitespace=False,
                            subsequent_indent=hang) or [""]
+    if mark:
+        pieces[0] = mark + pieces[0][len(ANSI.sub("", mark)):]
     return [(head if index == 0 else indent) + colour + piece for index, piece in enumerate(pieces)]
 
 

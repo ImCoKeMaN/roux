@@ -39,7 +39,7 @@ done
 ROOTFS_CURRENT=0
 PREPARE_MEMORY
 ROOTFS_REUSE_PREPARED=${ROOTFS_REUSE_PREPARED:-0}
-case "$ROOTFS_REUSE_PREPARED" in 0|1) ;; *) printf 'Invalid rootfs reuse mode\n' >&2; exit 1 ;; esac
+case "$ROOTFS_REUSE_PREPARED" in 0|1) ;; *) printf 'Error: invalid rootfs reuse mode\n' >&2; exit 1 ;; esac
 if [ "$ROOTFS_REUSE_PREPARED" -eq 1 ]; then
 	printf '\nReusing every prepared platform rootfs\n'
 	for ROOTFS_PLATFORM in $ROOTFS_PLATFORMS; do

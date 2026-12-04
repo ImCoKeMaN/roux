@@ -17,7 +17,7 @@ CLEAN_UP() {
 }
 
 CANCELLED() {
-	printf '\nCompression cancelled, removing partial files\n' >&2
+	printf 'Warning: compression cancelled, removing partial files\n' >&2
 	exit 130
 }
 
@@ -27,7 +27,7 @@ trap CANCELLED HUP INT TERM
 REQUIRE_COMMANDS() {
 	for COMMAND_NAME in "$@"; do
 		command -v "$COMMAND_NAME" >/dev/null 2>&1 || {
-			printf "Missing required command: %s\n" "$COMMAND_NAME" >&2
+			printf "Error: the %s command is missing\n" "$COMMAND_NAME" >&2
 			exit 1
 		}
 	done
@@ -65,7 +65,7 @@ CREATE_TORRENT() {
 	if [ "$TRACKER_COUNT" -eq 0 ]; then
 		rm -f "$TORRENT_TEMP"
 		TORRENT_TEMP=
-		printf "No torrent trackers configured in %s\n" "$TRACKER_FILE" >&2
+		printf "Error: no torrent trackers configured in %s\n" "$TRACKER_FILE" >&2
 		return 1
 	fi
 	if ! "$@" -o "$TORRENT_TEMP" "$TORRENT_SOURCE" >/dev/null; then
@@ -95,13 +95,13 @@ TORRENT_DIR=${TORRENT_DIR:-$(dirname "$COMPRESS_DIR")/TORRENT}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
 MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
 
-case "$COMPRESS_LEVEL" in [1-9]) ;; *) printf 'Compression level must be between 1 and 9\n' >&2; exit 1 ;; esac
-case "$COMPRESS_JOBS" in ''|*[!0-9]*|0) printf 'Compression jobs must be a positive integer\n' >&2; exit 1 ;; esac
-case "$RELEASE_ASSET_LIMIT" in ''|*[!0-9]*) printf 'Release asset limit must be a byte count\n' >&2; exit 1 ;; esac
-[ -r "$BUILD_ID_FILE" ] || { printf "Build ID not found: %s\n" "$BUILD_ID_FILE" >&2; exit 1; }
-[ -r "$TRACKER_FILE" ] || { printf "Torrent tracker list not found: %s\n" "$TRACKER_FILE" >&2; exit 1; }
+case "$COMPRESS_LEVEL" in [1-9]) ;; *) printf 'Error: compression level must be between 1 and 9\n' >&2; exit 1 ;; esac
+case "$COMPRESS_JOBS" in ''|*[!0-9]*|0) printf 'Error: compression jobs must be a positive integer\n' >&2; exit 1 ;; esac
+case "$RELEASE_ASSET_LIMIT" in ''|*[!0-9]*) printf 'Error: release asset limit must be a byte count\n' >&2; exit 1 ;; esac
+[ -r "$BUILD_ID_FILE" ] || { printf "Error: build ID not found: %s\n" "$BUILD_ID_FILE" >&2; exit 1; }
+[ -r "$TRACKER_FILE" ] || { printf "Error: torrent tracker list not found: %s\n" "$TRACKER_FILE" >&2; exit 1; }
 BUILD_ID=$(tr -d '\r\n' <"$BUILD_ID_FILE")
-case "$BUILD_ID" in ''|*[!A-Za-z0-9._-]*) printf 'Invalid build ID\n' >&2; exit 1 ;; esac
+case "$BUILD_ID" in ''|*[!A-Za-z0-9._-]*) printf 'Error: invalid build ID\n' >&2; exit 1 ;; esac
 
 REQUIRE_COMMANDS awk cp dirname mktemp pv sha256sum sort stat tee transmission-create xz
 mkdir -p "$COMPRESS_DIR" "$TORRENT_DIR"
@@ -110,9 +110,9 @@ HASH_FILE=$COMPRESS_DIR/hash.txt
 
 printf 'Compressing release images with build ID %s\n\n' "$BUILD_ID"
 for IMAGE_PATH in "$@"; do
-	[ -f "$IMAGE_PATH" ] || { printf "Image not found: %s\n" "$IMAGE_PATH" >&2; exit 1; }
+	[ -f "$IMAGE_PATH" ] || { printf "Error: image not found: %s\n" "$IMAGE_PATH" >&2; exit 1; }
 	IMAGE_NAME=${IMAGE_PATH##*/}
-	[ "${IMAGE_NAME%.img}" != "$IMAGE_NAME" ] || { printf "Expected an .img file: %s\n" "$IMAGE_PATH" >&2; exit 1; }
+	[ "${IMAGE_NAME%.img}" != "$IMAGE_NAME" ] || { printf "Error: expected an .img file: %s\n" "$IMAGE_PATH" >&2; exit 1; }
 	IMAGE_STEM=${IMAGE_NAME#MustardOS_}
 	IMAGE_STEM=MustardOS_${IMAGE_STEM%%_*}
 	OUTPUT_NAME=${IMAGE_STEM}_${MUOS_VERSION}_${MUOS_CODENAME}-$BUILD_ID.img.xz
@@ -129,7 +129,7 @@ for IMAGE_PATH in "$@"; do
 	{ pv -f -i 2 -bep --width 75 "$IMAGE_PATH" | xz "-$COMPRESS_LEVEL" -T "$COMPRESS_JOBS" --memlimit-compress=60% -c || : >"$FAIL_MARKER"; } |
 		{ tee "$OUTPUT_TEMP" || : >"$FAIL_MARKER"; } | sha256sum >"$DIGEST_TEMP"
 	if [ -e "$FAIL_MARKER" ]; then
-		printf "Compression failed for %s\n" "$OUTPUT_NAME" >&2
+		printf "Error: compression failed for %s\n" "$OUTPUT_NAME" >&2
 		exit 1
 	fi
 	for STALE_PATH in "$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz \
@@ -149,7 +149,7 @@ for IMAGE_PATH in "$@"; do
 	DIGEST_TEMP=
 	case "$CHECKSUM_VALUE" in
 		[0-9a-f][0-9a-f]*) ;;
-		*) printf "Unable to hash %s\n" "$OUTPUT_NAME" >&2; exit 1 ;;
+		*) printf "Error: unable to hash %s\n" "$OUTPUT_NAME" >&2; exit 1 ;;
 	esac
 
 	printf 'Generating torrent: %s\n' "${TORRENT_PATH##*/}"
@@ -173,4 +173,4 @@ HASH_TEMP=
 printf 'SHA-256 manifest: %s\n' "$HASH_FILE"
 printf 'Compression complete: %s\n' "$COMPRESS_DIR"
 printf 'Torrents complete: %s\n' "$TORRENT_DIR"
-[ -z "$OVERSIZED" ] || printf 'Over the release asset limit: %s\n' "$OVERSIZED" >&2
+[ -z "$OVERSIZED" ] || printf 'Warning: over the release asset limit: %s\n' "$OVERSIZED" >&2
