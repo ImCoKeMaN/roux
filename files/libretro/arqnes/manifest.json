@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/Arqulation/arqNES",
+  "commit": "2a24960d1e6c3c2a74b95d0cff415099e7216400",
+  "outputs": [
+    "arq_nes_arcade_libretro.so",
+    "arq_nes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo NES - Famicom": {
+        "libretro": {
+          "arqnes": {
+            "name": "arqNES",
+            "core": "arq_nes_libretro.so",
+            "config": "arqNES",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          },
+          "arqnes arcade": {
+            "name": "arqNES Arcade",
+            "core": "arq_nes_arcade_libretro.so",
+            "config": "arqNES Arcade",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

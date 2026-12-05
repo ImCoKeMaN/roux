@@ -1,6 +1,6 @@
 {
   "source": "https://codeberg.org/schelling/dosbox-pure",
-  "commit": "9cccfa21cb117edf94fbcd1a26b2dee8b12db598",
+  "commit": "34362414999c5cf55e1481d93c3332d460df539d",
   "outputs": [
     "dosbox_pure_libretro.so"
   ],

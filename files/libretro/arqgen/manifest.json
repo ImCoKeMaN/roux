@@ -1,0 +1,101 @@
+{
+  "source": "https://github.com/Arqulation/arqGEN",
+  "commit": "857050a1be1be3cc6245c3982664f1aec7bf5cca",
+  "outputs": [
+    "arq_gen_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega SG-1000": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Master System": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Game Gear": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Mega Drive - Genesis": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega Mega CD - Sega CD": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Sega 32X": {
+        "libretro": {
+          "arqgen": {
+            "name": "arqGEN",
+            "core": "arq_gen_libretro.so",
+            "config": "arqGEN",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/Arqulation/arqSAT",
+  "commit": "2a13a2f75fc8487d443fc9754e81ec3a81984c50",
+  "outputs": [
+    "arq_sat_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Saturn": {
+        "libretro": {
+          "arqsat": {
+            "name": "arqSAT",
+            "core": "arq_sat_libretro.so",
+            "config": "arqSAT",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

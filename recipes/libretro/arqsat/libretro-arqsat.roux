@@ -1,0 +1,18 @@
+version = 2a13a2f75fc8487d443fc9754e81ec3a81984c50
+url = https://codeload.github.com/Arqulation/arqSAT/tar.gz/{version}
+file = arqSAT-2a13a2f75fc8.tar.gz
+sha256 = 10d4893f6037232cff3ed91f272aa5008126707b787ad132ad85c22eb9920a7a
+style = libretro
+host_depends = host-ninja
+depends = toolchain zlib libglvnd
+extra = arqsat-arqulators@arqulators
+sysroot = no
+makefile = none
+outputs = arq_sat_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release
+cmake_build build --target arq_sat_libretro
+cp build/arq_sat_libretro.so .

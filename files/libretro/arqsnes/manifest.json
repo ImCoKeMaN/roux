@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/Arqulation/arqSNES",
+  "commit": "4cdd701eec1ddf9ccc848bef403aba545adb2e51",
+  "outputs": [
+    "arq_snes_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo SNES - SFC": {
+        "libretro": {
+          "arqsnes": {
+            "name": "arqSNES",
+            "core": "arq_snes_libretro.so",
+            "config": "arqSNES",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

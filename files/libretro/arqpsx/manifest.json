@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/Arqulation/arqPSX",
+  "commit": "9c60c41ef26025f04f9e7166c4ffae42804819e8",
+  "outputs": [
+    "arq_psx_archives_libretro.so",
+    "arq_psx_libretro.so"
+  ],
+  "systems": {
+    "Sony": {
+      "Sony PlayStation": {
+        "libretro": {
+          "arqpsx": {
+            "name": "arqPSX",
+            "core": "arq_psx_libretro.so",
+            "config": "arqPSX",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          },
+          "arqpsx archives": {
+            "name": "arqPSX Archives",
+            "core": "arq_psx_archives_libretro.so",
+            "config": "arqPSX Archives",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

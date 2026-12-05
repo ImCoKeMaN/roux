@@ -1,0 +1,47 @@
+{
+  "source": "https://github.com/Arqulation/arqN64",
+  "commit": "b0ab66a2f08465b9d9f8198076fd744f95c47899",
+  "outputs": [
+    "arq_n64_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo N64": {
+        "catalogue": "Nintendo N64",
+        "lookup": 0,
+        "default": "arqn64",
+        "friendly": [
+          "nintendonintendo64dd",
+          "nintendonintendo64",
+          "nintendon64",
+          "nintendo64",
+          "n64hacks",
+          "n64dd",
+          "n64",
+          "64dd",
+          "64"
+        ],
+        "bios": [
+          {
+            "file": "64DD_IPL.bin",
+            "hash": "8d3d9f294b6e174bc7b1d2fd1c727530"
+          }
+        ],
+        "runtime": "pickles",
+        "libretro": {
+          "arqn64": {
+            "name": "arqN64",
+            "core": "arq_n64_libretro.so",
+            "config": "arqN64",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

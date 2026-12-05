@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/Arqulation/arqGBA",
+  "commit": "81ef40bdc831399aaec4eac8c9312c0254f38399",
+  "outputs": [
+    "arq_gba_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo Game Boy Advance": {
+        "libretro": {
+          "arqgba": {
+            "name": "arqGBA",
+            "core": "arq_gba_libretro.so",
+            "config": "arqGBA",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

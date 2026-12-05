@@ -1,0 +1,86 @@
+{
+  "source": "https://github.com/Arqulation/arqATR",
+  "commit": "706fe0d3ef4301d3f0b64b032d14f807b89094a7",
+  "outputs": [
+    "arq_atr_libretro.so"
+  ],
+  "systems": {
+    "Atari": {
+      "Atari 2600": {
+        "libretro": {
+          "arqatr": {
+            "name": "arqATR",
+            "core": "arq_atr_libretro.so",
+            "config": "arqATR",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Atari 5200": {
+        "libretro": {
+          "arqatr": {
+            "name": "arqATR",
+            "core": "arq_atr_libretro.so",
+            "config": "arqATR",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Atari 7800": {
+        "libretro": {
+          "arqatr": {
+            "name": "arqATR",
+            "core": "arq_atr_libretro.so",
+            "config": "arqATR",
+            "bios_required": 0,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Atari 800": {
+        "libretro": {
+          "arqatr": {
+            "name": "arqATR",
+            "core": "arq_atr_libretro.so",
+            "config": "arqATR",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      },
+      "Atari Lynx": {
+        "libretro": {
+          "arqatr": {
+            "name": "arqATR",
+            "core": "arq_atr_libretro.so",
+            "config": "arqATR",
+            "bios_required": 1,
+            "require": {
+              "arch": [
+                "aarch64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

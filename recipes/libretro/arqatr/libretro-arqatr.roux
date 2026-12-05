@@ -1,0 +1,18 @@
+version = 706fe0d3ef4301d3f0b64b032d14f807b89094a7
+url = https://codeload.github.com/Arqulation/arqATR/tar.gz/{version}
+file = arqATR-706fe0d3ef43.tar.gz
+sha256 = 031257fec3826be667856ccf81bfb72c61b6e912a3b48dac2d88e2bd6069cb8e
+style = libretro
+host_depends = host-ninja
+depends = toolchain zlib
+extra = arqatr-arqulators@arqulators
+sysroot = no
+makefile = none
+outputs = arq_atr_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release
+cmake_build build --target arq_atr_libretro
+cp build/arq_atr_libretro.so .

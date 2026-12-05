@@ -1,0 +1,18 @@
+version = 81ef40bdc831399aaec4eac8c9312c0254f38399
+url = https://codeload.github.com/Arqulation/arqGBA/tar.gz/{version}
+file = arqGBA-81ef40bdc831.tar.gz
+sha256 = b2836d28e368d5d2a020159b62d17d0f0492365e9210bd1107cdb335ee7fa7cb
+style = libretro
+host_depends = host-ninja
+depends = toolchain zlib
+extra = arqgba-arqulators@arqulators
+sysroot = no
+makefile = none
+outputs = arq_gba_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release
+cmake_build build --target arq_gba_libretro
+cp build/arq_gba_libretro.so .

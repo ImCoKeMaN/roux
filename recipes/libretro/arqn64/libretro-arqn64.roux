@@ -1,0 +1,18 @@
+version = b0ab66a2f08465b9d9f8198076fd744f95c47899
+url = https://codeload.github.com/Arqulation/arqN64/tar.gz/{version}
+file = arqN64-b0ab66a2f084.tar.gz
+sha256 = 8eae1c9c4bf815395acb3cb6111366be3daf83824873eb4f9f0a3beb581729bb
+style = libretro
+host_depends = host-ninja
+depends = toolchain zlib libglvnd
+extra = arqn64-arqulators@arqulators
+sysroot = no
+makefile = none
+outputs = arq_n64_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release
+cmake_build build --target arq_n64_libretro
+cp build/arq_n64_libretro.so .

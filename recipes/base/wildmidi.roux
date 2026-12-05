@@ -1,6 +1,6 @@
-version = 0.5.0
+version = 0.5.1
 url = https://codeload.github.com/Mindwerks/wildmidi/tar.gz/refs/tags/wildmidi-{version}
-sha256 = 2164396d5fe80153fd2af9764fcd991883d06fbf1fdfd96efbc99eed21ed1a2f
+sha256 = 9cb867e5df71587a78f518af7f60aa478809a756acf593115c9d5af196f4af68
 style = cmake
 depends = toolchain
 host_depends = host-ninja

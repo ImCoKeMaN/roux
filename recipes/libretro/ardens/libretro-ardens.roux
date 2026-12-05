@@ -1,7 +1,7 @@
-version = 0af7b20e99fc98352c3f2eab8d76a50cbf6613d2
+version = 5653e15d75e61ce748699bd8f3283deac52c829f
 url = https://codeload.github.com/tiberiusbrown/Ardens/tar.gz/{version}
-file = Ardens-0af7b20e99fc.tar.gz
-sha256 = 860211dacb258b71cd4c1487503b01097e8dead96c735ec76960d51fdd54589e
+file = Ardens-5653e15d75e6.tar.gz
+sha256 = 7efed5a289b4120de4d620eea0f54308266658be8aea163a3e90c196ed5b425d
 style = libretro
 depends = toolchain
 sysroot = no

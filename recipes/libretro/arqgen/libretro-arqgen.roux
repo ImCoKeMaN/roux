@@ -1,0 +1,18 @@
+version = 857050a1be1be3cc6245c3982664f1aec7bf5cca
+url = https://codeload.github.com/Arqulation/arqGEN/tar.gz/{version}
+file = arqGEN-857050a1be1b.tar.gz
+sha256 = 4ab4ff477150d6d111b8b199aeb2adeb90c221eda8d00eae36da33a7d3ea665a
+style = libretro
+host_depends = host-ninja
+depends = toolchain zlib
+extra = arqgen-arqulators@arqulators
+sysroot = no
+makefile = none
+outputs = arq_gen_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release
+cmake_build build --target arq_gen_libretro
+cp build/arq_gen_libretro.so .
