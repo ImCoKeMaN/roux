@@ -1,3 +1,4 @@
+from enum import Enum
 import collections
 import glob
 import json
@@ -125,6 +126,8 @@ class Screen:
             button = int(mouse.group(1))
             self.mouse = (int(mouse.group(2)) - 1, int(mouse.group(3)) - 1)
             self.clicked = button == 0 and mouse.group(4) == "M"
+            if button == 35 and mouse.group(4) == "M":
+                return "hover"
             if button == 64:
                 return "wheelup"
             if button == 65:
@@ -141,10 +144,15 @@ class Screen:
     def draw(self, lines, cursor=None):
         rows, columns = self.size()
         frame = [(lines[index] if index < len(lines) else "") + RESET + "\x1b[K" for index in range(rows)]
+        frame[-2] = divider(columns) + RESET + "\x1b[K"
+        frame[-1] = lines[-1] + RESET + "\x1b[K"
         toast = TOAST.line(rows, columns)
         if toast is not None and rows > 2:
-            frame[rows - 2] = toast + RESET + "\x1b[K"
+            frame[rows - 3] = toast + RESET + "\x1b[K"
         popup = STATUS.overlay(self.mouse, columns)
+        state = (frame, popup, (rows, columns), cursor)
+        if state == self.last:
+            return
         previous = self.last if self.last and self.last[2] == (rows, columns) and not self.last[1] and not popup else None
         out = ["\x1b[?2026h"]
         for index, line in enumerate(frame):
@@ -156,9 +164,8 @@ class Screen:
         else:
             out.append("\x1b[?25l")
         out.append("\x1b[?2026l")
-        self.last = (frame, bool(popup), (rows, columns))
-        if len(out) > 3 or popup or cursor or previous is None:
-            self.write("".join(out))
+        self.last = state
+        self.write("".join(out))
 
 
 def read_counters():
@@ -223,8 +230,8 @@ def read_counters():
 
 
 def rate(value):
-    for unit in ("B", "K", "M", "G"):
-        if value < 1000 or unit == "G":
+    for unit in ("B", "K", "M", "G", "T", "P", "E"):
+        if value < 1000 or unit == "E":
             text = f"{value:.0f}{unit}" if unit == "B" or value >= 100 else f"{value:.1f}{unit}"
             return text.rjust(5)
         value /= 1024
@@ -250,13 +257,12 @@ class Status:
         self.current = None
         self.values = {}
         self.spans = []
-        self.text = ""
         self.when = 0
         self.origin = None
 
     def sample(self):
         now = time.time()
-        if now - self.when < 1 and self.text:
+        if now - self.when < 1 and self.current is not None:
             return
         current, before = read_counters(), self.previous
         values = {}
@@ -281,26 +287,7 @@ class Status:
             values["disk"] = 100 * (1 - current["disk"][2] / current["disk"][1])
         if "io" in current and "some" in current["io"]:
             values["io"] = current["io"]["some"].get("avg10", 0)
-        parts = []
-        if "cpu" in values:
-            parts.append(("cpu", f"cpu {values['cpu']:3.0f}%"))
-        if "mem" in values:
-            parts.append(("mem", f"mem {values['mem']:3.0f}%"))
-        if "disk" in values:
-            parts.append(("disk", f"disk {values['disk']:3.0f}%"))
-        if "io" in values:
-            parts.append(("io", f"io {values['io']:3.0f}%"))
-        if "net" in values:
-            down = sum(rx for rx, _ in values["net"].values())
-            up = sum(tx for _, tx in values["net"].values())
-            parts.append(("net", f"net ↓{rate(down).strip()} ↑{rate(up).strip()}"))
-        text, spans = "", []
-        for name, piece in parts:
-            if text:
-                text += "   "
-            spans.append((name, len(text), len(text) + len(piece)))
-            text += piece
-        self.current, self.values, self.spans, self.text, self.when = current, values, spans, text, now
+        self.current, self.values, self.when = current, values, now
         self.previous = current
         if os.environ.get("UI_STATE"):
             try:
@@ -309,12 +296,35 @@ class Status:
             except OSError:
                 pass
 
-    def line(self):
+    def bar(self, columns, budget):
         self.sample()
-        return self.text
+        cells = []
+        self.spans = []
+        width = 0
+        for name, label in (("cpu", "CPU"), ("mem", "MEM"), ("disk", "DISK"), ("io", "I/O"), ("net", "NET")):
+            value = self.values.get(name)
+            if name == "net":
+                down = rate(sum(rx for rx, _ in value.values())) if value is not None else "    —"
+                up = rate(sum(tx for _, tx in value.values())) if value is not None else "    —"
+                reading = f"↓{down} ↑{up}"
+            else:
+                reading = f"{max(0, min(100, value)):3.0f}%" if value is not None else "   —"
+            start = width + (3 if cells else 0)
+            end = start + len(label) + 1 + len(reading)
+            if end > budget:
+                break
+            self.spans.append((name, start, end))
+            cells.append(f"{C['dim']}{label} {C['text']}{reading}{RESET}")
+            width = end
+        self.origin = columns - 1 - width if cells else None
+        divider = f" {C['dim']}│{RESET} "
+        return divider.join(cells), width
 
     def details(self, name):
         current, values = self.current or {}, self.values
+        if name not in values:
+            return [{"cpu": "Processor", "mem": "Memory", "disk": "Disk where Roux builds",
+                     "io": "Disk activity", "net": "Network"}[name], "Reading unavailable"]
         if name == "cpu":
             load = current.get("load", ["?", "?", "?", "?/?"])
             return ["Processor",
@@ -362,7 +372,7 @@ class Status:
                 lines = self.details(name)
                 if not lines:
                     return []
-                width = min(columns - 2, max(len(line) for line in lines) + 4)
+                width = min(columns - 2, {"cpu": 46, "mem": 42, "disk": 55, "io": 62, "net": 42}[name])
                 left = max(0, min(self.origin + start, columns - width - 1))
                 out = [f"\x1b[2;{left + 1}H{C['accent']}┌{'─' * (width - 2)}┐{RESET}"]
                 for index, line in enumerate(lines):
@@ -398,7 +408,7 @@ class Toast:
             return None
         details = "  ".join(self.lines[1:2])
         text = fit(f"{self.lines[0]}: {details}" if details else self.lines[0], columns - 18)
-        self.box = (0, rows - 1, columns, rows)
+        self.box = (0, rows - 3, columns, rows - 2)
         return f" {C['accent']}●{RESET} {C['text']}{text}{RESET}   {C['accent']}F2{RESET} {C['dim']}review{RESET}"
 
     def opened(self, key, screen):
@@ -409,7 +419,7 @@ class Toast:
         if key == "mouse" and screen.clicked and self.box and screen.mouse:
             column, row = screen.mouse
             left, top, right, bottom = self.box
-            return left <= column < right and top - 1 <= row < bottom - 1
+            return left <= column < right and top <= row < bottom
         return False
 
 
@@ -468,25 +478,30 @@ class ToastOpened(Exception):
 
 def header(title, columns):
     brand = f" {C['accent']}{BOLD}MustardOS{RESET} {C['dim']}│{RESET} "
-    stats = STATUS.line()
-    # Keep the title readable and show as many complete metrics as fit beside it.
-    brand_width = len(ANSI.sub("", brand))
-    available = columns - brand_width - 1
-    budget = available - min(len(title), 20) - 2
-    if len(stats) > budget:
-        end = max((end for _, _, end in STATUS.spans if end <= budget), default=0)
-        stats = stats[:end]
-    name = fit(title, available - len(stats) - (2 if stats else 0))
-    gap = available - len(name) - len(stats)
-    STATUS.origin = columns - 1 - len(stats) if stats else None
-    return f"{brand}{C['text']}{BOLD}{name}{RESET}{' ' * max(1, gap)}{C['dim']}{stats}{RESET}"
+    available = columns - len(ANSI.sub("", brand)) - 1
+    # Reserve title space even on short menus so metrics stay put between screens.
+    stats, width = STATUS.bar(columns, available - min(20, available // 2) - 2)
+    name = fit(title, available - width - (2 if width else 0))
+    gap = available - len(name) - width
+    return f"{brand}{C['text']}{BOLD}{name}{RESET}{' ' * gap}{stats}"
 
 
-def frame(screen, title, text, hints):
+def divider(columns):
+    return f" {C['dim']}{'─' * (columns - 2)}{RESET}"
+
+
+def footer(hints, columns):
+    clock = time.strftime("%H:%M")
+    hint = fit(hints, columns - len(clock) - 4)
+    gap = columns - len(hint) - len(clock) - 2
+    return f" {keys_text(hint)}{' ' * gap}{C['dim']}{clock}{RESET}"
+
+
+def frame(screen, title, text, hints, list_view=False):
     rows, columns = screen.size()
     top = [
         header(title, columns),
-        f" {C['dim']}{'─' * (columns - 2)}{RESET}",
+        divider(columns),
     ]
     busy = ACTIVITY.line(columns)
     if busy:
@@ -495,8 +510,11 @@ def frame(screen, title, text, hints):
         top.append(f"  {C['text']}{fit(line, columns - 4)}")
     if text:
         top.append("")
-    bottom = " " + keys_text(fit(hints, columns - 2))
-    return top, bottom, rows - len(top) - 2 - (1 if TOAST.active() else 0), columns
+    body_end = rows - 3 - int(TOAST.active())
+    if list_view and len(top) >= body_end:
+        top = top[:body_end - 2] + [f"  {C['dim']}…{RESET}"]
+    bottom = footer(hints, columns)
+    return top, bottom, body_end - len(top), columns
 
 
 def keys_text(hints):
@@ -511,16 +529,17 @@ def keys_text(hints):
 
 
 KEY_HELP = {
-    "menu": [("↑ ↓, wheel", "move"), ("1 to 9", "jump to an item in a short menu"), ("Enter, →", "choose"),
+    "menu": [("↑ ↓, wheel, hover", "move"), ("1 to 9", "jump to an item in a short menu"), ("Enter, →, click", "choose"),
              ("Esc, q, ←", "back"), ("/", "filter a long list"), ("F2", "open the update notice"), ("?", "this list")],
-    "checklist": [("↑ ↓, wheel", "move"), ("Space", "tick or untick"), ("p", "tick the highlighted item's whole group"),
+    "checklist": [("↑ ↓, wheel, hover", "move"), ("Space, click", "tick or untick"), ("p", "tick the highlighted item's whole group"),
                   ("a", "tick or untick everything shown"), ("/", "filter a long list"), ("Enter", "accept"),
                   ("Esc, q", "back"), ("?", "this list")],
     "view": [("↑ ↓, wheel", "scroll"), ("PgUp PgDn, Space", "page"), ("Home End", "start or end"),
              ("q, Esc, Enter", "close"), ("?", "this list")],
     "follow": [("↑ ↓, wheel", "scroll back"), ("PgUp PgDn", "page"), ("Home", "start of the log"),
                ("End", "follow the log again"), ("Ctrl+C", "cancel the work"), ("?", "this list")],
-    "form": [("↑ ↓", "move"), ("Enter", "edit a value or pick Save or Cancel"), ("← →", "change a choice"),
+    "form": [("↑ ↓", "move"), ("Enter", "edit a value or pick Save or Cancel"), ("← →, click ‹ ›", "change a choice"),
+             ("Click − or +", "adjust a whole number"), ("Click a value", "place the text cursor"),
              ("s", "save"), ("Esc", "cancel, or undo an edit"), ("?", "this list")],
 }
 
@@ -531,11 +550,15 @@ def run_keys(screen, title, kind):
     while True:
         top, bottom, height, columns = frame(screen, f"{title}: keys", "", "any key   close")
         lines = list(top) + [""]
-        lines += [f"   {C['accent']}{key:<{width}}{RESET}  {C['text']}{what}" for key, what in entries]
+        for key, what in entries:
+            indent = width + 5
+            description = textwrap.wrap(what, max(1, columns - indent - 1))
+            lines.append(f"   {C['accent']}{key:<{width}}{RESET}  {C['text']}{description[0]}")
+            lines.extend(f"{' ' * indent}{C['text']}{line}" for line in description[1:])
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
-        if key and key not in ("mouse", "unknown"):
+        if key and key not in ("mouse", "hover", "unknown"):
             return
 
 
@@ -545,6 +568,29 @@ def scroll(index, offset, height, count):
     if index >= offset + height:
         offset = index - height + 1
     return max(0, min(offset, max(0, count - height)))
+
+
+def spaced_rows(index, offset, height, count, first_button):
+    """Separate each action from the preceding row without giving the gap focus."""
+    focus = index + max(0, index - first_button + 1)
+    total = count + (count - first_button)
+    offset = scroll(focus, offset, height, total)
+    visible = []
+    for row in range(offset, min(offset + height, total)):
+        if row < first_button:
+            visible.append(row)
+        else:
+            button, after_gap = divmod(row - first_button, 2)
+            visible.append(first_button + button if after_gap else None)
+    return offset, visible
+
+
+def pointed_item(screen, key, top, columns, offset, visible):
+    if key == "hover" or (key == "mouse" and screen.clicked):
+        column, row = screen.mouse
+        if 2 <= column < columns - 2 and top <= row < top + visible:
+            return offset + row - top
+    return None
 
 
 def move(key, index, count, page):
@@ -614,43 +660,66 @@ def remembered(title, items):
     return start, query, keep
 
 
-def run_menu(screen, title, text, items):
+def run_menu(screen, title, text, items, root=False):
     index, query, keep = remembered(title, items)
     offset, width = 0, label_width(items)
-    return menu_loop(screen, title, text, items, index, offset, width, keep, query)
+    return menu_loop(screen, title, text, items, index, offset, width, keep, query, root)
 
 
-def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
+class MenuAction(Enum):
+    BACK = "Back"
+    APPLY = "Apply"
+
+
+def action_row(action, selected, columns):
+    label = button_caption(action.value)
+    if selected:
+        return f" {C['accent']}›{RESET}{C['mark']} {label:<{columns - 6}} {RESET}"
+    return f"   {C['accent']}{label}{RESET}"
+
+
+def menu_loop(screen, title, text, items, index, offset, width, keep, query="", root=False):
+    actions = [] if root else [(MenuAction.BACK, "")]
     typing = False
     chosen = items[index][0] if items else None
     while True:
         lowered = query.lower()
         shown = [item for item in items if lowered in (item[0] + " " + item[1]).lower()] if query else items
+        matches = len(shown)
+        shown = shown + actions
         tags = [tag for tag, _ in shown]
         index = tags.index(chosen) if chosen in tags else min(index, max(0, len(shown) - 1))
         if typing:
             hint = f"Filter: {query}█   Enter keep   Esc clear"
         elif query:
-            hint = f"Filter: {query}   ↑↓ move   Enter choose   / new filter   Esc clear"
+            hint = f"Filter: {query}   Enter choose   Esc clear   / filter   ? keys"
         else:
-            hint = "↑↓ move   Enter choose   / filter   Esc back   ? keys" if len(items) > 12 else "↑↓ move   Enter choose   Esc back   ? keys"
-        if len(items) > 12:
-            hint += f"   {index + 1 if shown else 0} of {len(shown)}"
-        top, bottom, height, columns = frame(screen, title, text, hint)
-        offset = scroll(index, offset, height, len(shown))
+            leave = "Esc quit" if root else "Esc back"
+            hint = f"Enter choose   {leave}" + ("   / filter" if len(items) > 12 else "") + "   ? keys"
+        top, bottom, height, columns = frame(screen, title, text, hint, list_view=True)
+        if not matches and height > 1:
+            top.append(f"   {C['dim']}{fit('Nothing matches ' + query, columns - 4)}")
+            height -= 1
+        offset, visible = spaced_rows(index, offset, height, len(shown), matches)
         lines = list(top)
-        if not shown:
-            lines.append(f"   {C['dim']}Nothing matches {query}")
         numbered = len(items) <= 9 and not query
-        for row in range(offset, min(len(shown), offset + height)):
+        for row in visible:
+            if row is None:
+                lines.append("")
+                continue
             tag, desc = shown[row]
+            if isinstance(tag, MenuAction):
+                lines.append(action_row(tag, row == index, columns))
+                continue
             number = row + 1 if numbered else 0
             if row == index:
                 body = fit(item_text(tag, desc, width, number), columns - 6)
-                lines.append(f"  {C['mark']} {body:<{columns - 6}} {RESET}")
+                lines.append(f" {C['accent']}›{RESET}{C['mark']} {body:<{columns - 6}} {RESET}")
             else:
                 plain = fit(item_text(tag, desc, width, number), columns - 6)
                 lines.append(f"   {C['text']}{plain}" if plain.endswith("…") else f"   {item_text(tag, desc, width, number, True)}")
+        position = f"{min(index + 1, matches)} of {matches}" if len(items) > 12 else ""
+        lines.append(list_actions(columns, position, []))
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
@@ -660,8 +729,17 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
             run_keys(screen, title, "menu")
             continue
         if TOAST.opened(key, screen):
-            keep(shown[index][0] if shown else chosen, query if len(items) > 40 else "")
+            if index < matches:
+                keep(shown[index][0], query if len(items) > 40 else "")
             raise ToastOpened()
+        pointed = pointed_item(screen, key, len(top), columns, 0, len(visible))
+        if pointed is not None:
+            pointed = visible[pointed]
+        if pointed is not None:
+            index, chosen = pointed, shown[pointed][0]
+            if key == "hover":
+                continue
+            typing, key = False, "enter"
         if typing:
             if key == "enter":
                 typing = False
@@ -687,12 +765,15 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
                 return None
             continue
         if key in ("enter", "right", "l"):
+            if index >= matches:
+                return None
             keep(shown[index][0], query if len(items) > 40 else "")
             return shown[index][0]
         if key in ("esc", "q", "left", "h", "backspace"):
-            keep(shown[index][0])
+            if index < matches:
+                keep(shown[index][0])
             return None
-        if key.isdigit() and key != "0" and int(key) <= len(shown) and len(items) <= 12:
+        if key.isdigit() and key != "0" and int(key) <= matches and len(items) <= 12:
             index = int(key) - 1
         else:
             index = move(key, index, len(shown), height)
@@ -700,12 +781,15 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query=""):
 
 
 def run_checklist(screen, title, text, items):
+    actions = [(MenuAction.BACK, "", ""), (MenuAction.APPLY, "", "")]
     marks = {tag: state == "on" for tag, _, state in items}
     index, offset, width = 0, 0, label_width(items)
     query, typing, chosen = "", False, items[0][0] if items else None
     while True:
         lowered = query.lower()
         shown = [item for item in items if lowered in (item[0] + " " + item[1]).lower()] if query else items
+        matches = len(shown)
+        shown = shown + actions
         tags = [tag for tag, _, _ in shown]
         index = tags.index(chosen) if chosen in tags else min(index, max(0, len(shown) - 1))
         ticked = sum(marks.values())
@@ -715,23 +799,29 @@ def run_checklist(screen, title, text, items):
             hint = f"Filter: {query}   Space tick   a all shown   / new filter   Esc clear   Enter accept"
         else:
             grouped = any("," in desc for _, desc, _ in items)
-            hint = ("↑↓ move   Space tick" + ("   p group" if grouped else "") + "   a all   Enter accept   Esc back"
+            hint = ("Space tick   Enter accept   Esc back" + ("   p group" if grouped else "") + "   a all"
                     + ("   / filter" if len(items) > 12 else "") + "   ? keys")
-        if len(items) > 12:
-            hint += f"   {ticked} ticked"
-        top, bottom, height, columns = frame(screen, title, text, hint)
-        offset = scroll(index, offset, height, len(shown))
+        top, bottom, height, columns = frame(screen, title, text, hint, list_view=True)
+        if not matches and height > 1:
+            top.append(f"   {C['dim']}{fit('Nothing matches ' + query, columns - 4)}")
+            height -= 1
+        offset, visible = spaced_rows(index, offset, height, len(shown), matches)
         lines = list(top)
-        if not shown:
-            lines.append(f"   {C['dim']}Nothing matches {query}")
-        for row in range(offset, min(len(shown), offset + height)):
+        for row in visible:
+            if row is None:
+                lines.append("")
+                continue
             tag, desc, _ = shown[row]
-            box = f"{C['accent']}x{RESET}" if marks[tag] else " "
+            if isinstance(tag, MenuAction):
+                lines.append(action_row(tag, row == index, columns))
+                continue
+            box = "✓" if marks[tag] else " "
             body = fit(item_text(tag, desc, width), columns - 10)
             if row == index:
-                lines.append(f"  [{box}] {C['mark']} {body:<{columns - 10}} {RESET}")
+                lines.append(f" {C['accent']}›{RESET}{C['mark']}[{box}]  {body:<{columns - 10}} {RESET}")
             else:
-                lines.append(f"  [{box}]  {C['text']}{body}")
+                lines.append(f"  {C['accent'] if marks[tag] else C['dim']}[{box}]{RESET}  {C['text']}{body}")
+        lines.append(list_actions(columns, f"{ticked} ticked", []))
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
@@ -740,6 +830,14 @@ def run_checklist(screen, title, text, items):
         if key == "?" and not typing:
             run_keys(screen, title, "checklist")
             continue
+        pointed = pointed_item(screen, key, len(top), columns, 0, len(visible))
+        if pointed is not None:
+            pointed = visible[pointed]
+        if pointed is not None:
+            index, chosen = pointed, shown[pointed][0]
+            if key == "hover":
+                continue
+            typing, key = False, "space"
         if typing:
             if key == "enter":
                 typing = False
@@ -758,7 +856,9 @@ def run_checklist(screen, title, text, items):
             query, typing = "", True
         elif key == "esc" and query:
             query = ""
-        elif key == "enter":
+        elif index >= matches and key in ("space", "enter") and shown[index][0] is MenuAction.BACK:
+            return None
+        elif key == "enter" or (key == "space" and index >= matches):
             return [tag for tag, _, _ in items if marks[tag]]
         elif key in ("esc", "q"):
             return None
@@ -767,8 +867,8 @@ def run_checklist(screen, title, text, items):
         elif key == "space":
             marks[shown[index][0]] = not marks[shown[index][0]]
         elif key == "a":
-            state = not all(marks[tag] for tag in tags)
-            for tag in tags:
+            state = not all(marks[tag] for tag in tags[:matches])
+            for tag in tags[:matches]:
                 marks[tag] = state
         elif key == "p" and "," in shown[index][1]:
             group = shown[index][1].split(",", 1)[0]
@@ -814,37 +914,63 @@ def run_input(screen, title, text, value):
     while True:
         top, bottom, _, columns = frame(screen, title, text, "Enter accept   Esc cancel   Ctrl+U clear")
         shown, at = field(value, cursor, columns - 8)
-        lines = top + [f"  {C['accent']}›{RESET} {C['text']}{shown}"]
+        lines = top + [f"  {C['accent']}›{RESET} {C['text']}{shown}", "", buttons(["OK"], None), "", buttons(["Cancel"], None)]
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines, (len(top), 4 + at))
         key = screen.key(0.5)
-        if key == "enter":
+        if key == "enter" or button_click(screen, key, len(top) + 2, ["OK"]) == 0:
             return value
-        if key == "esc":
+        if key == "esc" or button_click(screen, key, len(top) + 4, ["Cancel"]) == 0:
             return None
         if key:
             value, cursor = edit_key(key, value, cursor)
 
 
+def button_caption(label):
+    return f"[ {label} ]"
+
+
 def buttons(labels, chosen):
     out = []
     for index, label in enumerate(labels):
-        if index == chosen:
-            out.append(f"{C['mark']} {label} {RESET}")
-        else:
-            out.append(f"{C['text']} {label} {RESET}")
+        colour = C["mark"] if index == chosen else C["accent"]
+        out.append(f"{colour}{button_caption(label)}{RESET}")
     return "  " + "   ".join(out)
+
+
+def list_actions(columns, status, labels):
+    action = buttons(labels, None) if labels else ""
+    if not status:
+        return action
+    gap = columns - 2 - len(ANSI.sub("", action)) - len(status)
+    return f"{action}{' ' * max(1, gap)}{C['dim']}{status}{RESET}"
+
+
+def button_click(screen, key, row, labels):
+    if key == "mouse" and screen.clicked and screen.mouse[1] == row:
+        left = 2
+        for index, label in enumerate(labels):
+            right = left + len(button_caption(label))
+            if left <= screen.mouse[0] < right:
+                return index
+            left = right + 3
+    return None
 
 
 def run_confirm(screen, title, text):
     chosen = 1
     while True:
-        top, bottom, _, _ = frame(screen, title, text, "←→ choose   y yes   n no   Enter accept   Esc no")
-        lines = top + [buttons(["Yes", "No"], chosen)]
+        top, bottom, _, _ = frame(screen, title, text, "↑↓ choose   y yes   n no   Enter accept   Esc no")
+        lines = top + [buttons(["Yes"], 0 if chosen == 0 else None), "",
+                       buttons(["No"], 0 if chosen == 1 else None)]
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
-        if key in ("left", "right", "tab", "backtab", "h", "l"):
+        if button_click(screen, key, len(top), ["Yes"]) == 0:
+            return True
+        if button_click(screen, key, len(top) + 2, ["No"]) == 0:
+            return False
+        if key in ("up", "down", "left", "right", "tab", "backtab", "h", "l"):
             chosen = 1 - chosen
         elif key in ("y", "Y"):
             return True
@@ -860,7 +986,8 @@ def run_message(screen, title, text):
         lines = top + [buttons(["OK"], 0)]
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
-        if screen.key(0.5) in ("enter", "esc", "q", "space"):
+        key = screen.key(0.5)
+        if key in ("enter", "esc", "q", "space") or button_click(screen, key, len(top), ["OK"]) == 0:
             return
 
 
@@ -912,7 +1039,7 @@ def run_view(screen, title, path, start="end"):
         if wrapped_width != columns:
             wrapped = [row for line in lines for row in wrap_log(line, columns - 2)]
             wrapped_width = columns
-        height = rows - 3
+        height = rows - 6
         if offset is None and start == "error":
             plain = [ANSI.sub("", row) for row in wrapped]
             first = next((index for index, row in enumerate(plain) if FIRST_ERROR.search(row)), None)
@@ -923,11 +1050,14 @@ def run_view(screen, title, path, start="end"):
         out = [header(title, columns), f" {C['dim']}{'─' * (columns - 2)}{RESET}"]
         out += [" " + row for row in wrapped[offset:offset + height]]
         place = f"rows {offset + 1}-{min(len(wrapped), offset + height)} of {len(wrapped)}"
+        out.append("")
+        button_row = len(out)
+        out.append(list_actions(columns, place if wrapped else "", ["Back"]))
         out += [""] * (rows - len(out) - 1)
-        out.append(" " + keys_text(fit('↑↓ PgUp PgDn scroll   q close   ? keys   ' + place, columns - 2)))
+        out.append(footer("↑↓ PgUp PgDn scroll   q close   ? keys", columns))
         screen.draw(out)
         key = screen.key(0.5)
-        if key in ("q", "esc", "enter"):
+        if key in ("q", "esc", "enter") or button_click(screen, key, button_row, ["Back"]) == 0:
             return
         if key == "?":
             run_keys(screen, title, "view")
@@ -1052,7 +1182,7 @@ def run_follow(screen, title, path, pid):
             out.append(f" {C['accent']}{'█' * filled}{C['dim']}{'░' * (bar - filled)}{RESET} {tail.percent:5.1f}%")
         else:
             out.append(f" {C['dim']}{'─' * (columns - 2)}{RESET}")
-        height = rows - len(out) - 1
+        height = rows - len(out) - 2
         if changed or last_view != (columns, height, back):
             view = collections.deque()
             for record in reversed(tail.lines):
@@ -1066,7 +1196,7 @@ def run_follow(screen, title, path, pid):
         out += [" " + row for row in visible]
         out += [""] * (rows - len(out) - 1)
         where = "following" if back == 0 else f"{back} rows back, End follows"
-        out.append(" " + keys_text(fit(f'Ctrl+C cancel   ↑↓ scroll   ? keys   {where}   Log: {path}', columns - 2)))
+        out.append(footer(f"Ctrl+C cancel   ↑↓ scroll   ? keys   {where}   Log: {path}", columns))
         screen.draw(out)
         if not running:
             if not tail.poll():
@@ -1100,9 +1230,9 @@ def form_fields(args):
 def shown_value(entry):
     for stored, shown in entry["choices"]:
         if stored == entry["value"]:
-            return f"‹ {shown} ›"
+            return shown
     if entry["choices"]:
-        return f"‹ {entry['value']} ›"
+        return entry["value"]
     return entry["value"] or "(empty)"
 
 
@@ -1114,34 +1244,41 @@ def cycle(entry, step):
 
 def run_form(screen, title, text, fields):
     rows_total = len(fields) + 2
+    offset = 0
     index, editing, cursor, problem, original = 0, False, 0, "", ""
     width = min(28, max(len(entry["label"]) for entry in fields))
     while True:
         hint = "Enter accept   Esc undo" if editing else "↑↓ move   Enter edit   ←→ change   s save   Esc cancel   ? keys"
-        top, bottom, height, columns = frame(screen, title, text, hint)
+        top, bottom, height, columns = frame(screen, title, text, hint, list_view=True)
+        offset, visible = spaced_rows(index, offset, max(1, height - 1), rows_total, len(fields))
+        value_col = width + 5
+        room = columns - value_col - 2
         lines = list(top)
         cursor_at = None
-        for row in range(rows_total):
+        for row in visible:
+            if row is None:
+                lines.append("")
+                continue
             selected = row == index
             if row < len(fields):
                 entry = fields[row]
-                label = f"{entry['label']:<{width}}"
-                room = columns - width - 8
+                label = f"{fit(entry['label'], width):<{width}}"
                 if selected and editing:
                     shown, at = field(entry["value"], cursor, room)
-                    lines.append(f"  {C['accent']}{label}{RESET}  {C['text']}{shown}")
-                    cursor_at = (len(lines) - 1, width + 4 + at)
-                elif selected:
-                    lines.append(f"  {C['mark']} {label} {RESET} {C['text']}{fit(shown_value(entry), room)}")
+                    lines.append(f"   {C['accent']}{label}{RESET}  {C['text']}{shown}")
+                    cursor_at = (len(lines) - 1, value_col + at)
                 else:
-                    lines.append(f"   {C['dim']}{label}{RESET}  {C['text']}{fit(shown_value(entry), room)}")
+                    if entry["kind"] == "#":
+                        value = f"− {fit(entry['value'], room - 4)} +"
+                    elif entry["choices"]:
+                        value = "‹ " + fit(shown_value(entry), room - 4) + " ›"
+                    else:
+                        value = fit(shown_value(entry), room)
+                    colour = C["mark"] if selected else C["dim"]
+                    lines.append(f"  {colour} {label} {RESET} {C['text']}{value}")
             else:
-                if row == len(fields):
-                    lines.append("")
-                    word = "Save"
-                else:
-                    word = "Cancel"
-                lines.append(f"  {C['mark'] if selected else C['text']} {word} {RESET}")
+                word = "Save" if row == len(fields) else "Cancel"
+                lines.append(buttons([word], 0 if selected else None))
         if problem:
             lines += ["", f"  {C['bad']}{fit(problem, columns - 4)}"]
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
@@ -1149,6 +1286,46 @@ def run_form(screen, title, text, fields):
         key = screen.key(0.5)
         if not key:
             continue
+        pointed = pointed_item(screen, key, len(top), columns, 0, len(visible))
+        target = visible[pointed] if pointed is not None else None
+        if target is not None:
+            if key == "hover":
+                if not editing:
+                    index = target
+                continue
+            if target >= len(fields):
+                label = "Save" if target == len(fields) else "Cancel"
+                if button_click(screen, key, len(top) + pointed, [label]) is None:
+                    continue
+                if label == "Cancel":
+                    return None
+                editing, key = False, "s"
+            else:
+                if editing and target != index and fields[index]["kind"] == "#" and not fields[index]["value"].isdigit():
+                    problem = f"{fields[index]['label']} must be a whole number"
+                    continue
+                same_edit = editing and target == index
+                index = target
+                entry = fields[index]
+                column = screen.mouse[0] - value_col
+                problem = ""
+                if entry["choices"]:
+                    editing = False
+                    cycle(entry, -1 if column == 0 else 1)
+                elif not same_edit and entry["kind"] == "#" and entry["value"].isdigit() and column in (
+                    0, 3 + len(fit(entry["value"], room - 4))
+                ):
+                    editing = False
+                    entry["value"] = str(max(0, int(entry["value"]) + (-1 if column == 0 else 1)))
+                else:
+                    if not same_edit:
+                        original = entry["value"]
+                    start = max(0, cursor - room + 1) if same_edit else 0
+                    if not same_edit and entry["kind"] == "#":
+                        column -= 2
+                    cursor = len(entry["value"]) if column < 0 else min(len(entry["value"]), start + column)
+                    editing = True
+                continue
         if key == "?" and not editing:
             run_keys(screen, title, "form")
             continue
@@ -1202,11 +1379,13 @@ def plain_heading(title, text):
         sys.stderr.write(unescape(text) + "\n")
 
 
-def plain_pick(items, many):
+def plain_pick(items, many, back=True):
     width = label_width(items)
     for number, item in enumerate(items, 1):
         box = ("[x] " if item[2] == "on" else "[ ] ") if many else ""
         sys.stderr.write(f"  {number:2d}) {box}{item_text(item[0], item[1], width)}\n")
+    if back:
+        sys.stderr.write("\n   0) Back\n")
     answer = ask("Choose numbers, all, or none [keep selection]: " if many else f"Choose 1-{len(items)}: ")
     if many:
         if not answer.strip():
@@ -1239,9 +1418,9 @@ def plain_follow(path, pid):
 
 
 def plain(command, args):
-    if command == "menu":
+    if command in ("menu", "root-menu"):
         plain_heading(args[0], args[1])
-        pick = plain_pick(pairs(args[2:], 2), False)
+        pick = plain_pick(pairs(args[2:], 2), False, back=command == "menu")
         return (0, pick[0]) if pick else (1, None)
     if command == "checklist":
         plain_heading(args[0], args[1])
@@ -1323,10 +1502,10 @@ def interactive(command):
 
 def tui(command, args):
     with Screen() as screen:
-        if command == "menu":
+        if command in ("menu", "root-menu"):
             TOAST.enabled = True
             try:
-                pick = run_menu(screen, args[0], args[1], pairs(args[2:], 2))
+                pick = run_menu(screen, args[0], args[1], pairs(args[2:], 2), root=command == "root-menu")
             except ToastOpened:
                 return TOAST_EXIT, None
             return (0, pick) if pick is not None else (1, None)

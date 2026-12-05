@@ -36,11 +36,9 @@ SELECT_ROOTFS_MODE() {
 
 BUILD_MENU() {
 	BUILD_CHOICE=$(UI_MENU 'Build' 'Select a source build.' \
-		frontend 'Build the MustardOS frontend' \
-		back 'Return to the main menu') || return 0
+		frontend 'Build the MustardOS frontend') || return 0
 	case "$BUILD_CHOICE" in
 		frontend) RUN_ACTION frontend ;;
-		back) return 0 ;;
 	esac
 }
 
@@ -54,8 +52,7 @@ IMAGE_MENU() {
 		compress 'Compress one image family' \
 		compress-single 'Compress a single device image' \
 		compress-all 'Compress every mapped image' \
-		base-clean 'Clear unused space in every base image' \
-		back 'Return to the main menu') || return 0
+		base-clean 'Clear unused space in every base image') || return 0
 	case "$IMAGE_CHOICE" in
 		rootfs)
 			IMAGE_PLATFORM=$(SELECT_PLATFORM) || return 0
@@ -81,7 +78,6 @@ IMAGE_MENU() {
 		compress-single) IMAGE_DEVICE=$(SELECT_DEVICE) || return 0; RUN_ACTION compress-single "$IMAGE_DEVICE" ;;
 		compress-all) RUN_ACTION compress-all ;;
 		base-clean) UI_CONFIRM 'Confirm Base Cleaning' 'Clear unused space in every base image in .base? Partition contents are checked and stay unchanged.' && RUN_ACTION base-clean ;;
-		back) return 0 ;;
 	esac
 }
 
@@ -90,9 +86,8 @@ MAINTENANCE_MENU() {
 		translations 'Update installed translations' \
 		language-source 'Regenerate source language JSON' \
 		cheats 'Generate cheat archives' \
-		portmaster 'Update the PortMaster recipe to the latest release' \
-		back 'Return to the main menu') || return 0
-	[ "$MAINTENANCE_CHOICE" = back ] || RUN_ACTION maintenance "$MAINTENANCE_CHOICE"
+		portmaster 'Update the PortMaster recipe to the latest release') || return 0
+	RUN_ACTION maintenance "$MAINTENANCE_CHOICE"
 }
 
 SELECT_TOOL_DEVICE() {
@@ -114,10 +109,8 @@ TOOL_MENU() {
 		ppsspp 'Build PPSSPP' \
 		scummvm 'Build ScummVM' \
 		mupen64plus 'Build Mupen64Plus' \
-		mke2fs 'Build static mke2fs' \
-		back 'Return to the main menu') || return 0
+		mke2fs 'Build static mke2fs') || return 0
 	case "$TOOL_CHOICE" in
-		back) return 0 ;;
 		mke2fs) RUN_ACTION tool mke2fs ;;
 		*) TOOL_DEVICE=$(SELECT_TOOL_DEVICE) || return 0; RUN_ACTION tool "$TOOL_CHOICE" "$TOOL_DEVICE" ;;
 	esac
@@ -161,7 +154,7 @@ SETTINGS_MENU() {
 BUILDER_MENU() {
 	UI_FROM_MENU=1
 	while :; do
-		MAIN_CHOICE=$(UI_MENU 'MustardOS Builder' 'Build, create and maintain MustardOS releases.' \
+		MAIN_CHOICE=$(UI_TUI root-menu 'MustardOS Builder' 'Build, create and maintain MustardOS releases.' \
 			build 'Build source components' \
 			images 'Create and update release images' \
 			packages 'Refresh device package checksums' \

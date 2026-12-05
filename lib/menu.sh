@@ -117,7 +117,8 @@ ROUX_MENU_COOKBOOK_ROWS() {
 		set -- "$@" "${ROUX_MCR_REST%%	*}" "$ROUX_MCR_GROUP" "$ROUX_MCR_STATE"
 	done
 	IFS=$ROUX_MCR_IFS
-	UI_CHECKLIST "Cookbook $ROUX_MCR_NAME" "Tick the emulators, applications and libretro cores to build. The MustardOS system is always included, and what the ticked packages need is added. / filters, such as gambatte." "$@" | tr '\n' ' '
+	ROUX_MCR_SELECTION=$(UI_CHECKLIST "Cookbook $ROUX_MCR_NAME" "Tick the emulators, applications and libretro cores to build. The MustardOS system is always included, and what the ticked packages need is added. / filters, such as gambatte." "$@") || return 1
+	printf '%s' "$ROUX_MCR_SELECTION" | tr '\n' ' '
 }
 
 ROUX_MENU_COOKBOOK_SAVE() {
@@ -279,7 +280,7 @@ ROUX_MENU_RECIPE() {
 				build) set -- "$@" build "Build it, with everything it needs" ;;
 			esac
 		done
-		set -- "$@" back "Back to the recipes"
+
 		ROUX_RC_PICK=$(UI_MENU "$ROUX_RC_NAME" "$(cat "$ROUX_RC_TEXT")" "$@") || break
 		case "$ROUX_RC_PICK" in
 			check)
@@ -295,7 +296,6 @@ ROUX_MENU_RECIPE() {
 				fi
 				;;
 			build) ROUX_MENU_RUN "Building $ROUX_RC_NAME" build "$ROUX_RC_NAME" ;;
-			back) break ;;
 		esac
 	done
 	rm -f "$ROUX_RC_TEXT" "$ROUX_RC_TEXT.actions" "$ROUX_RC_TEXT.check"
@@ -339,13 +339,12 @@ ROUX_MENU_DEVICE() {
 				unpack) set -- "$@" unpack "Unpack its base kit's boot partition to compare" ;;
 			esac
 		done
-		set -- "$@" back "Back to the devices"
+
 		ROUX_DV_PICK=$(UI_MENU "$ROUX_DV_NAME" "$(cat "$ROUX_DV_TEXT")" "$@") || break
 		case "$ROUX_DV_PICK" in
 			image) ROUX_MENU_RUN "Building the $ROUX_DV_NAME image" image "$ROUX_DV_NAME" ;;
 			boot) ROUX_MENU_RUN "Building the $ROUX_DV_NAME boot parts" boot build "$ROUX_DV_LOWER" ;;
 			unpack) ROUX_MENU_RUN "Unpacking the $ROUX_DV_NAME boot partition" boot unpack "$ROUX_DV_LOWER" ;;
-			back) break ;;
 		esac
 	done
 	rm -f "$ROUX_DV_TEXT" "$ROUX_DV_TEXT.actions"
@@ -364,12 +363,11 @@ ROUX_MENU_BOOT() {
 		while :; do
 			set -- build "Build the boot parts into workspace/boot/$ROUX_MB_PICK"
 			[ ! -d "$ROUX_ROOT/images/base/$ROUX_MB_PICK" ] || set -- "$@" unpack "Unpack the base kit's boot partition to compare"
-			set -- "$@" back "Back to the boot list"
+
 			ROUX_MB_DO=$(UI_MENU "$ROUX_MB_PICK" "$(ROUX_BOOT_SHOW "$ROUX_MB_PICK" 2>&1)" "$@") || break
 			case "$ROUX_MB_DO" in
 				build) ROUX_MENU_RUN "Building the $ROUX_MB_PICK boot parts" boot build "$ROUX_MB_PICK" ;;
 				unpack) ROUX_MENU_RUN "Unpacking the $ROUX_MB_PICK boot partition" boot unpack "$ROUX_MB_PICK" ;;
-				back) break ;;
 			esac
 		done
 	done
@@ -391,10 +389,8 @@ ROUX_MENU_DISK() {
 			sources "Remove unused sources: $(awk '$1 == "sources" { print $3, $4 }' "$ROUX_DK_TEXT")" \
 			builds "Remove finished build trees: $(awk '$1 == "builds" { print $3, $4 }' "$ROUX_DK_TEXT")" \
 			orphans "Remove leftovers of removed recipes: $(awk '$1 == "orphans" { print $3, $4 }' "$ROUX_DK_TEXT")" \
-			base "Remove joined base images: $(awk '$1 == "base" { print $3, $4 }' "$ROUX_DK_TEXT")" \
-			back "Back") || break
+			base "Remove joined base images: $(awk '$1 == "base" { print $3, $4 }' "$ROUX_DK_TEXT")") || break
 		case "$ROUX_DK_PICK" in
-			back) break ;;
 			measure)
 				ROUX_MENU_DISK_MEASURE "$ROUX_DK_TEXT" || break
 				continue
@@ -414,15 +410,13 @@ ROUX_MENU_HISTORY() {
 		ROUX_HS_PICK=$(UI_MENU "Build history" "Every package Roux builds is recorded in output/history.tsv." \
 			recent "The latest builds" \
 			failed "Packages failing now, to open their logs" \
-			slow "The slowest packages" \
-			back "Back") || return 0
+			slow "The slowest packages") || return 0
 		case "$ROUX_HS_PICK" in
 			recent | slow) ROUX_MENU_SHOW "Build history" ROUX_INFO history "$ROUX_HS_PICK" ;;
 			failed)
 				ROUX_HS_LOG=$(ROUX_MENU_PICK_ROWS "$(ROUX_INFO failed-rows)" "Failing packages" "Enter opens the package's log.") || continue
 				UI_TEXT_FILE "$ROUX_HS_LOG" "$ROUX_HS_LOG"
 				;;
-			back) return 0 ;;
 		esac
 	done
 }
@@ -431,8 +425,7 @@ ROUX_MENU_BASE() {
 	while :; do
 		ROUX_MB_PICK=$(UI_MENU "Base images" "Kits in images/base hold each device's stock partitions before the rootfs." \
 			list "List the base images and their parts" \
-			rip "Rip a stock card or image for a new device" \
-			back "Back") || return 0
+			rip "Rip a stock card or image for a new device") || return 0
 		case "$ROUX_MB_PICK" in
 			list) ROUX_MENU_SHOW "Base images" ROUX_BASE_LIST ;;
 			rip)
@@ -442,7 +435,6 @@ ROUX_MENU_BASE() {
 				[ -n "$ROUX_MB_SRC" ] || continue
 				ROUX_MENU_RUN "Ripping $ROUX_MB_DEVICE" base rip "$ROUX_MB_DEVICE" "$ROUX_MB_SRC"
 				;;
-			back) return 0 ;;
 		esac
 	done
 }
@@ -522,7 +514,7 @@ ROUX_MENU() {
 	mkdir -p "$ROUX_WORKSPACE/var"
 	ROUX_MENU_TOAST
 	while :; do
-		ROUX_MN=$(UI_MENU "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
+		ROUX_MN=$(UI_TUI root-menu "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
 			image "Build device images" \
 			updates "Package updates" \
 			packages "Recipes, cookbooks, sets and overlays" \
