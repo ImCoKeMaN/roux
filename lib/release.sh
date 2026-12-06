@@ -36,6 +36,7 @@ ROUX_RELEASE() {
 }
 
 ROUX_SETUP() {
+	ROUX_LOG "Workstation build budget: $ROUX_JOBS compile jobs across up to $ROUX_PARALLEL packages"
 	ROUX_SU_MISSING=
 	for ROUX_SU_TOOL in gcc g++ make python3 perl awk patch curl git tar gzip xz bzip2 cmake sha256sum flock dd; do
 		command -v "$ROUX_SU_TOOL" >/dev/null 2>&1 || ROUX_SU_MISSING="$ROUX_SU_MISSING $ROUX_SU_TOOL"

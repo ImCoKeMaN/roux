@@ -84,6 +84,9 @@ ROUX_PLATFORM_SYSROOT() {
 }
 
 ROUX_RUN_PHASES() {
+	ROUX_JOBS=$(python3 -I "$ROUX_ROOT/lib/memory.py" "$ROUX_JOBS" build) || return 1
+	ROUX_MAKE_J=-j$ROUX_JOBS
+	printf 'Compile job limit: %s\n' "$ROUX_JOBS"
 	[ "$PLATFORM_VARIANT" -eq 0 ] || ROUX_PLATFORM_SYSROOT
 	ROUX_PREPARE_SOURCE
 	rm -rf "$PKG"

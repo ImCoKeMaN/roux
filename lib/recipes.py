@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import concurrent.futures
 import fcntl
 import glob
@@ -7,6 +8,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 import threading
 import time
@@ -120,9 +122,42 @@ def list_recipes(cache, state_path):
         print("\nRun ./roux updates to check upstream for newer versions.")
 
 
+@contextmanager
+def open_request(request, timeout):
+    host = os.environ.get("ROUX_HOST")
+    curl = os.path.join(host, "bin", "curl") if host else None
+    if not curl or not os.access(curl, os.X_OK):
+        curl = None
+    if curl is None and hasattr(urllib.request, "HTTPSHandler"):
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            yield response
+        return
+
+    # The Roux curl has a pinned CA bundle. Bootstrap Python can also lack _ssl.
+    args = [curl or "curl", "--disable", "--fail", "--silent", "--show-error", "--location",
+            "--proto", "=http,https", "--proto-redir", "=https", "--connect-timeout", str(timeout),
+            "--speed-limit", "1", "--speed-time", str(timeout)]
+    for name, value in request.header_items():
+        args.extend(["--header", f"{name}: {value}"])
+    if request.data is not None:
+        args.extend(["--data-binary", "@-"])
+    with subprocess.Popen([*args, "--", request.full_url], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            if request.data is not None:
+                proc.stdin.write(request.data)
+            proc.stdin.close()
+            yield proc.stdout
+            if proc.wait():
+                raise OSError(f"curl failed with exit code {proc.returncode}")
+        finally:
+            proc.stdout.close()
+            if proc.poll() is None:
+                proc.kill()
+
+
 def fetch(url, timeout=25):
     request = urllib.request.Request(url, headers=AGENT)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with open_request(request, timeout=timeout) as response:
         return response.read()
 
 
@@ -535,8 +570,8 @@ def download(link, target, name, old, new):
     digest = hashlib.sha256()
     try:
         request = urllib.request.Request(link, headers=AGENT)
-        with urllib.request.urlopen(request, timeout=60) as response, open(part, "wb") as out:
-            total = int(response.headers.get("Content-Length") or 0)
+        with open_request(request, timeout=60) as response, open(part, "wb") as out:
+            total = int(getattr(response, "headers", {}).get("Content-Length") or 0)
             got, shown = 0, -1
             while True:
                 block = response.read(1 << 20)
@@ -782,7 +817,7 @@ def smart_gitlinks(project, commit):
     request = urllib.request.Request(f"https://github.com{project}.git/git-upload-pack", data=body, headers={
         **AGENT, "Git-Protocol": "version=2", "Content-Type": "application/x-git-upload-pack-request",
         "Accept": "application/x-git-upload-pack-result"})
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with open_request(request, timeout=120) as response:
         data = response.read()
     position, pack, in_pack = 0, bytearray(), False
     while position + 4 <= len(data):

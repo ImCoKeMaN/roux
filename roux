@@ -179,6 +179,7 @@ ROUX_MAIN() {
 	shift
 
 	case "$COMMAND" in
+		fetch | fetch-all | updates | bump | sync) ROUX_BUILD host-curl ;;
 		build | toolchain | package | rootfs | image | verify | shrink | test-image | overlay | xtool | release | base | boot | update | frontend | lib32) ROUX_BUILD host-tools ;;
 	esac
 

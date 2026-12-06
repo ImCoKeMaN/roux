@@ -1,20 +1,11 @@
 #!/bin/sh
 
-# ninja and cmake --build join the scheduler's jobserver through MAKEFLAGS for this command only.
 ninja_build() {
-	if [ -n "${ROUX_JOBSERVER_AUTH:-}" ]; then
-		MAKEFLAGS="-j$ROUX_JOBS --jobserver-auth=$ROUX_JOBSERVER_AUTH" ninja "$@"
-	else
-		ninja -j"$ROUX_JOBS" "$@"
-	fi
+	ninja -j"$ROUX_JOBS" "$@"
 }
 
 cmake_build() {
-	if [ -n "${ROUX_JOBSERVER_AUTH:-}" ]; then
-		MAKEFLAGS="-j$ROUX_JOBS --jobserver-auth=$ROUX_JOBSERVER_AUTH" cmake --build "$@"
-	else
-		cmake --build "$@" --parallel "$ROUX_JOBS"
-	fi
+	cmake --build "$@" --parallel "$ROUX_JOBS"
 }
 
 ROUX_PREFIX() {

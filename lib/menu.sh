@@ -284,7 +284,7 @@ ROUX_MENU_RECIPE() {
 		ROUX_RC_PICK=$(UI_MENU "$ROUX_RC_NAME" "$(cat "$ROUX_RC_TEXT")" "$@") || break
 		case "$ROUX_RC_PICK" in
 			check)
-				ROUX_UPDATES "$ROUX_RC_NAME" >"$ROUX_RC_TEXT.check" 2>&1 || UI_TEXT_FILE "Could not check $ROUX_RC_NAME" "$ROUX_RC_TEXT.check" top
+				"$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates "$ROUX_RC_NAME" >"$ROUX_RC_TEXT.check" 2>&1 || UI_TEXT_FILE "Could not check $ROUX_RC_NAME" "$ROUX_RC_TEXT.check" top
 				;;
 			update)
 				ROUX_RC_WARN=

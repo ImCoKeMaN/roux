@@ -10,7 +10,9 @@ ROUX_DOWNLOAD() {
 	ROUX_DL_URL=$1
 	ROUX_DL_PART=$ROUX_SOURCES/$FILE.part
 	rm -f "$ROUX_DL_PART"
-	curl --silent --show-error --fail --location --retry 2 --connect-timeout 20 -o "$ROUX_DL_PART" "$ROUX_DL_URL" || {
+	ROUX_DL_CURL=$ROUX_HOST/bin/curl
+	[ -x "$ROUX_DL_CURL" ] || ROUX_DL_CURL=curl
+	"$ROUX_DL_CURL" --silent --show-error --fail --location --retry 2 --connect-timeout 20 -o "$ROUX_DL_PART" "$ROUX_DL_URL" || {
 		rm -f "$ROUX_DL_PART"
 		return 1
 	}

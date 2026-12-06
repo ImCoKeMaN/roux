@@ -37,7 +37,9 @@ From inside a clone of Roux:
   - `curl`, `zip`, `unzip`, `rsync`, `patch`, `file`, `pkg-config`
   - `m4`, `bison`, `flex`, `gawk`, Meson, Ninja, `gperf`, Python
   - `e2fsprogs`, `mtools`, `fakeroot`
-- Roux uses its own copies first, so an older host only needs to bootstrap them.
+- The workstation curl fetches the first SHA-256-checked sources.
+  - Roux installs its pinned CA bundle and builds OpenSSL and curl before the remaining host tools.
+  - Package downloads and update checks then use the Roux curl.
 
 ## Usage
 
@@ -70,13 +72,23 @@ Or run commands directly:
 ./roux bump portmaster         # move a recipe to the newer version found
 ```
 
-- `ROUX_PARALLEL` sets how many packages build at once (four by default).
-  - They share `ROUX_JOBS` compile jobs (one per core by default) through a make and ninja job server.
 - `ROUX_CCACHE_SIZE` caps the compiler cache in `output/ccache` (30G by default).
 - `ROUX_IMAGE_PARALLEL` sets how many device images build at once (three by default).
 - `ccache` is used when installed (`ROUX_CCACHE`).
 - Set any of these in `config/local.conf`.
 - Output goes to `output/<arch>/`, platform builds to `output/<arch>/platform/<platform>/`, host tools to `output/host/`.
+
+### Memory considerations
+
+It's always good to ensure you have sufficient memory on your host workstation, 16 GiB should be enough
+for most but more memory will have the benefit of parallel building where possible.
+- `ROUX_PARALLEL` sets how many packages build at once (four by default).
+  - Roux divides the compile budget among active packages.
+  - The `ROUX_JOBS` variable sets the CPU ceiling (_one per core by default_).
+  - It then reserves 1 GiB of available RAM and budgets 1.5 GiB per compile job
+    - This also takes any Linux cgroup v2 limits into account.
+  - It allows a single job on smaller systems and stops when less than 1 GiB is available.
+    - Large individual link steps can still need more memory.
 
 ## From scratch
 
