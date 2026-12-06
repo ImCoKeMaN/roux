@@ -16,6 +16,10 @@ import urllib.parse
 import urllib.request
 import zlib
 
+# Roux invokes this script with -I, which excludes its own directory from sys.path.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from recipe import source_name
+
 GROUPS = ["toolchain", "host", "kernel", "base", "application", "mustardos", "emulator", "libretro", "custom"]
 AGENT = {"User-Agent": "roux-updates"}
 PRERELEASE = re.compile(r"[a-z]", re.I)
@@ -494,11 +498,6 @@ def actions(recipe, result, text):
     return out
 
 
-def fill(template, version):
-    return (template.replace("{version}", version).replace("{major}", version.split(".")[0])
-            .replace("{series}", ".".join(version.split(".")[:2])))
-
-
 def bump(cache, state_path, name, sources):
     packages = fresh({recipe["NAME"]: recipe for recipe in recipes(cache)})
     if name not in packages:
@@ -527,9 +526,10 @@ def prepare_update(recipe, old_expected, new, sources):
     url = top_value(text, "url")
     if not old or not url:
         raise ValueError(f"{name} has no version and url to change")
-    if "{version}" not in url:
-        raise ValueError(f"{name}'s url does not use {{version}}, so change it by hand")
+    if source_name(url, new) == source_name(url, old):
+        raise ValueError(f"{name}'s source URL is identical for both versions; review the recipe")
     file_template = top_value(text, "file") or url.rsplit("/", 1)[1]
+    old_file = source_name(file_template, old)
     if re.fullmatch("[0-9a-f]{40}", old):
         file_template = file_template.replace(old[:12], new[:12])
     manifest = data = None
@@ -539,8 +539,13 @@ def prepare_update(recipe, old_expected, new, sources):
             data = json.load(handle)
         if data.get("commit") != old:
             raise ValueError(f"{name}'s manifest differs from its recipe pin")
-    target = os.path.join(sources, fill(file_template, new) if "{version}" in file_template else file_template)
-    sha = download(fill(url, new), target, name, old, new)
+    new_file = source_name(file_template, new)
+    if old_file == new_file:
+        raise ValueError(f"{name}: both versions use the cache file {old_file}; give each version its own filename")
+    target = os.path.join(sources, new_file)
+    sha = download(source_name(url, new), target, name, old, new)
+    if sha == top_value(text, "sha256"):
+        raise ValueError(f"{name}: {new} has the same source checksum as {old}; verify the upstream release")
     lines = text.split("\n")
     for index, line in enumerate(lines):
         if line.startswith("["):

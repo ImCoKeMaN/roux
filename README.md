@@ -246,7 +246,9 @@ A cookbook picks which emulators, applications, cores an image carries.
 
 ## Sources
 
-- Every recipe pins a version and a SHA256.
+- Every recipe pins a version and uses SHA256 for verification.
+  - Use `{version}` in the source URL and cache filename.
+  - For a release such as `1.92.0`, `{version_underscore}` expands to `1_92_0` and `{version_compact}` expands to `1920`.
 - Roux looks in `sources/`, then the mirror in `ROUX_MIRROR`, then upstream (`ROUX_UPSTREAM`, on by default).
 - `./roux mirror` lists files to publish on a mirror, `./roux fetch-all` fills `sources/` for an offline build.
 
