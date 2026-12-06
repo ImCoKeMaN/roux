@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/nesbox/TIC-80",
-  "commit": "9ebada57ed7556c1f49727ead56149981a4de5bd",
+  "commit": "2427638db043fc5aac0f546741c2850d0d541f35",
   "outputs": [
     "tic80_libretro.so"
   ],

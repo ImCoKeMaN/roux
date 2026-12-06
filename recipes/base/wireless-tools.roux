@@ -11,4 +11,5 @@ make -C "$SRC" $ROUX_MAKE_J CC="$CC" CFLAGS="$CFLAGS" iwmulticall ifrename
 [install]
 mkdir -p "$PKG/sbin"
 install -m 0755 "$SRC/iwmulticall" "$PKG/sbin/iwconfig"
+ln -sf iwconfig "$PKG/sbin/iwlist"
 install -m 0755 "$SRC/ifrename" "$PKG/sbin/ifrename"

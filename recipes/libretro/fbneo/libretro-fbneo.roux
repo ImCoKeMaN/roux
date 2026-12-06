@@ -1,7 +1,7 @@
-version = ed65bcf52e99540969ad08bf75fad62d47065f87
+version = 20b552525a5f7993d5257f36d55e55f3f09a5dde
 url = https://codeload.github.com/libretro/FBNeo/tar.gz/{version}
-file = FBNeo-ed65bcf52e99.tar.gz
-sha256 = 83049958927fe0c77feebd5f7dd68f61b2f68c710cfd2b16d10c7c167372ac52
+file = FBNeo-20b552525a5f.tar.gz
+sha256 = 8de5b9b7f2eb2511fe17864f4028c4836a41162cbc01b2bed8ba98eeaab81bd4
 style = libretro
 depends = toolchain
 sysroot = no

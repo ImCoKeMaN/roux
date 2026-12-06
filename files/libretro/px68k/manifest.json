@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/px68k-libretro",
-  "commit": "1eb9c3f469b85f7d3560bf5aa8c65f7ebcc25084",
+  "commit": "a26398f5d09d627c4f6055eb9d525d5a4314bd19",
   "outputs": [
     "px68k_libretro.so"
   ],

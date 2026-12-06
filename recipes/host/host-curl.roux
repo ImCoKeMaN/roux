@@ -2,7 +2,7 @@ version = 8.23.0
 url = https://curl.se/download/curl-{version}.tar.xz
 sha256 = 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
 kind = host
-host_depends = host-zlib host-openssl host-ca-certificates host-pkgconf
+host_depends = host-ca-certificates host-openssl host-zlib host-pkgconf
 
 [options]
 --disable-shared
@@ -20,3 +20,8 @@ host_depends = host-zlib host-openssl host-ca-certificates host-pkgconf
 --disable-ldap
 --disable-ldaps
 --disable-docs
+
+[post_install]
+CA_FILE=$ROUX_HOST/etc/ssl/cacert.pem
+[ -s "$CA_FILE" ] && [ "$("$ROUX_HOST/bin/curl-config" --ca)" = "$CA_FILE" ] ||
+	ROUX_DIE "Host curl must use the installed CA bundle at $CA_FILE"

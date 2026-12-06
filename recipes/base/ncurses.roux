@@ -1,4 +1,4 @@
-version = 6.6.20261128
+version = 6.6.20261205
 url = https://github.com/ThomasDickey/ncurses-snapshots/archive/v6_6_20251231/ncurses-{version}.tar.gz
 sha256 = 9796dfb0e790bac2a994a86df83adddc1a96021cbc02c44c4f2ea886069bd91d
 depends = toolchain
