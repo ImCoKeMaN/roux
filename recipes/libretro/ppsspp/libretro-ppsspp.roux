@@ -1,7 +1,7 @@
-version = ad7d2994573f1778f20d14fb0f503e4a87c9015d
+version = cac5340fd5f1d83e157105653aeb2af7469fb6d6
 url = https://codeload.github.com/hrydgard/ppsspp/tar.gz/{version}
-file = ppsspp-ad7d2994573f.tar.gz
-sha256 = ffa7223974a7fc60630d6b88cba36f9bedff6dfbc568428866c8391d8046d881
+file = ppsspp-cac5340fd5f1.tar.gz
+sha256 = d7cefba8a50345740f2feabdd9b48ec0dbd53f9fea391fbf7677c5a1c6344ffe
 style = libretro
 depends = toolchain
 sysroot = no

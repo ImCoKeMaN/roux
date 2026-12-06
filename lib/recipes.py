@@ -40,8 +40,9 @@ def read_recipe(path):
     recipe = fields.get("RECIPE", "")
     match = re.search(r"/recipes/([^/]+)/", recipe)
     fields["GROUP"] = match.group(1) if match else "?"
-    fields["UPSTREAM"] = upstream_of(recipe.replace("ROOT", ROOT))
-    fields["HOLD"] = " ".join(upstream_of(recipe.replace("ROOT", ROOT), "hold"))
+    hints = upstream_fields(recipe.replace("ROOT", ROOT))
+    fields["UPSTREAM"] = hints.get("upstream", [])
+    fields["HOLD"] = " ".join(hints.get("hold", []))
     fields["CORE"] = bool(re.search(r"/recipes/libretro/[^/]+/libretro-[^/]+\.roux$", recipe))
     return fields
 
@@ -49,18 +50,19 @@ def read_recipe(path):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def upstream_of(path, wanted="upstream"):
+def upstream_fields(path):
+    fields = {}
     try:
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 if line.startswith("["):
                     break
                 key, sep, value = line.partition("=")
-                if sep and key.strip() == wanted:
-                    return value.split()
+                if sep and key.strip() in ("upstream", "hold"):
+                    fields.setdefault(key.strip(), value.split())
     except OSError:
         pass
-    return []
+    return fields
 
 
 def recipes(cache):
@@ -84,7 +86,9 @@ def load(path):
         return {}
 
 
-def note(result):
+def note(result, version):
+    if result and result.get("current") != version:
+        return ""
     if result and result.get("status") == "held":
         return f"held ({short(result['latest'])} upstream)"
     if not result or result.get("status") not in ("update", "major"):
@@ -114,12 +118,13 @@ def table(rows, header, cap=36):
 
 
 def list_recipes(cache, state_path):
-    state = load(state_path).get("results", {})
-    rows = [[r["GROUP"], r["NAME"], short(r.get("VERSION", "")), r.get("KIND", "target"), note(state.get(r["NAME"]))]
+    saved = load(state_path)
+    state = saved.get("results", {})
+    rows = [[r["GROUP"], r["NAME"], short(r.get("VERSION", "")), r.get("KIND", "target"), note(state.get(r["NAME"]), r.get("VERSION"))]
             for r in recipes(cache)]
     header = ["GROUP", "NAME", "VERSION", "KIND", "UPDATE" if any(row[4] for row in rows) else ""]
     print(table(rows, header))
-    checked = load(state_path).get("checked")
+    checked = saved.get("checked")
     if checked:
         print(f"\nUpdates last checked {checked}. Run ./roux updates to check again.")
     else:
@@ -321,19 +326,24 @@ def check_upstream(recipe):
 
 
 def check_all(every, state_path, names):
+    state = load(state_path)
+    results = state.get("results", {})
+    if names == ["--failed"]:
+        names = [r["NAME"] for r in every if results.get(r["NAME"], {}).get("status") == "unknown"]
+        if not names:
+            print("No failed checks to retry.")
+            return results
     chosen = [r for r in every if not names or r["NAME"] in names]
     missing = set(names) - {r["NAME"] for r in chosen}
     if missing:
         sys.exit(f"No recipe named {' '.join(sorted(missing))}")
-    state = load(state_path)
-    results = state.get("results", {})
     total, done = len(chosen), 0
     print(f"Checking {total} recipes against upstream", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
         futures = {pool.submit(check, recipe): recipe for recipe in chosen}
         for future in concurrent.futures.as_completed(futures):
             recipe = futures[future]
-            results[recipe["NAME"]] = future.result()
+            results[recipe["NAME"]] = {**future.result(), "checked": time.strftime("%Y-%m-%d %H:%M")}
             done += 1
             if done % 25 == 0 or done == total:
                 print(f"Checked {done} of {total} ({done * 100 // total}%)", flush=True)
@@ -360,8 +370,8 @@ def report(chosen, results):
                  "new commits" if results[r["NAME"]].get("commits") else "release"] for r in updates]
         print(table(rows, ["GROUP", "NAME", "RECIPE", "UPSTREAM", "KIND"]))
         print("\nChange version and sha256 in the recipe, then rebuild it.")
-    else:
-        print("Every checked recipe is at its latest release within its major version.")
+    elif current and len(current) == len(chosen):
+        print("All checked recipes are current.")
     if majors:
         print("\nNew major versions, which may break what depends on them:\n")
         rows = [[r["GROUP"], r["NAME"], short(r["VERSION"]), results[r["NAME"]]["latest"]] for r in majors]
@@ -376,30 +386,33 @@ def report(chosen, results):
     print(f"\n{len(updates)} to update, {len(majors)} new major versions, {len(current)} current, "
           f"{len(held)} held, {len(unknown)} not checked, {len(skipped)} skipped")
     if unknown:
-        print("Add upstream = to a recipe to say where to check: a git URL with an optional tag prefix, "
-              "release-monitoring NAME, or none.")
+        print("Run ./roux updates --failed to retry the failed checks.")
 
 
 def menu_rows(cache, state_path):
     state = load(state_path).get("results", {})
     for r in recipes(cache):
-        update = note(state.get(r["NAME"]))
+        update = note(state.get(r["NAME"]), r.get("VERSION"))
         print(f"{r['NAME']}\t{short(r.get('VERSION', '')):<15} {r['GROUP']:<9} {update}".rstrip())
 
 
 def pending(cache, state_path):
     results = load(state_path).get("results", {})
     found = []
-    for r in sorted(recipes(cache), key=lambda r: (results.get(r["NAME"], {}).get("status") == "major", r["NAME"])):
-        result = results.get(r["NAME"])
-        if result and result.get("status") in ("update", "major") and result.get("current") == r.get("VERSION"):
-            found.append((r, result))
+    for path in glob.glob(os.path.join(cache, "*.sh")):
+        name = os.path.basename(path)[:-3]
+        result = results.get(name, {})
+        if result.get("status") in ("update", "major"):
+            r = read_recipe(path)
+            if result.get("current") == r.get("VERSION") and not r.get("HOLD"):
+                found.append((r, result))
+    found.sort(key=lambda item: (item[1]["status"] == "major", item[0]["NAME"]))
     return found
 
 
 def pending_rows(cache, state_path):
     for r, result in pending(cache, state_path):
-        print(f"{r['NAME']}\t{short(r.get('VERSION', '')):<15} {r['GROUP']:<9} {note(result)}")
+        print(f"{r['NAME']}\t{short(r.get('VERSION', '')):<15} {r['GROUP']:<9} {note(result, r.get('VERSION'))}")
 
 
 def toast(cache, state_path):
@@ -434,17 +447,15 @@ def top_value(text, key):
     return ""
 
 
-def find(cache, name):
-    for recipe in recipes(cache):
-        if recipe["NAME"] == name:
-            return recipe
-    sys.exit(f"No recipe named {name}")
-
-
 def show(cache, state_path, name):
-    recipe = find(cache, name)
+    catalogue = recipes(cache)
+    recipe = next((r for r in catalogue if r["NAME"] == name), None)
+    if recipe is None:
+        sys.exit(f"No recipe named {name}")
     path, text = roux_text(recipe)
     result = load(state_path).get("results", {}).get(name)
+    if result and result.get("current") != recipe.get("VERSION"):
+        result = None
     lines = [
         f"Version   {recipe.get('VERSION') or '-'}",
         f"Group     {recipe['GROUP']}, {recipe.get('KIND', 'target')}",
@@ -457,7 +468,7 @@ def show(cache, state_path, name):
         lines.append(f"Needs     {fit_words(needs, 12)}")
     if recipe.get("EXTRA"):
         lines.append(f"Unpacks   {len(recipe['EXTRA'].split())} pinned sources")
-    users = sorted(other["NAME"] for other in recipes(cache)
+    users = sorted(other["NAME"] for other in catalogue
                    if name in (other.get("DEPENDS", "") + " " + other.get("HOST_DEPENDS", "")).split()
                    or name in [word.split("@", 1)[0] for word in other.get("EXTRA", "").split()])
     if users:
@@ -465,14 +476,15 @@ def show(cache, state_path, name):
     if recipe.get("PINNED"):
         lines.append("Pinned    by the recipe that unpacks it")
     if result:
-        checked = load(state_path).get("checked", "")
+        checked = result.get("checked")
         status = {"update": f"{short(result.get('latest', ''))} is available",
                   "major": f"{result.get('latest')} is a new major version",
+                  "held": f"held at {short(recipe['VERSION'])}, {short(result.get('latest'))} upstream",
                   "current": "up to date", "skipped": f"not checked, {result.get('why', '')}",
                   "unknown": f"could not check, {result.get('why', '')}"}[result["status"]]
         if result.get("commits") and result["status"] == "update":
             status = f"newer commits upstream, {short(result['latest'])}"
-        lines.append(f"Upstream  {status} (checked {checked})")
+        lines.append(f"Upstream  {status}" + (f" (checked {checked})" if checked else ""))
     else:
         lines.append("Upstream  not checked yet")
     hold = top_value(text, "hold")
@@ -481,6 +493,7 @@ def show(cache, state_path, name):
         lines.append(f"Held      {hold}")
     print("\n".join(lines))
     if os.environ.get("ROUX_MENU_ACTIONS"):
+        print(f"FILE {path}", file=sys.stderr)
         print(f"ACTIONS {' '.join(actions(recipe, result, text))}", file=sys.stderr)
 
 
@@ -490,8 +503,8 @@ def fit_words(text, limit):
 
 
 def actions(recipe, result, text):
-    out = ["check"]
-    if result and result["status"] in ("update", "major") and top_value(text, "version") and not top_value(text, "repo"):
+    out = ["check", "view"]
+    if result and result["status"] in ("update", "major") and not recipe.get("HOLD") and top_value(text, "version") and not top_value(text, "repo"):
         out.append("update")
     if recipe.get("KIND") in ("target", "host", "toolchain") and not recipe.get("PINNED"):
         out.append("build")
@@ -727,7 +740,7 @@ def update_together(recipe, result, packages, sources):
 
 def record_update(state_path, state, name, result):
     new = result["latest"]
-    state["results"][name] = {"current": new, "latest": new, "status": "current", "via": result.get("via", "")}
+    state["results"][name] = {**result, "current": new, "latest": new, "status": "current"}
     with open(state_path + ".new", "w", encoding="utf-8") as handle:
         json.dump(state, handle, indent=1, sort_keys=True)
     os.replace(state_path + ".new", state_path)

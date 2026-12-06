@@ -46,7 +46,14 @@ From inside a clone of Roux:
 Run `./roux` on its own for the menu:
 
 - Arrow keys move, Enter chooses, Esc goes back, and `?` lists every key on the current screen.
-- `/` filters a long list as you type. In the device list, `p` ticks every device of a platform.
+- Highlight an option with the arrow keys or mouse to see its description and available CLI command.
+- In a saved log, `n` and `p` jump to the next and previous error.
+- Press `/` or click **Filter** in a long list.
+  - Words can match the name and description in any order.
+  - Use the Enter key to keep the filter, or Esc to clear it.
+- In a device or cookbook checklist, `v` shows just the ticked items.
+  - The count includes selections hidden by a filter.
+  - In the device list, `p` toggles the highlighted platform.
 - The main menu starts with Build device images and recipe updates
   - Everything else is grouped under Packages, System, Information and Settings.
 - When the last upstream check found newer releases, a line above the keys says so.
@@ -69,6 +76,7 @@ Or run commands directly:
 ./roux check-cores             # check the libretro core recipes
 ./roux list                    # every recipe, with any update the last check found
 ./roux updates                 # check upstream for newer releases and commits
+./roux updates --failed        # retry only the upstream checks that failed
 ./roux bump portmaster         # move a recipe to the newer version found
 ```
 

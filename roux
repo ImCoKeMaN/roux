@@ -87,6 +87,7 @@ Building:
                         images (KIND is sources, builds, orphans or base); without --yes it only lists them
   history [recent|failed|slow]
                         Package builds Roux has recorded: the latest, those failing now, or the slowest
+  updates --failed      Retry recipes whose last upstream check failed
   updates [PACKAGE]...  Check upstream for newer releases or commits than the recipes pin
   bump PACKAGE          Move a recipe to the newer version the last check found: download it, record its
                         sha256 and change version and sha256 in the recipe. A core's submodule recipes,

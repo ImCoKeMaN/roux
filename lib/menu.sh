@@ -57,7 +57,7 @@ ROUX_MENU_PACKAGE_UPDATES() {
 		set -- check "Check upstream for newer releases now"
 		ROUX_PU_MINOR=$(printf '%s\n' "$ROUX_PU_ROWS" | grep -v '(new major)$' | cut -f 1 | tr '\n' ' ')
 		[ -z "${ROUX_PU_MINOR% }" ] || set -- "$@" all "Update every recipe above that is not a new major version"
-		[ ! -s "$ROUX_OUT_ROOT/updates.json" ] || set -- "$@" report "Full report of the last check"
+		[ ! -s "$ROUX_OUT_ROOT/updates.json" ] || set -- "$@" report "View saved check results" retry "Retry failed upstream checks"
 		ROUX_PU_IFS=$IFS
 		IFS='
 '
@@ -68,12 +68,13 @@ ROUX_MENU_PACKAGE_UPDATES() {
 		if [ -n "$ROUX_PU_ROWS" ]; then
 			ROUX_PU_TEXT="$(sed -n 2p "$UI_TOAST_FILE"), from the check on $ROUX_PU_CHECKED. Enter on a recipe shows it, with an update and build action."
 		elif [ -s "$ROUX_OUT_ROOT/updates.json" ]; then
-			ROUX_PU_TEXT="Every checked recipe is up to date."
+			ROUX_PU_TEXT="No pending updates. Open the report for failed, held or skipped checks."
 		else
 			ROUX_PU_TEXT="Upstream has not been checked yet."
 		fi
-		ROUX_PU=$(UI_MENU "Package updates" "$ROUX_PU_TEXT" "$@") || return 0
+		ROUX_PU=$(UI_MENU_CONTEXT=updates UI_MENU "Package updates" "$ROUX_PU_TEXT" "$@") || return 0
 		case "$ROUX_PU" in
+			retry) UI_RUN_ACTION "Retrying failed checks" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates --failed || : ;;
 			check) UI_RUN_ACTION "Checking for updates" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates || : ;;
 			report)
 				ROUX_UPDATES_REPORT >"$ROUX_PU_REPORT" 2>&1 || :
@@ -164,7 +165,7 @@ ROUX_MENU_COOKBOOKS() {
 			continue
 		fi
 		while :; do
-			ROUX_MCA=$(UI_MENU "Cookbook $ROUX_MC" "$(ROUX_COOKBOOK summary | sed -n "s/^$ROUX_MC	//p")." \
+			ROUX_MCA=$(UI_MENU_CONTEXT=cookbook UI_MENU "Cookbook $ROUX_MC" "$(ROUX_COOKBOOK summary | sed -n "s/^$ROUX_MC	//p")." \
 				show "What it includes" \
 				edit "Change its packages" \
 				image "Build device images from it" \
@@ -275,14 +276,16 @@ ROUX_MENU_RECIPE() {
 		set --
 		for ROUX_RC_ACTION in $ROUX_RC_ACTIONS; do
 			case "$ROUX_RC_ACTION" in
+				view) set -- "$@" view "View recipe source" ;;
 				check) set -- "$@" check "Check upstream for a newer version now" ;;
 				update) set -- "$@" update "Update the recipe to the newer version" ;;
 				build) set -- "$@" build "Build it, with everything it needs" ;;
 			esac
 		done
 
-		ROUX_RC_PICK=$(UI_MENU "$ROUX_RC_NAME" "$(cat "$ROUX_RC_TEXT")" "$@") || break
+		ROUX_RC_PICK=$(UI_MENU_CONTEXT="recipe" UI_MENU "$ROUX_RC_NAME" "$(cat "$ROUX_RC_TEXT")" "$@") || break
 		case "$ROUX_RC_PICK" in
+			view) UI_TEXT_FILE "$ROUX_RC_NAME recipe" "$(sed -n 's/^FILE //p' "$ROUX_RC_TEXT.actions")" top ;;
 			check)
 				"$ROUX_ROOT/roux" -a "$ROUX_ARCH" updates "$ROUX_RC_NAME" >"$ROUX_RC_TEXT.check" 2>&1 || UI_TEXT_FILE "Could not check $ROUX_RC_NAME" "$ROUX_RC_TEXT.check" top
 				;;
@@ -340,7 +343,7 @@ ROUX_MENU_DEVICE() {
 			esac
 		done
 
-		ROUX_DV_PICK=$(UI_MENU "$ROUX_DV_NAME" "$(cat "$ROUX_DV_TEXT")" "$@") || break
+		ROUX_DV_PICK=$(UI_MENU_CONTEXT="device" UI_MENU "$ROUX_DV_NAME" "$(cat "$ROUX_DV_TEXT")" "$@") || break
 		case "$ROUX_DV_PICK" in
 			image) ROUX_MENU_RUN "Building the $ROUX_DV_NAME image" image "$ROUX_DV_NAME" ;;
 			boot) ROUX_MENU_RUN "Building the $ROUX_DV_NAME boot parts" boot build "$ROUX_DV_LOWER" ;;
@@ -407,7 +410,7 @@ ROUX_MENU_DISK() {
 ROUX_MENU_HISTORY() {
 	ROUX_MENU_LOGS
 	while :; do
-		ROUX_HS_PICK=$(UI_MENU "Build history" "Every package Roux builds is recorded in output/history.tsv." \
+		ROUX_HS_PICK=$(UI_MENU_CONTEXT="history" UI_MENU "Build history" "Every package Roux builds is recorded in output/history.tsv." \
 			recent "The latest builds" \
 			failed "Packages failing now, to open their logs" \
 			slow "The slowest packages") || return 0
@@ -423,7 +426,7 @@ ROUX_MENU_HISTORY() {
 
 ROUX_MENU_BASE() {
 	while :; do
-		ROUX_MB_PICK=$(UI_MENU "Base images" "Kits in images/base hold each device's stock partitions before the rootfs." \
+		ROUX_MB_PICK=$(UI_MENU_CONTEXT=base UI_MENU "Base images" "Kits in images/base hold each device's stock partitions before the rootfs." \
 			list "List the base images and their parts" \
 			rip "Rip a stock card or image for a new device") || return 0
 		case "$ROUX_MB_PICK" in
@@ -501,7 +504,7 @@ ROUX_MENU_GROUP() {
 	ROUX_MG_TEXT=$2
 	shift 2
 	while :; do
-		ROUX_MG=$(UI_MENU "$ROUX_MG_TITLE" "$ROUX_MG_TEXT" "$@") || return 0
+		ROUX_MG=$(UI_MENU_CONTEXT="$ROUX_MG_TITLE" UI_MENU "$ROUX_MG_TITLE" "$ROUX_MG_TEXT" "$@") || return 0
 		ROUX_MENU_DO "$ROUX_MG"
 	done
 }
@@ -514,7 +517,7 @@ ROUX_MENU() {
 	mkdir -p "$ROUX_WORKSPACE/var"
 	ROUX_MENU_TOAST
 	while :; do
-		ROUX_MN=$(UI_TUI root-menu "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
+		ROUX_MN=$(UI_MENU_CONTEXT=root UI_TUI root-menu "Roux" "Building for $ROUX_ARCH${ROUX_PLATFORM:+ ($ROUX_PLATFORM)}." \
 			image "Build device images" \
 			updates "Package updates" \
 			packages "Recipes, cookbooks, sets and overlays" \

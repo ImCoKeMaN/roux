@@ -1,7 +1,7 @@
-version = 72264cfa00282eb44f101542cbafe2db888025f8
+version = dacde4cb4d5f7c84cf5c694c459be041ef971911
 url = https://codeload.github.com/Arqulation/arqNES/tar.gz/{version}
-file = arqNES-72264cfa0028.tar.gz
-sha256 = 61944cce00026a4c97c22f4ccfc4a530246615bce9e457efd1e75aa869a19917
+file = arqNES-dacde4cb4d5f.tar.gz
+sha256 = 6fd4c81e8ce42b32f2a6d5c57b21bdcfe75e2b2eab4cff06a7add299697ffeed
 style = libretro
 host_depends = host-ninja
 depends = toolchain zlib

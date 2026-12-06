@@ -1,10 +1,12 @@
 from enum import Enum
+import bisect
 import collections
 import glob
 import json
 import os
 import re
 import select
+import shlex
 import signal
 import sys
 import termios
@@ -532,10 +534,10 @@ KEY_HELP = {
     "menu": [("↑ ↓, wheel, hover", "move"), ("1 to 9", "jump to an item in a short menu"), ("Enter, →, click", "choose"),
              ("Esc, q, ←", "back"), ("/", "filter a long list"), ("F2", "open the update notice"), ("?", "this list")],
     "checklist": [("↑ ↓, wheel, hover", "move"), ("Space, click", "tick or untick"), ("p", "tick the highlighted item's whole group"),
-                  ("a", "tick or untick everything shown"), ("/", "filter a long list"), ("Enter", "accept"),
+                  ("a", "tick or untick everything shown"), ("v", "switch between ticked items and all items"), ("/", "filter a long list"), ("Enter", "accept"),
                   ("Esc, q", "back"), ("?", "this list")],
     "view": [("↑ ↓, wheel", "scroll"), ("PgUp PgDn, Space", "page"), ("Home End", "start or end"),
-             ("q, Esc, Enter", "close"), ("?", "this list")],
+             ("n, p", "next or previous error, wrapping at either end"), ("q, Esc, Enter", "close"), ("?", "this list")],
     "follow": [("↑ ↓, wheel", "scroll back"), ("PgUp PgDn", "page"), ("Home", "start of the log"),
                ("End", "follow the log again"), ("Ctrl+C", "cancel the work"), ("?", "this list")],
     "form": [("↑ ↓", "move"), ("Enter", "edit a value or pick Save or Cancel"), ("← →, click ‹ ›", "change a choice"),
@@ -678,25 +680,157 @@ def action_row(action, selected, columns):
     return f"   {C['accent']}{label}{RESET}"
 
 
+# Each command lists the arguments accepted by the corresponding Roux action.
+MENU_DETAILS = {
+    "root": {
+        "image": ("Choose devices and a cookbook, then review the build estimate.", "image --cookbook COOKBOOK DEVICE"),
+        "updates": ("Review available versions and choose which recipes to update.", ""),
+        "packages": ("Browse recipes, choose what goes into an image or assemble a package set.", ""),
+        "system": ("Build the toolchain, work with boot files or prepare a release.", ""),
+        "info": ("Inspect device support, host health, storage and previous builds.", ""),
+        "settings": ("Choose a build target, edit builder preferences or update repositories.", ""),
+        "quit": ("Close the Roux menu and return to the terminal.", ""),
+    },
+    "Packages": {
+        "recipes": ("Browse package versions and open a recipe to inspect or build it.", "list"),
+        "cookbooks": ("Browse the selections of applications and cores available for images.", "cookbook list"),
+        "set": ("Choose a package set to assemble into a runtime tree.", "rootfs SET"),
+        "overlay": ("Choose a package set to pack as an overlay tarball.", "overlay SET"),
+    },
+    "System": {
+        "release": ("Choose devices and a cookbook to build, verify and shrink release images.", "release --cookbook COOKBOOK DEVICE"),
+        "toolchain": ("Build the compiler and tools for the selected target.", "toolchain"),
+        "base": ("Inspect stock image partitions or import a base kit from a card.", "base list"),
+        "boot": ("Inspect boot sources and build or unpack a device’s boot files.", "boot list"),
+    },
+    "Information": {
+        "devices": ("Browse device layouts, boot sources, base kits and image details.", "devices"),
+        "health": ("Check the workstation, toolchain, repositories and device sources.", "health"),
+        "disk": ("Measure storage use and review files eligible for cleanup.", "disk"),
+        "history": ("Inspect recent, failed or slow package builds.", "history"),
+    },
+    "Settings": {
+        "settings": ("Review and edit the workstation’s build preferences.", ""),
+        "target": ("Choose the architecture and platform for subsequent builds.", ""),
+        "repos": ("Update the local MustardOS repositories.", "repos"),
+    },
+}
+
+
+def menu_detail(context, title, tag, desc):
+    if tag is MenuAction.BACK:
+        return "Return to the previous menu.", ""
+    detail, command = MENU_DETAILS.get(context, {}).get(tag, (desc, ""))
+    args = command.split()
+    example = any(arg.isupper() for arg in args)
+    if context == "recipe" and tag in ("build", "update", "check"):
+        args = [{"build": "build", "update": "bump", "check": "updates"}[tag], title]
+    elif context == "device" and tag in ("image", "boot", "unpack"):
+        args = ["image", title] if tag == "image" else ["boot", "build" if tag == "boot" else "unpack", title.lower()]
+    elif context == "cookbook":
+        name = title[len("Cookbook "):]
+        if tag in ("show", "remove"):
+            args = ["cookbook", tag, name]
+        elif tag == "image":
+            args, example = ["image", "--cookbook", name, "DEVICE"], True
+    elif context == "updates" and tag in ("check", "retry"):
+        args = ["updates", "--failed"] if tag == "retry" else ["updates"]
+    elif context == "base":
+        if tag == "list":
+            args = ["base", "list"]
+        elif tag == "rip":
+            args, example = ["base", "rip", "DEVICE", "SOURCE"], True
+    elif context == "history" and tag in ("recent", "failed", "slow"):
+        args = ["history", tag]
+    if not args:
+        return detail, ""
+    prefix = ["./roux"]
+    if arch := os.environ.get("ROUX_ARCH"):
+        prefix.extend(["-a", arch])
+    if platform := os.environ.get("ROUX_PLATFORM"):
+        if context != "updates" and (context != "recipe" or tag == "build"):
+            prefix.extend(["-p", platform])
+    return detail, ("Example  " if example else "CLI  ") + shlex.join(prefix + args)
+
+
+class ListFilter:
+    def __init__(self, items, query=""):
+        self.items = items
+        self.query = query
+        self.cursor = len(query)
+        self.typing = False
+        self.previous = None
+        self.shown = items
+
+    def matches(self):
+        if self.query != self.previous:
+            words = self.query.casefold().split()
+            if words:
+                self.shown = []
+                for item in self.items:
+                    text = (item[0] + " " + item[1]).casefold()
+                    if all(word in text for word in words):
+                        self.shown.append(item)
+            else:
+                self.shown = self.items
+            self.previous = self.query
+        return self.shown
+
+    def hint(self, columns):
+        value, pos = field(self.query, self.cursor, max(6, columns - 32))
+        return f"Filter: {value[:pos]}▏{value[pos:]}   Enter keep   Esc clear"
+
+    def labels(self):
+        if self.query:
+            return ["Filter", "Clear"]
+        return ["Filter"] if len(self.items) > 12 or self.typing else []
+
+    def handle(self, key, clicked):
+        if clicked == 1 or (key == "esc" and (self.typing or self.query)):
+            self.query, self.cursor, self.typing = "", 0, False
+        elif clicked == 0 or (key == "/" and not self.typing):
+            self.typing = True
+        elif self.typing:
+            if key in ("up", "down", "wheelup", "wheeldown", "pgup", "pgdn"):
+                self.typing = False
+                return False
+            if key == "enter":
+                self.typing = False
+            else:
+                self.query, self.cursor = edit_key(key, self.query, self.cursor)
+        else:
+            return False
+        return True
+
+
 def menu_loop(screen, title, text, items, index, offset, width, keep, query="", root=False):
     actions = [] if root else [(MenuAction.BACK, "")]
-    typing = False
+    context = os.environ.get("UI_MENU_CONTEXT", "")
+    search = ListFilter(items, query)
     chosen = items[index][0] if items else None
     while True:
-        lowered = query.lower()
-        shown = [item for item in items if lowered in (item[0] + " " + item[1]).lower()] if query else items
+        query = search.query
+        shown = search.matches()
         matches = len(shown)
         shown = shown + actions
         tags = [tag for tag, _ in shown]
-        index = tags.index(chosen) if chosen in tags else min(index, max(0, len(shown) - 1))
-        if typing:
-            hint = f"Filter: {query}█   Enter keep   Esc clear"
+        index = tags.index(chosen) if chosen in tags else min(index, max(0, matches - 1))
+        if search.typing:
+            hint = search.hint(screen.size()[1])
         elif query:
             hint = f"Filter: {query}   Enter choose   Esc clear   / filter   ? keys"
         else:
             leave = "Esc quit" if root else "Esc back"
             hint = f"Enter choose   {leave}" + ("   / filter" if len(items) > 12 else "") + "   ? keys"
         top, bottom, height, columns = frame(screen, title, text, hint, list_view=True)
+        # Reserve a steady detail area so hovering never moves the list under the mouse.
+        panel_height = 5 if columns < 70 else 3
+        if height < panel_height + 5:
+            trim = min(len(top) - 2, panel_height + 5 - height)
+            if trim:
+                del top[-trim:]
+                height += trim
+        height -= panel_height
         if not matches and height > 1:
             top.append(f"   {C['dim']}{fit('Nothing matches ' + query, columns - 4)}")
             height -= 1
@@ -718,14 +852,28 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query="", 
             else:
                 plain = fit(item_text(tag, desc, width, number), columns - 6)
                 lines.append(f"   {C['text']}{plain}" if plain.endswith("…") else f"   {item_text(tag, desc, width, number, True)}")
-        position = f"{min(index + 1, matches)} of {matches}" if len(items) > 12 else ""
-        lines.append(list_actions(columns, position, []))
+        position = f"{matches} matches" if query else ""
+        if len(items) > 12 and index < matches:
+            position = f"{index + 1} of {matches}"
+        lines += [""] * (len(top) + height - len(lines))
+        filter_row = len(lines)
+        labels = search.labels()
+        lines.append(list_actions(columns, position, labels))
+        if shown:
+            detail, command = menu_detail(context, title, *shown[index])
+            command_lines = textwrap.wrap(command, columns - 4)
+            room = max(1, panel_height - len(command_lines))
+            detail_lines = textwrap.wrap(detail, columns - 4)
+            if len(detail_lines) > room:
+                detail_lines[room - 1] = fit(" ".join(detail_lines[room - 1:]), columns - 4)
+            lines.extend("  " + C["text"] + line for line in detail_lines[:room])
+            lines.extend("  " + C["accent"] + line for line in command_lines[:panel_height - room])
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
         if not key:
             continue
-        if key == "?" and not typing:
+        if key == "?" and not search.typing:
             run_keys(screen, title, "menu")
             continue
         if TOAST.opened(key, screen):
@@ -739,26 +887,10 @@ def menu_loop(screen, title, text, items, index, offset, width, keep, query="", 
             index, chosen = pointed, shown[pointed][0]
             if key == "hover":
                 continue
-            typing, key = False, "enter"
-        if typing:
-            if key == "enter":
-                typing = False
-            elif key == "esc":
-                query, typing = "", False
-            elif key == "backspace":
-                query = query[:-1]
-            elif key in ("up", "down", "wheelup", "wheeldown", "pgup", "pgdn", "home", "end"):
-                typing = False
-                index = move(key, index, max(1, len(shown)), height)
-            elif key == "space" or (len(key) == 1 and key.isprintable()):
-                query += " " if key == "space" else key
-            chosen = shown[index][0] if shown and index < len(shown) and not typing else chosen
-            continue
-        if key == "/":
-            query, typing = "", True
-            continue
-        if key == "esc" and query:
-            query = ""
+            search.typing, key = False, "enter"
+        if search.handle(key, button_click(screen, key, filter_row, labels)):
+            if search.query != query:
+                index, chosen = 0, None
             continue
         if not shown:
             if key in ("esc", "q", "left", "h", "backspace"):
@@ -784,26 +916,33 @@ def run_checklist(screen, title, text, items):
     actions = [(MenuAction.BACK, "", ""), (MenuAction.APPLY, "", "")]
     marks = {tag: state == "on" for tag, _, state in items}
     index, offset, width = 0, 0, label_width(items)
-    query, typing, chosen = "", False, items[0][0] if items else None
+    search = ListFilter(items)
+    ticked_only = False
+    chosen = items[0][0] if items else None
     while True:
-        lowered = query.lower()
-        shown = [item for item in items if lowered in (item[0] + " " + item[1]).lower()] if query else items
+        query = search.query
+        shown = search.matches()
+        if ticked_only:
+            shown = [item for item in shown if marks[item[0]]]
         matches = len(shown)
         shown = shown + actions
         tags = [tag for tag, _, _ in shown]
-        index = tags.index(chosen) if chosen in tags else min(index, max(0, len(shown) - 1))
+        index = tags.index(chosen) if chosen in tags else min(index, max(0, matches - 1))
         ticked = sum(marks.values())
-        if typing:
-            hint = f"Filter: {query}█   Enter keep   Esc clear"
+        if search.typing:
+            hint = search.hint(screen.size()[1])
         elif query:
-            hint = f"Filter: {query}   Space tick   a all shown   / new filter   Esc clear   Enter accept"
+            hint = f"Filter: {query}   Space tick   a all shown   / edit filter   Esc clear   Enter accept"
         else:
             grouped = any("," in desc for _, desc, _ in items)
             hint = ("Space tick   Enter accept   Esc back" + ("   p group" if grouped else "") + "   a all"
                     + ("   / filter" if len(items) > 12 else "") + "   ? keys")
+        if not search.typing:
+            hint = ("v show all   " if ticked_only else "v show ticked   ") + hint
         top, bottom, height, columns = frame(screen, title, text, hint, list_view=True)
         if not matches and height > 1:
-            top.append(f"   {C['dim']}{fit('Nothing matches ' + query, columns - 4)}")
+            message = "No ticked items match" if ticked_only else "No matching items"
+            top.append(f"   {C['dim']}{fit(message, columns - 4)}")
             height -= 1
         offset, visible = spaced_rows(index, offset, height, len(shown), matches)
         lines = list(top)
@@ -821,13 +960,24 @@ def run_checklist(screen, title, text, items):
                 lines.append(f" {C['accent']}›{RESET}{C['mark']}[{box}]  {body:<{columns - 10}} {RESET}")
             else:
                 lines.append(f"  {C['accent'] if marks[tag] else C['dim']}[{box}]{RESET}  {C['text']}{body}")
-        lines.append(list_actions(columns, f"{ticked} ticked", []))
+        lines += [""] * (len(top) + height - len(lines))
+        filter_row = len(lines)
+        labels = search.labels()
+        hidden = ticked - sum(marks[tag] for tag in tags[:matches]) if query else 0
+        review_label = "Show all" if ticked_only else "Show ticked"
+        if columns >= 64:
+            labels.append(review_label)
+        if hidden and columns < 64:
+            status = f"{ticked}✓ {hidden} hidden"
+        else:
+            status = f"{ticked} ticked" + (f" · {hidden} hidden" if hidden else "")
+        lines.append(list_actions(columns, status, labels))
         lines += [""] * (screen.size()[0] - len(lines) - 1) + [bottom]
         screen.draw(lines)
         key = screen.key(0.5)
         if not key:
             continue
-        if key == "?" and not typing:
+        if key == "?" and not search.typing:
             run_keys(screen, title, "checklist")
             continue
         pointed = pointed_item(screen, key, len(top), columns, 0, len(visible))
@@ -837,26 +987,15 @@ def run_checklist(screen, title, text, items):
             index, chosen = pointed, shown[pointed][0]
             if key == "hover":
                 continue
-            typing, key = False, "space"
-        if typing:
-            if key == "enter":
-                typing = False
-            elif key == "esc":
-                query, typing = "", False
-            elif key == "backspace":
-                query = query[:-1]
-            elif key in ("up", "down", "wheelup", "wheeldown", "pgup", "pgdn", "home", "end"):
-                typing = False
-                index = move(key, index, max(1, len(shown)), height)
-            elif key == "space" or (len(key) == 1 and key.isprintable()):
-                query += " " if key == "space" else key
-            chosen = shown[index][0] if shown and index < len(shown) and not typing else chosen
+            search.typing, key = False, "space"
+        clicked = button_click(screen, key, filter_row, labels)
+        if clicked is not None and labels[clicked] == review_label:
+            key, search.typing, clicked = "v", False, None
+        if search.handle(key, clicked):
+            if search.query != query:
+                index, chosen = 0, None
             continue
-        if key == "/" and len(items) > 12:
-            query, typing = "", True
-        elif key == "esc" and query:
-            query = ""
-        elif index >= matches and key in ("space", "enter") and shown[index][0] is MenuAction.BACK:
+        if index >= matches and key in ("space", "enter") and shown[index][0] is MenuAction.BACK:
             return None
         elif key == "enter" or (key == "space" and index >= matches):
             return [tag for tag, _, _ in items if marks[tag]]
@@ -866,6 +1005,10 @@ def run_checklist(screen, title, text, items):
             continue
         elif key == "space":
             marks[shown[index][0]] = not marks[shown[index][0]]
+        elif key == "v":
+            ticked_only = not ticked_only
+            index, chosen = 0, None
+            continue
         elif key == "a":
             state = not all(marks[tag] for tag in tags[:matches])
             for tag in tags[:matches]:
@@ -942,7 +1085,9 @@ def list_actions(columns, status, labels):
     action = buttons(labels, None) if labels else ""
     if not status:
         return action
-    gap = columns - 2 - len(ANSI.sub("", action)) - len(status)
+    available = columns - 2 - len(ANSI.sub("", action))
+    status = fit(status, available - 1)
+    gap = available - len(status)
     return f"{action}{' ' * max(1, gap)}{C['dim']}{status}{RESET}"
 
 
@@ -1033,28 +1178,39 @@ def read_lines(path):
 def run_view(screen, title, path, start="end"):
     lines = read_lines(path)
     offset = 0 if start == "top" else None
-    wrapped, wrapped_width = [], None
+    errors = {i for i, line in enumerate(lines) if FIRST_ERROR.search(ANSI.sub("", line))}
+    selected_error = None
+    wrapped_width = None
     while True:
         rows, columns = screen.size()
         if wrapped_width != columns:
-            wrapped = [row for line in lines for row in wrap_log(line, columns - 2)]
+            wrapped, error_rows = [], []
+            for number, line in enumerate(lines):
+                if number in errors:
+                    error_rows.append(len(wrapped))
+                wrapped.extend(wrap_log(line, columns - 2))
+            if selected_error is not None:
+                offset = max(0, error_rows[selected_error] - 3)
             wrapped_width = columns
         height = rows - 6
-        if offset is None and start == "error":
-            plain = [ANSI.sub("", row) for row in wrapped]
-            first = next((index for index, row in enumerate(plain) if FIRST_ERROR.search(row)), None)
-            offset = max(0, first - 3) if first is not None else None
+        if offset is None and start == "error" and errors:
+            selected_error = 0
+            offset = max(0, error_rows[0] - 3)
         if offset is None:
             offset = max(0, len(wrapped) - height)
         offset = max(0, min(offset, max(0, len(wrapped) - height)))
         out = [header(title, columns), f" {C['dim']}{'─' * (columns - 2)}{RESET}"]
         out += [" " + row for row in wrapped[offset:offset + height]]
         place = f"rows {offset + 1}-{min(len(wrapped), offset + height)} of {len(wrapped)}"
+        if selected_error is not None:
+            row = error_rows[selected_error] - offset + 2
+            out[row] = C["accent"] + "›" + RESET + out[row][1:]
+            place = f"error {selected_error + 1}/{len(errors)}   {place}"
         out.append("")
         button_row = len(out)
         out.append(list_actions(columns, place if wrapped else "", ["Back"]))
         out += [""] * (rows - len(out) - 1)
-        out.append(footer("↑↓ PgUp PgDn scroll   q close   ? keys", columns))
+        out.append(footer("↑↓ scroll   " + ("n/p errors   " if errors else "") + "q close   ? keys", columns))
         screen.draw(out)
         key = screen.key(0.5)
         if key in ("q", "esc", "enter") or button_click(screen, key, button_row, ["Back"]) == 0:
@@ -1064,11 +1220,22 @@ def run_view(screen, title, path, start="end"):
             continue
         step = {"up": -1, "k": -1, "down": 1, "j": 1, "wheelup": -3, "wheeldown": 3, "pgup": -height, "pgdn": height,
                 "space": height}
-        if key in step:
+        if key in ("n", "p") and errors:
+            if selected_error is not None:
+                selected_error = (selected_error + (1 if key == "n" else -1)) % len(errors)
+            elif key == "n":
+                selected_error = bisect.bisect_left(error_rows, offset) % len(errors)
+            else:
+                selected_error = (bisect.bisect_left(error_rows, offset) - 1) % len(errors)
+            offset = max(0, error_rows[selected_error] - 3)
+        elif key in step:
+            selected_error = None
             offset = max(0, min(offset + step[key], max(0, len(wrapped) - height)))
         elif key == "home":
+            selected_error = None
             offset = 0
         elif key == "end":
+            selected_error = None
             offset = len(wrapped)
 
 
@@ -1103,16 +1270,23 @@ class Tail:
         self.partial = ""
         self.lines = collections.deque(maxlen=5000)
         self.building = {}
+        self.built = self.failed = 0
         self.percent = None
 
     def add(self, segment):
         if self.merge:
-            done = BUILT.match(segment) or FAILED.match(segment)
+            success = BUILT.match(segment)
+            done = success or FAILED.match(segment)
+            if done:
+                if success:
+                    self.built += 1
+                else:
+                    self.failed += 1
             record = self.building.pop(done.group(2), None) if done else None
             if record is not None:
                 start = BUILDING.match(record[0])
                 what = (start.group(2) + (start.group(3) or "")).split(" (")[0]
-                if BUILT.match(segment):
+                if success:
                     record[0] = f"{start.group(1) or ''}✓ Built {what} in {done.group(3)}"
                 else:
                     record[0] = f"{start.group(1) or ''}✗ {what} failed, log {done.group(3)}"
@@ -1145,6 +1319,8 @@ class Tail:
             segment = part.split("\r")[-1] if "\r" in part else part
             self.add(segment)
             found = PERCENT.findall(ANSI.sub("", segment))
+            if segment.strip():
+                self.percent = None
             if found:
                 value = float(found[-1])
                 if 0 <= value <= 100:
@@ -1163,8 +1339,8 @@ def run_follow(screen, title, path, pid):
     spin = 0
     last_view = None
     while True:
-        changed = tail.poll()
         running = alive(pid)
+        changed = tail.poll()
         rows, columns = screen.size()
         spin = (spin + 1) % len(SPINNER)
         if cancelling[0]:
@@ -1172,9 +1348,16 @@ def run_follow(screen, title, path, pid):
         elif running:
             state = f"{C['accent']}{SPINNER[spin]} Running"
         else:
-            state = f"{C['good']}Finished"
+            state = f"{C['dim']}Finished"
         head = header(title, columns)
         clock = f"{state}{RESET}  {C['dim']}{elapsed(start)}{RESET}"
+        if tail.building or tail.built or tail.failed:
+            counts = f"  {tail.built} built"
+            if tail.failed:
+                counts += f"  {tail.failed} failed"
+            if tail.building:
+                counts += "  Building " + ", ".join(tail.building)
+            clock += fit(counts, columns - 2 - len(ANSI.sub("", clock)))
         out = [head, f" {clock}"]
         if tail.percent is not None and running:
             bar = columns - 12
@@ -1199,9 +1382,7 @@ def run_follow(screen, title, path, pid):
         out.append(footer(f"Ctrl+C cancel   ↑↓ scroll   ? keys   {where}   Log: {path}", columns))
         screen.draw(out)
         if not running:
-            if not tail.poll():
-                return
-            last_view = None
+            return
         key = screen.key(0.1)
         if key == "?":
             run_keys(screen, title, "follow")

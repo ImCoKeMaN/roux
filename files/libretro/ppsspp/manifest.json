@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/hrydgard/ppsspp",
-  "commit": "ad7d2994573f1778f20d14fb0f503e4a87c9015d",
+  "commit": "cac5340fd5f1d83e157105653aeb2af7469fb6d6",
   "outputs": [
     "ppsspp_libretro.so"
   ],

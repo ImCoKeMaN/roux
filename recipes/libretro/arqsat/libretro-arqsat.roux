@@ -1,7 +1,7 @@
-version = d2dfd642533cad33e4596388f23a827563ca60b8
+version = 16853e8061e9add331e099bb32175ecef7e2c005
 url = https://codeload.github.com/Arqulation/arqSAT/tar.gz/{version}
-file = arqSAT-d2dfd642533c.tar.gz
-sha256 = c917b2d3ad7e061ea006c825271d5f8f696739b9ed55b79d915b2c9d72725aff
+file = arqSAT-16853e8061e9.tar.gz
+sha256 = 61c5ea0562dde1b4bcd3d1c2022fa3d243ec2936b0f11b236fc8b6935ac080f9
 style = libretro
 host_depends = host-ninja
 depends = toolchain zlib libglvnd
