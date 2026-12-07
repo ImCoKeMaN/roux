@@ -240,13 +240,30 @@ class Roux:
             visit(name)
         return order
 
+    def optional(self, name):
+        try:
+            path = " ".join(shlex.split(self.recipe(name)["RECIPE"])).replace("$ROUX_ROOT", self.root)
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    key, sep, value = line.partition("=")
+                    if sep and key.strip() == "optional":
+                        return set(value.split())
+                    if line.startswith("["):
+                        break
+        except OSError:
+            pass
+        return set()
+
     def missing(self, names):
         wanted = set(names)
         found = set()
         for name in names:
             if "/recipes/toolchain/" in self.recipe(name)["RECIPE"]:
                 continue
+            optional = self.optional(name)
             for dep in self.recipe(name).get("DEPENDS", "").split():
+                if dep in optional:
+                    continue
                 if self.kind(dep) in ("toolchain", "meta", "host") or self.recipe(dep).get("BUILD_ONLY", "0") != "0":
                     continue
                 if dep not in wanted:

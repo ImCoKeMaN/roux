@@ -205,13 +205,22 @@ A cookbook picks which emulators, applications, cores an image carries.
 - A cookbook is one file, `cookbooks/<name>.list`. Packages come first:
   - `-name` lines leave a package out of what a `@set` brings in.
   - An optional `[image]` section sets `lib32 = no` to leave out the 32-bit library pack.
+  - It can also set `rootfs_size = MiB`, or `rootfs_size_h700 = MiB` for one platform, instead of `config/settings.conf`.
+  - `rootfs_min_free = MiB` (or `rootfs_min_free_h700`) sets the free space the build insists on, instead of `ROOTFS_MIN_FREE`.
   - The `[capability]` section switches features off (`network = no`).
-  - And `[prune]` lists paths to take out of the image.
+  - `[prune]` lists paths to take out of the image.
+  - `[link]` points a link in the image somewhere else, as `PATH = TARGET` with a target relative to the link.
+  - And `[init]` lists paths inside `init/` to leave out of the initial user data, such as unused BIOS folders.
 - `cookbooks/low-fat-mustard.list` is a complete example
   - Pickles as the only emulator, the standard theme, four applications.
   - No networking, Bluetooth, HDMI, PortMaster, 32-bit libraries.
+  - Plain ALSA instead of PipeWire, with `pipewire = no` under `[capability]`.
+  - No hidden Device Capabilities screen in Device Details, with `device = no`.
+  - A 1296 MiB rootfs that keeps at least 256 MiB free, with `rootfs_size = 1296` and `rootfs_min_free = 256` under `[image]`.
   - No themes or third party applications support.
   - Build it with `./roux image --cookbook low-fat-mustard RG35XX-H`.
+  - Images are named after their cookbook, such as `Low-Fat-Mustard_RG35XX-H_<version>_<codename>.img`.
+  - `verify` and `shrink` take the same `--cookbook` to find them.
 - `./roux cookbook list` and `show NAME` say what each holds. `mustardos` is the everything bagel.
 - The Cookbook entry ticks packages from a list, and image builds ask which cookbook to use.
 - The core catalogue lists only the installed cores and emulators.

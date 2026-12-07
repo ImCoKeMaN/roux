@@ -30,6 +30,81 @@ frontend
 -libcec
 -enet
 -frotz
+-pipewire
+-wireplumber
+-lua
+-bluez5
+-sbc
+-fdk-aac
+-liblc3
+-ldacbt
+-libfreeaptx
+-mpv
+-icu
+-boost
+-zmusic
+-libxmp
+-wildmidi
+-libarchive
+-libcgroup
+-file
+-vim
+-nano
+-bash
+-fastfetch
+-btop
+-htop
+-ranger
+-ncdu
+-unrar
+-pngquant
+-squashfs-tools
+-vorbis-tools
+-opus-tools
+-tinyalsa
+-cpulimit
+-dos2unix
+-fbgrab
+-fbterm
+-fbv
+-fftw
+-gzip
+-input-event-daemon
+-liblockfile
+-lzip
+-lzop
+-physfs
+-procps-ng
+-sdl-jstest
+-libdisplay-info
+-mmc-utils
+-sdl12-compat
+-sdl-gfx
+-sdl-image
+-sdl-mixer
+-sdl-net
+-sdl-sound
+-sdl-ttf
+-fluidsynth
+-libusb
+-pixman
+-libplacebo
+-json-c
+-sdl2-gfx
+-sdl2-net
+-popt
+-speexdsp
+-capsimage
+-giflib
+-libmad
+-libbsd
+-libopusenc
+-libserialport
+-lzo
+-opusfile
+-portaudio
+-libao
+-python3
 
 # Applications, and the LÖVE runtime musudoku and 2048plus are written for
 musudoku
@@ -57,6 +132,8 @@ libretro-km_fbneo_xtreme_amped
 [image]
 # No 32-bit library pack: nothing in Low Fat Mustard runs 32-bit programs
 lib32 = no
+rootfs_size = 1296
+rootfs_min_free = 256
 
 [capability]
 # What Low Fat Mustard leaves out. Roux writes each line to /opt/muos/capability, where the frontend and
@@ -69,6 +146,8 @@ theme = no
 application = no
 external = no
 retroarch = no
+pipewire = no
+device = no
 
 [prune]
 # Paths taken out of the image, relative to its root.
@@ -135,6 +214,7 @@ opt/muos/frontend/lib32
 opt/muos/frontend/daemon/muweb
 opt/muos/frontend/daemon/mudns
 opt/muos/frontend/daemon/mulink
+opt/muos/script/web/portal.py
 opt/muos/share/web
 opt/muos/share/task/Network Tasks
 opt/muos/share/task/Migration Tasks
@@ -150,3 +230,24 @@ opt/muos/share/task/Restore Tasks/Restore PPSSPP Configuration.sh
 opt/muos/share/task/Restore Tasks/Restore RetroArch Configuration.sh
 opt/muos/share/task/Restore Tasks/Restore RetroArch Overrides.sh
 opt/muos/share/task/Restore Tasks/Restore Themes.sh
+
+opt/muos/share/font/JetBrainsMono/JetBrainsLxgwNerdMono-Medium.ttf
+opt/muos/share/media/factory.mp3
+
+[link]
+opt/muos/share/font/muterm.ttf = JetBrainsMono/JetBrainsMono-Medium.ttf
+
+[init]
+MUOS/bios/PPSSPP
+MUOS/bios/mame2003
+MUOS/bios/mame2003-plus
+MUOS/bios/mame2003-xtreme
+MUOS/bios/Machines
+MUOS/bios/Databases
+MUOS/bios/nxengine
+MUOS/bios/voice
+MUOS/bios/freej2me-lr.jar
+MUOS/bios/prboom.wad
+MUOS/bios/ecwolf.pk3
+MUOS/bios/DirkSimple
+MUOS/bios/capsimg.so

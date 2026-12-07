@@ -4,6 +4,7 @@ sha256 = 1dbaac44e7579d5bc8847ca8db4b2e8b9fd3961041f35ee20def4958301e1089
 style = cmake
 host_depends = host-ninja
 depends = toolchain pipewire alsa-lib
+optional = pipewire
 
 [options]
 -DALSOFT_REQUIRE_PIPEWIRE=ON

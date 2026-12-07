@@ -121,8 +121,8 @@ for IMAGE_PATH in "$@"; do
 	[ -f "$IMAGE_PATH" ] || { printf "Error: image not found: %s\n" "$IMAGE_PATH" >&2; exit 1; }
 	IMAGE_NAME=${IMAGE_PATH##*/}
 	[ "${IMAGE_NAME%.img}" != "$IMAGE_NAME" ] || { printf "Error: expected an .img file: %s\n" "$IMAGE_PATH" >&2; exit 1; }
-	IMAGE_STEM=${IMAGE_NAME#MustardOS_}
-	IMAGE_STEM=MustardOS_${IMAGE_STEM%%_*}
+	IMAGE_DEVICE=${IMAGE_NAME#*_}
+	IMAGE_STEM=${IMAGE_NAME%%_*}_${IMAGE_DEVICE%%_*}
 	OUTPUT_NAME=${IMAGE_STEM}_${MUOS_VERSION}_${MUOS_CODENAME}-$BUILD_ID.img.xz
 	OUTPUT_PATH=$COMPRESS_DIR/$OUTPUT_NAME
 	TORRENT_PATH=$TORRENT_DIR/$OUTPUT_NAME.torrent

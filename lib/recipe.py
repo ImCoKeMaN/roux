@@ -8,7 +8,7 @@ KINDS = {"target", "host", "toolchain", "source", "meta"}
 STYLES = {"autotools", "meson", "cmake", "make", "custom", "libretro"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream", "hold"}
+KEYS = {"version", "version_from", "url", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream", "hold", "optional"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_]+))?\]$")
 SHA_FOR = re.compile(r"^sha256@([0-9A-Za-z.+_-]+)$")
@@ -85,7 +85,7 @@ def read_roux(path):
         while lines and not lines[0].strip():
             lines.pop(0)
 
-    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "upstream", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target") if key in fields}
+    recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "upstream", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "optional") if key in fields}
     for key in ("depends", "host_depends", "extra", "outputs"):
         if key in fields:
             recipe[key] = fields[key].split()
@@ -228,6 +228,9 @@ def parse(path):
             fail(path, f"extra {word} must be recipe@path")
         if "@" in word and (".." in word.split("@", 1)[1].split("/") or word.split("@", 1)[1].startswith("/")):
             fail(path, f"extra {word} must unpack inside the source")
+    for word in recipe.get("optional", "").split():
+        if word not in values["DEPENDS"].split():
+            fail(path, f"optional {word} must also be in depends")
     upstream = recipe.get("upstream", "").split()
     if upstream and not (upstream == ["none"] or (upstream[0] == "release-monitoring" and len(upstream) == 2)
                          or (upstream[0].startswith("https://") and len(upstream) <= 2)):

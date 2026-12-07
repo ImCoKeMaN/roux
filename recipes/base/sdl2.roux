@@ -5,6 +5,7 @@ style = cmake
 optimise = speed
 host_depends = host-ninja
 depends = toolchain libdrm gbm-headers libglvnd alsa-lib pipewire pulseaudio eudev dbus
+optional = pipewire pulseaudio
 
 [options]
 -DSDL_STATIC=OFF

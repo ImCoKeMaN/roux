@@ -39,8 +39,10 @@ Release images:
                         frontend, emulators and libretro cores, sized by config/settings.conf. --kernel roux puts
                         Roux's own kernel and modules in where boot/ builds one (ROUX_IMAGE_KERNEL sets the default).
                         --cookbook builds only that cookbook's emulators and cores (ROUX_IMAGE_COOKBOOK)
-  verify DEVICE...|all  Check the checksums in device images
-  shrink DEVICE...|all  Shrink device images into workspace/compress for release
+  verify [--cookbook NAME] DEVICE...|all
+                        Check the checksums in device images
+  shrink [--cookbook NAME] DEVICE...|all
+                        Shrink device images into workspace/compress for release
   release [--kernel stock|roux] [--cookbook NAME] DEVICE...|all
                         Build, verify and shrink in one go, stopping at the first failure
   cookbook list         List cookbooks: chosen emulators, applications and libretro cores for an image

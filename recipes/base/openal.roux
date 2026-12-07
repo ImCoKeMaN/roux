@@ -5,6 +5,7 @@ style = cmake
 optimise = speed
 host_depends = host-ninja
 depends = toolchain alsa-lib pipewire pulseaudio sdl2
+optional = pipewire pulseaudio
 upstream = release-monitoring openal-soft
 
 [options]

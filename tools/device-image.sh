@@ -19,14 +19,14 @@ MUOS_LOCAL_CONF=$ROUX_ROOT/config/local
 [ ! -r "$MUOS_LOCAL_CONF/builder.conf" ] || . "$MUOS_LOCAL_CONF/builder.conf"
 export MUOS_VERSION MUOS_CODENAME MUOS_PROJECT_CONF MUOS_LOCAL_CONF
 LOAD_SETTINGS
-SIZE=$(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM")
-MIN_FREE=$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")
+SIZE=${ROUX_IMAGE_ROOTFS_SIZE:-$(PLATFORM_SETTING ROOTFS_SIZE "$ROOTFS_PLATFORM")}
+MIN_FREE=${ROUX_IMAGE_ROOTFS_MIN_FREE:-$(PLATFORM_SETTING ROOTFS_MIN_FREE "$ROOTFS_PLATFORM")}
 
 INTERNAL_REPO=$MUOS_REPO_ROOT/internal
 LIBPACK_STORE=$INTERNAL_REPO/device/common/pack
 ROOTFS_IMAGE=$ROOTFS_PLATFORM.img
 DEVICE_PACKAGE=$(printf '%s' "$DEVICE_NAME" | tr '[:upper:]' '[:lower:]')
-IMAGE_NAME=MustardOS_${DEVICE_NAME}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+IMAGE_NAME=${ROUX_IMAGE_NAME_PREFIX:-MustardOS}_${DEVICE_NAME}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 
 [ -f "$WORKSPACE/base/$DEVICE_PACKAGE.img" ] || { echo "No base image for $DEVICE_NAME in $WORKSPACE/base" >&2; exit 1; }
 
@@ -54,7 +54,14 @@ for REQUIRED in init sbin/init bin/sh sbin/udevd lib/ld-linux-aarch64.so.1 opt/m
 	[ -x "$MOUNT_POINT/$REQUIRED" ] || { echo "Missing boot executable /$REQUIRED" >&2; exit 1; }
 done
 sh "$OPT/script/system/rootfs.sh" install "$MOUNT_POINT"
-CREATE_ARCHIVE 'initial user data' init "$INTERNAL_REPO" "$OPT/share/archive/muos.init.zip"
+INIT_SOURCE=$INTERNAL_REPO
+if [ -n "${ROUX_IMAGE_COOKBOOK:-}" ] && [ -d "$INTERNAL_REPO/init" ]; then
+	INIT_SOURCE=$STAGE/init-source
+	mkdir -p "$INIT_SOURCE"
+	cp -a --reflink=auto "$INTERNAL_REPO/init" "$INIT_SOURCE/init"
+	python3 -I "$ROUX_ROOT/lib/cookbook.py" "${ROUX_RECIPE_CACHE:-}" init "$ROUX_IMAGE_COOKBOOK" "$INIT_SOURCE/init"
+fi
+CREATE_ARCHIVE 'initial user data' init "$INIT_SOURCE" "$OPT/share/archive/muos.init.zip"
 CREATE_ARCHIVE 'RetroArch configuration' config "$OPT/share/info" "$OPT/share/archive/ra.config.zip"
 CREATE_ARCHIVE 'name configuration' name "$OPT/share/info" "$OPT/share/archive/muos.name.zip"
 

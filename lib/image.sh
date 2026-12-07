@@ -144,7 +144,13 @@ ROUX_IMAGE_DEVICE() {
 	if ROUX_IMAGE_WANTS_LIB32 "$ROUX_ID_P"; then
 		ROUX_IMAGE_LIB32=$ROUX_OUT_ROOT/armhf/platform/$ROUX_ID_P/lib32.sqfs
 	fi
-	export ROUX_IMAGE_KERNEL_DIR ROUX_IMAGE_LIB32
+	ROUX_IMAGE_ROOTFS_SIZE=$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" "rootfs_size_$ROUX_ID_P")
+	[ -n "$ROUX_IMAGE_ROOTFS_SIZE" ] || ROUX_IMAGE_ROOTFS_SIZE=$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" rootfs_size)
+	ROUX_IMAGE_NAME_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
+	ROUX_IMAGE_ROOTFS_MIN_FREE=$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" "rootfs_min_free_$ROUX_ID_P")
+	[ -n "$ROUX_IMAGE_ROOTFS_MIN_FREE" ] || ROUX_IMAGE_ROOTFS_MIN_FREE=$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" rootfs_min_free)
+	ROUX_IMAGE_COOKBOOK=$ROUX_IO_COOKBOOK
+	export ROUX_IMAGE_KERNEL_DIR ROUX_IMAGE_LIB32 ROUX_IMAGE_ROOTFS_SIZE ROUX_IMAGE_NAME_PREFIX ROUX_IMAGE_COOKBOOK ROUX_IMAGE_ROOTFS_MIN_FREE
 	ROUX_ID_LOG=$ROUX_WORKSPACE/log/image/$1.log
 	ROUX_ID_START=$(date +%s)
 	ROUX_LOG "Building $1 image"
@@ -156,6 +162,14 @@ ROUX_IMAGE_DEVICE() {
 		printf '1\n' >"$2"
 		tail -n 30 "$ROUX_ID_LOG" >&2
 		printf '\033[1;31mError:\033[0m %s failed, the full log is %s\n' "$1" "$ROUX_ID_LOG" >&2
+	fi
+}
+
+ROUX_IMAGE_PREFIX() {
+	if [ "$1" = mustardos ]; then
+		printf 'MustardOS\n'
+	else
+		printf '%s\n' "$1" | awk -F- '{ for (i = 1; i <= NF; i++) $i = toupper(substr($i, 1, 1)) substr($i, 2) } 1' OFS=-
 	fi
 }
 
@@ -176,19 +190,22 @@ ROUX_RELEASE_IMAGES() {
 	# shellcheck disable=SC2086
 	ROUX_IMAGE --kernel "$ROUX_RI_KERNEL" --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
-	ROUX_VERIFY $ROUX_RI_DEVICES
+	ROUX_VERIFY --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
 	# shellcheck disable=SC2086
-	ROUX_SHRINK $ROUX_RI_DEVICES
+	ROUX_SHRINK --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
 	ROUX_OK "Release files for $ROUX_RI_DEVICES are in $ROUX_WORKSPACE/compress and $ROUX_WORKSPACE/torrent"
 }
 
 ROUX_VERIFY() {
+	ROUX_IMAGE_OPTIONS "$@"
+	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	. "$ROUX_ROOT/config/release/release.conf"
+	ROUX_VF_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
 	set -- $(ROUX_DEVICE_TARGETS "$@")
 	for ROUX_VF_D in "$@"; do
-		ROUX_VF_IMAGE=$ROUX_WORKSPACE/device/MustardOS_${ROUX_VF_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
-		[ -f "$ROUX_VF_IMAGE" ] || ROUX_DIE "No image for $ROUX_VF_D, so run ./roux image $ROUX_VF_D"
+		ROUX_VF_IMAGE=$ROUX_WORKSPACE/device/${ROUX_VF_PREFIX}_${ROUX_VF_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+		[ -f "$ROUX_VF_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $ROUX_VF_D, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $ROUX_VF_D"
 		MUOS_REPO_ROOT=$ROUX_REPO_ROOT \
 			sh "$ROUX_ROOT/release/script/verify.sh" "$ROUX_VF_IMAGE" "$(ROUX_DEVICE_FIELD "$ROUX_VF_D" 3)" ||
 			ROUX_DIE "$ROUX_VF_D did not verify"
@@ -196,7 +213,10 @@ ROUX_VERIFY() {
 }
 
 ROUX_SHRINK() {
+	ROUX_IMAGE_OPTIONS "$@"
+	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
+	ROUX_SH_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
 	set -- $(ROUX_DEVICE_TARGETS "$@")
 	(
 		ROUX_CP_LEVEL=${COMPRESS_LEVEL:-}
@@ -207,8 +227,8 @@ ROUX_SHRINK() {
 		[ -z "$ROUX_CP_LEVEL" ] || COMPRESS_LEVEL=$ROUX_CP_LEVEL
 		ROUX_CP_IMAGES=
 		for ROUX_CP_D in "$@"; do
-			ROUX_CP_IMAGE=$ROUX_WORKSPACE/device/MustardOS_${ROUX_CP_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
-			[ -f "$ROUX_CP_IMAGE" ] || ROUX_DIE "No image for $ROUX_CP_D, so run ./roux image $ROUX_CP_D"
+			ROUX_CP_IMAGE=$ROUX_WORKSPACE/device/${ROUX_SH_PREFIX}_${ROUX_CP_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+			[ -f "$ROUX_CP_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $ROUX_CP_D, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $ROUX_CP_D"
 			ROUX_CP_IMAGES="$ROUX_CP_IMAGES $ROUX_CP_IMAGE"
 		done
 		mkdir -p "$ROUX_WORKSPACE/compress" "$ROUX_WORKSPACE/torrent"
