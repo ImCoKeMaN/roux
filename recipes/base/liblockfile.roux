@@ -1,6 +1,7 @@
 version = 1.17
 url = http://snapshot.debian.org/archive/debian/20210128T210947Z/pool/main/libl/liblockfile/liblockfile_{version}.orig.tar.gz
 sha256 = 6e937f3650afab4aac198f348b89b1ca42edceb17fb6bb0918f642143ccfd15e
+host_depends = host-autoconf
 depends = toolchain
 
 [configure]

@@ -1,0 +1,5 @@
+version = 1.20
+url = https://ftp.gnu.org/gnu/automake/automake-{version}.tar.xz
+sha256 = f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248
+kind = host
+host_depends = host-autoconf

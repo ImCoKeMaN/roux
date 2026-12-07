@@ -1,2 +1,2 @@
 kind = meta
-host_depends = host-curl host-meson host-ninja host-gperf host-m4 host-bison host-flex host-gawk host-pkgconf host-mtools host-fakeroot host-zip host-unzip host-e2fsprogs host-patch host-rsync host-file host-python
+host_depends = host-curl host-meson host-ninja host-gperf host-m4 host-automake host-bison host-flex host-gawk host-pkgconf host-mtools host-fakeroot host-zip host-unzip host-e2fsprogs host-patch host-rsync host-file host-python
