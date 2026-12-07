@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/Arqulation/arqSAT",
-  "commit": "16853e8061e9add331e099bb32175ecef7e2c005",
+  "commit": "98a4dbe0045ff3f37440ae47319e89630d79a141",
   "outputs": [
     "arq_sat_libretro.so"
   ],

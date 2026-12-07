@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/parallel-n64",
-  "commit": "c994dee138110a7386e3539d94222c14730a2a50",
+  "commit": "754cc1720904de871487c3dcdd90969f555f8794",
   "outputs": [
     "parallel_n64_libretro.so"
   ],

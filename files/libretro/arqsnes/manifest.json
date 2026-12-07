@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/Arqulation/arqSNES",
-  "commit": "4e454393da7d0c927100f58a932679b75518ba1c",
+  "commit": "738ecbe29217f22f45822fc82a9b8a13aa405d6b",
   "outputs": [
     "arq_snes_libretro.so"
   ],
