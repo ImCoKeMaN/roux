@@ -1,5 +1,5 @@
 version = a47fe167703b0ac3bfad00785b20b0dce6712509
 url = https://codeload.github.com/robloach/pntr/tar.gz/{version}
 file = pntr-a47fe167703b.tar.gz
-sha256 = 5e2d36529b872850aa3888024ccee5bfbc4d028412b75631412e173930acea47
+sha256 = 628ee25a6eae708b1ae143ad52337bd69745f34d1e7000cd8d96d7628b5b24c6
 kind = source

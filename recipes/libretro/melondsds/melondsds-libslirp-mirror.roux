@@ -1,5 +1,5 @@
 version = e61dbd459c8c06607b3a84694489427e8ec60f17
 url = https://codeload.github.com/JesseTG/libslirp-mirror/tar.gz/{version}
 file = libslirp-mirror-e61dbd459c8c.tar.gz
-sha256 = 28a78c0a461e5e8373de248318c8305fcf86301d3feaa070bab75ca08051703b
+sha256 = 2269005f612868c31027ea992bd88f0f7c89c69e7f2eef495479cb2a2f9e2ed3
 kind = source

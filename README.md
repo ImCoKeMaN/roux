@@ -258,6 +258,10 @@ A cookbook picks which emulators, applications, cores an image carries.
   - Use `{version}` in the source URL and cache filename.
   - For a release such as `1.92.0`, `{version_underscore}` expands to `1_92_0` and `{version_compact}` expands to `1920`.
 - Roux looks in `sources/`, then the mirror in `ROUX_MIRROR`, then upstream (`ROUX_UPSTREAM`, on by default).
+- SHA256 covers the downloaded archive, including its top level directory and compression.
+  - For commit pins, use the exact expanded recipe URL.
+  - An archive fetched by branch or tag can have different bytes for the same commit.
+- If a cached archive fails verification, Roux tries the configured download locations and replaces the cache file only after the replacement passes.
 - `./roux mirror` lists files to publish on a mirror, `./roux fetch-all` fills `sources/` for an offline build.
 
 ## Licence

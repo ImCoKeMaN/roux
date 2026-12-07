@@ -1,7 +1,7 @@
 version = 5c1e80d85b26d0ef91ab279a290a5dd07a2dc0ef
 url = https://codeload.github.com/libretro/same_cdi/tar.gz/{version}
 file = same_cdi-5c1e80d85b26.tar.gz
-sha256 = 72d96693fa5e28b8ee9e9942c2a4bc82420e0ef9eb701463a73341911bea2cd1
+sha256 = 713da528d7ed99a0bef0ed66889c979549303d33ffe35aabc48f47186d22cb4f
 style = libretro
 depends = toolchain
 sysroot = no

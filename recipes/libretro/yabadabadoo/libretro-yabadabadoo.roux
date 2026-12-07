@@ -1,7 +1,7 @@
 version = f4572c9c1f67c243134e019836d621b6957fd5bb
 url = https://codeload.github.com/ProRapSuperstarOriginalMaster/Yabadabadoo/tar.gz/{version}
 file = Yabadabadoo-f4572c9c1f67.tar.gz
-sha256 = 9993862d3ee1a914d89ae8f56799e63e16c3c22c1176ce85da10763bbcebb912
+sha256 = 2bc791e65e2a654b7e7b975463df16248fba8cffba59c634c79d82f6b7caa102
 upstream = https://github.com/ProRapSuperstarOriginalMaster/Yabadabadoo branch:dev
 style = libretro
 depends = toolchain

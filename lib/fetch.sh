@@ -1,37 +1,34 @@
 #!/bin/sh
 
 ROUX_CHECK_SOURCE() {
-	[ -s "$1" ] || return 1
+	[ -f "$1" ] && [ -s "$1" ] || return 1
 	[ -n "$SHA256" ] || ROUX_DIE "$NAME has no SHA256 for $FILE"
-	[ "$(sha256sum "$1" | cut -d ' ' -f 1)" = "$SHA256" ]
-}
-
-ROUX_DOWNLOAD() {
-	ROUX_DL_URL=$1
-	ROUX_DL_PART=$ROUX_SOURCES/$FILE.part
-	rm -f "$ROUX_DL_PART"
-	ROUX_DL_CURL=$ROUX_HOST/bin/curl
-	[ -x "$ROUX_DL_CURL" ] || ROUX_DL_CURL=curl
-	"$ROUX_DL_CURL" --silent --show-error --fail --location --retry 2 --connect-timeout 20 -o "$ROUX_DL_PART" "$ROUX_DL_URL" || {
-		rm -f "$ROUX_DL_PART"
-		return 1
-	}
-	if ROUX_CHECK_SOURCE "$ROUX_DL_PART"; then
-		mv -f "$ROUX_DL_PART" "$ROUX_SOURCES/$FILE"
-		return 0
-	fi
-	rm -f "$ROUX_DL_PART"
-	printf 'Checksum mismatch for %s from %s\n' "$FILE" "$ROUX_DL_URL" >&2
+	ROUX_ACTUAL_SHA=$(sha256sum <"$1") || return 1
+	ROUX_ACTUAL_SHA=${ROUX_ACTUAL_SHA%% *}
+	[ "$ROUX_ACTUAL_SHA" = "$SHA256" ] && return 0
+	printf 'Checksum mismatch for %s from %s\n  Expected: %s\n  Received: %s\n' "$FILE" "$2" "$SHA256" "$ROUX_ACTUAL_SHA" >&2
 	return 1
 }
+
+ROUX_DOWNLOAD() (
+	ROUX_DL_URL=$1
+	ROUX_DL_TMP=$(mktemp -d "$ROUX_SOURCES/.download.XXXXXXXX") || return 1
+	ROUX_DL_PART=$ROUX_DL_TMP/archive
+	trap 'rm -f "$ROUX_DL_PART"; rmdir "$ROUX_DL_TMP"' EXIT
+	ROUX_DL_CURL=$ROUX_HOST/bin/curl
+	[ -x "$ROUX_DL_CURL" ] || ROUX_DL_CURL=curl
+	"$ROUX_DL_CURL" --silent --show-error --fail --location --retry 2 --connect-timeout 20 -o "$ROUX_DL_PART" "$ROUX_DL_URL" || return 1
+	ROUX_CHECK_SOURCE "$ROUX_DL_PART" "$ROUX_DL_URL" || return 1
+	mv -f "$ROUX_DL_PART" "$ROUX_SOURCES/$FILE"
+)
 
 ROUX_FETCH() {
 	[ -n "$FILE" ] || return 0
 	ROUX_SOURCE_PATH=$ROUX_SOURCES/$FILE
 
 	if [ -e "$ROUX_SOURCE_PATH" ]; then
-		ROUX_CHECK_SOURCE "$ROUX_SOURCE_PATH" || ROUX_DIE "$FILE does not match its SHA256, remove it to download again"
-		return 0
+		[ -f "$ROUX_SOURCE_PATH" ] || ROUX_DIE "$ROUX_SOURCE_PATH is not a regular file"
+		ROUX_CHECK_SOURCE "$ROUX_SOURCE_PATH" "the local cache" && return 0
 	fi
 
 	if [ -n "${ROUX_MIRROR:-}" ]; then

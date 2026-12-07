@@ -1,5 +1,5 @@
 version = 078b62beba97e8192c99bfb16d5e17220cfc7598
 url = https://codeload.github.com/andoalon/embed-binaries/tar.gz/{version}
 file = embed-binaries-078b62beba97.tar.gz
-sha256 = 0b25301b11aee68ba2562b32418974c9d3b8b8572bd89bdf943c138c7965a412
+sha256 = 3b1017d10077de692e19c3772d824010705533ec441583587fac4a959ae77bd5
 kind = source

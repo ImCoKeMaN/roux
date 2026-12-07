@@ -1,5 +1,5 @@
 version = 4e015a7e8eb0d61c34e6928676c8c78881a72d73
 url = https://codeload.github.com/yohhoy/yamc/tar.gz/{version}
 file = yamc-4e015a7e8eb0.tar.gz
-sha256 = 616bdfa02b8f6ae3cb7d1a742609724898745c62e82ad954a4b717bed4cee5ee
+sha256 = f322d79bfd7dda607c69c867a1cc57192173f02d973e6c9bae02c3ad984c114e
 kind = source

@@ -1,5 +1,5 @@
 version = da607da739fa6047df13e66a2af6b8bec7c2a498
 url = https://codeload.github.com/madler/zlib/tar.gz/{version}
 file = zlib-da607da739fa.tar.gz
-sha256 = b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1
+sha256 = b9258cf6254e7f7c37f1cd61dba943a1c5ea3cff5718c789834dac359094f5f7
 kind = source

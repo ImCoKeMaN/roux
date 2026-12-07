@@ -10,6 +10,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -575,40 +576,33 @@ def prepare_update(recipe, old_expected, new, sources):
 
 
 def download(link, target, name, old, new):
-    if os.path.exists(target):
-        digest = hashlib.sha256()
-        with open(target, "rb") as handle:
-            for block in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(block)
-        print(f"Updating {name} from {short(old)} to {short(new)}, with {os.path.basename(target)} already in sources", flush=True)
-        return digest.hexdigest()
+    # Pin the bytes served by the recipe URL even when a cache file already exists.
     print(f"Updating {name} from {short(old)} to {short(new)}", flush=True)
     print(f"Downloading {link}", flush=True)
-    part = target + ".part"
     digest = hashlib.sha256()
     try:
         request = urllib.request.Request(link, headers=AGENT)
-        with open_request(request, timeout=60) as response, open(part, "wb") as out:
-            total = int(getattr(response, "headers", {}).get("Content-Length") or 0)
-            got, shown = 0, -1
-            while True:
-                block = response.read(1 << 20)
-                if not block:
-                    break
-                out.write(block)
-                digest.update(block)
-                got += len(block)
-                if total >= 4 << 20 and got * 100 // total != shown:
-                    shown = got * 100 // total
-                    if shown % 5 == 0:
-                        print(f"Downloaded {got >> 20} of {total >> 20} MiB ({shown}%)", flush=True)
-            if not got or (total and got != total):
-                raise ValueError(f"incomplete archive ({got} bytes)")
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(target), prefix=".download.") as work:
+            part = os.path.join(work, "archive")
+            with open_request(request, timeout=60) as response, open(part, "wb") as out:
+                total = int(getattr(response, "headers", {}).get("Content-Length") or 0)
+                got, shown = 0, -1
+                while True:
+                    block = response.read(1 << 20)
+                    if not block:
+                        break
+                    out.write(block)
+                    digest.update(block)
+                    got += len(block)
+                    if total >= 4 << 20 and got * 100 // total != shown:
+                        shown = got * 100 // total
+                        if shown % 5 == 0:
+                            print(f"Downloaded {got >> 20} of {total >> 20} MiB ({shown}%)", flush=True)
+                if not got or (total and got != total):
+                    raise ValueError(f"incomplete archive ({got} bytes)")
+            os.replace(part, target)
     except Exception as error:
-        if os.path.exists(part):
-            os.remove(part)
         raise ValueError(f"Could not download {link}: {error}. The recipe is unchanged; its url may need changing by hand")
-    os.replace(part, target)
     return digest.hexdigest()
 
 

@@ -1,5 +1,5 @@
 version = 179a6b921ccd6179b5b04dce812a89f71a51b4df
 url = https://codeload.github.com/HowardHinnant/date/tar.gz/{version}
 file = date-179a6b921ccd.tar.gz
-sha256 = ef786edc203daec76475825640b3af247bd08e31fc52217e5ce8f76107b4bb05
+sha256 = 4d162515b38cd522cd7b9bbf8b04ece43574ee39107f6a054adc2706d5ea86f7
 kind = source

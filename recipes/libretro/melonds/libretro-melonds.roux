@@ -1,7 +1,7 @@
 version = 4081e8358e66f1ea11879560be6b813dfeaab75a
 url = https://codeload.github.com/libretro/melonDS/tar.gz/{version}
 file = melonDS-4081e8358e66.tar.gz
-sha256 = 0ccff11ae16d7419b554f7ba6db1d2843771b451d671acb37887f6d89cb7caa5
+sha256 = 99950fba5385d03581f4416320ff1ba11f9f5675a1bfbca6605ff0e695b6c60a
 style = libretro
 depends = toolchain
 sysroot = no

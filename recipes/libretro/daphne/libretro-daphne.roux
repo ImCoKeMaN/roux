@@ -1,7 +1,7 @@
 version = 6f1695dd1f376060666eec0a416ff56bb6c9cccc
 url = https://codeload.github.com/libretro/daphne/tar.gz/{version}
 file = daphne-6f1695dd1f37.tar.gz
-sha256 = 6abb8ee7faf31c0c350e360fed07e5787eabe2941455b359b4762b051ae48292
+sha256 = 04181eaa570acdb384920b2363eabf07b1d6d64701e806b852435aec0aa587ee
 style = libretro
 depends = toolchain
 sysroot = no

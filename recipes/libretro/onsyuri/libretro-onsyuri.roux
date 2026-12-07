@@ -1,7 +1,7 @@
 version = c8d053c1af1e80900974ee184d645b1bdf03bc74
 url = https://codeload.github.com/YuriSizuku/OnscripterYuri/tar.gz/{version}
 file = OnscripterYuri-c8d053c1af1e.tar.gz
-sha256 = e05a83c331829ef75f10b99c5989e843b05af3188ef50856a58b866277d5ebca
+sha256 = 02c0f0afb452a78a033641ebba5f1301126e1440f1f7b04bc62e1e71f9094b04
 style = libretro
 host_depends = host-ninja
 depends = toolchain

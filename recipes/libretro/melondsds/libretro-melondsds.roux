@@ -1,7 +1,7 @@
 version = f394adbacb5722ee97c1b37c8064da9a25818310
 url = https://codeload.github.com/JesseTG/melonds-ds/tar.gz/{version}
 file = melonds-ds-f394adbacb57.tar.gz
-sha256 = b1afd16b0220fff2148fdc195e625162ca19973c26441b3f04d833c5275c5220
+sha256 = 1b377c6d84355b2449e8f31893839fa0b138b51a98bf72edb8bc3ca9169186a6
 style = libretro
 host_depends = host-ninja
 depends = toolchain libglvnd

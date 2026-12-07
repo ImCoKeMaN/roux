@@ -1,7 +1,7 @@
 version = 5619abdb01cee6bedb47599cdb5532c318443b52
 url = https://codeload.github.com/LIJI32/SameBoy/tar.gz/{version}
 file = SameBoy-5619abdb01ce.tar.gz
-sha256 = 2007731135825404ea5c200237554957f9ee4833ce767c62adb735d6b628ba59
+sha256 = 101bd2876c0b6c63abc91b3971fa1c203c955d4a86a5c54ce6172ee5ab729456
 upstream = https://github.com/LIJI32/SameBoy branch:SameDuck
 style = libretro
 host_depends = host-rgbds

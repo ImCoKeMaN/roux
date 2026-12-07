@@ -1,7 +1,7 @@
 version = 422b688009ccb9f2917c086a8fe79c8cecb030ae
 url = https://codeload.github.com/libretro/desmume2015/tar.gz/{version}
 file = desmume2015-422b688009cc.tar.gz
-sha256 = 922934146c15e91e98ccaef5aa1ffad3170294aa46804ea9a8e02a059ced08ec
+sha256 = 086eac49a75d5de51cd6b1841355e064704802e17b51e5fbb043ca166448ac28
 style = libretro
 depends = toolchain
 sysroot = no

@@ -1,7 +1,7 @@
 version = b7ad005431f5f0b55e559f6d598d1ed2479bf13b
 url = https://codeload.github.com/libretro/Genesis-Plus-GX-Wide/tar.gz/{version}
 file = Genesis-Plus-GX-Wide-b7ad005431f5.tar.gz
-sha256 = 1d34d4e9afb3e40969ed878a1c5aa40f8a02e1d4e524473104f7f65855ba654f
+sha256 = ce5bd58df616da98db6d1fd1761ebcb40a7cacb5d30afaaa8ba65f0e126e2950
 style = libretro
 depends = toolchain
 sysroot = no

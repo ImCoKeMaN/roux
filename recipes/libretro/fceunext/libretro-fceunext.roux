@@ -1,7 +1,7 @@
 version = 204a5a1bba98dadea6ee3eb28cf74fa25089c161
 url = https://codeload.github.com/libretro/fceu-next/tar.gz/{version}
 file = fceu-next-204a5a1bba98.tar.gz
-sha256 = 6fd2e42478b5a43d8409a5dbb795ae3ef1cceb3ecfe1f88ee65796971dc10c61
+sha256 = ae2aa5d76c919730c61612c5cf24b98b55b0b0dab13628587cf0afe5660089ce
 style = libretro
 depends = toolchain
 sysroot = no

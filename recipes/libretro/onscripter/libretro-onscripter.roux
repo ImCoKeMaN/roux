@@ -1,7 +1,7 @@
 version = ec4ff1842d498faaa844d570becf561d088deea0
 url = https://codeload.github.com/iyzsong/onscripter-libretro/tar.gz/{version}
 file = onscripter-libretro-ec4ff1842d49.tar.gz
-sha256 = 5ffd0353849281f1c8e3a0a7e0497c8b165abe7bf8c37226e67a65e94089477b
+sha256 = b66dd327c6cf34f90b482b9517c05b11671e3277f56507ca7fd354b6d1f14dc7
 style = libretro
 host_depends = host-ninja
 depends = toolchain

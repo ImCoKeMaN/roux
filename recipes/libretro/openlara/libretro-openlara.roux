@@ -1,7 +1,7 @@
 version = e4ce52edec5a9a6ad22b69d08c687bf070e68876
 url = https://codeload.github.com/libretro/OpenLara/tar.gz/{version}
 file = OpenLara-e4ce52edec5a.tar.gz
-sha256 = 253beff0959e0fba225ce1eaacca35142d530d7a07c04d52197b05bed0770233
+sha256 = 2b39531cfa844b00f904f31b4eb98adb15937049be486a2ebd32964b52b22f9b
 style = libretro
 depends = toolchain libglvnd
 sysroot = no

@@ -1,7 +1,7 @@
 version = 6d6e4594d79862dd5c2ff7f725c109e4266f0b03
 url = https://codeload.github.com/wzcwzc/emuscv/tar.gz/{version}
 file = emuscv-6d6e4594d798.tar.gz
-sha256 = 51f4d3c13f026dd4cc744c2a7fba7ea8d16aa5e10ecfeaad8dbf8dcc3c32e2e6
+sha256 = 33b6238f10199f4dc7117b335ad5d12c953274d56b9a10da4440695e41ccf81e
 style = libretro
 depends = toolchain
 sysroot = no

@@ -1,5 +1,5 @@
 version = 1be298e1bd68957e4cd352e1f676f00e07dcfb57
 url = https://codeload.github.com/fmtlib/fmt/tar.gz/{version}
 file = fmt-1be298e1bd68.tar.gz
-sha256 = 8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0
+sha256 = d041f836d9b2a3c1c0fe3cce81ffe6a4a257028faa2f4af0dd20d7e58b493766
 kind = source

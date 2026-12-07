@@ -1,7 +1,7 @@
 version = 10f50efbbfed745757ce20d34ced7c80f06c68dd
 url = https://codeload.github.com/libretro/yabause/tar.gz/{version}
 file = yabause-10f50efbbfed.tar.gz
-sha256 = 9d73de0085836ef5aa0f875b97ce4799c27d7c9e9374159b7f40da479a941be8
+sha256 = 5097d93ee1bd6236c927fa2c51aeab6a829d694e29180cc2c07df0b452b2e67c
 upstream = https://github.com/libretro/yabause branch:yabasanshiro
 style = libretro
 depends = toolchain

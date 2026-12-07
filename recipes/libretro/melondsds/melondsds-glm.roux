@@ -1,5 +1,5 @@
 version = 6f14f4792a0cde5d0cf2c910506724d61cb95834
 url = https://codeload.github.com/g-truc/glm/tar.gz/{version}
 file = glm-6f14f4792a0c.tar.gz
-sha256 = 6dbae9a0d1355fe67f7269d1606840c787426b8e8dd1726076104b2f1234dd14
+sha256 = 9d96623ff3fb4ffd8cacd0e3aab39c14bb173f0bdf62518b04087000a251349f
 kind = source
