@@ -8,7 +8,7 @@ host_depends = host-zlib
 [configure]
 mkdir -p "$OBJ"
 cd "$OBJ" && "$SRC/Configure" --prefix="$ROUX_HOST" --openssldir="$ROUX_HOST/etc/ssl" --libdir=lib \
-	no-shared zlib --with-zlib-include="$ROUX_HOST/include" --with-zlib-lib="$ROUX_HOST/lib" \
+	no-shared no-zlib \
 	no-tests no-docs no-fuzz-libfuzzer no-fuzz-afl no-afalgeng no-rc5
 
 [build]
