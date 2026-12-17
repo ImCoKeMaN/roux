@@ -3,7 +3,6 @@ url = https://github.com/openssl/openssl/releases/download/openssl-{version}/ope
 sha256 = cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
 style = custom
 kind = host
-host_depends = host-zlib
 
 [configure]
 mkdir -p "$OBJ"
