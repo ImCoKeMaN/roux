@@ -15,7 +15,6 @@ extra = malisx2-mesa@mesa malisx2-bitflags-2.9.1@subprojects/bitflags-2.9.1 mali
 -Dpoly=disabled
 
 [configure]
-
 mkdir -p "$SRC/mesa/include/linux"
 cat >"$SRC/mesa/include/linux/dma-buf.h" <<'DMABUF'
 #ifndef _LINUX_DMA_BUF_H
