@@ -9,7 +9,7 @@ index 76bb580..8ae923d 100644
 +static void drawIndexed(GLenum mode, u32 first, u32 count)
 +{
 +	const GLvoid *offset = (const GLvoid *)(gl.get_index_size() * first);
-+#ifndef GLES2
++#if !defined(GLES2) && !defined(LIBRETRO)
 +	if (gl.gl_major >= 3)
 +	{
 +		// The Mali driver looks for the range by itself if it isn't given, which takes more time than drawing
