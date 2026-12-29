@@ -15,6 +15,7 @@ extra = malisx2-mesa@mesa malisx2-bitflags-2.9.1@subprojects/bitflags-2.9.1 mali
 -Dpoly=disabled
 
 [configure]
+
 mkdir -p "$SRC/mesa/include/linux"
 cat >"$SRC/mesa/include/linux/dma-buf.h" <<'DMABUF'
 #ifndef _LINUX_DMA_BUF_H
@@ -93,7 +94,7 @@ LIBCLANG_PATH="$ROUX_HOST/lib" LD_LIBRARY_PATH="$ROUX_HOST/lib${LD_LIBRARY_PATH:
 	"$@"
 
 [build]
-LIBCLANG_PATH="$ROUX_HOST/lib" LD_LIBRARY_PATH="$ROUX_HOST/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+LIBCLANG_PATH="/usr/lib/llvm-19/lib" LD_LIBRARY_PATH="$ROUX_HOST/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
 	PATH="$ROUX_HOST/lib/rust/bin:$PATH" ninja_build -C "$OBJ"
 
 [install]
