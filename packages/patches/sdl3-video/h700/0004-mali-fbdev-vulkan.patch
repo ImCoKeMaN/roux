@@ -1,0 +1,153 @@
+Port A133 VK_KHR_display integration to H700 SDL3 Mali fbdev.
+Preserve the existing EGL/ION blitter for OpenGL windows.
+
+--- a/src/video/mali-fbdev/SDL_malivideo.c
++++ b/src/video/mali-fbdev/SDL_malivideo.c
+@@ -37,6 +37,7 @@
+ #include "SDL_malivideo.h"
+ #include "SDL_maliopengles.h"
+ #include "SDL_maliblitter.h"
++#include "SDL_malivulkan.h"
+
+ static void MALI_Destroy(SDL_VideoDevice *device)
+ {
+@@ -91,3 +91,11 @@
+     device->GL_DefaultProfileConfig = MALI_GLES_DefaultProfileConfig;
+ 
++#ifdef SDL_VIDEO_VULKAN
++    device->Vulkan_LoadLibrary = MALI_Vulkan_LoadLibrary;
++    device->Vulkan_UnloadLibrary = MALI_Vulkan_UnloadLibrary;
++    device->Vulkan_GetInstanceExtensions = MALI_Vulkan_GetInstanceExtensions;
++    device->Vulkan_CreateSurface = MALI_Vulkan_CreateSurface;
++    device->Vulkan_DestroySurface = MALI_Vulkan_DestroySurface;
++#endif
++
+     device->PumpEvents = MALI_PumpEvents;
+@@ -429,2 +429,3 @@
++    windowdata->egl_surface = EGL_NO_SURFACE;
+     window->internal = windowdata;
+ 
+@@ -437,2 +437,9 @@
++    /* Vulkan uses VK_KHR_display directly, without an EGL or ION window surface. */
++    if (window->flags & SDL_WINDOW_VULKAN) {
++        SDL_SetMouseFocus(window);
++        SDL_SetKeyboardFocus(window);
++        return true;
++    }
++
+     window->flags |= SDL_WINDOW_OPENGL;
+     if (!_this->egl_data) {
+@@ -483,2 +483,2 @@
+-        if (displaydata->blitter) {
++        if (!(window->flags & SDL_WINDOW_VULKAN) && displaydata->blitter) {
+             MALI_EGL_DeinitPixmapSurfaces(_this, window);
+@@ -509,2 +509,2 @@
+-    if (displaydata->blitter) {
++    if (!(window->flags & SDL_WINDOW_VULKAN) && displaydata->blitter) {
+         SDL_GLContext context;
+--- /dev/null
++++ b/src/video/mali-fbdev/SDL_malivulkan.c
+@@ -0,0 +1,86 @@
++/* H700 Mali framebuffer Vulkan WSI, adapted from Roux A133. */
++#include "SDL_internal.h"
++#if defined(SDL_VIDEO_VULKAN) && defined(SDL_VIDEO_DRIVER_MALI)
++#include "../SDL_vulkan_internal.h"
++#include "SDL_malivideo.h"
++#include "SDL_malivulkan.h"
++
++bool MALI_Vulkan_LoadLibrary(SDL_VideoDevice *_this, const char *path)
++{
++    VkExtensionProperties *extensions = NULL;
++    Uint32 i, count = 0;
++    bool surface = false, display = false;
++    PFN_vkGetInstanceProcAddr getproc;
++    if (_this->vulkan_config.loader_handle) {
++        return SDL_SetError("Vulkan already loaded");
++    }
++    if (!path) path = SDL_GetHint(SDL_HINT_VULKAN_LIBRARY);
++    if (!path) path = "libvulkan.so.1";
++    _this->vulkan_config.loader_handle = SDL_LoadObject(path);
++    if (!_this->vulkan_config.loader_handle) return false;
++    SDL_strlcpy(_this->vulkan_config.loader_path, path,
++                SDL_arraysize(_this->vulkan_config.loader_path));
++    getproc = (PFN_vkGetInstanceProcAddr)SDL_LoadFunction(
++        _this->vulkan_config.loader_handle, "vkGetInstanceProcAddr");
++    if (!getproc) goto fail;
++    _this->vulkan_config.vkGetInstanceProcAddr = (void *)getproc;
++    _this->vulkan_config.vkEnumerateInstanceExtensionProperties =
++        (void *)getproc(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties");
++    if (!_this->vulkan_config.vkEnumerateInstanceExtensionProperties) goto fail;
++    extensions = SDL_Vulkan_CreateInstanceExtensionsList(
++        (PFN_vkEnumerateInstanceExtensionProperties)
++            _this->vulkan_config.vkEnumerateInstanceExtensionProperties, &count);
++    if (!extensions) goto fail;
++    for (i = 0; i < count; i++) {
++        if (SDL_strcmp(extensions[i].extensionName, VK_KHR_SURFACE_EXTENSION_NAME) == 0)
++            surface = true;
++        if (SDL_strcmp(extensions[i].extensionName, VK_KHR_DISPLAY_EXTENSION_NAME) == 0)
++            display = true;
++    }
++    SDL_free(extensions);
++    if (!surface || !display) {
++        SDL_SetError("Mali Vulkan requires VK_KHR_surface and VK_KHR_display");
++        goto fail;
++    }
++    return true;
++fail:
++    SDL_UnloadObject(_this->vulkan_config.loader_handle);
++    _this->vulkan_config.loader_handle = NULL;
++    return false;
++}
++
++void MALI_Vulkan_UnloadLibrary(SDL_VideoDevice *_this)
++{
++    if (_this->vulkan_config.loader_handle) {
++        SDL_UnloadObject(_this->vulkan_config.loader_handle);
++        _this->vulkan_config.loader_handle = NULL;
++    }
++}
++
++const char *const *MALI_Vulkan_GetInstanceExtensions(SDL_VideoDevice *_this, Uint32 *count)
++{
++    static const char *const names[] = {
++        VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_DISPLAY_EXTENSION_NAME
++    };
++    if (count) *count = SDL_arraysize(names);
++    return names;
++}
++
++bool MALI_Vulkan_CreateSurface(SDL_VideoDevice *_this, SDL_Window *window,
++                               VkInstance instance, const VkAllocationCallbacks *allocator,
++                               VkSurfaceKHR *surface)
++{
++    if (!_this->vulkan_config.loader_handle)
++        return SDL_SetError("Vulkan is not loaded");
++    return SDL_Vulkan_Display_CreateSurface(
++        _this->vulkan_config.vkGetInstanceProcAddr, instance, allocator, surface);
++}
++
++void MALI_Vulkan_DestroySurface(SDL_VideoDevice *_this, VkInstance instance,
++                                VkSurfaceKHR surface, const VkAllocationCallbacks *allocator)
++{
++    if (_this->vulkan_config.loader_handle)
++        SDL_Vulkan_DestroySurface_Internal(
++            _this->vulkan_config.vkGetInstanceProcAddr, instance, surface, allocator);
++}
++#endif
+--- /dev/null
++++ b/src/video/mali-fbdev/SDL_malivulkan.h
+@@ -0,0 +1,14 @@
++#ifndef SDL_malivulkan_h_
++#define SDL_malivulkan_h_
++#include "../SDL_vulkan_internal.h"
++#include "../SDL_sysvideo.h"
++#if defined(SDL_VIDEO_VULKAN) && defined(SDL_VIDEO_DRIVER_MALI)
++extern bool MALI_Vulkan_LoadLibrary(SDL_VideoDevice *, const char *);
++extern void MALI_Vulkan_UnloadLibrary(SDL_VideoDevice *);
++extern const char *const *MALI_Vulkan_GetInstanceExtensions(SDL_VideoDevice *, Uint32 *);
++extern bool MALI_Vulkan_CreateSurface(SDL_VideoDevice *, SDL_Window *, VkInstance,
++                                     const VkAllocationCallbacks *, VkSurfaceKHR *);
++extern void MALI_Vulkan_DestroySurface(SDL_VideoDevice *, VkInstance, VkSurfaceKHR,
++                                       const VkAllocationCallbacks *);
++#endif
++#endif
