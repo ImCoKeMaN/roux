@@ -27,6 +27,7 @@ adduser 3.152 190932 e50984d2e1ef6300e3fd51303839842189a077b10cb5cadff1923df10c6
 base-files 13.8+deb13u8 88324 f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb
 base-passwd 3.6.7 53712 cf31c6956ab5f65815d9d9ea1615c4f78ecd2893c31119658248a4756cee83e7 pool/main/b/base-passwd/base-passwd_3.6.7_amd64.deb
 bash 5.2.37-2+b10 1500792 2fd7b04f1b7caa29c4e683f5216e6af354a41e3cdcf6e75394d7cda680f9ab82 pool/main/b/bash/bash_5.2.37-2+b10_amd64.deb
+bindgen 0.71.1-6 1925528 c06f6bc10891c310b718bb949aa84bb541dc5376b20ce8416417e81eedeb9281 pool/main/r/rust-bindgen-cli/bindgen_0.71.1-6_amd64.deb
 binutils 2.44-3 265400 6bc08c02539ba53b5e748142397144c499f9b20b5fa9bb56431545db124addeb pool/main/b/binutils/binutils_2.44-3_amd64.deb
 binutils-common 2.44-3 2508768 002da5d23f8757dee97a2c0a40e0e1d4d85a43da094488ee2ee7068d4d3691f9 pool/main/b/binutils/binutils-common_2.44-3_amd64.deb
 binutils-x86-64-linux-gnu 2.44-3 1013844 e6741ce95ff0f7a131c8d9faa3528ccbbc453078bbc62a97da81340ed7462c53 pool/main/b/binutils/binutils-x86-64-linux-gnu_2.44-3_amd64.deb
@@ -114,6 +115,10 @@ libcap-ng0 0.8.5-4+b1 17584 20a9e4b0619a3eb2566338223bed135dde5a601eaa2f8fdd5f20
 libcap2 1:2.75-10+deb13u1+b3 28988 89fc4d34fc7a28ad6f0fcd0c561ab253b9dedf6f77f5a000b47c276c8295bf67 pool/main/libc/libcap2/libcap2_2.75-10+deb13u1+b3_amd64.deb
 libcapstone5 5.0.7-1~deb13u1 778216 775187a7be26bb0b076d1979a02163b943dbc13eb4adb0efc503223a03c75422 pool/main/c/capstone/libcapstone5_5.0.7-1~deb13u1_amd64.deb
 libcc1-0 14.2.0-19 42796 2d587e3bfba4aec701946b7ba0c1640b97b6d8dd0a34ba1c70ae85261ecedefa pool/main/g/gcc-14/libcc1-0_14.2.0-19_amd64.deb
+libclang-19-dev 1:19.1.7-3+b1 28327560 4d36b8f25a556e2746fd17853b5a066af947d6c6df58fa8f79cf0588e981e4a1 pool/main/l/llvm-toolchain-19/libclang-19-dev_19.1.7-3+b1_amd64.deb
+libclang-common-19-dev 1:19.1.7-3+b1 739932 4018e40e2d4144fe38c45822e68cca63c1bf6c7872c3073ebb262ad4b2f9b8bc pool/main/l/llvm-toolchain-19/libclang-common-19-dev_19.1.7-3+b1_amd64.deb
+libclang-dev 1:19.0-63 5828 2eb8cce3735fb415f80b15422ea1342b11b39f5b2fdb7704bf5e87ce59a35c79 pool/main/l/llvm-defaults/libclang-dev_19.0-63_amd64.deb
+libclang1-19 1:19.1.7-3+b1 7623496 4e7e2a5fe236e280d32fb529350b3c1cfd9410a964629a57ea079a314c45d7a3 pool/main/l/llvm-toolchain-19/libclang1-19_19.1.7-3+b1_amd64.deb
 libcom-err2 1.47.2-3+b12 25036 bd43e020b8fed399db3eebf098111f10fba4c436fff99ccad72cc7e27c9764ec pool/main/e/e2fsprogs/libcom-err2_1.47.2-3+b12_amd64.deb
 libcrypt-dev 1:4.4.38-1 119040 98e2333aea8d64ca68f9b75c16256d3a05492fd8f9e6dba96adbc6f19e4f5a09 pool/main/libx/libxcrypt/libcrypt-dev_4.4.38-1_amd64.deb
 libcrypt1 1:4.4.38-1 90072 0ebc144d662e3197982d1bf3a7b8b35ca845e54c68811de0328b1f0d7c67585c pool/main/libx/libxcrypt/libcrypt1_4.4.38-1_amd64.deb
@@ -129,6 +134,7 @@ libdecor-0-0 0.2.2-2 15540 e4f228a9d4a38af23fab00f8e20219790b567e2e1f7804b3a215a
 libdeflate0 1.23-2 47344 5fe37fb79d53f5c91da6ba3ac4c1a8453e1f2b1ff0e0ea45189c5338bbfdbf82 pool/main/libd/libdeflate/libdeflate0_1.23-2_amd64.deb
 libdrm-common 2.4.124-2 8288 9a8a6c65c165e9964f106fb4ac710959b5d33e0790227e3ab6b27c4742d1254a pool/main/libd/libdrm/libdrm-common_2.4.124-2_all.deb
 libdrm2 2.4.124-2 39032 fe2276901c7cd7b8079de63072d37fe1cbeb4eb001a3bc1f1d662ad89aa0890e pool/main/libd/libdrm/libdrm2_2.4.124-2_amd64.deb
+libedit2 3.1-20250104-1 93832 b002ea172b9c1e34a67bc497c523c67bb74c3f0a4e98113cb083990a1f1d3bfe pool/main/libe/libedit/libedit2_3.1-20250104-1_amd64.deb
 libelf1t64 0.192-4 189408 94497b7e17b6f574a0605b380d454e20d3f01a9c63b70c2a2263f679d30053e1 pool/main/e/elfutils/libelf1t64_0.192-4_amd64.deb
 libepoxy0 1.5.10-2 192728 4c4c8024f2175086de65bca9fdc3fbb967f2863ebf249d489c66d0c8103dd3a3 pool/main/libe/libepoxy/libepoxy0_1.5.10-2_amd64.deb
 liberror-perl 0.17030-1 26872 06110a972bdc52f6c6d6615dddbe97f836c61d0e36c685ef4107c2eaa81f871f pool/main/libe/liberror-perl/liberror-perl_0.17030-1_all.deb
@@ -142,6 +148,7 @@ libfontconfig1 2.15.0-2.3 391576 7ae91ec59857cc8e375eb2bdd371a4a69daea38f7787d06
 libfreetype6 2.13.3+dfsg-1+deb13u2 452256 b57a449c874f2cc126a48149daa27b8d1a8935fbf1609ccfe28ca1610d00ee29 pool/main/f/freetype/libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb
 libfuse3-4 3.17.2-3 98748 92e2d521ff872755a13aa69dba7b24025a7dc0f0f5aa708c9a86cd3565f570da pool/main/f/fuse3/libfuse3-4_3.17.2-3_amd64.deb
 libgbm1 25.0.7-2+deb13u1 44592 31fb6d76b9ceaf13848fa617df53f85f62626b4fe7464a93811c720af6d5f2dd pool/main/m/mesa/libgbm1_25.0.7-2+deb13u1_amd64.deb
+libgc1 1:8.2.8-1 247256 0279fc16692a3a4a6d5f84051f5e55fc721f3cbb0e2bbc052d8980888f18c698 pool/main/libg/libgc/libgc1_8.2.8-1_amd64.deb
 libgcc-14-dev 14.2.0-19 2672328 ca6f2d36d96b19b3eb71405b0b80134d8c89380b02204a2512e5c58ceb090628 pool/main/g/gcc-14/libgcc-14-dev_14.2.0-19_amd64.deb
 libgcc-s1 14.2.0-19 72772 3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150 pool/main/g/gcc-14/libgcc-s1_14.2.0-19_amd64.deb
 libgcrypt20 1.11.0-7+deb13u1 843104 f0eb41f8cb40896e0822e9ab65611e8383c12b721c76c54764f744abb4a8c247 pool/main/libg/libgcrypt20/libgcrypt20_1.11.0-7+deb13u1_amd64.deb
@@ -174,6 +181,7 @@ libkrb5support0 1.21.3-5+deb13u1 33124 3a0acd8b37955c0e102c756b52c97df2a31f67b96
 liblastlog2-2 2.41.5-0+deb13u1 28772 abb76aecbf51479e6e193873dfddaa1b88667dc0b1db82a11286a67550ba1557 pool/main/u/util-linux/liblastlog2-2_2.41.5-0+deb13u1_amd64.deb
 libldap2 2.6.10+dfsg-1 193576 60069e4a550ca890113fa89d3001417781b18e146ec5d637d31e368dec9909bd pool/main/o/openldap/libldap2_2.6.10+dfsg-1_amd64.deb
 liblerc4 4.0.0+ds-5 182976 2e0c13c0ddbde12968c2c713c2e0474a5b78e90d5216031256a725e8c76aa31c pool/main/l/lerc/liblerc4_4.0.0+ds-5_amd64.deb
+libllvm19 1:19.1.7-3+b1 25978316 db0d614d61345ca710fb73e75105f1ec6e38898fa7b3aa99fa7eb7d8b0a11d57 pool/main/l/llvm-toolchain-19/libllvm19_19.1.7-3+b1_amd64.deb
 liblsan0 14.2.0-19 1204164 a0df07da76287a45e665d584363dc2a6a1c4e240aee41b8bbc0f67cdff97cd68 pool/main/g/gcc-14/liblsan0_14.2.0-19_amd64.deb
 liblzma5 5.8.1-1+deb13u2 309696 b38acab30f295bf1066a6632e31cbd0a1980f2924b38040cda131d5dea5384ec pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u2_amd64.deb
 libmagic-mgc 1:5.46-5 337800 1368da7c4c7dd10fb2f9ee3ed8a70801650c0c1d249a4076af15e2ddfbb14b46 pool/main/f/file/libmagic-mgc_5.46-5_amd64.deb
@@ -196,6 +204,8 @@ libnl-route-3-200 3.7.0-2 181704 1c8c95542688996cff8e954583642b10a3bd78b69954f56
 libnspr4 2:4.36-1 109800 87fc2039ee89cff2b8010fa9535706b1def40031acfc52bf12197dcb3cb7b064 pool/main/n/nspr/libnspr4_4.36-1_amd64.deb
 libnss3 2:3.110-1+deb13u5 1392784 7059839165c39e734ff59c712fde83ef5ea01328872819dfbabd1c08e75f3116 pool/main/n/nss/libnss3_3.110-1+deb13u5_amd64.deb
 libnuma1 2.0.19-1 22212 e578583f73f8208564e5035b18aa729c441fc7ecb389c666923552e123f4d655 pool/main/n/numactl/libnuma1_2.0.19-1_amd64.deb
+libobjc-14-dev 14.2.0-19 172516 60f8a34f94d46b0ae8d48335525bfaae3daef93c56d6b8bce0e76118e44a9136 pool/main/g/gcc-14/libobjc-14-dev_14.2.0-19_amd64.deb
+libobjc4 14.2.0-19 43280 d48411ec79114d5941256dddb1720fc65cbe4733285b29d5ecc87eb452ab30d9 pool/main/g/gcc-14/libobjc4_14.2.0-19_amd64.deb
 libogg0 1.3.5-3+b2 23812 911aec914f5bda0788164ff8068b682537378bf8d407b1d6c1b377522f96b83b pool/main/libo/libogg/libogg0_1.3.5-3+b2_amd64.deb
 libonig5 6.9.9-1+b1 189396 3abee130696244050500bcc7870e3b4cb82ddd87149ece3fd55010c3d4e1d18c pool/main/libo/libonig/libonig5_6.9.9-1+b1_amd64.deb
 libopus0 1.5.2-2 2851932 794056db33d71b2ac4bd8b5a4eb23b627bcb8a49d123c33b6e841a996253a067 pool/main/o/opus/libopus0_1.5.2-2_amd64.deb
@@ -286,6 +296,7 @@ libxml2 2.12.7+dfsg+really2.9.14-2.1+deb13u3 699724 e0c6b63ce4602a036a526f60fe5e
 libxrandr2 2:1.5.4-1+b3 36312 11e3490de93a8bbee3daba719cb8e1325a26fb3c125525c34bdcb7deb05eb9b2 pool/main/libx/libxrandr/libxrandr2_1.5.4-1+b3_amd64.deb
 libxrender1 1:0.9.12-1 27896 9d042dfd5e613be1e02e6ddd0c5c4adef19c5eb08f6db838c2eba672c496dca4 pool/main/libx/libxrender/libxrender1_0.9.12-1_amd64.deb
 libxss1 1:1.2.3-1+b3 16984 302d4a97800429fa0d67ae2e0e8e3adc1228b12d25d3d3cca6c9d24eeff40a6c pool/main/libx/libxss/libxss1_1.2.3-1+b3_amd64.deb
+libz3-4 4.13.3-1 8560036 71383373523ef62d47eccf660cf6535c3febcbb3f88e54cb7a43124014b57359 pool/main/z/z3/libz3-4_4.13.3-1_amd64.deb
 libzstd1 1.5.7+dfsg-1 303836 2f6a2aeacfc925eba8b00ac9139bc4bfccf8cacb09eb93de067074b26948eef9 pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_amd64.deb
 linux-libc-dev 6.12.117-1 3085840 8b4848725a2705e5b1612f2135c44300716690ba762368ab87df127e9a5ed416 pool/main/l/linux/linux-libc-dev_6.12.117-1_all.deb
 login.defs 1:4.17.4-2 186124 b4bbb8242cbf5588de7aafeb9d578a3dee1db2891f444ab454fd30bd80ccf2b4 pool/main/s/shadow/login.defs_4.17.4-2_all.deb
