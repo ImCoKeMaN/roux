@@ -1,3 +1,4 @@
+import glob
 import hashlib
 import json
 import lzma
@@ -132,13 +133,10 @@ def cards(size):
 
 def images(folder):
     rows = []
-    for name in os.listdir(folder):
-        if not (name.endswith(".img") or name.endswith(".img.xz")):
+    for path in glob.glob(os.path.join(glob.escape(folder), "*.img*")) + glob.glob(os.path.join(glob.escape(folder), "*", "*.img*")):
+        parts = os.path.basename(path).split("_")
+        if len(parts) < 4 or not path.endswith((".img", ".img.xz")):
             continue
-        parts = name.split("_")
-        if len(parts) < 4:
-            continue
-        path = os.path.join(folder, name)
         stat = os.stat(path)
         rows.append((parts[1], -stat.st_mtime, path, parts[0], stat.st_size, stat.st_mtime))
     for device, _, path, prefix, length, when in sorted(rows):

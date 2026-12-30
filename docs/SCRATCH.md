@@ -32,7 +32,7 @@ cd roux
 ```
 
 - The image lands
-  in `workspace/device/MustardOS_RG-VITA-PRO_<version>_<codename>.img`.
+  in `workspace/device/mustardos/MustardOS_RG-VITA-PRO_<version>_<codename>.img`.
 - `./roux boot build` puts the kernel parts in `workspace/boot/rg-vita-pro/`:
   - `boot/Image`, the device tree, `bootloader/` and `lib/modules/6.1.141/`.
 - `--kernel roux` swaps in that `Image` and its modules.
@@ -43,7 +43,7 @@ Write it to a card, here `/dev/sdX`. _Check with `lsblk` first, this wipes
 the card!_
 
 ```sh
-sudo dd if=workspace/device/MustardOS_RG-VITA-PRO_*.img \
+sudo dd if=workspace/device/mustardos/MustardOS_RG-VITA-PRO_*.img \
   of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 

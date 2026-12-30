@@ -14,7 +14,7 @@ PLATFORM_DETAILS() {
 		case "$MAP_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Error: invalid device name in image mapping: %s\n" "$MAP_DEVICE" >&2; return 1 ;; esac
 		case "$MAP_PARTITION" in ''|*[!0-9]*) printf "Error: invalid partition in image mapping: %s\n" "$MAP_NAME" >&2; return 1 ;; esac
 		MAP_ROOTFS_PATH=$RELEASE_ROOT/rootfs/$(printf '%s' "$MAP_NAME" | tr '[:upper:]' '[:lower:]').img
-		MAP_IMAGE_PATH=$RELEASE_ROOT/device/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+		MAP_IMAGE_PATH=$RELEASE_ROOT/device/mustardos/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 		MAP_BASE_PATH=$RELEASE_ROOT/base/$(printf '%s' "$MAP_DEVICE" | tr '[:upper:]' '[:lower:]').img
 		[ -f "$MAP_BASE_PATH" ] || { printf "Error: base image not found: %s\n" "$MAP_BASE_PATH" >&2; return 1; }
 		if [ "$PLATFORM_REQUEST" != ALL ]; then
@@ -64,7 +64,7 @@ DEVICE_DETAILS() {
 		DEVICE_PLATFORM=$MAP_NAME
 		DEVICE_ROOTFS=$RELEASE_ROOT/rootfs/$(printf '%s' "$MAP_NAME" | tr '[:upper:]' '[:lower:]').img
 		DEVICE_PARTITION=$MAP_PARTITION
-		DEVICE_IMAGE=$RELEASE_ROOT/device/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+		DEVICE_IMAGE=$RELEASE_ROOT/device/mustardos/MustardOS_${MAP_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img
 		DEVICE_BASE=$RELEASE_ROOT/base/$(printf '%s' "$MAP_DEVICE" | tr '[:upper:]' '[:lower:]').img
 		break
 	done <<DEVICE_MAP_ROWS
@@ -186,7 +186,7 @@ ACTION_COMPRESS() {
 	set +f
 	IFS=$IMAGE_OLD_IFS
 	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" "COMPRESS_LEVEL=$COMPRESS_LEVEL" "COMPRESS_JOBS=$BUILDER_JOBS" "RELEASE_ASSET_LIMIT=$RELEASE_ASSET_LIMIT" \
-		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress" "$VAR_ROOT/build.id" "$@"
+		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress/mustardos" "$VAR_ROOT/build.id" "$@"
 }
 
 ACTION_COMPRESS_ALL() {
@@ -200,14 +200,14 @@ ACTION_COMPRESS_ALL() {
 	set +f
 	IFS=$IMAGE_OLD_IFS
 	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" "COMPRESS_LEVEL=$COMPRESS_LEVEL" "COMPRESS_JOBS=$BUILDER_JOBS" "RELEASE_ASSET_LIMIT=$RELEASE_ASSET_LIMIT" \
-		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress" "$VAR_ROOT/build.id" "$@"
+		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress/mustardos" "$VAR_ROOT/build.id" "$@"
 }
 
 ACTION_COMPRESS_SINGLE() {
 	DEVICE_DETAILS "$1" || return 1
 	printf 'Compressing %s\n' "$DEVICE_NAME"
 	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" "COMPRESS_LEVEL=$COMPRESS_LEVEL" "COMPRESS_JOBS=$BUILDER_JOBS" "RELEASE_ASSET_LIMIT=$RELEASE_ASSET_LIMIT" \
-		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress" "$VAR_ROOT/build.id" "$DEVICE_IMAGE"
+		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress/mustardos" "$VAR_ROOT/build.id" "$DEVICE_IMAGE"
 }
 
 ACTION_COMPRESS_SELECTED() {
@@ -227,7 +227,7 @@ ACTION_COMPRESS_SELECTED() {
 	set +f
 	IFS=$COMPRESS_OLD_IFS
 	RUN_WORKER "$RELEASE_ROOT" "$ENV_COMMAND" "COMPRESS_LEVEL=$COMPRESS_LEVEL" "COMPRESS_JOBS=$BUILDER_JOBS" "RELEASE_ASSET_LIMIT=$RELEASE_ASSET_LIMIT" \
-		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress" "$VAR_ROOT/build.id" "$@"
+		"$SH_COMMAND" "$SCRIPT_ROOT/compress.sh" "$RELEASE_ROOT/compress/mustardos" "$VAR_ROOT/build.id" "$@"
 }
 
 ACTION_PACKAGES() {
@@ -246,7 +246,7 @@ ACTION_VERIFY_ALL() {
 		case "$VERIFY_PLATFORM" in ''|'#'*) continue ;; esac
 		case "$VERIFY_DEVICE" in ''|*[!A-Za-z0-9._-]*) printf "Error: invalid device name in image mapping: %s\n" "$VERIFY_DEVICE" >&2; return 1 ;; esac
 		case "$VERIFY_PARTITION" in ''|*[!0-9]*) printf "Error: invalid partition in image mapping: %s\n" "$VERIFY_PLATFORM" >&2; return 1 ;; esac
-		set -- "$@" "$RELEASE_ROOT/device/MustardOS_${VERIFY_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img" "$VERIFY_PARTITION"
+		set -- "$@" "$RELEASE_ROOT/device/mustardos/MustardOS_${VERIFY_DEVICE}_${MUOS_VERSION}_${MUOS_CODENAME}.img" "$VERIFY_PARTITION"
 	done <<VERIFY_MAP_ROWS
 $VERIFY_MAP
 VERIFY_MAP_ROWS

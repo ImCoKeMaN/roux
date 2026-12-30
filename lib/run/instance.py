@@ -88,6 +88,18 @@ def packages(output):
     return found
 
 
+def latest(root):
+    found = ""
+    try:
+        with open(os.path.join(root, ".state/log"), encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith(">>> ") and not line.startswith((">>> Progress: ", ">>> Phase: ", ">>> Package log: ")):
+                    found = line[4:].strip()
+    except OSError:
+        pass
+    return found
+
+
 def length(seconds):
     hours, minutes = divmod(int(seconds) // 60, 60)
     if hours:
@@ -112,6 +124,8 @@ def report(values, root):
         rows += [("", one) for one in doing[1:6]]
         if len(doing) > 6:
             rows.append(("", f"and {len(doing) - 6} more"))
+    elif latest(root):
+        rows.append(("Doing", latest(root)))
     try:
         with open(os.path.join(root, ".state/paused"), encoding="utf-8") as handle:
             rows.append(("Paused", handle.read().strip()))

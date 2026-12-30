@@ -110,15 +110,14 @@ ROUX_CHECK_NAMES() {
 
 ROUX_IMAGE() {
 	ROUX_IMAGE_MAKE "$@"
-	[ -z "$ROUX_IM_BUILT" ] || ROUX_OK "Images are in $ROUX_WORKSPACE/device:$ROUX_IM_BUILT"
+	[ -z "$ROUX_IM_BUILT" ] || ROUX_OK "Images are in $ROUX_WORKSPACE/device/$ROUX_IO_COOKBOOK:$ROUX_IM_BUILT"
 	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These images did not build:$ROUX_IM_FAILED. Finished work is kept, so try again with ./roux image --cookbook $ROUX_IO_COOKBOOK --kernel $ROUX_IO_KERNEL$ROUX_IM_FAILED"
 }
 
 ROUX_IMAGE_SPACE() {
-	ROUX_IS_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
 	ROUX_IS_NEW=0
 	for ROUX_IS_D in "$@"; do
-		[ -f "$ROUX_WORKSPACE/device/${ROUX_IS_PREFIX}_${ROUX_IS_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img" ] || ROUX_IS_NEW=$((ROUX_IS_NEW + 1))
+		[ -f "$(ROUX_IMAGE_FILE "$ROUX_IS_D")" ] || ROUX_IS_NEW=$((ROUX_IS_NEW + 1))
 	done
 	ROUX_IS_SIDE=${ROUX_IMAGE_PARALLEL:-3}
 	[ "$ROUX_IS_SIDE" -le "$#" ] || ROUX_IS_SIDE=$#
@@ -267,7 +266,7 @@ ROUX_IMAGE_DEVICE() {
 	ROUX_LOG "Building $1 ($ROUX_ID_P image)"
 	ROUX_LOG "Package log: $1 | $ROUX_ID_LOG"
 	if ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/image/device-image.sh" "$ROUX_ID_OUT/platform/$ROUX_ID_P/rootfs/$ROUX_IO_COOKBOOK" \
-		"$ROUX_WORKSPACE/device" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$1" "$ROUX_ID_P" >"$ROUX_ID_LOG" 2>&1; then
+		"$ROUX_WORKSPACE/device/$ROUX_IO_COOKBOOK" "$ROUX_WORKSPACE" "$ROUX_REPO_ROOT" "$1" "$ROUX_ID_P" >"$ROUX_ID_LOG" 2>&1; then
 		printf '0\n' >"$2"
 		ROUX_LOG "Built $1 in $(($(date +%s) - ROUX_ID_START))s"
 	else
@@ -283,6 +282,11 @@ ROUX_IMAGE_PREFIX() {
 	else
 		printf '%s\n' "$1" | awk -F- '{ for (i = 1; i <= NF; i++) $i = toupper(substr($i, 1, 1)) substr($i, 2) } 1' OFS=-
 	fi
+}
+
+ROUX_IMAGE_FILE() {
+	printf '%s/device/%s/%s_%s_%s_%s.img\n' "$ROUX_WORKSPACE" "$ROUX_IO_COOKBOOK" "$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")" \
+		"$1" "$MUOS_VERSION" "$MUOS_CODENAME"
 }
 
 ROUX_RELEASE_IMAGES() {
@@ -304,8 +308,12 @@ ROUX_RELEASE_IMAGES() {
 	# shellcheck disable=SC2086
 	ROUX_IMAGE_MAKE --kernel "$ROUX_RI_KERNEL" --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
 	ROUX_RI_GOOD=
-	for ROUX_RI_D in $ROUX_IM_BUILT; do
-		if "$ROUX_ROOT/roux" verify --cookbook "$ROUX_RI_COOKBOOK" "$ROUX_RI_D"; then
+	ROUX_RI_NUMBER=0
+	# shellcheck disable=SC2086
+	set -- $ROUX_IM_BUILT
+	for ROUX_RI_D in "$@"; do
+		ROUX_RI_NUMBER=$((ROUX_RI_NUMBER + 1))
+		if (ROUX_VERIFY_DEVICE "$ROUX_RI_D" "$ROUX_RI_NUMBER" "$#"); then
 			ROUX_RI_GOOD="$ROUX_RI_GOOD $ROUX_RI_D"
 		else
 			ROUX_IM_FAILED="$ROUX_IM_FAILED $ROUX_RI_D"
@@ -314,7 +322,7 @@ ROUX_RELEASE_IMAGES() {
 	if [ -n "$ROUX_RI_GOOD" ]; then
 		# shellcheck disable=SC2086
 		ROUX_SHRINK --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_GOOD
-		ROUX_OK "Release files for$ROUX_RI_GOOD are in $ROUX_WORKSPACE/compress"
+		ROUX_OK "Release files for$ROUX_RI_GOOD are in $ROUX_WORKSPACE/compress/$ROUX_RI_COOKBOOK"
 	fi
 	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These releases did not finish:$ROUX_IM_FAILED. Finished work is kept, so try again with ./roux release --cookbook $ROUX_RI_COOKBOOK --kernel $ROUX_RI_KERNEL$ROUX_IM_FAILED"
 }
@@ -324,36 +332,45 @@ ROUX_VERIFY() {
 	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_RELEASE_LOAD
-	ROUX_VF_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
 	set -- $(ROUX_DEVICE_TARGETS "$@")
+	ROUX_VF_NUMBER=0
 	for ROUX_VF_D in "$@"; do
-		ROUX_VF_IMAGE=$ROUX_WORKSPACE/device/${ROUX_VF_PREFIX}_${ROUX_VF_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
-		[ -f "$ROUX_VF_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $ROUX_VF_D, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $ROUX_VF_D"
-		MUOS_REPO_ROOT=$ROUX_REPO_ROOT \
-			ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/verify.sh" "$ROUX_VF_IMAGE" "$(ROUX_DEVICE_FIELD "$ROUX_VF_D" 3)" ||
-			ROUX_DIE "$ROUX_VF_D did not verify"
+		ROUX_VF_NUMBER=$((ROUX_VF_NUMBER + 1))
+		ROUX_VERIFY_DEVICE "$ROUX_VF_D" "$ROUX_VF_NUMBER" "$#"
 	done
+}
+
+ROUX_VERIFY_DEVICE() {
+	ROUX_VD_IMAGE=$(ROUX_IMAGE_FILE "$1")
+	[ -f "$ROUX_VD_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $1, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $1"
+	ROUX_LOG "Progress: $(($2 - 1)) of $3 images, checking"
+	ROUX_LOG "Checking $1 ($2 of $3)"
+	ROUX_VD_START=$(date +%s)
+	MUOS_REPO_ROOT=$ROUX_REPO_ROOT \
+		ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/verify.sh" "$ROUX_VD_IMAGE" "$(ROUX_DEVICE_FIELD "$1" 3)" >/dev/null ||
+		ROUX_DIE "$1 did not verify"
+	ROUX_LOG "Checked $1 in $(($(date +%s) - ROUX_VD_START))s"
+	ROUX_LOG "Progress: $2 of $3 images, checked"
 }
 
 ROUX_SHRINK() {
 	ROUX_IMAGE_OPTIONS "$@"
 	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
-	ROUX_SH_PREFIX=$(ROUX_IMAGE_PREFIX "$ROUX_IO_COOKBOOK")
 	set -- $(ROUX_DEVICE_TARGETS "$@")
 	(
 		ROUX_RELEASE_LOAD
 		ROUX_CP_IMAGES=
 		for ROUX_CP_D in "$@"; do
-			ROUX_CP_IMAGE=$ROUX_WORKSPACE/device/${ROUX_SH_PREFIX}_${ROUX_CP_D}_${MUOS_VERSION}_${MUOS_CODENAME}.img
+			ROUX_CP_IMAGE=$(ROUX_IMAGE_FILE "$ROUX_CP_D")
 			[ -f "$ROUX_CP_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $ROUX_CP_D, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $ROUX_CP_D"
 			ROUX_CP_IMAGES="$ROUX_CP_IMAGES $ROUX_CP_IMAGE"
 		done
-		mkdir -p "$ROUX_WORKSPACE/compress"
+		mkdir -p "$ROUX_WORKSPACE/compress/$ROUX_IO_COOKBOOK"
 		# shellcheck disable=SC2086
 		MUOS_VERSION=$MUOS_VERSION MUOS_CODENAME=$MUOS_CODENAME COMPRESS_LEVEL=${COMPRESS_LEVEL:-6} COMPRESS_JOBS=$ROUX_JOBS \
 			RELEASE_ASSET_LIMIT=${RELEASE_ASSET_LIMIT:-2147483648} \
-			ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/compress.sh" "$ROUX_WORKSPACE/compress" "$ROUX_WORKSPACE/var/build.id" $ROUX_CP_IMAGES
+			ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/compress.sh" "$ROUX_WORKSPACE/compress/$ROUX_IO_COOKBOOK" "$ROUX_WORKSPACE/var/build.id" $ROUX_CP_IMAGES
 	) || ROUX_DIE "Compression failed"
 }
 

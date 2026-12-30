@@ -242,7 +242,15 @@ ROUX_BUILD_MANY() {
 		ROUX_VM_RUN "$ROUX_ROOT/roux" build "$@" || exit 1
 		return 0
 	fi
-	ROUX_LOG "Checking requested packages and dependencies"
+	case "$*" in
+		host-tools)
+			[ -n "${ROUX_TOOLS_SHOWN:-}" ] || ROUX_LOG "Checking the tools Roux builds with"
+			ROUX_TOOLS_SHOWN=1
+			export ROUX_TOOLS_SHOWN
+			;;
+		*" "*) ROUX_LOG "Checking which of $# packages need building" ;;
+		*) ROUX_LOG "Checking whether $1 needs building" ;;
+	esac
 	ROUX_FRESH mark "$@" || ROUX_DIE "Could not check which packages are current"
 	set -- -- "$@"
 	python3 "$ROUX_ROOT/lib/build/schedule.py" "$ROUX_RECIPE_CACHE" "${ROUX_PARALLEL:-1}" \

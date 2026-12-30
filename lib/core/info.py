@@ -95,7 +95,8 @@ def device_state(entry, workspace):
     kit = os.path.join(ROOT, "device", lower, "base")
     boot = os.path.join(ROOT, "device", lower, "boot/boot.json")
     version, codename = release_name()
-    found = glob.glob(os.path.join(workspace, "device", f"*_{name}_{version}_{codename}.img"))
+    image = f"*_{name}_{version}_{codename}.img"
+    found = glob.glob(os.path.join(workspace, "device", image)) + glob.glob(os.path.join(workspace, "device", "*", image))
     image = max(found, key=os.path.getmtime) if found else ""
     state = {**entry, "chip": CHIPS.get(entry["platform"], entry["platform"]), "kit": os.path.isdir(kit),
              "boot": os.path.exists(boot), "image": image}

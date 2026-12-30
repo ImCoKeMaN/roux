@@ -3,6 +3,7 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 . "$SCRIPT_DIR/device.sh"
+. "$SCRIPT_DIR/../run/instance.sh"
 
 STAGING_DIR=
 OUTPUT_TEMP=
@@ -35,6 +36,21 @@ REQUIRE_COMMANDS() {
 			exit 1
 		}
 	done
+}
+
+SAY() {
+	printf '>>> %s\n' "$*"
+	ROUX_EVENT ">>> $*"
+}
+
+TIME_LEFT() {
+	[ "$MIB_DONE" -gt 0 ] || return 0
+	MINUTES=$(((($(date +%s) - STARTED) * (MIB_TOTAL - MIB_DONE) / MIB_DONE + 59) / 60))
+	if [ "$MINUTES" -ge 60 ]; then
+		printf ', about %s h %s min left' $((MINUTES / 60)) $((MINUTES % 60))
+	else
+		printf ', about %s min left' "$MINUTES"
+	fi
 }
 
 UPDATE_CHECKSUM() {
@@ -91,9 +107,18 @@ exec 9<"$COMPRESS_DIR"
 CHECKSUM_FILE=$COMPRESS_DIR/SHA256SUMS
 HASH_FILE=$COMPRESS_DIR/hash.txt
 
-printf 'Compressing release images with build ID %s\n\n' "$BUILD_ID"
+MIB_TOTAL=0
 for IMAGE_PATH in "$@"; do
 	[ -f "$IMAGE_PATH" ] || { printf "Error: image not found: %s\n" "$IMAGE_PATH" >&2; exit 1; }
+	MIB_TOTAL=$((MIB_TOTAL + $(stat -c '%s' "$IMAGE_PATH") / 1048576))
+done
+MIB_DONE=0
+IMAGE_NUMBER=0
+STARTED=$(date +%s)
+
+printf 'Compressing release images with build ID %s\n\n' "$BUILD_ID"
+for IMAGE_PATH in "$@"; do
+	IMAGE_NUMBER=$((IMAGE_NUMBER + 1))
 	IMAGE_NAME=${IMAGE_PATH##*/}
 	[ "${IMAGE_NAME%.img}" != "$IMAGE_NAME" ] || { printf "Error: expected an .img file: %s\n" "$IMAGE_PATH" >&2; exit 1; }
 	IMAGE_DEVICE=${IMAGE_NAME#*_}
@@ -103,7 +128,7 @@ for IMAGE_PATH in "$@"; do
 	case "$IMAGE_TITLE" in *[!A-Za-z0-9.-]*) printf 'Error: DEVICE_TITLE of %s must use only letters, numbers, spaces, dots or hyphens\n' "$IMAGE_DEVICE" >&2; exit 1 ;; esac
 	IMAGE_STEM=${IMAGE_NAME%%_*}_${IMAGE_TITLE}_
 	IMAGE_OLD=${IMAGE_NAME%%_*}_${IMAGE_DEVICE}_
-	OUTPUT_NAME=$IMAGE_STEM$MUOS_VERSION.img.xz
+	OUTPUT_NAME=$IMAGE_STEM${MUOS_VERSION}_$BUILD_ID.img.xz
 	OUTPUT_PATH=$COMPRESS_DIR/$OUTPUT_NAME
 	STAGING_DIR=$(mktemp -d "$COMPRESS_DIR/.image.XXXXXX")
 	OUTPUT_TEMP=$STAGING_DIR/$OUTPUT_NAME
@@ -111,7 +136,9 @@ for IMAGE_PATH in "$@"; do
 	FAIL_MARKER=$DIGEST_TEMP.failed
 
 	IMAGE_MIB=$(( $(stat -c '%s' "$IMAGE_PATH") / 1024 / 1024 ))
-	printf 'Compressing: %s (%s MiB)\n' "$OUTPUT_NAME" "$IMAGE_MIB"
+	IMAGE_STARTED=$(date +%s)
+	SAY "Progress: $((IMAGE_NUMBER - 1)) of $# images, compressing$(TIME_LEFT)"
+	SAY "Compressing $IMAGE_DEVICE ($IMAGE_NUMBER of $#)"
 	# Hash the compressed stream while it is written instead of reading the whole file back afterwards
 	# A pipeline only reports its last command, so each earlier stage records its own failure
 	{ pv -f -i 2 -bep --width 75 "$IMAGE_PATH" || : >"$FAIL_MARKER"; } |
@@ -147,13 +174,15 @@ for IMAGE_PATH in "$@"; do
 	mv "$HASH_TEMP" "$HASH_FILE"
 	HASH_TEMP=
 	flock -u 9
-	printf 'SHA-256: %s\n' "$CHECKSUM_VALUE"
-	printf 'Size: %s MiB\n\n' $((OUTPUT_SIZE / 1024 / 1024))
+	MIB_DONE=$((MIB_DONE + IMAGE_MIB))
+	SAY "Compressed $IMAGE_DEVICE in $(($(date +%s) - IMAGE_STARTED))s, $IMAGE_MIB MiB to $((OUTPUT_SIZE / 1024 / 1024)) MiB"
+	printf '%s  %s\n\n' "$CHECKSUM_VALUE" "$OUTPUT_NAME"
 	if [ "$OUTPUT_SIZE" -ge "$RELEASE_ASSET_LIMIT" ]; then
 		printf 'Warning: %s is larger than the release asset limit of %s MiB\n\n' "$OUTPUT_NAME" $((RELEASE_ASSET_LIMIT / 1024 / 1024)) >&2
 		OVERSIZED="${OVERSIZED}${OVERSIZED:+ }$OUTPUT_NAME"
 	fi
 done
+SAY "Progress: $# of $# images, compressed"
 
 printf 'SHA-256 manifest: %s\n' "$HASH_FILE"
 printf 'Compression complete: %s\n' "$COMPRESS_DIR"

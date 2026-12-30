@@ -1485,6 +1485,8 @@ PROGRESS = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> Progress: (\d+) of (\d+) (\w+)
 BUILD_PHASE = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> Phase: (\S+) \| (.+)$")
 BUILDING = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Building (?!the )([A-Za-z0-9][A-Za-z0-9.+_-]*)( .*\))$")
 BUILT = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Built (\S+) in (\S+)$")
+STEP = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> (?:Checking|Compressing) \S+ \(\d+ of \d+\)$")
+STEP_DONE = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> ((?:Checked|Compressed) \S+ in .+)$")
 FAILED = re.compile(r"^(\d\d:\d\d:\d\d  )?Error: (\S+) failed, the full log is (.*)$")
 
 
@@ -1500,6 +1502,7 @@ class Tail:
         self.last_cr = False
         self.lines = collections.deque(maxlen=LOG_HISTORY)
         self.building = {}
+        self.step = None
         self.phases = {}
         self.logs = {}
         self.loading = {}
@@ -1562,6 +1565,15 @@ class Tail:
                 last = ANSI.sub("", self.lines[-1][0])
                 if any(float(found[1]) >= 100 for found in PERCENT.finditer(last)):
                     self.lines.pop()
+            done = STEP_DONE.match(segment)
+            if done and self.step is not None:
+                self.step[0] = f"{done[1] or ''}✓ {done[2]}"
+                self.step = None
+                return
+            if STEP.match(segment):
+                self.step = [segment]
+                self.lines.append(self.step)
+                return
             start = BUILDING.match(segment)
             if start:
                 record = [segment, segment]

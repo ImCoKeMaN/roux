@@ -52,7 +52,7 @@ ROUX_MENU_IMAGES() {
 	ROUX_MENU_LOGS
 	UI_RUN_ACTION "$1" "$ROUX_ROOT/roux" -a "$ROUX_ARCH" image --cookbook "$2" $3 || return 0
 	[ "$UI_ACTION_RESULT" = 0 ] || return 0
-	! UI_CONFIRM "Your images are ready" "Finished in $UI_ELAPSED. The images are in $ROUX_WORKSPACE/device.\n\nFlash one to a card now?" || ROUX_MENU_FLASH
+	! UI_CONFIRM "Your images are ready" "Finished in $UI_ELAPSED. The images are in $ROUX_WORKSPACE/device/$2.\n\nFlash one to a card now?" || ROUX_MENU_FLASH
 }
 
 ROUX_MENU_SHOW() {
@@ -646,7 +646,7 @@ ROUX_MENU_FLASH() {
 		{ count[$1]++ }
 		END { for (i = 1; i <= n; i++) printf "%s\t%s%s\n", order[i], newest[order[i]], (count[order[i]] > 1 ? " (" count[order[i]] " images)" : "") }')
 	ROUX_MF_DEVICE=$(ROUX_MENU_PICK_ROWS "$ROUX_MF_DEVICES" "Flash a card" "Which device? Only devices with a built image are listed.") || return 0
-	ROUX_MF_IMAGES=$(printf '%s\n' "$ROUX_MF_ROWS" | awk -F '\t' -v device="$ROUX_MF_DEVICE" '$1 == device { n = split($2, path, "/"); printf "%s\t%s, %s, %s\n", path[n], $3, $4, $5 }')
+	ROUX_MF_IMAGES=$(printf '%s\n' "$ROUX_MF_ROWS" | awk -F '\t' -v device="$ROUX_MF_DEVICE" -v folder="$ROUX_WORKSPACE/device/" '$1 == device { printf "%s\t%s, %s, %s\n", substr($2, length(folder) + 1), $3, $4, $5 }')
 	if [ "$(printf '%s\n' "$ROUX_MF_IMAGES" | wc -l)" -gt 1 ]; then
 		ROUX_MF_IMAGE=$(ROUX_MENU_PICK_ROWS "$ROUX_MF_IMAGES" "Flash $ROUX_MF_DEVICE" "Which image? The newest is first.") || return 0
 	else

@@ -23,8 +23,8 @@ cp -a "$SRC/fs/fuse" "$SRC/exfat" "$OBJ/modules/"
 
 [build]
 legacy_make modules_prepare usr/
-legacy_make M="$OBJ/modules/fuse" CONFIG_FUSE_FS=m modules
-legacy_make M="$OBJ/modules/exfat" CONFIG_EXFAT_FS=m modules
+legacy_make M=/proc/self/cwd/modules/fuse MODVERDIR="$OBJ/modules/fuse/.tmp_versions" CONFIG_FUSE_FS=m modules
+legacy_make M=/proc/self/cwd/modules/exfat MODVERDIR="$OBJ/modules/exfat/.tmp_versions" CONFIG_EXFAT_FS=m modules
 
 [install]
 RELEASE=$(cat "$OBJ/include/config/kernel.release")

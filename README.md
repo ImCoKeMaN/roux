@@ -60,7 +60,7 @@ spaces in its name. Never run it as root.
 Or run `./roux` on its own, which does the same steps from a menu.
 
 The first build compiles everything and takes hours. Later ones reuse it.
-Images go in `workspace/device`.
+Images go in `workspace/device/mustardos`.
 
 ## If a build fails
 

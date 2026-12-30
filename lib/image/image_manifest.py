@@ -181,11 +181,12 @@ def publish(source, directory, image, images):
         groups = {}
         for name, found in manifests(directory):
             groups.setdefault(found.group(1), []).append(((found.group(2), int(found.group(3))), name))
+        places = [images.parent, *(place for place in images.parent.iterdir() if place.is_dir())]
         for owner, history in groups.items():
             retain = {name for _, name in heapq.nlargest(keep, history)}
             newest = max(history)[1]
             for (stamp, _), name in history:
-                if name == newest and (images / owner).is_file():
+                if name == newest and any((place / owner).is_file() for place in places):
                     continue
                 if name not in retain or stamp < cutoff:
                     (directory / name).unlink(missing_ok=True)

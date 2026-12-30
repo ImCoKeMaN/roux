@@ -81,8 +81,8 @@ UI_LOG_SUMMARY() {
 	awk '
 		{ sub(/^[0-9:]+  /, "") }
 		/^Specialising [^ ]+\.img$/ { release = 1 }
-		/^Verified / { release = 1; built[++b] = $2 }
-		/^Compressing: / { release = 1; compressed[++c] = $2 }
+		/^(Verified|>>> Checked) / { release = 1; b++ }
+		/^>>> Compressed / { release = 1; c++ }
 		END {
 			if (!release) exit
 			print ""

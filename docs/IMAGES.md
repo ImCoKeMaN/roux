@@ -17,6 +17,9 @@
 - Only the devices you name are prepared, so one image is quick to start.
 - Images go in `workspace/device`, with compressed copies in
   `workspace/compress`.
+  - Each cookbook has its own folder in both, such as
+    `workspace/device/mustardos` and `workspace/device/low-fat-mustard`.
+  - Each `compress` folder has its own `SHA256SUMS`.
 - A device that fails does not stop the others.
 - Cookbooks choose what goes in an image, see [COOKBOOKS.md](COOKBOOKS.md).
 
@@ -30,7 +33,7 @@
 ./roux flash -c low-fat-mustard rg300x /dev/sdX
 
 # any .img or .img.xz file
-./roux flash workspace/compress/IMAGE.img.xz /dev/sdX
+./roux flash workspace/compress/mustardos/IMAGE.img.xz /dev/sdX
 ```
 
 - Shows the image, the card's model, size and partitions, then asks you to
