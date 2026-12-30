@@ -8,6 +8,7 @@ import sqlite3
 import select
 import shlex
 import signal
+import subprocess
 import sys
 import termios
 import textwrap
@@ -1685,9 +1686,16 @@ def run_follow(screen, title, path, pid, package=False):
     selected = None
     usual = {} if package else usual_times()
     last_view = None
-    facts, spin_count = Facts(), 0
+    facts, spin_count, ending = Facts(), 0, None
     while True:
         running = alive(pid)
+        if cancelling[0] and running and ending is None:
+            control = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../run/control.py")
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+            ending = subprocess.Popen([sys.executable, "-I", control, "interrupted", root, str(pid)], stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        if not running and ending is not None:
+            ending.wait()
         changed = tail.poll(finished=not running)
         if not running and ended is None:
             ended = time.time()

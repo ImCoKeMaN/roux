@@ -1,0 +1,130 @@
+{
+  "audio": {
+    "control": "SPK",
+    "jack_detect": "gpio:150:0",
+    "path": "SPK",
+    "path_ctl": "Playback Path",
+    "path_hp": "HP",
+    "path_spk": "SPK",
+    "pf_internal": "alsa_output._sys_devices_platform_rk817-sound_sound_card0.stereo-fallback",
+    "ready": 0
+  },
+  "battery": {
+    "capacity": "/sys/class/power_supply/battery/capacity",
+    "charger": "/sys/class/power_supply/ac/online",
+    "curve": [
+      4150,
+      3998,
+      3930,
+      3849,
+      3773,
+      3676,
+      3609,
+      3566,
+      3525,
+      3469
+    ],
+    "health": "/sys/class/power_supply/battery/health",
+    "size": 3000,
+    "volt_max": 4150,
+    "volt_min": 3378,
+    "voltage": "/sys/class/power_supply/battery/voltage_now"
+  },
+  "bluetooth": {
+    "builtin": 1
+  },
+  "board": {
+    "bluetooth": 1,
+    "controller_name": "muOS-Keys",
+    "emulator_variant": "rk",
+    "hall": "/sys/devices/platform/hall-mh248/hallvalue",
+    "hdmi": 0,
+    "hotkey": "rk",
+    "keymap": "57:304 29:305 42:307 56:308 15:310 14:311 104:312 109:313 97:314 28:315 1:316 100:317 54:318",
+    "lid": 1,
+    "lid_poll": 1,
+    "modules_load": "rtk_btusb",
+    "muinput": 1,
+    "name": "miyoo-flip",
+    "network": 1,
+    "otg_role": 1,
+    "portmaster": 1,
+    "power_key": "rk805 pwrkey",
+    "rumble": "/sys/class/gpio/gpio20/value",
+    "rumble_gpio_dir": "out",
+    "rumble_values": "1 0",
+    "sdl_map": "060000006d750000023300006f730000,muOS-Keys,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,guide:b10,start:b9,back:b8,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b13,volumeup:b14,leftx:a0,lefty:a1,rightx:a2,righty:a3,leftstick:b11,rightstick:b12,platform:Linux,",
+    "stick": 2,
+    "stick_serial": "/dev/ttyS1 9600 2:80:210 1:80:210 4:80:210 3:80:210",
+    "touch": 0,
+    "udc": "fcc00000.dwc3"
+  },
+  "cpu": {
+    "cores": 4,
+    "io_is_busy": "/sys/devices/system/cpu/cpufreq/ondemand/io_is_busy",
+    "max_freq_default": 1992000,
+    "min_freq_default": 408000,
+    "path_thermal": "/sys/class/thermal/thermal_zone0/temp /sys/class/thermal/thermal_zone1/temp",
+    "sampling_down_factor": "/sys/devices/system/cpu/cpufreq/ondemand/sampling_down_factor",
+    "sampling_rate": "/sys/devices/system/cpu/cpufreq/ondemand/sampling_rate",
+    "up_threshold": "/sys/devices/system/cpu/cpufreq/ondemand/up_threshold"
+  },
+  "led": {
+    "normal": "/sys/class/leds/work/brightness",
+    "rgb": 0
+  },
+  "mux": {
+    "height": 480,
+    "width": 640
+  },
+  "network": {
+    "iface": "wlan0",
+    "type": "nl80211"
+  },
+  "screen": {
+    "boot_splash_redraw": 3,
+    "bright_invert": 0,
+    "device": "/dev/dri/card0",
+    "external": {
+      "height": 720,
+      "width": 1280
+    },
+    "height": 480,
+    "internal": {
+      "height": 480,
+      "width": 640
+    },
+    "orientation": 0,
+    "path_drm": "/dev/dri/card0",
+    "refresh": "59.978",
+    "rotate": 0,
+    "width": 640
+  },
+  "sdl": {
+    "blitter_disabled": 1,
+    "name": "muOS-Keys",
+    "rotation": 0,
+    "scaler": 0
+  },
+  "storage": {
+    "boot": {
+      "active": 1,
+      "dev": "mmcblk1",
+      "label": "BOOT",
+      "num": 1
+    },
+    "exfat": "fuse",
+    "rom": {
+      "active": 1,
+      "dev": "mmcblk1",
+      "label": "ROMS",
+      "num": 3
+    },
+    "root": {
+      "dev": "mmcblk1"
+    },
+    "sdcard": {
+      "dev": "mmcblk2"
+    }
+  }
+}

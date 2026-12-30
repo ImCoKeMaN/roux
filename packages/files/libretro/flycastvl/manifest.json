@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/flyinghead/flycast",
+  "commit": "4a913e063c95d1fae98afc64645831de0bcad57e",
+  "outputs": [
+    "flycastvl_libretro.so"
+  ],
+  "systems": {
+    "Sega": {
+      "Sega Atomiswave Naomi": {
+        "libretro": {
+          "flycastvl": {
+            "name": "Flycast VL",
+            "core": "flycastvl_libretro.so",
+            "config": "Flycast"
+          }
+        }
+      },
+      "Sega Dreamcast": {
+        "libretro": {
+          "flycastvl": {
+            "name": "Flycast VL",
+            "core": "flycastvl_libretro.so",
+            "config": "Flycast"
+          }
+        }
+      }
+    }
+  }
+}

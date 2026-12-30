@@ -14,6 +14,7 @@
 ```
 
 - `image` builds. `release` builds, checks and compresses.
+- Only the devices you name are prepared, so one image is quick to start.
 - Images go in `workspace/device`, with compressed copies in
   `workspace/compress`.
 - A device that fails does not stop the others.

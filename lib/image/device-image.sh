@@ -137,6 +137,12 @@ fi
 ROOTFS_FEATURES=$(cat "$OPT/device/config/storage/ext4" 2>/dev/null) || ROOTFS_FEATURES=
 sh "$ROUX_ROOT/lib/image/rootfs-ext4.sh" "$MOUNT_POINT" "$EXT4" "$SIZE" "${ROOTFS_FS%% *}" "${ROOTFS_FS#* }" "$ROOTFS_FEATURES"
 CHECK_ROOTFS_FREE "$EXT4" "$MIN_FREE"
+DEVICE_LOAD "$DEVICE_PACKAGE"
+if [ -z "$EMULATED" ] && [ "$DEVICE_HIDE_ROOTFS" = yes ]; then
+	printf 'hsqs' | dd of="$EXT4" bs=1 conv=notrunc status=none
+	printf '\004\000' | dd of="$EXT4" bs=1 seek=28 conv=notrunc status=none
+	printf '\t- Hid the root filesystem from filesystem detection\n'
+fi
 if [ -n "$EMULATED" ]; then
 	mv -f "$EXT4" "$STAGE/$IMAGE_NAME"
 else

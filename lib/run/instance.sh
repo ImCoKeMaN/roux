@@ -1,12 +1,24 @@
 #!/bin/sh
 
 ROUX_CONTROL() {
-	python3 -I "$ROUX_ROOT/lib/run/control.py" "$1" "$ROUX_ROOT"
+	ROUX_CT_WHAT=$1
+	shift
+	python3 -I "$ROUX_ROOT/lib/run/control.py" "$ROUX_CT_WHAT" "$ROUX_ROOT" "$@"
 }
 
 # Every run adds its main steps here, so another Roux can show them.
 ROUX_EVENT() {
 	[ -z "${ROUX_INSTANCE:-}" ] || printf '%s\n' "$*" 2>/dev/null >>"$ROUX_ROOT/.state/log" || :
+}
+
+ROUX_BUILDING() {
+	[ -z "${ROUX_INSTANCE:-}" ] || printf '%s\t%s\t%s\n' "$1" "$NAME" "$ROUX_KIND_OUT" 2>/dev/null >>"$ROUX_ROOT/.state/building" || :
+}
+
+ROUX_INTERRUPTED() {
+	trap '' INT HUP TERM
+	[ "${ROUX_INSTANCE:-}" != "$$" ] || ROUX_CONTROL interrupted 2>/dev/null || :
+	exit "$1"
 }
 
 # Keeps the terminal for a run of screens, so the command line does not show between them.
@@ -72,14 +84,27 @@ ROUX_STOP() {
 	return "$ROUX_ST_CODE"
 }
 
-# Succeeds once the other Roux has finished or been stopped, so this one can carry on.
+# Succeeds when this Roux should carry on, now that the other one has finished or been stopped.
+ROUX_INSTANCE_OVER() {
+	ROUX_OV_LAST=$(printf '%s\n' "${ROUX_IU_TEXT:-}" | sed -n 's/, with the menu open$//; s/^Command  *//p')
+	ROUX_OV_TEXT="${ROUX_OV_LAST:-The other Roux} is no longer running."
+	if [ "$#" -eq 0 ]; then
+		set -- menu "Go to the main menu"
+	else
+		set -- continue "Carry on with ./roux $*"
+	fi
+	UI_MENU_CONTEXT=running UI_MENU_QUITS=1 UI_MENU "The other Roux has ended" "$ROUX_OV_TEXT" "$@" >/dev/null || return 1
+	ROUX_WAITED=1
+	export ROUX_WAITED
+}
+
 ROUX_INSTANCE_MENU() {
 	while :; do
 		ROUX_IU_CODE=0
-		ROUX_IU_TEXT=$(ROUX_CONTROL status) || ROUX_IU_CODE=$?
+		ROUX_IU_NOW=$(ROUX_CONTROL status) || ROUX_IU_CODE=$?
 		case "$ROUX_IU_CODE" in
-			0) ;;
-			3) return 0 ;;
+			0) ROUX_IU_TEXT=$ROUX_IU_NOW ;;
+			3) ROUX_INSTANCE_OVER "$@"; return $? ;;
 			*) return 1 ;;
 		esac
 		ROUX_IU=$(UI_MENU_CONTEXT=running UI_MENU_QUITS=1 UI_MENU "Roux is already running" "$ROUX_IU_TEXT\n\nOnly one Roux can run at a time." \
@@ -88,7 +113,7 @@ ROUX_INSTANCE_MENU() {
 			again "Check again") || return 1
 		case "$ROUX_IU" in
 			watch) ROUX_WATCH || return 1 ;;
-			stop) ! ROUX_STOP || return 0 ;;
+			stop) ROUX_STOP || : ;;
 		esac
 	done
 }
@@ -108,7 +133,8 @@ ROUX_ONE_INSTANCE() {
 			*) return 0 ;;
 		esac
 		if [ -t 0 ] && [ -t 1 ]; then
-			ROUX_SCREENS ROUX_INSTANCE_MENU || exit 1
+			ROUX_IU_TEXT=$ROUX_OI_TEXT
+			ROUX_SCREENS ROUX_INSTANCE_MENU "$@" || exit 1
 		else
 			printf 'Roux is already running\n\n%s\n\nOnly one Roux can run at a time. ./roux watch shows what it is doing, and ./roux stop ends it and cleans up.\n' "$ROUX_OI_TEXT" >&2
 			exit 1

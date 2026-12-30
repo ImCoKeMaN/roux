@@ -11,5 +11,6 @@ null::sysinit:/bin/ln -sf /proc/self/fd/1 /dev/stdout
 null::sysinit:/bin/ln -sf /proc/self/fd/2 /dev/stderr
 ::sysinit:/bin/hostname -F /etc/hostname
 ::sysinit:/opt/muos/script/init/sysinit
+null::restart:/opt/muos/script/init/restart
 ::shutdown:/opt/muos/script/init/shutdown
 ::shutdown:/bin/umount -a -r

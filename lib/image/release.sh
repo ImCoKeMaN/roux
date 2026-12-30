@@ -7,7 +7,7 @@ ROUX_PREPARE_WORKSPACE() {
 	for ROUX_WS_DIR in $ROUX_RELEASE_DATA $ROUX_RELEASE_OUTPUT var; do
 		mkdir -p "$ROUX_WORKSPACE/$ROUX_WS_DIR"
 	done
-	ROUX_SYNC_IMAGES
+	ROUX_SYNC_IMAGES "$@"
 }
 
 ROUX_RELEASE() {
@@ -99,20 +99,20 @@ ROUX_SYNC_IMAGES() (
 	exec 9>"$ROUX_WORKSPACE/var/images.lock"
 	flock -x 9
 	touch "$ROUX_SI_RECORD"
-	for ROUX_SI_KIT in "$ROUX_ROOT"/device/*/base/; do
+	[ "$#" -gt 0 ] || for ROUX_SI_KIT in "$ROUX_ROOT"/device/*/base; do
+		ROUX_SI_KIT=${ROUX_SI_KIT%/base}
+		set -- "$@" "${ROUX_SI_KIT##*/}"
+	done
+	for ROUX_SI_DEVICE in "$@"; do
+		ROUX_SI_KIT=$(ROUX_BASE_KIT "$ROUX_SI_DEVICE")
 		[ -f "$ROUX_SI_KIT/layout.json" ] || continue
-		ROUX_SI_KIT=${ROUX_SI_KIT%/}
 		ROUX_SI_NAME=$(basename "$(dirname "$ROUX_SI_KIT")").img
 		ROUX_SI_TARGET=$ROUX_WORKSPACE/base/$ROUX_SI_NAME
 		ROUX_SI_SUM=$(ROUX_BASE_PRINT "$ROUX_SI_KIT")
 		if [ -f "$ROUX_SI_TARGET" ] && grep -qx "$ROUX_SI_SUM  base/$ROUX_SI_NAME" "$ROUX_SI_RECORD"; then
 			continue
 		fi
-		if [ -z "${ROUX_SI_TOLD:-}" ]; then
-			ROUX_LOG "Refreshing the shared base images in $ROUX_WORKSPACE/base: every device image starts as a copy of one, and only kits changed since the last run are rebuilt"
-			ROUX_SI_TOLD=1
-		fi
-		ROUX_LOG "Rebuilding base/$ROUX_SI_NAME from its kit in device/${ROUX_SI_NAME%.img}/base"
+		ROUX_LOG "Joining base/$ROUX_SI_NAME from its kit in device/${ROUX_SI_NAME%.img}/base"
 		python3 -I "$ROUX_ROOT/lib/image/basekit.py" join "$ROUX_SI_KIT" "$ROUX_SI_TARGET" >/dev/null || return 1
 		grep -vx ".*  base/$ROUX_SI_NAME" "$ROUX_SI_RECORD" >"$ROUX_SI_RECORD.new" || :
 		printf '%s  %s\n' "$ROUX_SI_SUM" "base/$ROUX_SI_NAME" >>"$ROUX_SI_RECORD.new"

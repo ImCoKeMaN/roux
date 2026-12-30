@@ -1,0 +1,47 @@
+Number the built-in controls in key code order, and external controllers as upstream SDL does.
+
+The board maps and the frontend expect the volume buttons at 0 and 1. Upstream SDL numbers them
+last, which moves every other button by two. USB and Bluetooth controllers keep the upstream order,
+which the community mapping list is written for: one with media keys had every button shifted.
+The GUID carries no name CRC, so a board mapping added after start-up replaces SDL's automatic
+mapping.
+
+--- a/src/joystick/linux/SDL_sysjoystick.c
++++ b/src/joystick/linux/SDL_sysjoystick.c
+@@ -353,6 +353,7 @@
+     *vendor_return = inpid.vendor;
+     *product_return = inpid.product;
+     *guid = SDL_CreateJoystickGUID(inpid.bustype, inpid.vendor, inpid.product, inpid.version, NULL, product_string, 0, 0);
++    SDL_SetJoystickGUIDCRC(guid, 0);
+     return true;
+ 
+ error:
+@@ -1232,6 +1233,8 @@
+     Uint8 key_pam_size, abs_pam_size;
+     bool use_deadzones = SDL_GetHintBoolean(SDL_HINT_JOYSTICK_LINUX_DEADZONES, false);
+     bool use_hat_deadzones = SDL_GetHintBoolean(SDL_HINT_JOYSTICK_LINUX_HAT_DEADZONES, true);
++    const int bus = joystick->hwdata->guid.data[0];
++    const int first = (bus == SDL_HARDWARE_BUS_USB || bus == SDL_HARDWARE_BUS_BLUETOOTH) ? BTN_JOYSTICK : 0;
+ 
+     SDL_AssertJoysticksLocked();
+ 
+@@ -1241,17 +1244,8 @@
+         (ioctl(fd, EVIOCGBIT(EV_REL, sizeof(relbit)), relbit) >= 0)) {
+ 
+         // Get the number of buttons, axes, and other thingamajigs
+-        for (i = BTN_JOYSTICK; i < KEY_MAX; ++i) {
+-            if (test_bit(i, keybit)) {
+-#ifdef DEBUG_INPUT_EVENTS
+-                SDL_Log("Joystick has button: 0x%x", i);
+-#endif
+-                joystick->hwdata->key_map[i] = joystick->nbuttons;
+-                joystick->hwdata->has_key[i] = true;
+-                ++joystick->nbuttons;
+-            }
+-        }
+-        for (i = 0; i < BTN_JOYSTICK; ++i) {
++        for (t = 0; t < KEY_MAX; ++t) {
++            i = (first + t) % KEY_MAX;
+             if (test_bit(i, keybit)) {
+ #ifdef DEBUG_INPUT_EVENTS
+                 SDL_Log("Joystick has button: 0x%x", i);

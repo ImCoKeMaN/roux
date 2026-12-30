@@ -1,0 +1,4 @@
+version = 3.01
+url = https://www.nasm.us/pub/nasm/releasebuilds/{version}/nasm-{version}.tar.xz
+sha256 = b7324cbe86e767b65f26f467ed8b12ad80e124e3ccb89076855c98e43a9eddd4
+kind = host

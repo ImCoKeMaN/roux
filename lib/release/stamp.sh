@@ -116,7 +116,11 @@ APPEND_COMPONENTS() {
 APPEND_TREE scripts /opt/muos/script "$ROOTFS/opt/muos/script"
 APPEND_TREE frontend /opt/muos/frontend "$ROOTFS/opt/muos/frontend"
 APPEND_TREE device /opt/muos/device "$ROOTFS/opt/muos/device"
-APPEND_TREE modules /lib/modules "$ROOTFS/lib/modules"
+if [ -d "$ROOTFS/lib/modules" ]; then
+	APPEND_TREE modules /lib/modules "$ROOTFS/lib/modules"
+else
+	printf 'none|modules|No kernel modules in this image\n' >>"$MANIFEST"
+fi
 printf 'file|provenance|/opt/muos/share/info/integrity/release.txt|%s\n' \
 	"$(sha256sum "$RELEASE_METADATA" | cut -d' ' -f1)" >>"$MANIFEST"
 

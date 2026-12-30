@@ -14,9 +14,12 @@ from instance import building, length, packages, processes, read, report, starte
 SOFT, HARD, NONE = 8, 15, 3
 LEFTOVERS = {
     "output": ("*/.session.*", "*/platform/*/.lib32.*", "*/rootfs/*.stage.*", "*/platform/*/rootfs/*.stage.*",
-               "*/platform/*/board/*/rootfs/*.stage.*", "*/packages/.stage.*", "*/platform/*/packages/.stage.*"),
+               "*/platform/*/board/*/rootfs/*.stage.*", "*/packages/.stage.*", "*/platform/*/packages/.stage.*",
+               "*/platform/*/lib32.sqfs.new"),
     "workspace": (".images.*", "device/.image.*", "compress/.image.*", "compress/.digest.*", "compress/.hash.*",
-                  "compress/.checksums.*"),
+                  "compress/.checksums.*", "rootfs/.rootfs.*", "update/.stage-*", "user/*.new", "emulation/*/*.new.*",
+                  "vm/root.new", "vm/next"),
+    "root": ("device/*/base.work",),
     "sources": (".download.*", ".git.*"),
 }
 
@@ -34,14 +37,26 @@ def text_of(pid, name):
         return b""
 
 
-def members(pid):
-    """Everything the run started, except QEMU windows it leaves open and the guard, which clears up after it."""
+def tree(pid):
     table, found = processes(), {pid}
     while True:
         more = {child for child, (parent, _) in table.items() if parent in found} - found
         if not more:
-            break
+            return found
         found |= more
+
+
+def ancestors():
+    table, found, one = processes(), set(), os.getpid()
+    while one in table:
+        found.add(one)
+        one = table[one][0]
+    return found
+
+
+def members(pid):
+    """Everything the run started, except QEMU windows it leaves open and the guard, which clears up after it."""
+    found = tree(pid)
     for line in text_of(pid, "cgroup").decode(errors="replace").splitlines():
         if line.startswith("0::") and os.path.basename(line).startswith("roux-"):
             try:
@@ -126,6 +141,21 @@ def remove(path):
     return 0 if os.path.exists(path) else 1
 
 
+def unfinished(root):
+    found = {}
+    try:
+        with open(os.path.join(root, ".state/building"), encoding="utf-8") as handle:
+            for line in handle:
+                what, _, one = line.rstrip("\n").partition("\t")
+                if what == "began":
+                    found[one] = tuple(one.split("\t"))
+                else:
+                    found.pop(one, None)
+    except OSError:
+        pass
+    return [one for one in found.values() if len(one) == 2]
+
+
 def from_repository(kind_out, name):
     for up in (kind_out, os.path.dirname(os.path.dirname(kind_out)), os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(kind_out))))):
         for path in glob.glob(os.path.join(up, ".recipes", "*", name + ".sh")):
@@ -134,12 +164,12 @@ def from_repository(kind_out, name):
     return False
 
 
-def clear(values, doing, keep_temp):
-    count = 0
+def clear(values, doing, keep_temp, since=0):
+    count, session = 0, os.environ.get("ROUX_SESSION")
     for key, patterns in LEFTOVERS.items():
         if values.get(key):
             for pattern in patterns:
-                count += sum(remove(path) for path in glob.glob(os.path.join(glob.escape(values[key]), pattern)))
+                count += sum(remove(path) for path in glob.glob(os.path.join(glob.escape(values[key]), pattern)) if path != session)
     for name, kind_out in doing:
         path = os.path.join(kind_out, "build", name)
         if os.path.isdir(path) and not from_repository(kind_out, name):
@@ -147,8 +177,44 @@ def clear(values, doing, keep_temp):
     # A temporary folder outside the workspace may hold other programs' files.
     temp, workspace = values.get("temp"), values.get("workspace")
     if temp and workspace and not keep_temp and os.path.realpath(temp).startswith(os.path.realpath(workspace) + "/") and os.path.isdir(temp):
-        count += sum(remove(entry.path) for entry in os.scandir(temp) if entry.name != "ccache")
+        count += sum(remove(entry.path) for entry in os.scandir(temp) if entry.name != "ccache"
+                     and not (since and (entry.name.startswith("roux-menu.") or entry.stat(follow_symlinks=False).st_ctime < since)))
     return count
+
+
+def end(find):
+    seen, left_open, refused, began = {}, False, False, time.monotonic()
+    while time.monotonic() - began < HARD:
+        alive, kept = find()
+        left_open = left_open or kept
+        seen.update({one: started(one) for one in alive if one not in seen})
+        seen = {one: start for one, start in seen.items() if start and started(one) == start}
+        if not seen:
+            break
+        refused = send(seen, signal.SIGTERM if time.monotonic() - began < SOFT else signal.SIGKILL)
+        time.sleep(0.5)
+    return seen, left_open, refused
+
+
+def removed(count):
+    return f"removed {count} unfinished {'file or folder' if count == 1 else 'files and folders'}"
+
+
+def interrupted(root, pid=None):
+    values, own = running(root), ancestors()
+    if not values or int(values["pid"]) not in own:
+        return NONE
+    if pid:
+        current = read(os.path.join(root, ".state/action"))
+        since = float(current["since"] if current.get("pid") == pid and current.get("since") else time.time())
+        end(lambda: (tree(int(pid)) - own if started(pid) else set(), False))
+        clear(dict(values, root=root), unfinished(root), False, since)
+    else:
+        seen, left_open, _ = end(lambda: tuple(one - own if isinstance(one, set) else one for one in members(int(values["pid"]))))
+        count = clear(dict(values, root=root), unfinished(root), left_open or bool(seen))
+        print(f"Stopped{f', and {removed(count)}' if count else ''}. Finished packages and images are kept.")
+    remove(os.path.join(root, ".state/building"))
+    return 0
 
 
 def stop(root):
@@ -161,17 +227,7 @@ def stop(root):
         return 1
     pid, state = int(values["pid"]), os.path.join(root, ".state")
     doing = building(values["output"]) if values.get("output") else []
-    seen, keep_temp, refused = {}, False, False
-    began = time.monotonic()
-    while time.monotonic() - began < HARD:
-        alive, kept = members(pid) if started(pid) == values["start"] else (set(), False)
-        keep_temp = keep_temp or kept
-        seen.update({one: started(one) for one in alive if one not in seen})
-        seen = {one: start for one, start in seen.items() if start and started(one) == start}
-        if not seen:
-            break
-        refused = send(seen, signal.SIGTERM if time.monotonic() - began < SOFT else signal.SIGKILL)
-        time.sleep(0.5)
+    seen, keep_temp, refused = end(lambda: members(pid) if started(pid) == values["start"] else (set(), False))
     if seen:
         print(f"Could not stop {len(seen)} of its programs{', which run as an administrator' if refused else ''}: process {', '.join(map(str, seen))}.")
         return 1
@@ -188,22 +244,22 @@ def stop(root):
         if running(root):
             print("Stopped it, but another Roux has started since, so nothing was cleaned up.")
             return 0
-        count = clear(values, doing, keep_temp)
-        for name in ("running", "paused", "action"):
+        count = clear(dict(values, root=root), doing, keep_temp)
+        for name in ("running", "paused", "action", "building"):
             remove(os.path.join(state, name))
-    print(f"Stopped, and removed {count} unfinished file{'' if count == 1 else 's'} and folders. Finished packages and images are kept.")
+    print(f"Stopped, and {removed(count)}. Finished packages and images are kept.")
     return 0
 
 
 def main():
-    command, root = sys.argv[1:3]
+    command, root, *rest = sys.argv[1:]
     if command == "status":
         values = running(root)
         if not values:
             return NONE
         report(values, root)
         return 0
-    return {"view": view, "ask": ask, "stop": stop}[command](root)
+    return {"view": view, "ask": ask, "stop": stop, "interrupted": interrupted}[command](root, *rest)
 
 
 if __name__ == "__main__":

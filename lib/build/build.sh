@@ -189,9 +189,11 @@ ROUX_BUILD() {
 	ROUX_LOG_FILE=$LOG
 	ROUX_STARTED=$(date +%s)
 
+	ROUX_BUILDING began
 	(exec 7>&-; set -e; ROUX_ARCH=$ARCH_FAMILY; ROUX_RUN_PHASES) 3>&1 >"$ROUX_LOG_FILE" 2>&1 &
 	ROUX_RC=0
 	wait "$!" || ROUX_RC=$?
+	ROUX_BUILDING ended
 	if [ "$ROUX_RC" -ne 0 ]; then
 		ROUX_HISTORY failed "$(($(date +%s) - ROUX_STARTED))"
 		tail -n 40 "$ROUX_LOG_FILE" >&2

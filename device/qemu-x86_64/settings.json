@@ -18,7 +18,6 @@
     "touch": 0
   },
   "cpu": {
-    "available": "/run/muos/virtual/cpu_available",
     "cores": 4,
     "default": "performance",
     "governor": "/run/muos/virtual/cpu_governor",
@@ -85,8 +84,7 @@
       "sep": ""
     },
     "root": {
-      "dev": "vda",
-      "sep": ""
+      "dev": "vda"
     },
     "sdcard": {
       "dev": "vdc",

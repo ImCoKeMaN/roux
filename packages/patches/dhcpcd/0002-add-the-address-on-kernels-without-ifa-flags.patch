@@ -1,0 +1,53 @@
+Linux gained IFA_FLAGS in 3.14. Kernels before 3.10 refuse a request that holds an
+attribute they do not know, so the lease was saved but the address was never added.
+Send it last and try again without it.
+
+--- a/src/if-linux.c
++++ b/src/if-linux.c
+@@ -1927,6 +1927,7 @@
+ 	int retval = 0;
+ #ifdef IFA_F_NOPREFIXROUTE
+ 	uint32_t flags = 0;
++	uint32_t plain_len = 0;
+ #endif
+ 
+ 	memset(&nlm, 0, sizeof(nlm));
+@@ -1951,12 +1952,6 @@
+ 	    sizeof(ia->addr.s_addr));
+ 
+ 	if (cmd == RTM_NEWADDR) {
+-#ifdef IFA_F_NOPREFIXROUTE
+-		if (nlm.ifa.ifa_prefixlen < 32)
+-			flags |= IFA_F_NOPREFIXROUTE;
+-		add_attr_32(&nlm.hdr, sizeof(nlm), IFA_FLAGS, flags);
+-#endif
+-
+ 		add_attr_l(&nlm.hdr, sizeof(nlm), IFA_BROADCAST,
+ 		    &ia->brd.s_addr, sizeof(ia->brd.s_addr));
+ 
+@@ -1965,11 +1960,25 @@
+ 		cinfo.ifa_valid = ia->vltime;
+ 		add_attr_l(&nlm.hdr, sizeof(nlm), IFA_CACHEINFO, &cinfo,
+ 		    sizeof(cinfo));
++
++#ifdef IFA_F_NOPREFIXROUTE
++		if (nlm.ifa.ifa_prefixlen < 32)
++			flags |= IFA_F_NOPREFIXROUTE;
++		plain_len = nlm.hdr.nlmsg_len;
++		add_attr_32(&nlm.hdr, sizeof(nlm), IFA_FLAGS, flags);
++#endif
+ 	}
+ 
+ 	if (if_sendnetlink(ia->iface->ctx, NETLINK_ROUTE, &nlm.hdr, NULL,
+ 		NULL) == -1)
+ 		retval = -1;
++#ifdef IFA_F_NOPREFIXROUTE
++	if (retval == -1 && errno == EINVAL && plain_len != 0) {
++		nlm.hdr.nlmsg_len = plain_len;
++		retval = if_sendnetlink(ia->iface->ctx, NETLINK_ROUTE, &nlm.hdr,
++		    NULL, NULL) == -1 ? -1 : 0;
++	}
++#endif
+ 	return retval;
+ }
+ 

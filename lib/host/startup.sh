@@ -51,7 +51,7 @@ ROUX_STARTUP_RUN() {
 }
 
 ROUX_STARTUP_CHECK() {
-	if [ "$ROUX_STARTUP_CHECK" != yes ]; then
+	if [ "$ROUX_STARTUP_CHECK" != yes ] || [ "${ROUX_WAITED:-}" = 1 ]; then
 		[ -z "${ROUX_UPDATED:-}" ] || UI_MESSAGE "Roux updated" "$ROUX_UPDATED"
 		return 0
 	fi

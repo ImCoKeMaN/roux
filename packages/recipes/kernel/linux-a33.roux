@@ -1,0 +1,40 @@
+version = e2270a259628f0b0676288e32b605902ebc69346
+url = https://codeload.github.com/realthunder/a33_linux/tar.gz/{version}
+file = linux-a33-e2270a259628.tar.gz
+sha256 = facb4304ad76b8cea46b769e59b8097975998086350e98f278da650ac8fc1aa7
+upstream = https://github.com/realthunder/a33_linux branch:master
+style = custom
+host_depends = host-gcc-legacy host-perl host-bc
+depends = toolchain rootcheck
+extra = exfat-linux@exfat
+sysroot = no
+rootfs = no
+
+[configure]
+legacy_make() {
+	kernel_make CROSS_COMPILE="$ROUX_HOST/lib/gcc-legacy/bin/arm-linux-gnueabi-" KCFLAGS= HOSTCFLAGS=-fcommon LOCALVERSION= \
+		-C "$OBJ" -f "$KERNEL_SRC/Makefile" -I "$KERNEL_SRC" KBUILD_SRC="$KERNEL_SRC" "$@"
+}
+mkdir -p "$OBJ/modules"
+KERNEL_SRC=$(realpath --relative-to="$OBJ" "$SRC")
+cp "$FILES/config" "$OBJ/.config"
+legacy_make oldnoconfig
+cp -a "$SRC/fs/fuse" "$SRC/exfat" "$OBJ/modules/"
+
+[build]
+legacy_make modules_prepare usr/
+legacy_make M="$OBJ/modules/fuse" CONFIG_FUSE_FS=m modules
+legacy_make M="$OBJ/modules/exfat" CONFIG_EXFAT_FS=m modules
+
+[install]
+RELEASE=$(cat "$OBJ/include/config/kernel.release")
+mkdir -p "$PKG/boot" "$PKG/lib/modules/$RELEASE/kernel/fs" "$OBJ/ramdisk"
+for MODULE in "$OBJ/modules/fuse/fuse.ko" "$OBJ/modules/exfat/exfat.ko"; do
+	"$ROUX_HOST/lib/gcc-legacy/bin/arm-linux-gnueabi-strip" --strip-debug -o "$PKG/lib/modules/$RELEASE/kernel/fs/${MODULE##*/}" "$MODULE"
+done
+{
+	cat "$ROUX_OUT/pkg/rootcheck/rootcheck/initramfs.list"
+	printf 'file /etc/rootcheck.conf %s 0644 0 0\n' "$FILES/rootcheck.conf"
+	printf 'slink /rdinit init 0777 0 0\n'
+} >"$OBJ/ramdisk/initramfs.list"
+"$OBJ/usr/gen_init_cpio" "$OBJ/ramdisk/initramfs.list" | gzip -9n >"$PKG/boot/ramdisk.gz"

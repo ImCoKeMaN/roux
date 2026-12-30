@@ -29,6 +29,9 @@ Everything about a device is in its own folder, named in lower case:
 ## Image settings
 
 - `DEVICE_PLATFORM` is the only line `device.conf` needs.
+- `DEVICE_TITLE`: maker and model, the same as on the website. Release files are
+  named after it, as in `MustardOS_Anbernic-RG35XX-H_2612.img.xz`: an underscore
+  between sections and a hyphen inside one. Without it they use the folder name.
 - `common/defaults.conf` has the default for every other line.
 - `PLATFORM_VULKAN` here overrides the platform's, as `gcs-h36s` does.
 
@@ -38,6 +41,8 @@ Everything about a device is in its own folder, named in lower case:
   there, as `NAME` or `NAME:PATH` (globs allowed)
 - `DEVICE_BOOT_REQUIRED`: `yes` to stop when a named boot file is missing, `no`
   to skip it
+- `DEVICE_HIDE_ROOTFS`: `yes` to hide the root partition from file system
+  detection, for a maker's system that would mount it. It still mounts as ext4
 - `DEVICE_BOOT_LOGO`: path in that partition for a boot logo drawn from the
   image's own theme, as the device's `UPDATE_BOOTLOGO` would, turned by
   `screen/bootlogo_rotate`. Empty keeps the stock logo

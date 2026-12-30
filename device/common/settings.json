@@ -7,10 +7,12 @@
     "jack_inverted": "",
     "max": 100,
     "min": 0,
+    "mixer": "",
     "outputs": "",
     "outputs_hp": "",
     "path_ctl": "",
     "path_hp": "",
+    "path_mute": "",
     "path_spk": "",
     "pf_external": "",
     "prime_mode": "",
@@ -62,6 +64,7 @@
     "input_isolate": "",
     "input_source_alt": "",
     "kernel_sleep": 1,
+    "lid_poll": 0,
     "module_build": "",
     "module_extra": "",
     "modules_load": "",
@@ -83,9 +86,11 @@
     "rumble_values": "",
     "sdl_map": "",
     "sleep_mode_default": "",
+    "soft_restart": 0,
     "speed_limiter": "",
     "stick_adc": "",
     "stick_mux": "",
+    "stick_serial": "",
     "strength": 100,
     "suspend_lid": "",
     "suspend_mem_state": "",
@@ -93,12 +98,12 @@
     "swap": "",
     "swap_mode": "",
     "touch_modules": "",
+    "training_skip": "",
     "udc": "",
     "usb": 1,
     "vol_keys": ""
   },
   "cpu": {
-    "available": "/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors",
     "content_floor": "",
     "content_governor": "",
     "default": "schedutil",
@@ -125,6 +130,7 @@
     "egl_proc_preload": "",
     "max_default": "",
     "max_path": "",
+    "model": "",
     "path_clock": "",
     "powersave_boost": "",
     "reset_backend": "",
@@ -161,6 +167,7 @@
     "sdio_wait": ""
   },
   "screen": {
+    "backlight": "",
     "boot_bar": 1,
     "boot_bar_colour": "D9AE0F",
     "boot_bar_height": 10,
@@ -190,7 +197,7 @@
     "set_alpha": 0,
     "splash_fb": "",
     "splash_rotate": "",
-    "wait": 128,
+    "video_wallpaper": "",
     "zoom": "1.0"
   },
   "storage": {
@@ -213,12 +220,7 @@
       "type": "exfat"
     },
     "root": {
-      "active": 1,
-      "label": "",
-      "mount": "/",
-      "num": "",
-      "sep": "p",
-      "type": "ext4"
+      "mount": "/"
     },
     "sdcard": {
       "active": 0,

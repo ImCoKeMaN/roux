@@ -1,0 +1,6 @@
+version = 1.9.1
+url = https://static.crates.io/crates/clang-sys/clang-sys-{version}.crate
+file = clang-sys-{version}.tar.gz
+sha256 = 157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a
+kind = source
+upstream = none

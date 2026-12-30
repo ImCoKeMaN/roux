@@ -1,0 +1,6 @@
+version = 4.4.18
+url = https://static.crates.io/crates/clap_builder/clap_builder-{version}.crate
+file = clap_builder-{version}.tar.gz
+sha256 = 4df4df40ec50c46000231c914968278b1eb05098cf8f1b3a518a95030e71d1c7
+kind = source
+upstream = none

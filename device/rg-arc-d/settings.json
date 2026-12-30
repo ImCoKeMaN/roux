@@ -120,8 +120,7 @@
       "num": 5
     },
     "root": {
-      "dev": "mmcblk1",
-      "num": 4
+      "dev": "mmcblk1"
     },
     "sdcard": {
       "dev": "mmcblk2"

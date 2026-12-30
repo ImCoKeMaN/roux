@@ -55,6 +55,7 @@
     "rotate": 0,
     "scaler_fill": 1,
     "scaler_ratio_max": 31,
+    "video_wallpaper": 2,
     "width": 640
   },
   "sdl": {
@@ -77,8 +78,7 @@
       "num": 3
     },
     "root": {
-      "dev": "mmcblk0",
-      "num": 2
+      "dev": "mmcblk0"
     },
     "sdcard": {
       "dev": "mmcblk1"

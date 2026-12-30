@@ -57,6 +57,7 @@ libretro-fceunext
 libretro-feather
 libretro-fixgb
 libretro-flycast
+libretro-flycastvl
 libretro-fmsx
 libretro-freechaf
 libretro-freeintv
@@ -154,6 +155,7 @@ libretro-snes9x2005_plus
 libretro-snes9x2010
 libretro-stella
 libretro-stella2014
+libretro-superwhizkid
 libretro-swanstation
 libretro-tgbdual
 libretro-theodore

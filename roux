@@ -416,7 +416,9 @@ ROUX_MAIN() {
 		ROUX_SESSION_KEY=$ROUX_ARCH/$ROUX_PLATFORM
 		export ROUX_SESSION ROUX_SESSION_KEY
 		trap 'rm -rf "$ROUX_SESSION"' EXIT
-		trap 'exit 130' INT TERM
+		trap 'exit 130' TERM
+		trap 'ROUX_INTERRUPTED 130' INT
+		trap 'ROUX_INTERRUPTED 129' HUP
 	fi
 	[ -z "$ROUX_PLATFORM_OUT" ] || rm -f "$ROUX_PLATFORM_OUT/variants"
 
@@ -441,7 +443,7 @@ ROUX_MAIN() {
 	if ROUX_VM_NEEDED "$COMMAND" "$@"; then
 		[ "$COMMAND ${1:-}" != "emulate build" ] || ! ROUX_EMU_RUNNING "$(ROUX_EMU_DIR "${2:-$ROUX_IMAGE_COOKBOOK}")" ||
 			ROUX_DIE "QEMU is still running ${2:-$ROUX_IMAGE_COOKBOOK}, so close it first"
-		ROUX_VM_RUN "$ROUX_ROOT/roux" "$COMMAND" "$@"
+		ROUX_VM_WORK "$ROUX_ROOT/roux" "$COMMAND" "$@"
 		return $?
 	fi
 	case "$COMMAND" in

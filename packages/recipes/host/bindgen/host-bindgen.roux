@@ -1,0 +1,31 @@
+version = 0.73.2
+url = https://static.crates.io/crates/bindgen-cli/bindgen-cli-{version}.crate
+file = bindgen-cli-{version}.tar.gz
+sha256 = 5622e043625b6d1f32c84f53699690a44d1419e657879de26eb252699f5ebb7c
+kind = host
+style = custom
+upstream = https://github.com/rust-lang/rust-bindgen
+host_depends = host-rust host-clang
+extra = bindgen-aho-corasick@vendor/aho-corasick-1.1.5 bindgen-annotate-snippets@vendor/annotate-snippets-0.11.5 bindgen-anstream@vendor/anstream-0.6.21 bindgen-anstyle@vendor/anstyle-1.0.14 bindgen-anstyle-parse@vendor/anstyle-parse-0.2.7 bindgen-anstyle-query@vendor/anstyle-query-1.1.5 bindgen-anstyle-wincon@vendor/anstyle-wincon-3.0.11 bindgen-bindgen@vendor/bindgen-0.73.2 bindgen-bitflags@vendor/bitflags-2.13.1 bindgen-cexpr@vendor/cexpr-0.6.0 bindgen-cfg-if@vendor/cfg-if-1.0.4 bindgen-clang-sys@vendor/clang-sys-1.9.1 bindgen-clap@vendor/clap-4.4.18 bindgen-clap_builder@vendor/clap_builder-4.4.18 bindgen-clap_complete@vendor/clap_complete-4.4.10 bindgen-clap_derive@vendor/clap_derive-4.4.7 bindgen-clap_lex@vendor/clap_lex-0.6.0 bindgen-colorchoice@vendor/colorchoice-1.0.5 bindgen-env_logger@vendor/env_logger-0.10.2 bindgen-glob@vendor/glob-0.3.4 bindgen-heck@vendor/heck-0.4.1 bindgen-hermit-abi@vendor/hermit-abi-0.5.3 bindgen-humantime@vendor/humantime-2.4.0 bindgen-is-terminal@vendor/is-terminal-0.4.17 bindgen-is_terminal_polyfill@vendor/is_terminal_polyfill-1.70.2 bindgen-libc@vendor/libc-0.2.189 bindgen-libloading@vendor/libloading-0.8.9 bindgen-log@vendor/log-0.4.34 bindgen-memchr@vendor/memchr-2.8.3 bindgen-minimal-lexical@vendor/minimal-lexical-0.2.1 bindgen-nom@vendor/nom-7.1.3 bindgen-once_cell_polyfill@vendor/once_cell_polyfill-1.70.2 bindgen-prettyplease@vendor/prettyplease-0.2.37 bindgen-proc-macro2@vendor/proc-macro2-1.0.107 bindgen-quote@vendor/quote-1.0.47 bindgen-regex@vendor/regex-1.13.1 bindgen-regex-automata@vendor/regex-automata-0.4.18 bindgen-regex-syntax@vendor/regex-syntax-0.8.11 bindgen-rustc-hash@vendor/rustc-hash-2.1.1 bindgen-shlex@vendor/shlex-2.0.1 bindgen-strsim@vendor/strsim-0.10.0 bindgen-syn@vendor/syn-2.0.119 bindgen-termcolor@vendor/termcolor-1.4.1 bindgen-unicode-ident@vendor/unicode-ident-1.0.24 bindgen-unicode-width@vendor/unicode-width-0.2.2 bindgen-utf8parse@vendor/utf8parse-0.2.2 bindgen-winapi-util@vendor/winapi-util-0.1.11 bindgen-windows-link@vendor/windows-link-0.2.1 bindgen-windows-sys@vendor/windows-sys-0.61.2
+
+[build]
+cd "$SRC"
+python3 -I - "$SRC/Cargo.lock" "$SRC/vendor" <<'PYTHON'
+import json, sys, tomllib
+for package in tomllib.load(open(sys.argv[1], "rb"))["package"]:
+    if package.get("checksum"):
+        with open(f"{sys.argv[2]}/{package['name']}-{package['version']}/.cargo-checksum.json", "w") as handle:
+            json.dump({"files": {}, "package": package["checksum"]}, handle)
+PYTHON
+mkdir -p .cargo
+cat >.cargo/config.toml <<CONFIG
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "$SRC/vendor"
+CONFIG
+PATH="$ROUX_HOST/lib/rust/bin:$PATH" CARGO_HOME="$BLD/cargo-home" cargo build --release --offline --locked --jobs "$ROUX_JOBS"
+
+[install]
+install -D -m 0755 "$SRC/target/release/bindgen" "$ROUX_HOST/bin/bindgen"

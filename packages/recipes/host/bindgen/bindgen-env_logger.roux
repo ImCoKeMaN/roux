@@ -1,0 +1,6 @@
+version = 0.10.2
+url = https://static.crates.io/crates/env_logger/env_logger-{version}.crate
+file = env_logger-{version}.tar.gz
+sha256 = 4cd405aab171cb85d6735e5c8d9db038c17d3ca007a4d2c25f337935c3d90580
+kind = source
+upstream = none

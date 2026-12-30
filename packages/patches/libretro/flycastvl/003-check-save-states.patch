@@ -1,0 +1,51 @@
+--- a/core/serialize.cpp
++++ b/core/serialize.cpp
+@@ -269,8 +269,18 @@
+ 	return true ;
+ }
+ 
++static size_t unserialize_size = ~(size_t)0;
++static bool unserialize_short;
++
+ bool ra_unserialize(void *src, unsigned int src_size, void **dest, unsigned int *total_size)
+ {
++	if (*total_size > unserialize_size || src_size > unserialize_size - *total_size)
++	{
++		unserialize_short = true;
++		*total_size += src_size;
++		return false;
++	}
++
+ 	if ( *dest != NULL )
+ 	{
+ 		memcpy(src, *dest, src_size) ;
+@@ -610,6 +620,18 @@
+ 
+ 	*total_size = 0 ;
+ 
++	s32 stored_version;
++	if (*data == NULL || actual_data_size < sizeof(stored_version))
++		return false;
++	memcpy(&stored_version, *data, sizeof(stored_version));
++	if (stored_version < V1 || stored_version > VCUR_LIBRETRO)
++	{
++		WARN_LOG(SAVESTATE, "State version %d is not supported", stored_version);
++		return false;
++	}
++	unserialize_size = actual_data_size;
++	unserialize_short = false;
++
+ 	LIBRETRO_US(version) ;
+ 
+ 	//This normally isn't necessary - but we need some way to differentiate between save states
+@@ -1135,5 +1157,9 @@
+ 	if (version >= V7)
+ 		gd_hle_state.Unserialize(data, total_size);
+ 
+-	return true ;
++	unserialize_size = ~(size_t)0;
++	if (unserialize_short)
++		WARN_LOG(SAVESTATE, "State is too short: %u bytes needed, %u given", *total_size, (u32)actual_data_size);
++
++	return !unserialize_short;
+ }

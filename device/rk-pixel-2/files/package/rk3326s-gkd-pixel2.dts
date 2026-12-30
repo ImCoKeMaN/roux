@@ -4267,7 +4267,7 @@
 	};
 
 	chosen {
-		bootargs = "root=PARTLABEL=ROOTFS rw rootwait rootfstype=ext4 console=null fbcon=rotate:3 fbcon=map:1 quiet loglevel=0 printk.devkmsg=off consoleblank=0 vt.global_cursor_default=0 net.ifnames=0 clk_ignore_unused pd_ignore_unused panic=10 init=/sbin/init";
+		bootargs = "root=/dev/mmcblk0p2 rw rootwait rootfstype=ext4 console=null fbcon=rotate:3 fbcon=map:1 quiet loglevel=0 printk.devkmsg=off consoleblank=0 vt.global_cursor_default=0 net.ifnames=0 clk_ignore_unused pd_ignore_unused panic=10 init=/sbin/init";
 	};
 
 	fiq-debugger {

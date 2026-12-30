@@ -1,0 +1,134 @@
+{
+  "audio": {
+    "control": "Speaker",
+    "jack_detect": "extcon:rk-headset",
+    "path": "SPK",
+    "path_ctl": "Playback Path",
+    "path_hp": "HP",
+    "path_mute": "MUTE",
+    "path_spk": "SPK",
+    "pf_internal": "alsa_output._sys_devices_platform_rk817-sound_sound_card0.stereo-fallback",
+    "ready": 0
+  },
+  "battery": {
+    "capacity": "/sys/class/power_supply/battery/capacity",
+    "charger": "/sys/class/power_supply/ac/online",
+    "curve": [
+      4138,
+      4059,
+      4030,
+      4006,
+      3934,
+      3878,
+      3843,
+      3801,
+      3735,
+      3621
+    ],
+    "health": "/sys/class/power_supply/battery/health",
+    "size": 4000,
+    "volt_max": 4138,
+    "volt_min": 3400,
+    "voltage": "/sys/class/power_supply/battery/voltage_now"
+  },
+  "bluetooth": {
+    "attach": "rtk_hciattach -n -s 115200 /dev/ttyS1 rtk_h5",
+    "shared_wifi": 1
+  },
+  "board": {
+    "bluetooth": 1,
+    "controller_name": "zed_joystick",
+    "emulator_variant": "rk",
+    "hdmi": 0,
+    "hotkey": "rk",
+    "keymap": "114:115 115:114",
+    "lid": 0,
+    "muinput": 1,
+    "name": "pwk-x55",
+    "network": 1,
+    "otg_role": 1,
+    "portmaster": 1,
+    "power_key": "rk805 pwrkey",
+    "sdl_map": "060000006d7500000b3500006f730000,muOS-Keys,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,guide:b10,start:b9,back:b8,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b13,volumeup:b14,leftx:a0,lefty:a1,rightx:a2,righty:a3,leftstick:b11,rightstick:b12,platform:Linux,",
+    "stick": 2,
+    "stick_adc": "/sys/bus/iio/devices/iio:device0 0:15:1023 1:15:1023 2:15:1023 3:15:1023",
+    "touch": 0,
+    "udc": "fcc00000.dwc3"
+  },
+  "cpu": {
+    "cores": 4,
+    "io_is_busy": "/sys/devices/system/cpu/cpufreq/ondemand/io_is_busy",
+    "max_freq_default": 1992000,
+    "min_freq_default": 408000,
+    "path_thermal": "/sys/class/thermal/thermal_zone0/temp /sys/class/thermal/thermal_zone1/temp",
+    "sampling_down_factor": "/sys/devices/system/cpu/cpufreq/ondemand/sampling_down_factor",
+    "sampling_rate": "/sys/devices/system/cpu/cpufreq/ondemand/sampling_rate",
+    "up_threshold": "/sys/devices/system/cpu/cpufreq/ondemand/up_threshold"
+  },
+  "led": {
+    "rgb": 0
+  },
+  "mux": {
+    "height": 720,
+    "width": 1280
+  },
+  "network": {
+    "autoload": 1,
+    "iface": "wlan0",
+    "load_method": "name",
+    "module": "kernel/drivers/net/wireless/rockchip_wlan/rtl8821cs/8821cs.ko",
+    "name": "8821cs",
+    "preload": "cfg80211",
+    "type": "nl80211"
+  },
+  "screen": {
+    "boot_bar_height": 15,
+    "boot_bar_line": 12,
+    "boot_splash_redraw": 3,
+    "bright_invert": 0,
+    "capture_rotate": 90,
+    "device": "/dev/dri/card0",
+    "external": {
+      "height": 720,
+      "width": 1280
+    },
+    "height": 720,
+    "internal": {
+      "height": 720,
+      "width": 1280
+    },
+    "orientation": 90,
+    "path_drm": "/dev/dri/card0",
+    "refresh": "60.096",
+    "rotate": 0,
+    "splash_rotate": 270,
+    "width": 1280
+  },
+  "sdl": {
+    "blitter_disabled": 1,
+    "name": "muOS-Keys",
+    "rotation": 0,
+    "scaler": 0
+  },
+  "storage": {
+    "boot": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "BOOT",
+      "num": 3
+    },
+    "exfat": "native",
+    "rom": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "ROMS",
+      "num": 5
+    },
+    "root": {
+      "dev": "mmcblk0"
+    },
+    "sdcard": {
+      "dev": "mmcblk3"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/ryanmsartor/superwhizkid",
+  "commit": "c8181b18c6ac3f5fae96d3469fe8b71fba1d243b",
+  "outputs": [
+    "superwhizkid_libretro.so"
+  ],
+  "systems": {
+    "Portable Consoles": {
+      "Bit Corporation Gamate": {
+        "catalogue": "Bit Corporation Gamate",
+        "lookup": 0,
+        "default": "superwhizkid",
+        "friendly": [
+          "bitcorporationgamate",
+          "gamate"
+        ],
+        "bios": [
+          {
+            "file": "gamate_bios_umc.bin",
+            "hash": ""
+          },
+          {
+            "file": "gamate_bios_bit.bin",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "superwhizkid": {
+            "name": "SuperWhizKid",
+            "core": "superwhizkid_libretro.so",
+            "config": "superwhizkid"
+          }
+        }
+      }
+    }
+  }
+}

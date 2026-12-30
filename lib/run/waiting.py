@@ -116,6 +116,7 @@ def build(root, row, minutes):
     try:
         return child.wait()
     except KeyboardInterrupt:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         child.wait()
         raise
     finally:

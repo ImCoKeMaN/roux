@@ -65,8 +65,15 @@ ROUX_FLASH() {
 
 	ROUX_FL_START=$(date +%s)
 	ROUX_FL_RC=0
+	ROUX_FL_STOPPED=
+	trap 'ROUX_FL_STOPPED=1' INT
 	python3 -I "$ROUX_ROOT/lib/image/flash.py" write "$ROUX_FL_IMAGE" "$ROUX_FL_TARGET" $ROUX_FL_VERIFY || ROUX_FL_RC=$?
 	[ -z "$ROUX_FL_GRANTED" ] || ${ROUX_SUDO:-sudo} setfacl -x "u:$(id -un)" "$ROUX_FL_TARGET" || :
+	if [ -n "$ROUX_FL_STOPPED" ]; then
+		ROUX_WARN "$ROUX_FL_TARGET was not finished, so flash it again before using it"
+		ROUX_INTERRUPTED 130
+	fi
+	trap 'ROUX_INTERRUPTED 130' INT
 	[ "$ROUX_FL_RC" = 0 ] || exit "$ROUX_FL_RC"
 
 	ROUX_FL_TIME=$(($(date +%s) - ROUX_FL_START))

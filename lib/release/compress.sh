@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
+SCRIPT_DIR=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+. "$SCRIPT_DIR/device.sh"
+
 STAGING_DIR=
 OUTPUT_TEMP=
 HASH_TEMP=
@@ -37,13 +40,14 @@ REQUIRE_COMMANDS() {
 UPDATE_CHECKSUM() {
 	CHECKSUM_FILE=$1
 	CHECKSUM_PREFIX=$2
-	CHECKSUM_NAME=$3
-	CHECKSUM_VALUE=$4
+	CHECKSUM_OLD=$3
+	CHECKSUM_NAME=$4
+	CHECKSUM_VALUE=$5
 	CHECKSUM_TEMP=$(mktemp "$COMPRESS_DIR/.checksums.XXXXXX")
 	CHECKSUM_SORTED=$(mktemp "$COMPRESS_DIR/.checksums.XXXXXX")
 	if [ -f "$CHECKSUM_FILE" ]; then
 		while read -r OLD_DIGEST OLD_NAME; do
-			case "$OLD_NAME" in "${CHECKSUM_PREFIX}_"[0-9]*) continue ;; esac
+			case "$OLD_NAME" in "$CHECKSUM_PREFIX"[0-9]* | "$CHECKSUM_OLD"[0-9]*) continue ;; esac
 			if [ ! -f "$COMPRESS_DIR/$OLD_NAME" ]; then
 				printf 'Warning: omitting missing archive %s from checksums\n' "$OLD_NAME" >&2
 				continue
@@ -73,7 +77,6 @@ RELEASE_ASSET_LIMIT=${RELEASE_ASSET_LIMIT:-2147483648}
 OVERSIZED=
 COMPRESS_JOBS=${COMPRESS_JOBS:-$(nproc 2>/dev/null || printf '4')}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
-MUOS_CODENAME=${MUOS_CODENAME:?MUOS_CODENAME is required}
 
 case "$COMPRESS_LEVEL" in [1-9]) ;; *) printf 'Error: compression level must be between 1 and 9\n' >&2; exit 1 ;; esac
 case "$COMPRESS_JOBS" in ''|*[!0-9]*|0) printf 'Error: compression jobs must be a positive integer\n' >&2; exit 1 ;; esac
@@ -94,8 +97,13 @@ for IMAGE_PATH in "$@"; do
 	IMAGE_NAME=${IMAGE_PATH##*/}
 	[ "${IMAGE_NAME%.img}" != "$IMAGE_NAME" ] || { printf "Error: expected an .img file: %s\n" "$IMAGE_PATH" >&2; exit 1; }
 	IMAGE_DEVICE=${IMAGE_NAME#*_}
-	IMAGE_STEM=${IMAGE_NAME%%_*}_${IMAGE_DEVICE%%_*}
-	OUTPUT_NAME=${IMAGE_STEM}_${MUOS_VERSION}_${MUOS_CODENAME}-$BUILD_ID.img.xz
+	IMAGE_DEVICE=${IMAGE_DEVICE%%_*}
+	DEVICE_LOAD "$(printf '%s' "$IMAGE_DEVICE" | tr '[:upper:]' '[:lower:]')"
+	IMAGE_TITLE=$(printf '%s' "${DEVICE_TITLE:-$IMAGE_DEVICE}" | tr ' ' '-')
+	case "$IMAGE_TITLE" in *[!A-Za-z0-9.-]*) printf 'Error: DEVICE_TITLE of %s must use only letters, numbers, spaces, dots or hyphens\n' "$IMAGE_DEVICE" >&2; exit 1 ;; esac
+	IMAGE_STEM=${IMAGE_NAME%%_*}_${IMAGE_TITLE}_
+	IMAGE_OLD=${IMAGE_NAME%%_*}_${IMAGE_DEVICE}_
+	OUTPUT_NAME=$IMAGE_STEM$MUOS_VERSION.img.xz
 	OUTPUT_PATH=$COMPRESS_DIR/$OUTPUT_NAME
 	STAGING_DIR=$(mktemp -d "$COMPRESS_DIR/.image.XXXXXX")
 	OUTPUT_TEMP=$STAGING_DIR/$OUTPUT_NAME
@@ -129,10 +137,10 @@ for IMAGE_PATH in "$@"; do
 	OUTPUT_TEMP=
 	rmdir "$STAGING_DIR"
 	STAGING_DIR=
-	for STALE_PATH in "$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.gz "$COMPRESS_DIR/${IMAGE_STEM}_"[0-9]*_*.img.xz; do
+	for STALE_PATH in "$COMPRESS_DIR/$IMAGE_STEM"[0-9]*.img.xz "$COMPRESS_DIR/$IMAGE_OLD"[0-9]*_*.img.gz "$COMPRESS_DIR/$IMAGE_OLD"[0-9]*_*.img.xz; do
 		[ ! -e "$STALE_PATH" ] || [ "$STALE_PATH" = "$OUTPUT_PATH" ] || rm -f "$STALE_PATH"
 	done
-	UPDATE_CHECKSUM "$CHECKSUM_FILE" "$IMAGE_STEM" "$OUTPUT_NAME" "$CHECKSUM_VALUE"
+	UPDATE_CHECKSUM "$CHECKSUM_FILE" "$IMAGE_STEM" "$IMAGE_OLD" "$OUTPUT_NAME" "$CHECKSUM_VALUE"
 	HASH_TEMP=$(mktemp "$COMPRESS_DIR/.hash.XXXXXX")
 	cp "$CHECKSUM_FILE" "$HASH_TEMP"
 	chmod 0644 "$HASH_TEMP"

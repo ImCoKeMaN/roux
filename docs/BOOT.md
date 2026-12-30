@@ -21,6 +21,9 @@ Each device's kernel and bootloader parts are in `device/<device>/boot/`.
   and `dtbo.bin.xz` are vendor pieces.
 - Out comes `boot0.img`, `boot_package.fex`, `env.img`, `boot.img`, `dtb.bin`
   and `SHA256SUMS`.
+- The first loader in each H700 `base/loader.img.xz` can reuse its saved memory
+  training, which saves about 2.2 seconds. `lib/tools/boot/h700_training.py` adds
+  that to a new base kit. `board/training_skip` in the settings turns it on.
 
 ## Rockchip (RK3326, RK3576)
 
@@ -57,6 +60,31 @@ Each device's kernel and bootloader parts are in `device/<device>/boot/`.
 - U-Boot shows `boot_logo.bmp.gz` at power-on and `charger_logo.bmp.gz` while
   charging.
 - The vendor U-Boot stays in the base kit, taken from the muOS 2311 card image.
+
+## Allwinner started from the card (A33)
+
+- The Miyoo A30 keeps its U-Boot and stock system in its own flash. U-Boot looks
+  for `uimage` and `rootfs.ramfs` on the card first. Without the card, the stock
+  system starts.
+- `uimage.xz` is the maker's kernel, and `boot/modules/` has the maker's
+  graphics and button modules.
+- `kernel_start` in `boot.json` goes into the header of `uimage`. U-Boot loads
+  the file to `0x40008000` and doesn't move it, so the kernel starts 64 bytes
+  later, after the header.
+- `linux-a33` only builds what that kernel lacks: exFAT, FUSE and the ramdisk.
+  It uses public source for the same version with the maker's options, which are
+  in `packages/files/linux-a33/config`.
+- `ramdisk_size` in `boot.json` is the size U-Boot always hands over. The
+  ramdisk is filled up to it with zeros.
+- `ramdisk_logo` in `boot.json` is a picture from `internal`. It goes into the
+  ramdisk turned the way `screen.splash_rotate` says, and `rootcheck` draws it
+  as soon as the screen is ready.
+- U-Boot turns the A30 off at every start unless the power button is held, so a
+  hardware reset ends in a power off. `board.soft_restart` in `settings.json`
+  makes a restart stop everything and start the system again without a reset.
+- U-Boot's kernel command line can't be changed, so `rootcheck` reads its
+  options from `packages/files/linux-a33/rootcheck.conf`. With `log=` it writes
+  `rootcheck.log` to that partition when it can't start the system.
 
 ## Devices still to come
 

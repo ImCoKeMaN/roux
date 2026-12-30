@@ -1,0 +1,6 @@
+version = 1.4.1
+url = https://static.crates.io/crates/termcolor/termcolor-{version}.crate
+file = termcolor-{version}.tar.gz
+sha256 = 06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755
+kind = source
+upstream = none

@@ -5,17 +5,22 @@ file = libvpx-{version}.tar.gz
 sha256 = 073bd6202e4c55c8cb759abbb123aecd4cc8d99f52ba27af790178cfb1108423
 style = custom
 optimise = speed
+host_depends@x86_64 = host-nasm
 depends = toolchain
 
 [configure]
+ROUX_VPX_AS=
 case "$ROUX_ARCH" in
 	aarch64) ROUX_VPX_TARGET=arm64-linux-gcc ;;
 	armhf) ROUX_VPX_TARGET=armv7-linux-gcc ;;
-	x86_64) ROUX_VPX_TARGET=x86_64-linux-gcc ;;
+	x86_64)
+		ROUX_VPX_TARGET=x86_64-linux-gcc
+		ROUX_VPX_AS=--as=nasm
+		;;
 	mipsel) ROUX_VPX_TARGET=mips32-linux-gcc ;;
 esac
 mkdir -p "$OBJ"
-cd "$OBJ" && CROSS="$ROUX_TARGET-" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" "$SRC/configure" --target="$ROUX_VPX_TARGET" --prefix=/usr 	--enable-shared --disable-static --enable-pic --disable-examples --disable-tools --disable-docs --disable-unit-tests 	--enable-vp8 --enable-vp9 --enable-runtime-cpu-detect
+cd "$OBJ" && CROSS="$ROUX_TARGET-" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" "$SRC/configure" --target="$ROUX_VPX_TARGET" $ROUX_VPX_AS --prefix=/usr 	--enable-shared --disable-static --enable-pic --disable-examples --disable-tools --disable-docs --disable-unit-tests 	--enable-vp8 --enable-vp9 --enable-runtime-cpu-detect
 
 [build]
 make -C "$OBJ" $ROUX_MAKE_J

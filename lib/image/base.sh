@@ -93,7 +93,7 @@ ROUX_BASE_RIP() (
 		ROUX_BR_GRANTED=1
 	fi
 	if ROUX_OUTSIDE; then
-		ROUX_VM_RUN "$ROUX_ROOT/roux" base rip "$@"
+		ROUX_VM_WORK "$ROUX_ROOT/roux" base rip "$@"
 		exit $?
 	fi
 	mkdir -p "$ROUX_WORKSPACE/rip"

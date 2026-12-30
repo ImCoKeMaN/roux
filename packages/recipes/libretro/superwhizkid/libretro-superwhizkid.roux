@@ -1,0 +1,17 @@
+version = c8181b18c6ac3f5fae96d3469fe8b71fba1d243b
+url = https://codeload.github.com/ryanmsartor/superwhizkid/tar.gz/{version}
+file = superwhizkid-c8181b18c6ac.tar.gz
+sha256 = fc58b5fb31dbdfcb3198a26a5ecdcf565d51a275bca66d67e0b5237d7ea732b0
+style = libretro
+host_depends = host-cmake host-ninja host-python host-cc65
+depends = toolchain zlib
+sysroot = no
+makefile = none
+outputs = superwhizkid_libretro.so
+
+[configure]
+set +u
+cd "$SRC"
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DPython3_EXECUTABLE="$ROUX_HOST/bin/python3" -DSUPERWHIZKID_CA65="$ROUX_HOST/bin/ca65" -DSUPERWHIZKID_LD65="$ROUX_HOST/bin/ld65"
+cmake_build build --target superwhizkid_libretro
+cp build/superwhizkid_libretro.so .

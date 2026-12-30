@@ -49,8 +49,12 @@ doing, and offers to watch it or stop it.
 ```
 
 - Watching is read-only. Tab and Enter open a package's own log, and Esc leaves.
+- Ctrl+C during a build, an image or an update stops it the same way. Press it
+  again to skip the wait.
 - Stopping keeps every finished package and image, so the next build carries
   on from there.
+- When the first one ends, the second asks before it carries on. Choose the
+  main menu or quit. Choosing the menu skips the startup check.
 
 ## Fun
 

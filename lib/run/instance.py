@@ -149,8 +149,9 @@ def main():
             handle.write(f"pid={pid}\nstart={started(pid)}\nuser={os.getuid()}\ntime={time.time()}\nterminal={terminal()}\n"
                          f"command={' '.join(command)}\n")
         os.replace(path + ".new", path)
-        with open(os.path.join(state, "log"), "w", encoding="utf-8"):
-            pass
+        for name in ("log", "building"):
+            with open(os.path.join(state, name), "w", encoding="utf-8"):
+                pass
     return 2
 
 

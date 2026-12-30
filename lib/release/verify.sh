@@ -43,6 +43,7 @@ VERIFY_IMAGE() {
 	[ "$LAYOUT" = "$(python3 "$IMAGE_TOOL" locate "$IMAGE" rootfs)" ] || FAIL "partition $PARTITION is not the rootfs partition in $(basename "$IMAGE")"
 	OFFSET=${LAYOUT%% *}
 	[ "$(stat -c '%s' "$IMAGE")" -eq "$(python3 "$IMAGE_TOOL" size "$IMAGE")" ] || FAIL "$(basename "$IMAGE") is not a complete disk image"
+	python3 "$SCRIPT_DIR/names.py" "$IMAGE" || FAIL "partition names are wrong in $(basename "$IMAGE")"
 	MOUNT_POINT=$(mktemp -d)
 	fuse2fs -o ro,fakeroot,offset="$OFFSET" "$IMAGE" "$MOUNT_POINT" >/dev/null 2>&1 || FAIL "unable to mount $(basename "$IMAGE")"
 	MOUNTED=1
@@ -91,6 +92,8 @@ VERIFY_IMAGE() {
 command -v awk >/dev/null 2>&1 || FAIL "awk is required"
 command -v dd >/dev/null 2>&1 || FAIL "dd is required"
 command -v fuse2fs >/dev/null 2>&1 || FAIL "fuse2fs is required"
+command -v mcopy >/dev/null 2>&1 || FAIL "mcopy is required"
+command -v mlabel >/dev/null 2>&1 || FAIL "mlabel is required"
 command -v umount >/dev/null 2>&1 || FAIL "umount is required"
 command -v python3 >/dev/null 2>&1 || FAIL "python3 is required"
 command -v stat >/dev/null 2>&1 || FAIL "stat is required"

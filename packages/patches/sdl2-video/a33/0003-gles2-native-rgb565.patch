@@ -1,0 +1,50 @@
+Keep RGB565 textures as RGB565 in the GLES2 renderer.
+
+OpenGL ES 2.0 samples GL_RGB with GL_UNSIGNED_SHORT_5_6_5 directly, so a streaming RGB565
+texture no longer goes through a 32-bit copy converted on the CPU for every update. RGB565
+is listed last, so formats without alpha still fall back to a 32-bit format.
+
+--- a/sdl2/src/render/opengles2/SDL_render_gles2.c
++++ b/sdl2/src/render/opengles2/SDL_render_gles2.c
+@@ -1065,6 +1065,7 @@
+                 }
+                 break;
+             case SDL_PIXELFORMAT_RGBX32:
++            case SDL_PIXELFORMAT_RGB565:
+                 switch (renderer->target->format) {
+                 case SDL_PIXELFORMAT_RGBA32:
+                     sourceType = GLES2_IMAGESOURCE_TEXTURE_BGR;
+@@ -1110,6 +1111,7 @@
+             sourceType = GLES2_IMAGESOURCE_TEXTURE_RGB;
+             break;
+         case SDL_PIXELFORMAT_RGBX32:
++        case SDL_PIXELFORMAT_RGB565:
+             sourceType = GLES2_IMAGESOURCE_TEXTURE_BGR;
+             break;
+ #if SDL_HAVE_YUV
+@@ -1430,6 +1432,10 @@
+         format = GL_RGBA;
+         type = GL_UNSIGNED_BYTE;
+         break;
++    case SDL_PIXELFORMAT_RGB565:
++        format = GL_RGB;
++        type = GL_UNSIGNED_SHORT_5_6_5;
++        break;
+ #if SDL_HAVE_YUV
+     case SDL_PIXELFORMAT_IYUV:
+     case SDL_PIXELFORMAT_YV12:
+@@ -2220,11 +2226,12 @@
+     GLES2_CreateRenderer,
+     { "opengles2",
+       (SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE),
+-      4,
++      5,
+       { SDL_PIXELFORMAT_RGBA32,
+         SDL_PIXELFORMAT_BGRA32,
+         SDL_PIXELFORMAT_BGRX32,
+-        SDL_PIXELFORMAT_RGBX32 },
++        SDL_PIXELFORMAT_RGBX32,
++        SDL_PIXELFORMAT_RGB565 },
+       0,
+       0 }
+ };

@@ -4,6 +4,7 @@ sha256 = bf6e056c1260cd0de03bacc41a49c738809750c7c3544ec2629070dc512562b7
 style = meson
 optimise = speed
 host_depends = host-meson host-ninja
+host_depends@x86_64 = host-nasm
 depends = toolchain
 
 [options]

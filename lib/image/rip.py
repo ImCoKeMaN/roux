@@ -340,7 +340,12 @@ def trial(source, replacement, destination, rootfs_key):
 def unpack_tree(image, fstype, tree):
     if fstype == "ext4":
         os.makedirs(tree, exist_ok=True)
-        subprocess.run(["debugfs", "-R", "rdump / .", os.path.abspath(image)], cwd=tree, stdout=subprocess.DEVNULL, check=True)
+        result = subprocess.run(["debugfs", "-R", "rdump / .", os.path.abspath(image)], cwd=tree, env=dict(os.environ, LC_ALL="C"),
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace")
+        for line in result.stderr.splitlines():
+            if not line.startswith("debugfs ") and "while changing ownership of" not in line:
+                print(line, file=sys.stderr)
+        result.check_returncode()
     elif fstype == "squashfs":
         subprocess.run(["unsquashfs", "-q", "-n", "-no-exit-code", "-d", tree, image], stdout=subprocess.DEVNULL, check=True)
     else:

@@ -11,3 +11,4 @@ sysroot = no
 mkdir -p "$PKG"
 xz -dc "$FILES/$ROUX_PLATFORM/overlay.tar.xz" | tar -C "$PKG" -xf -
 [ ! -d "$FILES/$ROUX_PLATFORM/root" ] || cp -a "$FILES/$ROUX_PLATFORM/root/." "$PKG/"
+python3 -I "$FILES/noexecstack.py" "$PKG"

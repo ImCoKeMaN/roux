@@ -1,0 +1,114 @@
+{
+  "audio": {
+    "dmix_buffer": 2048,
+    "dmix_period": 512,
+    "mixer": [
+      "AIF1IN0L Mux=0",
+      "AIF1IN0R Mux=0",
+      "DACL Mixer AIF1DA0L Switch=1",
+      "DACR Mixer AIF1DA0R Switch=1",
+      "HP_L Mux=0",
+      "HP_R Mux=0",
+      "headphone volume=63",
+      "External Speaker Switch=1"
+    ]
+  },
+  "battery": {
+    "capacity": "/sys/class/power_supply/battery/capacity",
+    "charger": "/sys/class/power_supply/ac/online",
+    "health": "/sys/class/power_supply/battery/health",
+    "size": 2600,
+    "voltage": "/sys/class/power_supply/battery/voltage_now"
+  },
+  "board": {
+    "bluetooth": 0,
+    "controller_name": "muOS-Keys",
+    "emulator_variant": "og",
+    "gpu_module": "mali",
+    "hdmi": 0,
+    "keymap": "57:304 29:305 42:307 56:308 15:310 14:311 18:312 20:313 97:314 28:315 1:316",
+    "lid": 0,
+    "modules_load": "gpio_keys_polled",
+    "muinput": 1,
+    "name": "miyoo-a30",
+    "network": 1,
+    "pmic_poweroff": "/sys/devices/platform/axp22_board/axp22_reg 0x32 0x80",
+    "power_key": "axp22-supplyer",
+    "rumble": "/sys/devices/virtual/timed_output/vibrator/enable",
+    "rumble_values": "10000 0",
+    "sdl_map": "060000006d750000013300006f730000,muOS-Keys,a:b2,b:b3,x:b4,y:b5,leftshoulder:b6,rightshoulder:b7,lefttrigger:b8,righttrigger:b9,guide:b12,start:b11,back:b10,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b0,volumeup:b1,leftx:a0,lefty:a1,platform:Linux,",
+    "soft_restart": 1,
+    "stick": 1,
+    "stick_serial": "/dev/ttyS0 9600 3:14:235 4:18:232",
+    "touch": 0,
+    "usb": 0
+  },
+  "cpu": {
+    "cores": 4,
+    "default": "ondemand",
+    "max_freq_default": 1344000,
+    "min_freq_default": 240000,
+    "path_thermal": "/sys/class/thermal/thermal_zone0/temp"
+  },
+  "gpu": {
+    "model": "Mali-400 MP2"
+  },
+  "mux": {
+    "height": 480,
+    "width": 640
+  },
+  "network": {
+    "iface": "wlan0",
+    "type": "nl80211"
+  },
+  "screen": {
+    "backlight": "/sys/devices/virtual/disp/disp/attr/lcdbl",
+    "boot_splash_redraw": 3,
+    "capture_rotate": 90,
+    "device": "/dev/fb0",
+    "fb_swap": 1,
+    "height": 480,
+    "internal": {
+      "height": 480,
+      "width": 640
+    },
+    "orientation": 90,
+    "path_fb": "/dev/fb0",
+    "refresh": "60.047",
+    "rotate": 0,
+    "splash_rotate": 270,
+    "video_wallpaper": 2,
+    "width": 640
+  },
+  "sdl": {
+    "blitter_disabled": 0,
+    "name": "muOS-Keys",
+    "rotation": 1,
+    "scaler": 1
+  },
+  "storage": {
+    "boot": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "BOOT",
+      "num": 1
+    },
+    "exfat": "native",
+    "ext4": "^metadata_csum,uninit_bg",
+    "rom": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "ROMS",
+      "num": 3
+    },
+    "root": {
+      "dev": "mmcblk0"
+    },
+    "sdcard": {
+      "dev": "mmcblk1"
+    }
+  },
+  "swap": {
+    "zram_size": 256
+  }
+}

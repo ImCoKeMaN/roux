@@ -67,7 +67,7 @@
       "Sega Dreamcast": {
         "catalogue": "Sega Dreamcast",
         "lookup": 0,
-        "default": "flycast",
+        "default": "flycastvl",
         "friendly": [
           "segadreamcast",
           "segadc",

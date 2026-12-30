@@ -1,0 +1,13 @@
+version = 2.19
+url = https://codeload.github.com/cc65/cc65/tar.gz/refs/tags/V{version}
+file = cc65-{version}.tar.gz
+sha256 = 157b8051aed7f534e5093471e734e7a95e509c577324099c3c81324ed9d0de77
+kind = host
+style = custom
+
+[build]
+make -C "$SRC/src" $ROUX_MAKE_J BUILD_ID="Roux" ca65 ld65
+
+[install]
+mkdir -p "$ROUX_HOST/bin"
+install -m 755 "$SRC/bin/ca65" "$SRC/bin/ld65" "$ROUX_HOST/bin/"

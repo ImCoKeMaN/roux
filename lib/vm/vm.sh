@@ -48,8 +48,13 @@ ROUX_VM_RUN() (
 	for ROUX_DU_NAME in $(sed 's/#.*//' "$ROUX_ROOT/config/repos.list" | awk 'NF { print $1 }') tool signing; do
 		set -- "$ROUX_REPO_ROOT/$ROUX_DU_NAME" "$@"
 	done
-	exec "$ROUX_ROOT/lib/vm/enter.py" ${ROUX_VM_WINDOW:+--desktop} "$ROUX_WORKSPACE/vm" "$ROUX_ROOT" "$ROUX_WORKSPACE" "$ROUX_SOURCES" "$ROUX_OUT_ROOT" \
+	exec "$ROUX_ROOT/lib/vm/enter.py" ${ROUX_VM_WINDOW:+--desktop} ${ROUX_VM_STOPS:+--stops} "$ROUX_WORKSPACE/vm" "$ROUX_ROOT" "$ROUX_WORKSPACE" "$ROUX_SOURCES" "$ROUX_OUT_ROOT" \
 		"$ROUX_CCACHE_DIR" "$TMPDIR" "${MUOS_SIGNING_ROOT:-}" "${MUOS_TOOLCHAIN_ROOT:-}" "$@"
+)
+
+ROUX_VM_WORK() (
+	ROUX_VM_STOPS=1
+	ROUX_VM_RUN "$@"
 )
 
 # The same, lending it this session's screen and sound. Only the emulator needs them.

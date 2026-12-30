@@ -1,0 +1,83 @@
+#!/bin/sh
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+unset LD_LIBRARY_PATH
+STAGE=/tmp/mustardos
+NOTES=opt/muos/log/start.txt
+STICKS=opt/muos/device/config/board/stick_serial
+WIRELESS=/sys/class/rkwifi/wifi_power
+
+STOCK() {
+	echo "$*" >"${0%/*}/../mustardos.txt" 2>/dev/null
+	exec env LD_LIBRARY_PATH=/usr/miyoo/lib /usr/miyoo/bin/keymon
+}
+
+STICK_RANGES() {
+	awk '
+		FILENAME != file { file = FILENAME; files++ }
+		files == 1 { count = split($0, part, " "); next }
+		{ split($0, pair, "="); value[files, pair[1]] = pair[2] + 0 }
+		END {
+			split("x y x y", axis, " ")
+			for (i = 1; i <= 4; i++) {
+				stick = i < 3 ? 2 : 3
+				low = value[stick, axis[i] "_min"]
+				high = value[stick, axis[i] "_max"]
+				if (count != 6 || high - low < 60 || high > 255) exit 1
+				sub(/:.*/, ":" low ":" high, part[i + 2])
+			}
+			print part[1], part[2], part[3], part[4], part[5], part[6]
+		}
+	' "$1" /userdata/joypad.config /userdata/joypad_right.config
+}
+
+if [ "$1" != stage ]; then
+	FOLDER=$(readlink -f "${0%/miyoo355/*}")
+	CARD=$(awk -v at="$FOLDER" '$2 == at { print $1; exit }' /proc/mounts)
+	case "$CARD" in
+		/dev/mmcblk1p[0-9]) ROOT=${CARD%?}2 ;;
+		*) STOCK "Move the MustardOS card to the right slot" ;;
+	esac
+	mkdir -p "$STAGE/root" || STOCK "No room for the first step"
+	mount -t ext4 "$ROOT" "$STAGE/root" || STOCK "Could not open $ROOT"
+	[ -x "$STAGE/root/sbin/init" ] || { umount "$STAGE/root"; STOCK "$ROOT has no system on it"; }
+	cp "$0" "$STAGE/start" && chmod 755 "$STAGE/start" || STOCK "No room for the first step"
+	exec setsid "$STAGE/start" stage "$ROOT" </dev/null >"$STAGE/log" 2>&1
+fi
+
+if [ "$$" -ne 1 ]; then
+	mkdir -p "$STAGE/root/${NOTES%/*}"
+	{
+		echo "Firmware $(cat /usr/miyoo/version), $(uname -srv)"
+		echo "Taking over for $2 at $(cut -d ' ' -f 1 /proc/uptime) seconds"
+		cat /proc/mounts /proc/bus/input/devices
+		ps
+	} >"$STAGE/root/$NOTES" 2>&1
+	if STICK_RANGES "$STAGE/root/$STICKS" >"$STAGE/sticks" 2>/dev/null && ! cmp -s "$STAGE/sticks" "$STAGE/root/$STICKS"; then
+		cp "$STAGE/sticks" "$STAGE/root/$STICKS.new" && mv -f "$STAGE/root/$STICKS.new" "$STAGE/root/$STICKS"
+	fi
+	echo 0 >/sys/class/miyooio_chr_dev/joy_type
+	killall runmiyoo.sh MainUI miyoo_inputd btmanager hardwareservice fbdisplay wpa_supplicant 2>/dev/null
+	[ ! -w "$WIRELESS" ] || echo 0 >"$WIRELESS"
+	printf '::restart:%s\n' "$STAGE/next" >"$STAGE/inittab"
+	printf '#!/bin/sh\nexec %s stage %s\n' "$STAGE/start" "$2" >"$STAGE/next"
+	chmod 755 "$STAGE/next"
+	for CARD in $(awk '$2 ~ "^/(media|mnt)/" { print $2 }' /proc/mounts); do
+		umount "$CARD" || umount -l "$CARD"
+	done
+	mount -o bind "$STAGE/inittab" "$(readlink -f /etc/inittab)" || exit 1
+	kill -HUP 1
+	sleep 1
+	kill -QUIT 1
+	exit 0
+fi
+
+cd "$STAGE/root" || exec sh
+echo "Changing system at $(cut -d ' ' -f 1 /proc/uptime) seconds" >>"$NOTES"
+for MOVE in dev proc sys; do
+	mount -o move "/$MOVE" "$MOVE"
+done
+pivot_root . tmp
+cd /
+[ ! -w "$WIRELESS" ] || echo 1 >"$WIRELESS"
+exec /bin/sh -c 'umount -l /tmp; { cut -d " " -f 1 /proc/uptime; cat /proc/mounts; } >>/'"$NOTES"'; exec /sbin/init' </dev/console >/dev/console 2>&1

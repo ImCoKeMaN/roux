@@ -1,0 +1,39 @@
+Read the clock with adjtimex, which always fills in its answer.
+
+The C library turns adjtimex into clock_adjtime. On Linux 3.4 that call copies nothing back unless it returns
+0, and an unsynchronised clock returns 5 (Linux 3.10 has this right). chronyd then takes whatever was in memory
+as the clock's rate, never synchronises and leaves the tick at its lowest value of 9000, so the whole system's
+clock runs ten per cent slow. Seen on the Miyoo A30's 3.4.39 kernel.
+
+--- a/sys_timex.c
++++ b/sys_timex.c
+@@ -40,7 +40,8 @@
+ #define NTP_ADJTIME_NAME "ntp_adjtime"
+ #else
+ #ifdef LINUX
+-#define NTP_ADJTIME adjtimex
++#include <sys/syscall.h>
++#define NTP_ADJTIME kernel_adjtimex
+ #define NTP_ADJTIME_NAME "adjtimex"
+ #else
+ #define NTP_ADJTIME ntp_adjtime
+@@ -48,6 +49,19 @@
+ #endif
+ #endif
+ 
++#if defined(LINUX) && !defined(PRIVOPS_ADJUSTTIMEX)
++static int
++kernel_adjtimex(struct timex *txc)
++{
++#ifdef SYS_adjtimex
++  if (sizeof (time_t) == sizeof (long))
++    return syscall(SYS_adjtimex, txc);
++#endif
++
++  return adjtimex(txc);
++}
++#endif
++
+ /* Maximum frequency offset accepted by the kernel (in ppm) */
+ #define MAX_FREQ 500.0
+ 

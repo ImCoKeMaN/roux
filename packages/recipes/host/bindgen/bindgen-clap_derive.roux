@@ -1,0 +1,6 @@
+version = 4.4.7
+url = https://static.crates.io/crates/clap_derive/clap_derive-{version}.crate
+file = clap_derive-{version}.tar.gz
+sha256 = cf9804afaaf59a91e75b022a30fb7229a7901f60c755489cc61c9b423b836442
+kind = source
+upstream = none

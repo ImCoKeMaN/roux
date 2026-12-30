@@ -2867,7 +2867,7 @@
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x177fa0>;
 						regulator-ramp-delay = <0xfa>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-boot-on;
 						regulator-always-on;
 						linux,phandle = <0x4f>;
@@ -2879,7 +2879,7 @@
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x33e140>;
 						regulator-ramp-delay = <0xfa>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-boot-on;
 						regulator-always-on;
 						linux,phandle = <0x50>;
@@ -2891,7 +2891,7 @@
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x1c1380>;
 						regulator-ramp-delay = <0xfa>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-always-on;
 						linux,phandle = <0x51>;
 						phandle = <0x51>;
@@ -2939,7 +2939,7 @@
 						regulator-name = "axp2202-aldo3";
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x3567e0>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-always-on;
 						regulator-boot-on;
 						linux,phandle = <0x56>;
@@ -2950,7 +2950,7 @@
 						regulator-name = "axp2202-aldo4";
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x3567e0>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-always-on;
 						regulator-boot-on;
 						linux,phandle = <0x57>;
@@ -2970,7 +2970,7 @@
 						regulator-name = "axp2202-bldo2";
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x3567e0>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-boot-on;
 						regulator-always-on;
 						linux,phandle = <0x59>;
@@ -3018,7 +3018,7 @@
 						regulator-min-microvolt = <0x7a120>;
 						regulator-max-microvolt = <0x3567e0>;
 						regulator-ramp-delay = <0x9c4>;
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-boot-on;
 						regulator-always-on;
 						linux,phandle = <0x5e>;
@@ -3046,7 +3046,7 @@
 
 					vmid {
 						regulator-name = "axp2202-vmid";
-						regulator-enable-ramp-delay = <0x3e8>;
+						regulator-enable-ramp-delay = <0x00>;
 						regulator-always-on;
 						linux,phandle = <0x4e>;
 						phandle = <0x4e>;
@@ -4857,7 +4857,7 @@
 		platform {
 			device_type = "platform";
 			eraseflag = <0x01>;
-			debug_mode = <0x03>;
+			debug_mode = <0x00>;
 		};
 
 		target {

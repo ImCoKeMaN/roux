@@ -1,0 +1,27 @@
+Build the exFAT driver for Linux 3.4. It uses the kernel's own lock_super and unlock_super before 3.7,
+so its own must not be declared there, and U16_MAX came later.
+
+--- a/exfat/super.c	2026-12-30 01:29:43.376848273 +1000
++++ b/exfat/super.c	2026-12-30 01:33:12.082732740 +1000
+@@ -37,6 +37,10 @@
+ #include <linux/aio.h>
+ #endif
+ 
++#ifndef U16_MAX
++#define U16_MAX ((u16)~0U)
++#endif
++
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(3, 0, 0)
+ #error EXFAT only supports linux kernel version 3.0 or higher
+ #endif
+@@ -81,8 +85,10 @@
+ 
+ static int __exfat_getattr(struct inode *inode, struct kstat *stat);
+ static void __exfat_writepage_end_io(struct bio *bio, int err);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 7, 0)
+ static inline void lock_super(struct super_block *sb);
+ static inline void unlock_super(struct super_block *sb);
++#endif
+ static int exfat_create_compat(struct inode *dir, struct dentry *dentry);
+ static int __exfat_revalidate(struct dentry *dentry);
+ static int __exfat_revalidate_ci(struct dentry *dentry, unsigned int flags);

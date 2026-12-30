@@ -1,0 +1,6 @@
+version = 1.0.47
+url = https://static.crates.io/crates/quote/quote-{version}.crate
+file = quote-{version}.tar.gz
+sha256 = 1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001
+kind = source
+upstream = none

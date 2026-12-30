@@ -1,0 +1,6 @@
+version = 1.70.2
+url = https://static.crates.io/crates/is_terminal_polyfill/is_terminal_polyfill-{version}.crate
+file = is_terminal_polyfill-{version}.tar.gz
+sha256 = a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695
+kind = source
+upstream = none

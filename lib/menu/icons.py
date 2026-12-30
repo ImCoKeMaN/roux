@@ -14,7 +14,7 @@ THEME = {
     "setup": "muxconfig/custom", "image": "muxspace/system", "flash": "muxtask/sdcard", "emulation": "muxinfo/tester",
     "updates": "muxretro/download", "packages": "muxapp/app", "system": "muxspace/device", "info": "muxlaunch/info",
     "settings": "muxlaunch/config", "quit": "muxretro/exit", "watch": "muxapp/terminal", "stop": "muxlaunch/shutdown",
-    "again": "muxinfo/reload",
+    "again": "muxinfo/reload", "menu": "muxlaunch/apps", "continue": "muxretro/resume",
 }
 # Near the end of the last private-use plane, away from the icon fonts people already have.
 FIRST = 0x10F700

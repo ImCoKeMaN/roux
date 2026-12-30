@@ -14,6 +14,7 @@ SECTIONS = set(STEPS) | {"options"}
 KEYS = {"version", "version_from", "commit", "url", "mirror", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream", "pinned", "hold", "optional"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_-]+))?\]$")
+ARCH_KEYS = ("extra@", "host_depends@")
 SHA_FOR = re.compile(r"^sha256@([0-9A-Za-z.+_-]+)$")
 
 
@@ -85,7 +86,7 @@ def read_roux(path):
             if sha_for:
                 hashes[sha_for.group(1)] = value
                 continue
-            if key.startswith("extra@"):
+            if key.startswith(ARCH_KEYS):
                 scope = key.partition("@")[2]
                 if not re.fullmatch(r"[a-z0-9_-]+", scope) or not (Path(os.environ.get("ROUX_ROOT", ".")) / "config" / "arch" / (scope + ".conf")).is_file():
                     fail(path, f"line {number}: {key} names an unknown architecture")
@@ -106,7 +107,7 @@ def read_roux(path):
         if key in fields:
             recipe[key] = fields[key].split()
     for key, value in fields.items():
-        if key.startswith("extra@"):
+        if key.startswith(ARCH_KEYS):
             recipe[key] = value.split()
     source = {key: fields[key] for key in ("url", "mirror", "file", "sha256", "commit") if key in fields}
     if hashes:
@@ -212,6 +213,7 @@ def parse(path):
 
     arch = os.environ.get("ARCH_FAMILY", "")
     extra = words(path, recipe.get("extra"), "extra") + words(path, recipe.get(f"extra@{arch}"), f"extra@{arch}")
+    host_depends = words(path, recipe.get("host_depends"), "host_depends") + words(path, recipe.get(f"host_depends@{arch}"), f"host_depends@{arch}")
     platform = os.environ.get("ROUX_PLATFORM", "")
     board = os.environ.get("ROUX_BOARD", "")
     options = words(path, recipe.get("options"), "options")
@@ -231,7 +233,7 @@ def parse(path):
         "KIND": kind,
         "STYLE": style,
         "DEPENDS": " ".join(words(path, recipe.get("depends"), "depends")),
-        "HOST_DEPENDS": " ".join(words(path, recipe.get("host_depends"), "host_depends")),
+        "HOST_DEPENDS": " ".join(host_depends),
         "EXTRA": " ".join(extra),
         "OPTS": " ".join(expandable(word) for word in options),
         "PLATFORM_OPTIONS": "1" if platform and (f"options@{platform}" in recipe or recipe.get("per_platform") == "yes") else "0",

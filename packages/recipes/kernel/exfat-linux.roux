@@ -1,0 +1,7 @@
+version = 29fdcd25f82439e49d03ed2d5c7d0fd0906f3cb8
+url = https://codeload.github.com/arter97/exfat-linux/tar.gz/{version}
+file = exfat-linux-29fdcd25f824.tar.gz
+sha256 = 15d5bff755733442546aec119d7a05e2166af2d034ff0698677e914efe35e1d6
+kind = source
+pinned = later versions of this driver need a kernel newer than Linux 3.4
+upstream = none

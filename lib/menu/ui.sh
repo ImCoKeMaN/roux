@@ -159,7 +159,10 @@ UI_RUN_ACTION() {
 	printf 'title=%s\nlog=%s\npid=%s\nstart=%s\nsince=%s\n' "$UI_ACTION_TITLE" "$UI_ACTION_LOG" "$UI_ACTION_PID" \
 		"$(sed 's/.*) //' "/proc/$UI_ACTION_PID/stat" 2>/dev/null | cut -d ' ' -f 20)" "$UI_STARTED" 2>/dev/null >"$ROUX_ROOT/.state/action" || :
 	UI_TUI follow "$UI_ACTION_TITLE" "$UI_ACTION_LOG" "$UI_ACTION_PID" || :
-	[ "$UI_CANCELLED" -eq 0 ] || printf '\nCancelling, waiting for cleanup to finish...\n' >&2
+	if [ "$UI_CANCELLED" -eq 1 ]; then
+		printf '\nCancelling, waiting for cleanup to finish...\n' >&2
+		! command -v ROUX_CONTROL >/dev/null || ROUX_CONTROL interrupted "$UI_ACTION_PID" >/dev/null 2>&1 || :
+	fi
 	while kill -0 "$UI_ACTION_PID" 2>/dev/null; do
 		wait "$UI_ACTION_PID" 2>/dev/null || :
 	done

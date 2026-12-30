@@ -1,0 +1,6 @@
+version = 0.1.11
+url = https://static.crates.io/crates/winapi-util/winapi-util-{version}.crate
+file = winapi-util-{version}.tar.gz
+sha256 = c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22
+kind = source
+upstream = none

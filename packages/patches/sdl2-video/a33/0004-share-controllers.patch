@@ -1,0 +1,33 @@
+Leave Bluetooth controllers to the kernel, and USB Switch controllers that do not answer.
+
+Several programs read the same controller at once: the menu, the hotkey service and the content.
+SDL's own drivers switch some Bluetooth controllers to a report format the kernel cannot read, so
+every other program loses them. A Switch controller that ignores SDL's commands was hidden for
+seconds, or for good over USB, while its input device worked.
+
+--- a/sdl2/src/joystick/hidapi/SDL_hidapijoystick.c
++++ b/sdl2/src/joystick/hidapi/SDL_hidapijoystick.c
+@@ -343,6 +343,10 @@
+         return NULL;
+     }
+ 
++    if (device->is_bluetooth) {
++        return NULL;
++    }
++
+     if (device->vendor_id != USB_VENDOR_VALVE) {
+         if (device->usage_page && device->usage_page != USAGE_PAGE_GENERIC_DESKTOP) {
+             return NULL;
+--- a/sdl2/src/joystick/hidapi/SDL_hidapi_switch.c
++++ b/sdl2/src/joystick/hidapi/SDL_hidapi_switch.c
+@@ -1407,7 +1407,9 @@
+         SetNeutralRumble(&ctx->m_RumblePacket.rumbleData[0]);
+         SetNeutralRumble(&ctx->m_RumblePacket.rumbleData[1]);
+ 
+-        BReadDeviceInfo(ctx);
++        if (!BReadDeviceInfo(ctx)) {
++            return SDL_FALSE;
++        }
+         UpdateDeviceIdentity(device);
+     }
+ 

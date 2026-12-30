@@ -52,7 +52,7 @@ ROUX_IMAGE_REPOS() {
 
 ROUX_IMAGE_SETUP() {
 	ROUX_IMAGE_REPOS
-	ROUX_PREPARE_WORKSPACE
+	ROUX_PREPARE_WORKSPACE "$@"
 }
 
 ROUX_IMAGE_OPTIONS() {
@@ -138,7 +138,8 @@ ROUX_IMAGE_MAKE() {
 	set -- $ROUX_IO_REST
 	ROUX_CHECK_DEVICES "$@"
 	ROUX_IM_DEVICES=$(ROUX_DEVICE_TARGETS "$@" | tr '\n' ' ')
-	ROUX_IMAGE_SETUP
+	# shellcheck disable=SC2086
+	ROUX_IMAGE_SETUP $ROUX_IM_DEVICES
 	ROUX_RELEASE_LOAD
 	ROUX_IMAGE_PLATFORMS $ROUX_IM_DEVICES
 	# shellcheck disable=SC2086
@@ -372,6 +373,10 @@ ROUX_DEVICE_ADD() {
 		ROUX_OK "Wrote device/$ROUX_DA_NAME/device.conf"
 	fi
 	ROUX_DA_LEFT=
+	if ! grep -q '^DEVICE_TITLE=' "$ROUX_DA_CONF"; then
+		ROUX_DA_LEFT=1
+		printf "To do: its maker and model in device/%s/device.conf, such as DEVICE_TITLE='Anbernic RG35XX H'\n" "$ROUX_DA_NAME"
+	fi
 	if [ ! -f "$ROUX_ROOT/device/$ROUX_DA_NAME/base/layout.json" ]; then
 		ROUX_DA_LEFT=1
 		printf 'To do: a base kit from its stock card, with ./roux base rip %s /dev/sdX\n' "$ROUX_DA_NAME"

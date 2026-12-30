@@ -1,0 +1,6 @@
+version = 2.4.0
+url = https://static.crates.io/crates/humantime/humantime-{version}.crate
+file = humantime-{version}.tar.gz
+sha256 = 15cdd26707701c53297e2fa6afb323d55fbc1d0810c3aec078ae3ef0424c3c15
+kind = source
+upstream = none

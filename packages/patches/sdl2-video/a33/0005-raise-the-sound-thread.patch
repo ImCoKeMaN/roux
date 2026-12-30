@@ -1,0 +1,32 @@
+Give the PipeWire playback and recording thread real-time priority.
+
+SDL expects PipeWire's client-rt.conf to raise this thread, but PipeWire no longer ships that file and
+its realtime module never covered the loop SDL runs its callback on. The thread stayed at the default
+priority, so a busy game made it miss the sound server's deadline and the sound crackled. A raised
+nice level was not enough on a TrimUI Smart Pro: 11 gaps in 92 seconds, against none in 59 seconds
+with real-time priority. The lowest real-time level keeps the sound server itself in front.
+
+--- a/sdl2/src/audio/pipewire/SDL_pipewire.c
++++ b/sdl2/src/audio/pipewire/SDL_pipewire.c
+@@ -27,6 +27,8 @@
+ #include "SDL_audio.h"
+ #include "SDL_loadso.h"
+ #include "SDL_pipewire.h"
++
++#include <sched.h>
+ 
+ #include <pipewire/extensions/metadata.h>
+ #include <spa/param/audio/format-utils.h>
+@@ -1131,6 +1133,12 @@
+     _THIS = data;
+ 
+     if (state == PW_STREAM_STATE_STREAMING) {
++        const struct sched_param realtime = { sched_get_priority_min(SCHED_FIFO) };
++
++        if (sched_setscheduler(0, SCHED_FIFO, &realtime) != 0) {
++            SDL_SetThreadPriority(this->iscapture ? SDL_THREAD_PRIORITY_HIGH : SDL_THREAD_PRIORITY_TIME_CRITICAL);
++        }
++
+         this->hidden->stream_init_status |= PW_READY_FLAG_STREAM_READY;
+     }
+ 

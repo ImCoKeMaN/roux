@@ -1,0 +1,32 @@
+version = 0.193
+url = https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2
+sha256 = 7857f44b624f4d8d421df851aaae7b1402cfe6bcdd2d8049f15fc07d3dde7635
+style = custom
+kind = host
+host_depends = host-m4 host-pkgconf host-zlib
+
+[configure]
+mkdir -p "$OBJ"
+sed -i 's/,,-Werror)/,,)/' "$SRC/config/eu.am"
+find "$SRC" -name Makefile.in -exec sed -i 's/,,-Werror)/,,)/' {} +
+touch "$SRC/aclocal.m4" "$SRC/config.h.in" "$SRC/configure"
+find "$SRC" -name Makefile.in -exec touch {} +
+cd "$OBJ"
+CPPFLAGS="-I$ROUX_HOST/include" LDFLAGS="-L$ROUX_HOST/lib" "$SRC/configure" --prefix="$ROUX_HOST" --libdir="$ROUX_HOST/lib" \
+	--disable-nls --disable-debuginfod --disable-libdebuginfod --disable-demangler --without-bzlib --without-lzma --without-zstd
+
+[build]
+make -C "$OBJ/lib" $ROUX_MAKE_J
+make -C "$OBJ/libelf" $ROUX_MAKE_J libelf.a
+
+[install]
+mkdir -p "$ROUX_HOST/lib/pkgconfig" "$ROUX_HOST/include"
+install -m 644 "$OBJ/libelf/libelf.a" "$ROUX_HOST/lib/"
+install -m 644 "$SRC/libelf/libelf.h" "$SRC/libelf/gelf.h" "$SRC/libelf/nlist.h" "$ROUX_HOST/include/"
+cat >"$ROUX_HOST/lib/pkgconfig/libelf.pc" <<PKGCONF
+Name: libelf
+Description: elfutils libelf library
+Version: $VERSION
+Cflags: -I$ROUX_HOST/include
+Libs: -L$ROUX_HOST/lib -lelf -l:libz.a
+PKGCONF

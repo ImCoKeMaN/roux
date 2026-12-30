@@ -37,6 +37,7 @@
     "rumble": "/sys/class/power_supply/axp2202-battery/moto",
     "swap_mode": "value",
     "touch": 0,
+    "training_skip": "16 0x07000134",
     "udc": "5100000.udc-controller"
   },
   "cpu": {
@@ -103,8 +104,7 @@
       "num": 6
     },
     "root": {
-      "dev": "mmcblk0",
-      "num": 5
+      "dev": "mmcblk0"
     },
     "sdcard": {
       "dev": "mmcblk1"

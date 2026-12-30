@@ -1,0 +1,12 @@
+{
+ "device": "miyoo-a30",
+ "chip": "a33",
+ "kind": "sunxi",
+ "kernel": "linux-a33",
+ "kernel_file": "uimage",
+ "kernel_start": "0x40008040",
+ "ramdisk_file": "rootfs.ramfs",
+ "ramdisk_logo": "share/theme/MustardOS/640x480/image/bootlogo.png",
+ "ramdisk_size": 15728640,
+ "from": "Maker's firmware 20240713100458: Linux 3.4.39 and its mali and gpio_keys_polled modules; U-Boot stays in the device's own flash"
+}

@@ -22,6 +22,7 @@ SYSTEM = ("/dev", "/proc", "/sys", "/etc", "/usr", "/bin", "/sbin", "/lib", "/li
 DEVICES = ("null", "zero", "full", "random", "urandom", "tty", "fuse")
 DROPPED = ("ROUX_HOST_CHECKED", "ROUX_BUILD_TRIPLET")
 LIBC = ctypes.CDLL(None, use_errno=True)
+PATIENCE = 8
 
 
 def call(name, *arguments):
@@ -223,11 +224,26 @@ def probe():
     return 0
 
 
+def stop_soon(child):
+    pressed = []
+
+    def handle(number, _):
+        if pressed:
+            os.kill(child, signal.SIGKILL)
+            return
+        pressed.append(number)
+        print("\nStopping, and clearing up what had not finished", file=sys.stderr, flush=True)
+        signal.alarm(PATIENCE)
+
+    for one in (signal.SIGINT, signal.SIGALRM):
+        signal.signal(one, handle)
+
+
 def main():
     if sys.argv[1:] == ["--probe"]:
         return probe()
-    writable, window = sys.argv[1:2] == ["--writable"], sys.argv[1:2] == ["--desktop"]
-    home, *rest = sys.argv[1 + (writable or window):]
+    writable, window, stops = (sys.argv[1:2] == [one] for one in ("--writable", "--desktop", "--stops"))
+    home, *rest = sys.argv[1 + (writable or window or stops):]
     split = rest.index("--")
     home, command = os.path.realpath(home), rest[split + 1:]
     shared = folders(rest[:split] + [home])
@@ -247,6 +263,8 @@ def main():
             os._exit(code)
         for one in (signal.SIGTERM, signal.SIGHUP):
             signal.signal(one, lambda number, _: os.kill(child, number))
+        if stops:
+            stop_soon(child)
         return finished(os.waitpid(child, 0)[1])
     except OSError as error:
         return refused(error)

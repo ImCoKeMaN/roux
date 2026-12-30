@@ -164,6 +164,27 @@ ROUX_BOOT_ACTIONS() {
 	ROUX_BOOT_MODULES "$1" "$2" "$ROUX_BC_PKG" "$ROUX_BC_MODULES"
 }
 
+ROUX_BOOT_SUNXI() {
+	ROUX_BS_KERNEL=$(ROUX_BOOT_FIELD "$1" kernel)
+	ROUX_BS_FILE=$(ROUX_BOOT_FIELD "$1" kernel_file)
+	ROUX_BS_RAMDISK=$(ROUX_BOOT_FIELD "$1" ramdisk_file)
+	ROUX_BS_LIMIT=$(ROUX_BOOT_FIELD "$1" ramdisk_size)
+	ROUX_BS_START=$(ROUX_BOOT_FIELD "$1" kernel_start)
+	ROUX_BS_LOGO=$(ROUX_BOOT_FIELD "$1" ramdisk_logo)
+	ROUX_LOG "Building the $ROUX_BS_KERNEL modules and ramdisk"
+	"$ROUX_ROOT/roux" -b "$1" build "$ROUX_BS_KERNEL" || ROUX_DIE "The $ROUX_BS_KERNEL modules did not build"
+	ROUX_BS_PKG=$(ROUX_BOOT_PKG "$1" "" "$ROUX_BS_KERNEL")
+	mkdir -p "$2/boot"
+	ROUX_BOOT_UNXZ "$ROUX_BOOT_ROOT/$1/boot" "$2/boot"
+	[ -f "$2/boot/$ROUX_BS_FILE" ] || ROUX_DIE "device/$1/boot has no $ROUX_BS_FILE.xz"
+	[ -z "$ROUX_BS_START" ] || python3 -I "$ROUX_ROOT/lib/image/uimage.py" start "$2/boot/$ROUX_BS_FILE" "$ROUX_BS_START" || ROUX_DIE "$ROUX_BS_FILE could not be changed"
+	cp "$ROUX_BS_PKG/boot/ramdisk.gz" "$2/boot/$ROUX_BS_RAMDISK"
+	[ -z "$ROUX_BS_LOGO" ] || python3 -I "$ROUX_ROOT/lib/image/logo.py" "$2/boot/$ROUX_BS_RAMDISK" "$ROUX_REPO_ROOT/internal/$ROUX_BS_LOGO" "$ROUX_BOOT_ROOT/$1/settings.json" || ROUX_DIE "The logo could not go into $ROUX_BS_RAMDISK"
+	[ "$(wc -c <"$2/boot/$ROUX_BS_RAMDISK")" -le "$ROUX_BS_LIMIT" ] || ROUX_DIE "$ROUX_BS_RAMDISK is larger than the $ROUX_BS_LIMIT bytes that U-Boot hands over"
+	truncate -s "$ROUX_BS_LIMIT" "$2/boot/$ROUX_BS_RAMDISK"
+	ROUX_BOOT_MODULES "$1" "$2" "$ROUX_BS_PKG" ""
+}
+
 ROUX_BOOT_BUILD() {
 	[ "$#" -gt 0 ] || ROUX_DIE "Name the devices, or all (see ./roux boot list)"
 	[ "$#" -eq 1 ] && [ "$1" = all ] && set -- $(ROUX_BOOT_DEVICES)
@@ -180,6 +201,7 @@ ROUX_BOOT_BUILD() {
 			rockchip) ROUX_BOOT_ROCKCHIP "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			ingenic) ROUX_BOOT_INGENIC "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			actions) ROUX_BOOT_ACTIONS "$ROUX_BB" "$ROUX_BB_OUT" ;;
+			sunxi) ROUX_BOOT_SUNXI "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			*) ROUX_DIE "device/$ROUX_BB/boot/boot.json names no known kind" ;;
 		esac
 		rm -rf "$ROUX_BB_OUT/work"
@@ -218,7 +240,7 @@ ROUX_BOOT_SHOW() {
 	printf 'From      %s\n' "$(ROUX_BOOT_FIELD "$1" from)"
 	if [ -n "$(ROUX_BOOT_FIELD "$1" kernel)" ]; then
 		printf 'Kernel    %s, packages/recipes/kernel/%s.roux\n' "$(ROUX_BOOT_FIELD "$1" kernel)" "$(ROUX_BOOT_FIELD "$1" kernel)"
-		printf 'Tree      %s\n' "$(ROUX_BOOT_FIELD "$1" dtb)"
+		[ -z "$(ROUX_BOOT_FIELD "$1" dtb)" ] || printf 'Tree      %s\n' "$(ROUX_BOOT_FIELD "$1" dtb)"
 	else
 		printf 'Kernel    vendor zImage, %s command line:\n' "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$ROUX_BS_DIR/bootimg.json")"
 		printf '          %s\n' "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["cmdline"])' "$ROUX_BS_DIR/bootimg.json")"
