@@ -1,7 +1,7 @@
-version = d4357bebb0a44de74fbc0840b8fa672c86e4b225
+version = 241f9aa1709b9422ee2a4a388d1a73311dd66cbc
 url = https://codeload.github.com/ARMSX2/ARMSX2/tar.gz/{version}
-file = ARMSX2-d4357bebb0a4.tar.gz
-sha256 = f0d12a8636a9ac3b572d8e0eea79bc40dc5c5ff5175a3cc34ebc18caba634a1d
+file = ARMSX2-241f9aa1709b.tar.gz
+sha256 = 4c67a277d2401788b8e471a1ef379d428a73ed15ed74225f56f9710b0dfedf05
 style = libretro
 host_depends = host-cmake host-ninja host-clang
 depends = toolchain zlib curl fontconfig dbus eudev libglvnd vulkan-headers vulkan-loader

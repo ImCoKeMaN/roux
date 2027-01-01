@@ -1,5 +1,5 @@
-version = 77daa8befd828046169adbb012d8de928bfdcdd4
+version = 8f0918a716e4c6c4b931842d57914a852417369a
 url = https://codeload.github.com/paullouisageneau/libjuice/tar.gz/{version}
-file = libjuice-77daa8befd82.tar.gz
-sha256 = 2cf9d6e37974bdf330b92692229b0af72ca9fe2d767893c81a776cafb9369471
+file = libjuice-8f0918a716e4.tar.gz
+sha256 = 8a23c2b10178fa0868d9d0854f7291df1882df0b959551a61489f209e5c12ded
 kind = source

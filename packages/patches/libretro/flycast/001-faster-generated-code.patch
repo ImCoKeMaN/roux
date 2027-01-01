@@ -251,7 +251,7 @@
 +			GenBranch((DynaCode *)target->code);
 +			return;
 +		}
-+		if (!mmu_enabled() && sh4ctx.CpuRunning)
++		if (!mmu::enabled() && sh4ctx.CpuRunning)
 +		{
 +			GenCall(linkStub);
 +			return;
@@ -291,7 +291,7 @@
 -			}
 -			else
 -			{
--				if (!mmu_enabled() && sh4ctx.CpuRunning)
+-				if (!mmu::enabled() && sh4ctx.CpuRunning)
 -				{
 -					GenCall(linkBlockGenericStub);
 -					Nop();
@@ -344,7 +344,7 @@
 -				}
 -				else
 -				{
--					if (!mmu_enabled() && sh4ctx.CpuRunning)
+-					if (!mmu::enabled() && sh4ctx.CpuRunning)
 -					{
 -						GenCall(linkBlockBranchStub);
 -						Nop();
@@ -379,7 +379,7 @@
  				}
  				else
  				{
--					if (!mmu_enabled() && sh4ctx.CpuRunning)
+-					if (!mmu::enabled() && sh4ctx.CpuRunning)
 -					{
 -						GenCall(linkBlockNextStub);
 -						Nop();
@@ -413,7 +413,7 @@
  			// next_pc = *jdyn;
  
 -			Str(w29, sh4_context_mem_operand(&sh4ctx.pc));
- 			if (!mmu_enabled() && sh4ctx.CpuRunning)
+ 			if (!mmu::enabled() && sh4ctx.CpuRunning)
  			{
 -				ptrdiff_t start = GetBuffer()->GetCursorOffset();
  				// TODO Call no_update instead (and check CpuRunning less frequently?)
@@ -471,7 +471,7 @@
 +		Str(cycleReg, sh4_context_mem_operand(&sh4ctx.cycle_counter));
  		Ldr(w0, MemOperand(x28, offsetof(Sh4Context, CpuRunning)));
  		Cbz(w0, &end_mainloop);
- 		if (!mmu_enabled())
+ 		if (!mmu::enabled())
 @@ -1508,21 +1508,20 @@
  		Ret();
  
@@ -614,7 +614,7 @@
  
 +	bool UseDirectAccess()
 +	{
-+		return !mmu_enabled() && addrspace::virtmemEnabled();
++		return !mmu::enabled() && addrspace::virtmemEnabled();
 +	}
 +
 +	MemOperand GenHostMemOperand(void *ptr, bool pair)
@@ -1031,7 +1031,7 @@
 -
  	void CheckBlock(bool force_checks, RuntimeBlockInfo* block)
  	{
- 		if (mmu_enabled())
+ 		if (mmu::enabled())
 @@ -2229,8 +2394,8 @@
  	std::vector<const VRegister*> call_fregs;
  	Arm64RegAlloc regalloc;

@@ -30,12 +30,12 @@ index 76bb580..8ae923d 100644
 +}
 +
  template <u32 Type, bool SortingEnabled>
- void DrawList(const std::vector<PolyParam>& gply, int first, int count)
+ void OpenGLRenderer::drawList(const std::vector<PolyParam>& gply, int first, int count)
  {
 @@ -302,8 +325,7 @@ void DrawList(const std::vector<PolyParam>& gply, int first, int count)
  			// depthFunc = never
  			continue;
- 		SetGPState<Type,SortingEnabled>(params);
+ 		setGPState<Type,SortingEnabled>(params);
 -		glDrawElements(GL_TRIANGLE_STRIP, params->count, gl.index_type,
 -				(GLvoid*)(gl.get_index_size() * params->first)); glCheck();
 +		drawIndexed(GL_TRIANGLE_STRIP, params->first, params->count); glCheck();
@@ -45,7 +45,7 @@ index 76bb580..8ae923d 100644
 @@ -320,8 +342,7 @@ static void drawSorted(int first, int count, bool multipass)
  	{
  		const PolyParam* params = &gl.rendContext->global_param_tr[gl.rendContext->sortedTriangles[p].polyIndex];
- 		SetGPState<ListType_Translucent,true>(params);
+ 		setGPState<ListType_Translucent,true>(params);
 -		glDrawElements(GL_TRIANGLES, gl.rendContext->sortedTriangles[p].count, gl.index_type,
 -				(GLvoid*)(gl.get_index_size() * gl.rendContext->sortedTriangles[p].first));
 +		drawIndexed(GL_TRIANGLES, gl.rendContext->sortedTriangles[p].first, gl.rendContext->sortedTriangles[p].count);
@@ -387,9 +387,9 @@ index 202aa65..639308f 100644
  #include <SDL.h>
  
 @@ -28,6 +29,9 @@ class SDLGLGraphicsContext : public GLGraphicsContext
- public:
- 	~SDLGLGraphicsContext();
  	void swap() override;
+ 	// The window may have moved to a monitor with a different refresh rate
+ 	void resize() override { gameSwapIntervalChanged = true; }
 +	GLuint getDefaultFramebuffer() const override {
 +		return presenter.isActive() ? presenter.getFramebuffer() : 0;
 +	}

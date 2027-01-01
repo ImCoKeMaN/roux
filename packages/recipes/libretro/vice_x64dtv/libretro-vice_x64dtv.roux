@@ -1,7 +1,7 @@
-version = cd72607de795d70fee50b77b8ada053c7847ef55
+version = 824cf3bf41f6c56c2e98a61d2a0f9c5d31e17a07
 url = https://codeload.github.com/libretro/vice-libretro/tar.gz/{version}
-file = vice-libretro-cd72607de795.tar.gz
-sha256 = de45f644e60d389cee7296390edbfd69d664d671d04d89604a25e2f857885868
+file = vice-libretro-824cf3bf41f6.tar.gz
+sha256 = 9255710dcd6890021c2e8b9395f208ebe87e1fbcd520948d8907f9b96a785393
 style = libretro
 depends = toolchain
 sysroot = no

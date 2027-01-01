@@ -1,5 +1,5 @@
-version = a81bb9f87d4105b84b682685d3bfbb5beca371d1
+version = b115f47593969fd67a21e9f63640ffef749b5067
 url = https://codeload.github.com/google/oboe/tar.gz/{version}
-file = oboe-a81bb9f87d41.tar.gz
-sha256 = 9b7d46ceb72fb7b097582306dcbbf04f3a24ce5fd2257f471a7034c72e1046ed
+file = oboe-b115f4759396.tar.gz
+sha256 = 1694a9756d6b3f9385c57ef6e67e516dfd519accc3c42f3834c8f95f6c3a0301
 kind = source

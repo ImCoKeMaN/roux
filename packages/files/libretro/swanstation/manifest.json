@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/swanstation",
-  "commit": "ee72ef5702d3929c07d09055342d62efe38351b5",
+  "commit": "b3ba8349cb284da25ee05404818bfc533711fa47",
   "outputs": [
     "swanstation_libretro.so"
   ],

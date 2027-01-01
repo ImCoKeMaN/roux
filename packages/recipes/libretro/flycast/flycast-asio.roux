@@ -1,5 +1,5 @@
-version = d3402006e84efb6114ff93e4f2b8508412ed80d5
+version = 3321a1a753230240528e1de63d513a5aa1150f05
 url = https://codeload.github.com/flyinghead/asio/tar.gz/{version}
-file = asio-d3402006e84e.tar.gz
-sha256 = 0364ea2e2b9c1623e32a9587e0e2da08669f0f8d0f6be9abaa48e57d992ed079
+file = asio-3321a1a75323.tar.gz
+sha256 = 98d8ba69c096ed9a015e3c8ec01c80680f4825092740c39c251f63dbec14cbd4
 kind = source

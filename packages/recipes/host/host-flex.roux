@@ -1,6 +1,6 @@
-version = 2.7.26
+version = 2.7.29
 url = https://github.com/westes/flex/releases/download/v{version}/flex-{version}.tar.gz
-sha256 = 418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc
+sha256 = 5918cd4acfdf467bb0e22ea5ccec55e863461f451ee3c8209990ac81aa52eb5a
 kind = host
 host_depends = host-m4 host-bison
 

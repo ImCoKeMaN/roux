@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-atari800",
-  "commit": "6e9be66945185083ad5eb58c19c22383a54b9f41",
+  "commit": "976efff635e8b9f5503e340964181321d4dba578",
   "outputs": [
     "atari800_libretro.so"
   ],

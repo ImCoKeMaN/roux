@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/retrodiv/AnyBOR-libretro",
-  "commit": "844e0386c2b352de04713e472bcdb45265e13579",
+  "commit": "3cc487009306f7ebc299b3b8ffe951f86ab3343d",
   "outputs": [
     "anybor_libretro.so"
   ],

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/virtualjaguar-libretro",
-  "commit": "fe9b5a01ab8db0dcd18839565bc4d5136a92cf68",
+  "commit": "96f7edcc74292e37dbda6d57e19dc9057eaf7573",
   "outputs": [
     "virtualjaguar_libretro.so"
   ],

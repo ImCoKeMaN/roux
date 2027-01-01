@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/QuickNES_Core",
-  "commit": "997bd577bb4f5bafd1baf567ef9675e8f20b5e6b",
+  "commit": "a3bcb8f7f30a4480d2ca20ecfcf1ab2fea995ee6",
   "outputs": [
     "quicknes_libretro.so"
   ],

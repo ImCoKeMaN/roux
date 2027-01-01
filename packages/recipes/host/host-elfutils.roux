@@ -1,6 +1,6 @@
-version = 0.193
+version = 0.197
 url = https://sourceware.org/elfutils/ftp/{version}/elfutils-{version}.tar.bz2
-sha256 = 7857f44b624f4d8d421df851aaae7b1402cfe6bcdd2d8049f15fc07d3dde7635
+sha256 = 1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904
 style = custom
 kind = host
 host_depends = host-m4 host-pkgconf host-zlib

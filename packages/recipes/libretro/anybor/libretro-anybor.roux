@@ -1,7 +1,7 @@
-version = 844e0386c2b352de04713e472bcdb45265e13579
+version = 3cc487009306f7ebc299b3b8ffe951f86ab3343d
 url = https://codeload.github.com/retrodiv/AnyBOR-libretro/tar.gz/{version}
-file = anybor-844e0386c2b3.tar.gz
-sha256 = 2a66230b8e7aff07d0fbce901d2ec0c6fc8369e671cee98f2cfd78d1241800ae
+file = anybor-3cc487009306.tar.gz
+sha256 = 5b5b9314a41589f81e77db504003cfe7d85e07319f7371a8fb61c5b9fbb5d579
 style = libretro
 depends = toolchain
 sysroot = no

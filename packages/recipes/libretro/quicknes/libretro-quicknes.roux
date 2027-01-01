@@ -1,7 +1,7 @@
-version = 997bd577bb4f5bafd1baf567ef9675e8f20b5e6b
+version = a3bcb8f7f30a4480d2ca20ecfcf1ab2fea995ee6
 url = https://codeload.github.com/libretro/QuickNES_Core/tar.gz/{version}
-file = QuickNES_Core-997bd577bb4f.tar.gz
-sha256 = b815f1eac89f7ae715f7b0e32b914562b99e1f3a79fd8bbef4330112b44110ac
+file = QuickNES_Core-a3bcb8f7f30a.tar.gz
+sha256 = dd5e1515d2b450cc63ddd29a466c9254e4cbebeecd32d5496bfa4a1e29928ffa
 style = libretro
 depends = toolchain
 sysroot = no

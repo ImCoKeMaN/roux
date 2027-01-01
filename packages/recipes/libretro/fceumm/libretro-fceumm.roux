@@ -1,7 +1,7 @@
-version = e32c0ff9f1da60984bb0daaba885e6959031f52a
+version = dac51b8e48afffb0532190972b94e4a5aea7d6f1
 url = https://codeload.github.com/libretro/libretro-fceumm/tar.gz/{version}
-file = libretro-fceumm-e32c0ff9f1da.tar.gz
-sha256 = b6b2bd0d4ef4890702b070519b0b77e787fb5d2aa8df15c1dcea6602d03108b8
+file = libretro-fceumm-dac51b8e48af.tar.gz
+sha256 = bff61a947eb9bc59e90104fce2f0baf04abb55c49fea1f46ed38df2d16503baa
 style = libretro
 depends = toolchain
 sysroot = no

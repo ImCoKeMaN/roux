@@ -1,5 +1,5 @@
-version = 3106e6d3d274b63c59976cb07dda94a292ab45ca
+version = 1433173220a7eaede6a9ed7a18e94117be1821e0
 url = https://codeload.github.com/RetroAchievements/rcheevos/tar.gz/{version}
-file = rcheevos-3106e6d3d274.tar.gz
-sha256 = 97f94c416a24bb7965f2ce80af37b6c8001958bd5680b0535bbcf275d4d6654b
+file = rcheevos-1433173220a7.tar.gz
+sha256 = da635153d2dab228f3a3ef672bae56a7a6e5f57f1aacd420133521c5d3768cec
 kind = source

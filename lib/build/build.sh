@@ -293,11 +293,39 @@ ROUX_CLEAN() {
 	exec 7>&-
 }
 
+ROUX_KERNEL_ARCHES() {
+	grep -lF "\"$1\"" "$ROUX_ROOT"/device/*/boot/boot.json 2>/dev/null | while IFS= read -r ROUX_KA_FILE; do
+		ROUX_KA_PLATFORM=$(sed -n 's/^DEVICE_PLATFORM=//p' "${ROUX_KA_FILE%/boot/boot.json}/device.conf")
+		sed -n 's/^ROUX_ARCH=//p' "$ROUX_ROOT/device/platform/$ROUX_KA_PLATFORM/platform.conf"
+	done | sort -u | tr '\n' ' '
+}
+
 ROUX_BUILD_MANY() {
 	if ROUX_OUTSIDE; then
 		ROUX_VM_RUN "$ROUX_ROOT/roux" build "$@" || exit 1
 		return 0
 	fi
+	case " $* " in
+		*" linux-"*)
+			for ROUX_BM_NAME in "$@"; do
+				shift
+				case "$ROUX_BM_NAME" in
+					linux-*)
+						ROUX_BM_ARCHES=$(ROUX_KERNEL_ARCHES "$ROUX_BM_NAME")
+						case " ${ROUX_BM_ARCHES:-$ROUX_ARCH} " in
+							*" $ROUX_ARCH "*) ;;
+							*)
+								ROUX_LOG "Leaving out $ROUX_BM_NAME, a kernel for ${ROUX_BM_ARCHES% } devices. It builds with their images, or with ./roux -a ${ROUX_BM_ARCHES%% *} build $ROUX_BM_NAME"
+								continue
+								;;
+						esac
+						;;
+				esac
+				set -- "$@" "$ROUX_BM_NAME"
+			done
+			[ $# -gt 0 ] || return 0
+			;;
+	esac
 	case "$*" in
 		host-tools)
 			[ -n "${ROUX_TOOLS_SHOWN:-}" ] || ROUX_LOG "Checking the tools Roux builds with"

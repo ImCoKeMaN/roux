@@ -1,8 +1,8 @@
-version = 2.73.1
-commit = ec3902f5083caeb3caf8484c7759f76d9cf256ad
+version = 2.74.0
+commit = 870cc8e7d337495037994b16e1e39f109ca1bd30
 url = https://codeload.github.com/fastfetch-cli/fastfetch/tar.gz/{commit}
 file = fastfetch-{version}.tar.gz
-sha256 = 901b9fccb14e5fbaaac90088cda97e6412d1f000e130949e8947f832f63bfa7f
+sha256 = bc974d4ecfc368fb445a63336b7c97f9f3ade65c414f53d65438ac8fbfd7dcf5
 style = cmake
 host_depends = host-cmake host-ninja
 depends = toolchain zlib libdrm

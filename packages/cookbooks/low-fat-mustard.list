@@ -120,7 +120,7 @@ libmodplug
 libretro-fceumm
 libretro-snes9x
 libretro-gambatte
-libretro-arqgba
+libretro-mgba
 libretro-karashi
 libretro-mednafen_pce_fast
 libretro-pcsx_rearmed
@@ -150,19 +150,19 @@ libretro-lutro
 libretro-jaxe
 
 [packages@jz4770]
--libretro-arqgba
+-libretro-mgba
 -libretro-snes9x
 libretro-gpsp
 libretro-snes9x2005
 
 [packages@atm7039]
--libretro-arqgba
+-libretro-mgba
 -libretro-snes9x
 libretro-gpsp
 libretro-snes9x2005
 
 [packages@a33]
--libretro-arqgba
+-libretro-mgba
 -libretro-snes9x
 libretro-gpsp
 libretro-snes9x2005

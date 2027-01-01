@@ -1,14 +1,14 @@
-version = b515623c6a88a10b76417891119cbe5c02faee23
+version = fca27f0acddac84e997ecf4bfb2e6e12a8df8ecc
 url = https://codeload.github.com/flyinghead/flycast/tar.gz/{version}
-file = flycast-b515623c6a88.tar.gz
-sha256 = b6b629c8ade9332f3978d4e0e0290e77f6e43c1231bc905a68b278ff6c70879b
+file = flycast-fca27f0acdda.tar.gz
+sha256 = 5b73396ae923e92b17abd72b9d42b55b323f0400c9e696485e2f7018a3199527
 style = libretro
 host_depends = host-cmake
 depends = toolchain
 sysroot = no
 makefile = Makefile
 outputs = flycast_libretro.so
-extra = flycast-tinygettext@core/deps/tinygettext flycast-tinycmmc@core/deps/tinygettext/external/tinycmmc flycast-sdl@core/deps/SDL flycast-libchdr@core/deps/libchdr flycast-luabridge@core/deps/luabridge flycast-luabridge-googletest@core/deps/luabridge/third_party/gtest flycast-mingw-breakpad@core/deps/breakpad flycast-vulkan-headers@core/deps/Vulkan-Headers flycast-vulkanmemoryallocator@core/deps/VulkanMemoryAllocator flycast-glslang@core/deps/glslang flycast-oboe@core/deps/oboe flycast-syphon-framework@core/deps/Syphon flycast-spout2@core/deps/Spout flycast-discord-rpc@core/deps/discord-rpc flycast-rapidjson@core/deps/discord-rpc/thirdparty/rapidjson flycast-rapidjson-googletest@core/deps/discord-rpc/thirdparty/rapidjson/thirdparty/gtest flycast-libadrenotools@core/deps/libadrenotools flycast-liblinkernsbypass@core/deps/libadrenotools/lib/linkernsbypass flycast-rcheevos@core/deps/rcheevos flycast-googletest@core/deps/googletest flycast-asio@core/deps/asio flycast-xbyak@core/deps/xbyak flycast-libjuice@core/deps/libjuice flycast-websocketpp@core/deps/websocketpp
+extra = flycast-tinygettext@core/deps/tinygettext flycast-tinycmmc@core/deps/tinygettext/external/tinycmmc flycast-sdl@core/deps/SDL flycast-libchdr@core/deps/libchdr flycast-luabridge@core/deps/luabridge flycast-luabridge-googletest@core/deps/luabridge/third_party/gtest flycast-mingw-breakpad@core/deps/breakpad flycast-vulkan-headers@core/deps/Vulkan-Headers flycast-vulkanmemoryallocator@core/deps/VulkanMemoryAllocator flycast-glslang@core/deps/glslang flycast-oboe@core/deps/oboe flycast-syphon-framework@core/deps/Syphon flycast-spout2@core/deps/Spout flycast-discord-rpc@core/deps/discord-rpc flycast-rapidjson@core/deps/discord-rpc/thirdparty/rapidjson flycast-rapidjson-googletest@core/deps/discord-rpc/thirdparty/rapidjson/thirdparty/gtest flycast-libadrenotools@core/deps/libadrenotools flycast-liblinkernsbypass@core/deps/libadrenotools/lib/linkernsbypass flycast-rcheevos@core/deps/rcheevos flycast-googletest@core/deps/googletest flycast-asio@core/deps/asio flycast-basis-universal@core/deps/basis_universal flycast-xbyak@core/deps/xbyak flycast-libjuice@core/deps/libjuice flycast-websocketpp@core/deps/websocketpp
 
 [configure]
 set +u

@@ -1,7 +1,7 @@
-version = 3765098406325e72218d2ae88f524bb67f694e8c
+version = 97eacd12a0235f6d44817fc2980c3875de361eb2
 url = https://codeload.github.com/drhelius/Geargrafx/tar.gz/{version}
-file = Geargrafx-376509840632.tar.gz
-sha256 = 9c9bd9180330cbef5c1b9983f652c29c3b662f791a65ab73e1e1a28a5af7997f
+file = Geargrafx-97eacd12a023.tar.gz
+sha256 = bcfad5bb934a1c030828af69518722a3a749908bbf664e47511e2ade5e50b104
 style = libretro
 depends = toolchain
 sysroot = no

@@ -12,9 +12,6 @@ frontend
 [packages@jz4770]
 -libretro-anybor
 -libretro-armsx2
--libretro-arqn64
--libretro-arqsat
--libretro-arqsnes
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -39,9 +36,6 @@ frontend
 [packages@atm7039]
 -libretro-anybor
 -libretro-armsx2
--libretro-arqn64
--libretro-arqsat
--libretro-arqsnes
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -63,9 +57,6 @@ frontend
 [packages@a33]
 -libretro-anybor
 -libretro-armsx2
--libretro-arqn64
--libretro-arqsat
--libretro-arqsnes
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl

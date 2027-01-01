@@ -1,7 +1,7 @@
-version = a79314df03c7c859239f81a3958152c09c3aeaf9
+version = 912008e790966f6302c95e352f465b602c5c6fd5
 url = https://codeload.github.com/aduros/wasm4/tar.gz/{version}
-file = wasm4-a79314df03c7.tar.gz
-sha256 = 5b231ec09ed42b87ea547040793703b11161bcd4009957ea42cfaae472f18f80
+file = wasm4-912008e79096.tar.gz
+sha256 = 878251e88d0bc2e8f8016b53f451447a129beeab16352026d89ad196c68e450e
 style = libretro
 host_depends = host-cmake
 depends = toolchain

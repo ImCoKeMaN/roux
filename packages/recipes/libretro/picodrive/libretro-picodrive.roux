@@ -1,7 +1,7 @@
-version = ea492ccde64acd11eb0e492001b9274d4d410d90
+version = eaeea471da050316ec82ac890e74db5d09dcd1bc
 url = https://codeload.github.com/irixxxx/picodrive/tar.gz/{version}
-file = picodrive-ea492ccde64a.tar.gz
-sha256 = 6f69e3b76ed9286cf99fa241b73413345baac4a39e164e17a0ce6fb78bd62da0
+file = picodrive-eaeea471da05.tar.gz
+sha256 = a0cd5ed5b404bbd24bec02cb4b2b5a36350bf90165fd30a73ed7329ec4f01017
 style = libretro
 depends = toolchain
 sysroot = no

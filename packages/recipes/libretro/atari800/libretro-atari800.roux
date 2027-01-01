@@ -1,7 +1,7 @@
-version = 6e9be66945185083ad5eb58c19c22383a54b9f41
+version = 976efff635e8b9f5503e340964181321d4dba578
 url = https://codeload.github.com/libretro/libretro-atari800/tar.gz/{version}
-file = libretro-atari800-6e9be6694518.tar.gz
-sha256 = f7e2857cff1b8df9df3e278609bbf90b1fec531f2cd6a4556f0b8eed4a8e6df3
+file = libretro-atari800-976efff635e8.tar.gz
+sha256 = 75d70e10d17f42e324cc46cf9828a69a5d207f694332f8c32e6a6522c41bab6a
 style = libretro
 depends = toolchain
 sysroot = no

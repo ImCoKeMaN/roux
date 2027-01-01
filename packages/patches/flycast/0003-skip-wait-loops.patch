@@ -20,7 +20,7 @@
  
 +bool rdv_IsIdleCandidate(const RuntimeBlockInfo* block)
 +{
-+	if (mmu_enabled() || block->temp_block)
++	if (mmu::enabled() || block->temp_block)
 +		return false;
 +	if (block->BlockType == BET_StaticIntr || block->BlockType == BET_DynamicIntr)
 +		return false;

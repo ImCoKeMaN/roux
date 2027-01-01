@@ -1,7 +1,7 @@
-version = 113f02eb79834a746df4c036dac1b60d92e4c30b
+version = 46bb2be331105f0d27bbc854866a672034063a5b
 url = https://codeload.github.com/drhelius/Gearsystem/tar.gz/{version}
-file = Gearsystem-113f02eb7983.tar.gz
-sha256 = 753406a208b3377c32f58ed1701a2614a881bb1b954e288eac13606e5a7ce960
+file = Gearsystem-46bb2be33110.tar.gz
+sha256 = 011d0bb18e97dacb970136693f94cfefdbd3dcad874f777ace65c90ba5530869
 style = libretro
 depends = toolchain
 sysroot = no

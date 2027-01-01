@@ -1,0 +1,5 @@
+version = 9bebe16726b3a61c8c213eeee3b7cffb462ef34e
+url = https://codeload.github.com/BinomialLLC/basis_universal/tar.gz/{version}
+file = basis_universal-9bebe16726b3.tar.gz
+sha256 = 8f4397a8d547ab07736c34a8d835e783cd019c3a0bd83d343c1bc4ebe7c570df
+kind = source

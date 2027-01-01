@@ -1,8 +1,8 @@
-version = 6.6.20261219
-commit = b902df798c610f1f05ac649f32ba247d0bd4e0bf
+version = 6.6.20261226
+commit = f280fc4bdddc41bf0d7b8767d575073706301877
 url = https://codeload.github.com/ThomasDickey/ncurses-snapshots/tar.gz/{commit}
 file = ncurses-v{version_underscore}.tar.gz
-sha256 = a227287cbae67c1a31766ed4e187008e19088f699267abdf65a76535cc574444
+sha256 = 3ab2aa9d2085581746d4f1e74f8f39db9074fa80f98221cf1707635a57064014
 depends = toolchain
 
 [options]

@@ -1,7 +1,7 @@
-version = ee72ef5702d3929c07d09055342d62efe38351b5
+version = b3ba8349cb284da25ee05404818bfc533711fa47
 url = https://codeload.github.com/libretro/swanstation/tar.gz/{version}
-file = swanstation-ee72ef5702d3.tar.gz
-sha256 = 0f229605ecf921ff4a0669ccd6395aa8e4287963aee91bb3134724536b11bb61
+file = swanstation-b3ba8349cb28.tar.gz
+sha256 = 27721d2b5581c292affd7eee1e6ab1efedc779e6ce9d1898d818d663f536f2a6
 style = libretro
 host_depends = host-cmake
 depends = toolchain

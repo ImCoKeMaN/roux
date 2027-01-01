@@ -2,7 +2,7 @@
 # package | files in its archive, recipe:NAME/FILE from another recipe's, or roux for Roux's own
 adbd | vendor/core/libcutils/strlcpy.c
 base-files | roux
-ca-certificates | recipe:libretro-arqgba/LICENSES/MPL-2.0.txt
+ca-certificates | recipe:libretro-mgba/LICENSE
 fbset | fbset.c recipe:procps-ng/COPYING
 gcc-runtime | recipe:gcc/COPYING3 recipe:gcc/COPYING.RUNTIME
 input-event-daemon | README
