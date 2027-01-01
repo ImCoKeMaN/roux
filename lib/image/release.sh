@@ -64,6 +64,13 @@ ROUX_REPO_ASK() {
 	ROUX_REPO_CHOSEN=1
 }
 
+ROUX_REPO_FORWARD() {
+	git -C "$1" fetch --progress && git -C "$1" rev-parse --verify --quiet '@{u}' >/dev/null || return 1
+	[ "$(git -C "$1" rev-list --count 'HEAD..@{u}')" -gt 0 ] || return 0
+	[ "$(git -C "$1" rev-list --count '@{u}..HEAD')" -eq 0 ] || return 1
+	python3 -I "$ROUX_ROOT/lib/core/repo.py" "$1" "$ROUX_WORKSPACE/var/replaced" && git -C "$1" merge --ff-only --quiet '@{u}'
+}
+
 ROUX_REPOS() {
 	if [ -n "${1:-}" ]; then
 		ROUX_REPO_ROOT=$(realpath -m -- "$1")
@@ -83,12 +90,9 @@ ROUX_REPOS() {
 			# Older file versions are fetched only when something asks for them, which saves several GiB.
 			git clone --progress --filter=blob:none "$ROUX_RP_URL" "$ROUX_RP_DIR" ||
 				ROUX_DIE "Could not download $ROUX_RP_NAME from $ROUX_RP_URL. Check the internet connection, then run ./roux repos again"
-		elif [ -n "$(git -C "$ROUX_RP_DIR" status --porcelain)" ]; then
-			ROUX_LOG "Leaving $ROUX_RP_NAME alone, it has uncommitted changes"
 		else
 			ROUX_LOG "Updating $ROUX_RP_NAME"
-			git -C "$ROUX_RP_DIR" pull --progress --ff-only ||
-				ROUX_WARN "Could not update $ROUX_RP_NAME, so Roux uses the copy in $ROUX_RP_DIR as it is"
+			ROUX_REPO_FORWARD "$ROUX_RP_DIR" || ROUX_WARN "Could not update $ROUX_RP_NAME, so Roux uses the copy in $ROUX_RP_DIR as it is"
 		fi
 	done
 }

@@ -30,6 +30,9 @@ import zlib
 SECTOR = 512
 CHUNK = 8 * 1024 * 1024
 FICLONERANGE = 0x4020940D
+FS_IOC_GETFLAGS = 0x80086601
+FS_IOC_SETFLAGS = 0x40086602
+FS_NOCOW_FL = 0x00800000
 
 
 class LayoutError(Exception):
@@ -356,6 +359,16 @@ def clean(head_path):
     return cleared
 
 
+def match_copy_on_write(source, output):
+    try:
+        with open(source, "rb") as handle:
+            wanted = struct.unpack("i", fcntl.ioctl(handle.fileno(), FS_IOC_GETFLAGS, bytes(4)))[0] & FS_NOCOW_FL
+        flags = struct.unpack("i", fcntl.ioctl(output.fileno(), FS_IOC_GETFLAGS, bytes(4)))[0]
+        fcntl.ioctl(output.fileno(), FS_IOC_SETFLAGS, struct.pack("i", flags & ~FS_NOCOW_FL | wanted))
+    except OSError:
+        pass
+
+
 def clone(source, source_offset, length, output, output_offset):
     with open(source, "rb") as handle:
         try:
@@ -384,6 +397,8 @@ def assemble(head_path, rootfs_path, userdata_path, output_path):
     gpt, rootfs, last, disk_size, backup_entries = check(head_path, rootfs_path, userdata_path)
     temporary = output_path + ".partial"
     with open(temporary, "wb") as output:
+        if os.environ.get("ROUX_WRITE_ONCE") != "no":
+            match_copy_on_write(rootfs_path, output)
         output.truncate(disk_size)
         clone(head_path, 0, rootfs["offset"], output, 0)
         clone(rootfs_path, 0, rootfs["size"], output, rootfs["offset"])

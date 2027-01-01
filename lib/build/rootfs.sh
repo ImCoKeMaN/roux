@@ -151,7 +151,9 @@ ROUX_ROOTFS() {
 	ROUX_BUILD_MANY $(ROUX_SET_PACKAGES "$ROUX_RF_SET")
 
 	ROUX_LOG "Assembling $ROUX_RF_SET"
-	rm -rf "$ROUX_RF_ROOT"
+	ROUX_RF_OLD=$ROUX_RF_ROOT.stage.old
+	rm -rf "$ROUX_RF_OLD"
+	[ ! -d "$ROUX_RF_ROOT" ] || mv "$ROUX_RF_ROOT" "$ROUX_RF_OLD"
 	mkdir -p "$ROUX_RF_ROOT"
 
 	ROUX_ROOTFS_COPY "$ROUX_RF_SET" "$ROUX_RF_ROOT"
@@ -164,6 +166,8 @@ ROUX_ROOTFS() {
 		install -d -m 0700 "$ROUX_RF_ROOT/root"
 	fi
 	ROUX_CHECK_ROOT "$ROUX_RF_ROOT"
+	[ ! -d "$ROUX_RF_OLD" ] || python3 -I "$ROUX_ROOT/lib/build/keepdates.py" "$ROUX_RF_OLD" "$ROUX_RF_ROOT" || ROUX_DIE "Could not compare $ROUX_RF_SET with the one before it"
+	rm -rf "$ROUX_RF_OLD"
 	ROUX_LOG "Assembled $ROUX_RF_ROOT ($(du -sh "$ROUX_RF_ROOT" | cut -f 1))"
 }
 

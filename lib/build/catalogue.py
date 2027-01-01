@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import shutil
+import stat
 import struct
 import sys
 
@@ -13,6 +14,8 @@ SYSTEMS = os.path.join(MANIFEST, "core")
 CORE_PARTS = os.path.join(MANIFEST, "libretro")
 EMULATORS = os.path.join(SHARE, "emulator")
 LAUNCHERS = os.path.join(ROOT, "opt/muos/script/launch")
+NEVER_PROGRAMS = (".png", ".jpg", ".bmp", ".svg", ".info", ".cfg", ".ini", ".json", ".xml", ".txt", ".md", ".html", ".glsl", ".glslp", ".slang", ".slangp",
+                  ".cg", ".cgp", ".inc", ".h", ".fragment", ".vertex", ".ttf", ".otf", ".wav", ".ogg", ".zip", ".dat", ".rdb", ".lua")
 ORDER = ("catalogue", "lookup", "default", "friendly", "bios", "libretro", "external", "runtime")
 
 
@@ -43,18 +46,31 @@ def say(message):
 
 
 def processor(path):
-    if os.path.islink(path) or not os.path.isfile(path):
+    info = os.lstat(path)
+    if not stat.S_ISREG(info.st_mode):
         return None
-    with open(path, "rb") as handle:
-        header = handle.read(20)
-    return struct.unpack_from("<H", header, 18)[0] if len(header) == 20 and header[:4] == b"\x7fELF" else None
+    key = f"{os.path.relpath(path, ROOT)} {info.st_size} {info.st_mtime_ns}"
+    if key not in known:
+        with open(path, "rb") as handle:
+            header = handle.read(20)
+        known[key] = struct.unpack_from("<H", header, 18)[0] if len(header) == 20 and header[:4] == b"\x7fELF" else None
+        learned.append(key)
+    return known[key]
 
 
 def programs(folder):
-    found = {processor(os.path.join(top, name)) for top, _, names in os.walk(folder) for name in names}
+    found = {processor(os.path.join(top, name)) for top, _, names in os.walk(folder) for name in names
+             if not name.lower().endswith(NEVER_PROGRAMS)}
     return found - {None}
 
 
+OUTPUT = os.path.join(os.environ.get("ROUX_OUT_ROOT") or "/nowhere", "")
+RECORD = os.path.join(OUTPUT, ROOT[len(OUTPUT):].split("/")[0], "programs.json") if ROOT.startswith(OUTPUT) else ""
+try:
+    known = load(RECORD) if RECORD else {}
+except (OSError, ValueError):
+    known = {}
+learned = []
 ARM = 40
 runs = programs(os.path.join(ROOT, "bin")) | programs(os.path.join(ROOT, "usr/bin"))
 if os.path.isdir(os.path.join(ROOT, "usr/lib32")):
@@ -66,6 +82,9 @@ for folder in sorted(glob.glob(os.path.join(EMULATORS, "*"))) if runs else []:
         say(f"left out {owner}, as its programs are for another processor")
         spare += [(owner, load(path)) for path in sorted(glob.glob(os.path.join(folder, "manifest*.json")))]
         shutil.rmtree(folder)
+
+if RECORD and learned:
+    save(RECORD, known if len(known) < 50000 else {key: known[key] for key in learned})
 
 parts = []
 for path in sorted(glob.glob(os.path.join(CORE_PARTS, "*.json"))):

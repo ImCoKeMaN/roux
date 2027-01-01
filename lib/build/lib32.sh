@@ -35,10 +35,17 @@ ROUX_LIB32() {
 	[ ! -d "$ROUX_L32_VENDOR" ] || cp -a --remove-destination "$ROUX_L32_VENDOR/." "$ROUX_L32_STAGE/pack/"
 	case " $(ROUX_LIB32_OPTIONS "$ROUX_PLATFORM") " in
 		*" mugl "*)
-			"$ROUX_ROOT/roux" -a "$ROUX_L32_HOST" -p "$ROUX_PLATFORM" frontend || ROUX_DIE "The frontend, which carries mugl, did not build"
+			"$ROUX_ROOT/roux" -a "$ROUX_L32_HOST" -p "$ROUX_PLATFORM" build frontend || ROUX_DIE "The frontend, which carries mugl, did not build"
 			ROUX_L32_MUGL=$ROUX_OUT_ROOT/$ROUX_L32_HOST/platform/$ROUX_PLATFORM/pkg/frontend/opt/muos/frontend/lib32
-			[ -f "$ROUX_L32_MUGL/libGLESv2.so.2" ] || ROUX_DIE "The frontend built no 32-bit mugl client in $ROUX_L32_MUGL"
+			[ -f "$ROUX_L32_MUGL/libGLESv2.so.2" ] && [ -f "$ROUX_L32_MUGL/libEGL.so.1" ] ||
+				"$ROUX_ROOT/roux" -a "$ROUX_L32_HOST" -p "$ROUX_PLATFORM" frontend || ROUX_DIE "The frontend, which carries mugl, did not build"
+			for ROUX_L32_NEED in libGLESv2.so.2 libEGL.so.1; do
+				[ -f "$ROUX_L32_MUGL/$ROUX_L32_NEED" ] ||
+					ROUX_DIE "The frontend built no 32-bit $ROUX_L32_NEED for the $ROUX_PLATFORM. Update $ROUX_REPO_ROOT/frontend with ./roux repos, then try again. Its log is $ROUX_OUT_ROOT/$ROUX_L32_HOST/platform/$ROUX_PLATFORM/log/frontend.log"
+			done
 			cp -a --remove-destination "$ROUX_L32_MUGL/." "$ROUX_L32_STAGE/pack/"
+			ln -sfn libEGL.so.1 "$ROUX_L32_STAGE/pack/libEGL.so"
+			ln -sfn libGLESv2.so.2 "$ROUX_L32_STAGE/pack/libGLESv2.so"
 			;;
 	esac
 	# SDL reads the controller map beside its library; the 64-bit copy is the one sdl_map.sh keeps current.
@@ -49,10 +56,22 @@ ROUX_LIB32() {
 	done
 
 	ROUX_L32_FILE=$ROUX_PLATFORM_OUT/lib32.sqfs
+	ROUX_L32_KEY=$(python3 -I "$ROUX_ROOT/lib/image/layer.py" result "$ROUX_L32_STAGE/pack" "$(PLATFORM_PACK_OPTIONS "$ROUX_ROOT" "$ROUX_PLATFORM")") ||
+		ROUX_DIE "Could not list the 32-bit libraries"
+	if [ -f "$ROUX_L32_FILE" ] && [ "$(cat "$ROUX_L32_FILE.key" 2>/dev/null)" = "$ROUX_L32_KEY $(stat -c '%s %Y' "$ROUX_L32_FILE")" ]; then
+		rm -rf "$ROUX_L32_STAGE"
+		ROUX_OK "The 32-bit libraries have not changed"
+		return 0
+	fi
 	rm -f "$ROUX_L32_FILE.new"
 	mksquashfs "$ROUX_L32_STAGE/pack" "$ROUX_L32_FILE.new" $(PLATFORM_PACK_OPTIONS "$ROUX_ROOT" "$ROUX_PLATFORM") -b 131072 -noappend -no-xattrs -all-root \
 		-all-time 0 -mkfs-time 0 -reproducible -quiet -no-progress || ROUX_DIE "mksquashfs could not pack the 32-bit libraries"
-	mv -f "$ROUX_L32_FILE.new" "$ROUX_L32_FILE"
+	if cmp -s "$ROUX_L32_FILE.new" "$ROUX_L32_FILE"; then
+		rm -f "$ROUX_L32_FILE.new"
+	else
+		mv -f "$ROUX_L32_FILE.new" "$ROUX_L32_FILE"
+	fi
+	printf '%s %s\n' "$ROUX_L32_KEY" "$(stat -c '%s %Y' "$ROUX_L32_FILE")" >"$ROUX_L32_FILE.key"
 	rm -rf "$ROUX_L32_STAGE"
 	ROUX_OK "Packed $ROUX_L32_FILE ($(du -h "$ROUX_L32_FILE" | cut -f 1))"
 }

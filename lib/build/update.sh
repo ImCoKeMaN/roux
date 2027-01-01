@@ -13,11 +13,6 @@ ROUX_UPDATE_LAST() {
 	[ ! -r "$ROUX_UL_FILE" ] || cat "$ROUX_UL_FILE"
 }
 
-ROUX_UPDATE_RELEASE() {
-	printf '%s-%s\n' "$ROUX_RELEASE_VERSION" "$ROUX_RELEASE_CODENAME" |
-		awk -F - -v OFS=- '{ for (i = 2; i <= NF; i++) $i = substr($i, 1, 1) tolower(substr($i, 2)); print }'
-}
-
 ROUX_UPDATE_SINCE() {
 	awk -F '\t' -v since="$1" -v arch="$ROUX_ARCH" -v platform="${ROUX_PLATFORM:-}" '
 		$1 >= since && $2 == "built" && $5 == "target" && $6 == arch && ($7 == "" || $7 == platform) && !seen[$3]++ { print $3 }
@@ -84,6 +79,7 @@ ROUX_UPDATE() {
 	ROUX_UP_ONLY=
 	ROUX_UP_NEW=
 	ROUX_UP_LIB32=0
+	ROUX_UP_ON=
 	set -- "$@" --end
 	while [ "$1" != --end ]; do
 		case "$1" in
@@ -97,6 +93,7 @@ ROUX_UPDATE() {
 			--new) ROUX_UP_NEW="$ROUX_UP_NEW$2
 "; shift 2 ;;
 			--lib32) ROUX_UP_LIB32=1; shift ;;
+			--on) ROUX_UP_ON=$2; shift 2 ;;
 			-*) ROUX_DIE "Unknown update option $1" ;;
 			*) set -- "$@" "$1"; shift ;;
 		esac
@@ -111,6 +108,8 @@ ROUX_UPDATE() {
 	[ "$#" -gt 0 ] || [ "$ROUX_UP_LIB32" = 1 ] || ROUX_DIE "Nothing to put in the update: name packages, or use --since DATE (or --since last)"
 	[ "$ROUX_UP_LIB32" = 0 ] || ROUX_LIB32_OPTIONS "$ROUX_PLATFORM" >/dev/null || ROUX_DIE "--lib32 needs -p with a platform that has the 32-bit pack"
 	[ -z "$ROUX_UP_SCRIPT" ] || [ -r "$ROUX_UP_SCRIPT" ] || ROUX_DIE "No update script at $ROUX_UP_SCRIPT"
+	case "$ROUX_UP_NAME" in *[!A-Za-z0-9.-]*) ROUX_DIE "--name takes letters, numbers, dots and hyphens, such as Box-Art-Crash-Fix" ;; esac
+	case "$ROUX_UP_ON" in *[!0-9a-f]*) ROUX_DIE "--on takes one build ID, such as 979c89724" ;; esac
 	[ -z "$ROUX_UP_ADD" ] || [ -r "$ROUX_UP_ADD" ] || ROUX_DIE "No update at $ROUX_UP_ADD"
 
 	ROUX_UP_BUILD=$(git -c safe.directory="$ROUX_REPO_ROOT/internal" -C "$ROUX_REPO_ROOT/internal" rev-parse --short HEAD) ||
@@ -175,7 +174,8 @@ ROUX_UPDATE() {
 	fi
 	[ -z "$ROUX_UP_SCRIPT" ] || install -m 0755 "$ROUX_UP_SCRIPT" "$ROUX_UP_PART/script.sh"
 	[ -z "$ROUX_UP_ADD" ] || ROUX_UPDATE_ADD "$ROUX_UP_ADD" "$ROUX_UP_STAGE" "$ROUX_UP_BUILD"
-	sed "s/@VERSION@/${ROUX_RELEASE_VERSION}_$ROUX_RELEASE_CODENAME/" "$ROUX_ROOT/packages/files/update/install.sh" >"$ROUX_UP_STAGE/opt/update.sh"
+	sed -e "s/@VERSION@/${ROUX_RELEASE_VERSION}_$ROUX_RELEASE_CODENAME/" -e "s/@BUILDS@/${ROUX_UP_ON:+$ROUX_UP_ON $ROUX_UP_BUILD}/" \
+		"$ROUX_ROOT/packages/files/update/install.sh" >"$ROUX_UP_STAGE/opt/update.sh"
 	chmod 0755 "$ROUX_UP_STAGE/opt/update.sh"
 
 	(cd "$ROUX_UP_STAGE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r ROUX_UP_FILE; do
@@ -184,10 +184,10 @@ ROUX_UPDATE() {
 	mv -f "$ROUX_UP_DIR/manifest.sha256.new" "$ROUX_UP_STAGE/manifest.sha256"
 
 	ROUX_UP_STAMP=$(date '+%Y-%m-%d %H:%M:%S')
-	ROUX_UP_FOR=$(ROUX_UPDATE_TARGET)-
-	[ "$ROUX_UP_ALL" = 0 ] || ROUX_UP_FOR=$ROUX_ARCH-
+	ROUX_UP_FOR=_$(ROUX_UPDATE_TARGET)
+	[ "$ROUX_UP_ALL" = 0 ] || ROUX_UP_FOR=_$ROUX_ARCH
 	[ -z "$ROUX_UP_ADD" ] || ROUX_UP_FOR=
-	ROUX_UP_FILE=$ROUX_UP_DIR/MustardOS-Patch-$ROUX_UP_FOR${ROUX_UP_NAME:-$(ROUX_UPDATE_RELEASE)}-$ROUX_UP_BUILD.muxupd
+	ROUX_UP_FILE=$ROUX_UP_DIR/MustardOS_Patch${ROUX_UP_FOR}_$ROUX_RELEASE_VERSION${ROUX_UP_NAME:+_$ROUX_UP_NAME}_$ROUX_UP_BUILD.muxupd
 	rm -f "$ROUX_UP_FILE"
 	(cd "$ROUX_UP_STAGE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | zip -q -X -9 "$ROUX_UP_FILE" -@) ||
 		ROUX_DIE "Could not write $ROUX_UP_FILE"
@@ -195,6 +195,6 @@ ROUX_UPDATE() {
 	ROUX_UP_COUNT=$(($(wc -l <"$ROUX_UP_STAGE/manifest.sha256")))
 	rm -rf "$ROUX_UP_STAGE"
 	ROUX_LOG "Wrote $ROUX_UP_FILE ($ROUX_UP_COUNT files, $(du -h "$ROUX_UP_FILE" | cut -f 1))"
-	ROUX_LOG "It installs on $ROUX_RELEASE_VERSION $ROUX_RELEASE_CODENAME only and changes the build ID to $ROUX_UP_BUILD"
+	ROUX_LOG "It installs on $ROUX_RELEASE_VERSION $ROUX_RELEASE_CODENAME${ROUX_UP_ON:+ build $ROUX_UP_ON} only and changes the build ID to $ROUX_UP_BUILD"
 	ROUX_LOG "Users copy it to the ARCHIVE folder on a storage card and install it from Applications > Archive Manager"
 }

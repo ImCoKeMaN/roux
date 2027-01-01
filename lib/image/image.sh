@@ -109,6 +109,7 @@ ROUX_CHECK_NAMES() {
 }
 
 ROUX_IMAGE() {
+	ROUX_IM_FINISH=0
 	ROUX_IMAGE_MAKE "$@"
 	[ -z "$ROUX_IM_BUILT" ] || ROUX_OK "Images are in $ROUX_WORKSPACE/device/$ROUX_IO_COOKBOOK:$ROUX_IM_BUILT"
 	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These images did not build:$ROUX_IM_FAILED. Finished work is kept, so try again with ./roux image --cookbook $ROUX_IO_COOKBOOK --kernel $ROUX_IO_KERNEL$ROUX_IM_FAILED"
@@ -128,7 +129,10 @@ ROUX_IMAGE_SPACE() {
 }
 
 ROUX_IMAGE_PLATFORMS() {
-	ROUX_IM_PLATFORMS=$(for ROUX_IM_D in "$@"; do ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]'; done | sort -u)
+	ROUX_IM_PLATFORMS=$(for ROUX_IM_D in "$@"; do ROUX_DEVICE_FIELD "$ROUX_IM_D" 1 | tr '[:upper:]' '[:lower:]'; done | sort -u |
+		while read -r ROUX_IM_P; do
+			printf '%s %s\n' "$(sed -n 's/^ROUX_ARCH=//p' "$ROUX_ROOT/device/platform/$ROUX_IM_P/platform.conf")" "$ROUX_IM_P"
+		done | LC_ALL=C sort | sed 's/.* //')
 }
 
 # One platform or device failing leaves the others to finish. Sets ROUX_IM_BUILT and ROUX_IM_FAILED.
@@ -176,28 +180,120 @@ ROUX_IMAGE_MAKE() {
 	# Each image is single threaded, so several devices are built side by side, each with its own log.
 	mkdir -p "$ROUX_WORKSPACE/log/image"
 	ROUX_IM_STATUS=$(mktemp -d "$ROUX_WORKSPACE/.images.XXXXXX")
-	ROUX_IM_BATCH=0
 	ROUX_IM_PIDS=
-	for ROUX_IM_D in $ROUX_IM_READY; do
-		ROUX_IMAGE_DEVICE "$ROUX_IM_D" "$ROUX_IM_STATUS/$ROUX_IM_D" &
+	ROUX_IM_FINISH_PIDS=
+	# shellcheck disable=SC2046,SC2086
+	set -- $(ROUX_IMAGE_ORDER $ROUX_IM_READY)
+	ROUX_IM_SLOTS=${ROUX_IMAGE_PARALLEL:-3}
+	[ "$ROUX_IM_SLOTS" -ge 1 ] || ROUX_IM_SLOTS=1
+	ROUX_IMAGE_READAHEAD=${ROUX_READ_FIRST:-auto}
+	if [ "$ROUX_IMAGE_READAHEAD" = auto ]; then
+		ROUX_IMAGE_READAHEAD=no
+		[ "$#" -ne 1 ] && [ "$ROUX_IM_SLOTS" -ne 1 ] || ROUX_IMAGE_READAHEAD=yes
+	fi
+	export ROUX_IMAGE_READAHEAD
+	[ "${ROUX_IM_FINISH:-0}" -eq 0 ] || [ "$#" -eq 0 ] || ROUX_IMAGE_PROGRESS "$#"
+	ROUX_IM_SLOT=0
+	while [ "$ROUX_IM_SLOT" -lt "$ROUX_IM_SLOTS" ] && [ "$ROUX_IM_SLOT" -lt "$#" ]; do
+		ROUX_IMAGE_WORKER "$@" &
 		ROUX_IM_PIDS="$ROUX_IM_PIDS $!"
-		ROUX_IM_BATCH=$((ROUX_IM_BATCH + 1))
-		if [ "$ROUX_IM_BATCH" -ge "${ROUX_IMAGE_PARALLEL:-3}" ]; then
-			wait $ROUX_IM_PIDS || :
-			ROUX_IM_PIDS=
-			ROUX_IM_BATCH=0
+		ROUX_IM_SLOT=$((ROUX_IM_SLOT + 1))
+	done
+	if [ "${ROUX_IM_FINISH:-0}" -gt 0 ]; then
+		ROUX_IM_FINISH=${ROUX_COMPRESS_PARALLEL:-auto}
+		if [ "$ROUX_IM_FINISH" = auto ]; then
+			ROUX_IM_FINISH=2
+			if [ "$ROUX_JOBS" -lt 4 ] || awk '/^MemTotal:/ { exit $2 >= 12000000 }' /proc/meminfo; then ROUX_IM_FINISH=1; fi
 		fi
+		[ "$ROUX_IM_FINISH" -le "$#" ] || ROUX_IM_FINISH=$(($# > 0 ? $# : 1))
+		[ "$ROUX_IM_FINISH" -le "$ROUX_JOBS" ] || ROUX_IM_FINISH=$ROUX_JOBS
+		if [ "${ROUX_RELEASE_OVERLAP:-yes}" = no ]; then
+			[ -z "$ROUX_IM_PIDS" ] || wait $ROUX_IM_PIDS || :
+			ROUX_IM_PIDS=
+		fi
+	fi
+	ROUX_IM_SLOT=0
+	while [ "$ROUX_IM_SLOT" -lt "${ROUX_IM_FINISH:-0}" ] && [ "$#" -gt 0 ]; do
+		ROUX_FINISH_WORKER "$@" &
+		ROUX_IM_FINISH_PIDS="$ROUX_IM_FINISH_PIDS $!"
+		ROUX_IM_SLOT=$((ROUX_IM_SLOT + 1))
 	done
 	[ -z "$ROUX_IM_PIDS" ] || wait $ROUX_IM_PIDS || :
+	: >"$ROUX_IM_STATUS/.built"
+	[ -z "$ROUX_IM_FINISH_PIDS" ] || wait $ROUX_IM_FINISH_PIDS || :
 	ROUX_IM_BUILT=
-	for ROUX_IM_D in $ROUX_IM_READY; do
-		if [ "$(cat "$ROUX_IM_STATUS/$ROUX_IM_D" 2>/dev/null)" = 0 ]; then
+	for ROUX_IM_D in "$@"; do
+		if [ "$(cat "$ROUX_IM_STATUS/$ROUX_IM_D" 2>/dev/null)" = 0 ] &&
+			{ [ "${ROUX_IM_FINISH:-0}" -eq 0 ] || [ -e "$ROUX_IM_STATUS/$ROUX_IM_D.finished" ]; }; then
 			ROUX_IM_BUILT="$ROUX_IM_BUILT $ROUX_IM_D"
 		else
 			ROUX_IM_FAILED="$ROUX_IM_FAILED $ROUX_IM_D"
 		fi
 	done
 	rm -rf "$ROUX_IM_STATUS"
+}
+
+ROUX_IMAGE_ORDER() {
+	for ROUX_IR_D in "$@"; do
+		ROUX_IR_P=$(ROUX_DEVICE_FIELD "$ROUX_IR_D" 1 | tr '[:upper:]' '[:lower:]')
+		printf '%s %s\n' "$(sed -n 's/^ROUX_ARCH=//p' "$ROUX_ROOT/device/platform/$ROUX_IR_P/platform.conf")" "$ROUX_IR_D"
+	done | awk '{ arch[NR] = $1; name[NR] = $2; count[$1]++ }
+		END { for (n = 1; n <= NR; n++) for (i = 1; i <= NR; i++) if (count[arch[i]] == n) print name[i] }'
+}
+
+ROUX_IMAGE_WORKER() {
+	for ROUX_IW_D in "$@"; do
+		mkdir "$ROUX_IM_STATUS/$ROUX_IW_D.taken" 2>/dev/null || continue
+		ROUX_IMAGE_DEVICE "$ROUX_IW_D" "$ROUX_IM_STATUS/$ROUX_IW_D" &
+		wait "$!" || :
+	done
+}
+
+ROUX_FINISH_WORKER() {
+	while :; do
+		ROUX_FW_ENDING=
+		ROUX_FW_FOUND=
+		[ ! -e "$ROUX_IM_STATUS/.built" ] || ROUX_FW_ENDING=1
+		for ROUX_FW_D in "$@"; do
+			[ "$(cat "$ROUX_IM_STATUS/$ROUX_FW_D" 2>/dev/null)" = 0 ] || continue
+			mkdir "$ROUX_IM_STATUS/$ROUX_FW_D.finishing" 2>/dev/null || continue
+			ROUX_FW_FOUND=1
+			ROUX_FINISH_DEVICE "$ROUX_FW_D" "$#" &
+			wait "$!" || :
+		done
+		[ -z "$ROUX_FW_FOUND" ] || continue
+		[ -z "$ROUX_FW_ENDING" ] || return 0
+		sleep 1
+	done
+}
+
+ROUX_FINISH_DEVICE() {
+	ROUX_FD_NUMBER=1
+	until mkdir "$ROUX_IM_STATUS/.place.$ROUX_FD_NUMBER" 2>/dev/null; do ROUX_FD_NUMBER=$((ROUX_FD_NUMBER + 1)); done
+	if (ROUX_VERIFY_DEVICE "$1" "$ROUX_FD_NUMBER" "$2") &&
+		(
+			ROUX_SHRINK_PLACE="$ROUX_FD_NUMBER of $2"
+			ROUX_SHRINK_JOBS=$((ROUX_JOBS / ROUX_IM_FINISH))
+			ROUX_SHRINK --cookbook "$ROUX_IO_COOKBOOK" "$1"
+		); then
+		: >"$ROUX_IM_STATUS/$1.finished"
+	fi
+	[ -e "$ROUX_IM_STATUS/.first" ] || date +%s >"$ROUX_IM_STATUS/.first"
+	ROUX_IMAGE_PROGRESS "$2"
+}
+
+ROUX_IMAGE_PROGRESS() {
+	ROUX_IG_DONE=$(find "$ROUX_IM_STATUS" -name '*.finished' | wc -l)
+	ROUX_IG_LEFT=
+	if [ "$ROUX_IG_DONE" -ge 4 ] && [ "$ROUX_IG_DONE" -lt "$1" ]; then
+		ROUX_IG_LEFT=$((($(date +%s) - $(cat "$ROUX_IM_STATUS/.first")) * ($1 - ROUX_IG_DONE) / (ROUX_IG_DONE - 1) / 60 + 1))
+		if [ "$ROUX_IG_LEFT" -ge 60 ]; then
+			ROUX_IG_LEFT=", about $((ROUX_IG_LEFT / 60)) h $((ROUX_IG_LEFT % 60)) min left"
+		else
+			ROUX_IG_LEFT=", about $ROUX_IG_LEFT min left"
+		fi
+	fi
+	ROUX_LOG "Progress: $ROUX_IG_DONE of $1 images, ready to share$ROUX_IG_LEFT"
 }
 
 ROUX_IMAGE_PARTS() {
@@ -260,6 +356,10 @@ ROUX_IMAGE_DEVICE() {
 	ROUX_IMAGE_LIBPACK=$(ROUX_COOKBOOK option "$ROUX_IO_COOKBOOK" libpack)
 	ROUX_IMAGE_BOARD_ROOTFS=$ROUX_ID_OUT/platform/$ROUX_ID_P/board/$ROUX_ID_LOWER/rootfs/$ROUX_IO_COOKBOOK
 	ROUX_BOARD_HAS_VARIANTS "$ROUX_ID_LOWER" || ROUX_IMAGE_BOARD_ROOTFS=
+	ROUX_IMAGE_ARCH=${ROUX_ID_ARCH:-$ROUX_ARCH}
+	ROUX_IMAGE_OUT=$ROUX_ID_OUT
+	ROUX_IMAGE_PACKAGES=$(ROUX_PLATFORM='' && ROUX_SET_PACKAGES "$ROUX_IO_COOKBOOK" | tr '\n' ' ')
+	export ROUX_IMAGE_ARCH ROUX_IMAGE_OUT ROUX_IMAGE_PACKAGES
 	export ROUX_IMAGE_BOARD_ROOTFS ROUX_IMAGE_KERNEL_DIR ROUX_IMAGE_KERNEL_FILE ROUX_IMAGE_LOADER ROUX_IMAGE_LIB32 ROUX_IMAGE_ROOTFS_SIZE ROUX_IMAGE_NAME_PREFIX ROUX_IMAGE_COOKBOOK ROUX_IMAGE_ROOTFS_MIN_FREE ROUX_IMAGE_LIBPACK
 	ROUX_ID_LOG=$ROUX_WORKSPACE/log/image/$1.log
 	ROUX_ID_START=$(date +%s)
@@ -304,26 +404,11 @@ ROUX_RELEASE_IMAGES() {
 	else
 		ROUX_LOG "Upstream access is disabled; building with pinned libretro sources"
 	fi
-	ROUX_LOG "Building, verifying and shrinking: $ROUX_RI_DEVICES"
+	ROUX_LOG "Building, checking and compressing: $ROUX_RI_DEVICES"
+	ROUX_IM_FINISH=1
 	# shellcheck disable=SC2086
 	ROUX_IMAGE_MAKE --kernel "$ROUX_RI_KERNEL" --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_DEVICES
-	ROUX_RI_GOOD=
-	ROUX_RI_NUMBER=0
-	# shellcheck disable=SC2086
-	set -- $ROUX_IM_BUILT
-	for ROUX_RI_D in "$@"; do
-		ROUX_RI_NUMBER=$((ROUX_RI_NUMBER + 1))
-		if (ROUX_VERIFY_DEVICE "$ROUX_RI_D" "$ROUX_RI_NUMBER" "$#"); then
-			ROUX_RI_GOOD="$ROUX_RI_GOOD $ROUX_RI_D"
-		else
-			ROUX_IM_FAILED="$ROUX_IM_FAILED $ROUX_RI_D"
-		fi
-	done
-	if [ -n "$ROUX_RI_GOOD" ]; then
-		# shellcheck disable=SC2086
-		ROUX_SHRINK --cookbook "$ROUX_RI_COOKBOOK" $ROUX_RI_GOOD
-		ROUX_OK "Release files for$ROUX_RI_GOOD are in $ROUX_WORKSPACE/compress/$ROUX_RI_COOKBOOK"
-	fi
+	[ -z "$ROUX_IM_BUILT" ] || ROUX_OK "Release files for$ROUX_IM_BUILT are in $ROUX_WORKSPACE/compress/$ROUX_RI_COOKBOOK"
 	[ -z "$ROUX_IM_FAILED" ] || ROUX_DIE "These releases did not finish:$ROUX_IM_FAILED. Finished work is kept, so try again with ./roux release --cookbook $ROUX_RI_COOKBOOK --kernel $ROUX_RI_KERNEL$ROUX_IM_FAILED"
 }
 
@@ -335,22 +420,22 @@ ROUX_VERIFY() {
 	set -- $(ROUX_DEVICE_TARGETS "$@")
 	ROUX_VF_NUMBER=0
 	for ROUX_VF_D in "$@"; do
+		ROUX_LOG "Progress: $ROUX_VF_NUMBER of $# images, checking"
 		ROUX_VF_NUMBER=$((ROUX_VF_NUMBER + 1))
 		ROUX_VERIFY_DEVICE "$ROUX_VF_D" "$ROUX_VF_NUMBER" "$#"
+		ROUX_LOG "Progress: $ROUX_VF_NUMBER of $# images, checked"
 	done
 }
 
 ROUX_VERIFY_DEVICE() {
 	ROUX_VD_IMAGE=$(ROUX_IMAGE_FILE "$1")
 	[ -f "$ROUX_VD_IMAGE" ] || ROUX_DIE "No $ROUX_IO_COOKBOOK image for $1, so run ./roux image --cookbook $ROUX_IO_COOKBOOK $1"
-	ROUX_LOG "Progress: $(($2 - 1)) of $3 images, checking"
 	ROUX_LOG "Checking $1 ($2 of $3)"
 	ROUX_VD_START=$(date +%s)
 	MUOS_REPO_ROOT=$ROUX_REPO_ROOT \
 		ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/verify.sh" "$ROUX_VD_IMAGE" "$(ROUX_DEVICE_FIELD "$1" 3)" >/dev/null ||
 		ROUX_DIE "$1 did not verify"
 	ROUX_LOG "Checked $1 in $(($(date +%s) - ROUX_VD_START))s"
-	ROUX_LOG "Progress: $2 of $3 images, checked"
 }
 
 ROUX_SHRINK() {
@@ -368,7 +453,9 @@ ROUX_SHRINK() {
 		done
 		mkdir -p "$ROUX_WORKSPACE/compress/$ROUX_IO_COOKBOOK"
 		# shellcheck disable=SC2086
-		MUOS_VERSION=$MUOS_VERSION MUOS_CODENAME=$MUOS_CODENAME COMPRESS_LEVEL=${COMPRESS_LEVEL:-6} COMPRESS_JOBS=$ROUX_JOBS \
+		MUOS_VERSION=$MUOS_VERSION MUOS_CODENAME=$MUOS_CODENAME COMPRESS_LEVEL=${COMPRESS_LEVEL:-6} COMPRESS_JOBS=${ROUX_SHRINK_JOBS:-$ROUX_JOBS} \
+			COMPRESS_PLACE=${ROUX_SHRINK_PLACE:-} COMPRESS_MEMORY=$((${ROUX_COMPRESS_MEMORY:-60} / (${ROUX_IM_FINISH:-0} > 1 ? ROUX_IM_FINISH : 1))) COMPRESS_BAR=$([ "${ROUX_IM_FINISH:-0}" -gt 1 ] && echo no || echo yes) \
+			COMPRESS_STORE=$([ "${ROUX_SHARE_BLOCKS:-yes}" = yes ] && echo "$ROUX_WORKSPACE/shared") COMPRESS_KEEP=${ROUX_BLOCK_DAYS:-14} \
 			RELEASE_ASSET_LIMIT=${RELEASE_ASSET_LIMIT:-2147483648} \
 			ROUX_SYSTEM_PYTHON sh "$ROUX_ROOT/lib/release/compress.sh" "$ROUX_WORKSPACE/compress/$ROUX_IO_COOKBOOK" "$ROUX_WORKSPACE/var/build.id" $ROUX_CP_IMAGES
 	) || ROUX_DIE "Compression failed"

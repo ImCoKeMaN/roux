@@ -39,6 +39,8 @@
 ```
 
 - Builds the frontend from `../frontend`.
+- Images and `push` use the last build when nothing it reads has changed.
+  `./roux frontend` always builds.
 - `./roux devices` lists each device's platform for `-p`.
 - Set `ROUX_PUSH_HOST=root@192.168.0.10`, or `adb`, in `config/local.conf` to
   leave the address out.

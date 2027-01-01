@@ -14,6 +14,8 @@
 ```
 
 - `image` builds. `release` builds, checks and compresses.
+- Each image is checked and compressed while the next ones build. Settings >
+  All settings > Advanced can change this.
 - Only the devices you name are prepared, so one image is quick to start.
 - Images go in `workspace/device`, with compressed copies in
   `workspace/compress`.
@@ -58,16 +60,19 @@
 # only the files that changed, for every device
 ./roux -p jz4770 update --all --only 'opt/muos/frontend/lib/*' frontend
 ./roux -p h700 update --all --only 'opt/muos/frontend/lib/*' \
-  --add workspace/update/MustardOS-Patch-mipsel-2612-Supernova-BUILD.muxupd \
+  --add workspace/update/MustardOS_Patch_mipsel_2612_BUILD.muxupd \
   frontend
 ```
 
 - The archive goes to `workspace/update`, named after the release and the build
-  ID. Add `--name NAME` to use another name in place of the release.
+  ID. Add `--name Box-Art-Crash-Fix` to say what it fixes, which gives
+  `MustardOS_Patch_2612_Box-Art-Crash-Fix_BUILD.muxupd`.
 - People copy it to the `ARCHIVE` folder on their card and install it from
   Applications > Archive Manager.
 - It installs on the release it was made for, then reboots the device. Any other
   version shows a notice and stays as it was.
+- `--on BUILD` also refuses every other build of that release. Use it when the
+  files only work with the programs of one build. Give it for every part.
 - The build ID becomes the current commit of `internal`, so commit there first.
 - `--only` skips files the device lacks, so one archive suits the Full Release
   and Low Fat Mustard. `--new` adds the files that match even when they are

@@ -3,6 +3,7 @@ kind = target
 style = custom
 per_platform = yes
 repo = frontend
+reads = internal/config internal/kiosk internal/share/hotkey internal/share/profile internal/share/soundfont output/armhf/toolchain/bin
 depends = toolchain sdl2 sdl2-image sdl2-ttf sdl2-mixer sdl3 sdl3-image sdl3-ttf sdl3-mixer harfbuzz freetype libpng jpeg-turbo zlib zstd curl openssl libdrm libglvnd libxcrypt vulkan-headers bzip2 xz
 
 [build]

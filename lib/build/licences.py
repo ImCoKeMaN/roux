@@ -136,7 +136,7 @@ def main():
             named.setdefault(key, set()).add(path)
             wants[name].append((f"={path}", key, None))
 
-    texts = {}
+    texts, dates = {}, {}
     with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, min(6, int(os.environ.get("ROUX_JOBS", "4"))))) as pool:
         jobs = {}
         for key, path in archives.items():
@@ -144,9 +144,11 @@ def main():
             suffix = "-" + hashlib.sha256(" ".join(extra).encode()).hexdigest()[:12] if extra else ""
             saved = os.path.join(store, f"{key}{suffix}.json")
             if os.path.exists(saved) or os.path.exists(path):
-                jobs[key] = pool.submit(collect, path, saved, extra)
-        for key, job in jobs.items():
+                jobs[key] = pool.submit(collect, path, saved, extra), saved
+        for key, (job, saved) in jobs.items():
             texts[key] = job.result()
+            if os.path.exists(saved):
+                dates[key] = os.stat(saved).st_mtime_ns
 
     base = os.path.join(root, "usr/share/licenses")
     first, missing, bundled, count = {}, [], [], 0
@@ -155,7 +157,9 @@ def main():
         for place, key, plain in wants[name]:
             if plain:
                 found = {}
+                key = plain
                 if os.path.exists(plain):
+                    dates[key] = os.stat(plain).st_mtime_ns
                     with open(plain, encoding="latin-1") as handle:
                         found["LICENSE"] = handle.read()
             elif place.startswith("="):
@@ -181,6 +185,8 @@ def main():
                     with open(target, "w", encoding="latin-1", newline="") as handle:
                         handle.write(text)
                     os.chmod(target, 0o644)
+                    if key in dates:
+                        os.utime(target, ns=(dates[key], dates[key]))
                     first[digest] = target
                 count += 1
         if not used and not os.path.isdir(folder):

@@ -30,12 +30,30 @@ IMAGE_NAME=${ROUX_IMAGE_NAME_PREFIX:-MustardOS}_${DEVICE_NAME}_${MUOS_VERSION}_$
 EMULATED=${ROUX_IMAGE_EMULATED:-}
 [ -n "$EMULATED" ] || [ -f "$WORKSPACE/base/$DEVICE_PACKAGE.img" ] || { echo "No base image for $DEVICE_NAME in $WORKSPACE/base" >&2; exit 1; }
 
-mkdir -p "$OUTPUT_DIR"
-STAGE=$(mktemp -d "$OUTPUT_DIR/.image.XXXXXX")
-trap 'rm -rf "$STAGE"' EXIT
-LIBPACK_STORE=$STAGE/libpack
-mkdir -p "$LIBPACK_STORE"
 trap 'exit 1' INT TERM HUP
+if [ -z "${ROUX_IMAGE_STAGE:-}" ]; then
+	mkdir -p "$OUTPUT_DIR"
+	STAGE=$(mktemp -d "$OUTPUT_DIR/.image.XXXXXX")
+	. "$ROUX_ROOT/lib/image/layers.sh"
+	trap 'LAYERS_REMOVE "$STAGE"' EXIT
+	if [ -z "$EMULATED" ] && LAYERS_WORK "$STAGE"; then
+		LOWER=$MUSTARDOS_TREE
+		if [ -n "${ROUX_IMAGE_BOARD_ROOTFS:-}" ] && [ -d "$ROUX_IMAGE_BOARD_ROOTFS" ]; then
+			LOWER=$ROUX_IMAGE_BOARD_ROOTFS:$LOWER
+		elif [ -z "${ROUX_IMAGE_KERNEL_DIR:-}" ] && [ -n "${ROUX_IMAGE_COOKBOOK:-}" ] && LAYERS_PLATFORM; then
+			ROUX_IMAGE_LAYER=$LAYER
+			LOWER=$LAYER/changes:$LOWER
+			LAYERS_TIDY
+		fi
+		LAYERS_FOLDERS "$STAGE"
+		ROUX_IMAGE_STAGE=$STAGE
+		export ROUX_IMAGE_STAGE ROUX_IMAGE_LAYER
+		LAYERS_ENTER "$STAGE" "$LOWER" sh "$0" "$@"
+		exit
+	fi
+fi
+STAGE=${ROUX_IMAGE_STAGE:-$STAGE}
+LIBPACK_STORE=${ROUX_IMAGE_LAYER:-$STAGE}/pack
 DEVICE_IMAGE=$STAGE/$DEVICE_PACKAGE.img
 EXT4=$STAGE/rootfs.ext4
 MOUNT_POINT=$STAGE/tree
@@ -43,44 +61,23 @@ OPT=$MOUNT_POINT/opt/muos
 
 printf '\nBuilding %s\n' "$IMAGE_NAME"
 [ -n "$EMULATED" ] || cp --reflink=auto "$WORKSPACE/base/$DEVICE_PACKAGE.img" "$DEVICE_IMAGE"
-cp -a --reflink=auto "$MUSTARDOS_TREE" "$MOUNT_POINT"
+[ -n "${ROUX_IMAGE_STAGE:-}" ] || cp -a --reflink=auto "$MUSTARDOS_TREE" "$MOUNT_POINT"
 if [ -n "${ROUX_IMAGE_BOARD_ROOTFS:-}" ] && [ -d "$ROUX_IMAGE_BOARD_ROOTFS" ]; then
-	cp -a --reflink=auto --remove-destination "$ROUX_IMAGE_BOARD_ROOTFS/." "$MOUNT_POINT/"
+	[ -n "${ROUX_IMAGE_STAGE:-}" ] || cp -a --reflink=auto --remove-destination "$ROUX_IMAGE_BOARD_ROOTFS/." "$MOUNT_POINT/"
 	printf '\t- Added the board packages from %s\n' "$ROUX_IMAGE_BOARD_ROOTFS"
 fi
-INSTALL_DEVICE_TREE
-if [ -n "${ROUX_IMAGE_LIB32:-}" ]; then
-	install -m 644 "$ROUX_IMAGE_LIB32" "$OPT/share/lib32.sqfs"
-	mkdir -p "$MOUNT_POINT/lib" "$MOUNT_POINT/usr/lib32"
-	ln -sfn /usr/lib32/ld-linux-armhf.so.3 "$MOUNT_POINT/lib/ld-linux-armhf.so.3"
-	printf '\t- Added the 32-bit library pack\n'
+if [ -z "${ROUX_IMAGE_LAYER:-}" ]; then
+	mkdir -p "$LIBPACK_STORE"
+	PREPARE_SYSTEM "$STAGE/init-source"
 fi
-for DIR in boot mmc sdcard usb; do mkdir -p "$MOUNT_POINT/mnt/$DIR"; done
+INSTALL_DEVICE_TREE
 for REQUIRED in init sbin/init bin/sh sbin/udevd ${ROUX_IMAGE_LOADER:?} opt/muos/script/init/sysinit opt/muos/frontend/module/muxfrontend; do
 	[ -x "$MOUNT_POINT/$REQUIRED" ] || { echo "Missing boot executable /$REQUIRED" >&2; exit 1; }
 done
-sh "$OPT/script/system/rootfs.sh" install "$MOUNT_POINT"
-INIT_SOURCE=$STAGE/init-source
-STAGE_USER_DATA "$INTERNAL_REPO" "$INIT_SOURCE" "$OPT"
-CREATE_ARCHIVE 'initial user data' init "$INIT_SOURCE" "$OPT/share/archive/muos.init.zip"
-CREATE_ARCHIVE 'RetroArch configuration' config "$OPT/share/info" "$OPT/share/archive/ra.config.zip"
-CREATE_ARCHIVE 'name configuration' name "$OPT/share/info" "$OPT/share/archive/muos.name.zip"
-
-LIBPACK_LIST=$INTERNAL_REPO/share/conf/libpack.list
 if [ "${ROUX_IMAGE_LIBPACK:-yes}" = no ]; then
 	rm -rf "$OPT/device/pack"
-elif [ -f "$LIBPACK_LIST" ]; then
-	printf '\t- Building compressed library pack\n'
-	python3 -I "$SCRIPT_ROOT/libpack.py" "$MOUNT_POINT" "$LIBPACK_LIST" "$LIBPACK_STORE" "$(LIBPACK_NAME)" $(PLATFORM_PACK_OPTIONS "$DEVICE_CONF_ROOT" "$(LIBPACK_NAME)")
+elif [ -f "$INTERNAL_REPO/share/conf/libpack.list" ]; then
 	STAGE_PLATFORM_PACK "$OPT"
-fi
-if [ "$(PLATFORM_VALUE "$DEVICE_CONF_ROOT" "$ROOTFS_PLATFORM" PLATFORM_CEDAR)" = yes ]; then
-	if [ -d "$OPT/share/wasabi/cedar" ]; then
-		cp -f "$OPT/share/wasabi/cedar/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
-		cp -f "$OPT/share/wasabi/cedar/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
-	fi
-else
-	rm -rf "$OPT/share/wasabi/cedar"
 fi
 
 git -C "$INTERNAL_REPO" rev-parse --short HEAD >"$STAGE/build.id"
@@ -111,7 +108,7 @@ if [ -n "${ROUX_IMAGE_KERNEL_DIR:-}" ]; then
 		python3 -I "$ROUX_ROOT/lib/build/cookbook.py" "${ROUX_RECIPE_CACHE:-}" modules "$ROUX_IMAGE_COOKBOOK" "$MOUNT_POINT"
 	fi
 fi
-PREPARE_KERNEL_MODULES
+[ -n "${ROUX_IMAGE_LAYER:-}" ] || PREPARE_KERNEL_MODULES
 [ -n "$EMULATED" ] || UPDATE_DEVICE_HEAD
 MEDIA_FIT_LIST=$ROUX_ROOT/config/backgrounds.list
 SCREEN_W=$(cat "$OPT/device/config/screen/width" 2>/dev/null) || SCREEN_W=
@@ -131,10 +128,19 @@ if [ -n "$EMULATED" ]; then
 	ROOTFS_FS=" ROOTFS"
 else
 	python3 "$IMAGE_TOOL" resize "$DEVICE_IMAGE" "$((SIZE * 1048576))" >/dev/null
-	sh "$SCRIPT_ROOT/stamp.sh" "$DEVICE_IMAGE" "$MOUNT_POINT" "$DEVICE_PACKAGE"
+	MUOS_TREE_CACHE=${ROUX_IMAGE_LAYER:+$ROUX_IMAGE_LAYER/digests} sh "$SCRIPT_ROOT/stamp.sh" "$DEVICE_IMAGE" "$MOUNT_POINT" "$DEVICE_PACKAGE"
 	ROOTFS_FS=$(python3 -I -c 'import json, sys; fs = json.load(open(sys.argv[1])).get("rootfs_filesystem", {}); print(fs.get("uuid", ""), fs.get("label", "ROOTFS"))' "$ROUX_ROOT/device/$DEVICE_PACKAGE/base/layout.json")
 fi
 ROOTFS_FEATURES=$(cat "$OPT/device/config/storage/ext4" 2>/dev/null) || ROOTFS_FEATURES=
+if [ -z "$EMULATED" ] && [ "${ROUX_SHARE_FILES:-yes}" = yes ] && [ -n "${ROUX_IMAGE_PACKAGES:-}" ]; then
+	ROUX_IMAGE_READAHEAD=no
+	ROUX_IMAGE_MARKS=$STAGE/marks
+	ROUX_IMAGE_SYSTEM=$MUSTARDOS_TREE
+	[ -z "${ROUX_IMAGE_LAYER:-}" ] || ROUX_IMAGE_SYSTEM=$STAGE/system
+	ROUX_IMAGE_PLATFORM=$ROOTFS_PLATFORM
+	export ROUX_IMAGE_MARKS ROUX_IMAGE_SYSTEM ROUX_IMAGE_PLATFORM
+fi
+[ "${ROUX_IMAGE_READAHEAD:-no}" = no ] || python3 -I "$ROUX_ROOT/lib/build/readahead.py" tree "$MOUNT_POINT" || :
 sh "$ROUX_ROOT/lib/image/rootfs-ext4.sh" "$MOUNT_POINT" "$EXT4" "$SIZE" "${ROOTFS_FS%% *}" "${ROOTFS_FS#* }" "$ROOTFS_FEATURES"
 CHECK_ROOTFS_FREE "$EXT4" "$MIN_FREE"
 DEVICE_LOAD "$DEVICE_PACKAGE"
@@ -150,6 +156,13 @@ else
 fi
 MANIFEST="$IMAGE_NAME.$(date -u +%Y%m%dT%H%M%SZ).$$.manifest.json"
 python3 -I "$ROUX_ROOT/lib/image/image_manifest.py" snapshot "$MOUNT_POINT" "$MUSTARDOS_TREE.packages.tsv" "$IMAGE_NAME" "$STAGE/$MANIFEST"
+mkdir -p "$WORKSPACE/shared/marks"
+rm -f "$WORKSPACE/shared/marks/$IMAGE_NAME"
+if [ -s "$STAGE/marks" ]; then
+	ROOTFS_OFFSET=$(python3 "$IMAGE_TOOL" locate "$STAGE/$IMAGE_NAME" rootfs)
+	awk -v offset="${ROOTFS_OFFSET%% *}" '{ printf "%.0f\n", $1 + offset }' "$STAGE/marks" >"$STAGE/marks.new"
+	mv -f "$STAGE/marks.new" "$WORKSPACE/shared/marks/$IMAGE_NAME"
+fi
 mv -f "$STAGE/$IMAGE_NAME" "$OUTPUT_DIR/$IMAGE_NAME"
 MANIFEST_DIR=$WORKSPACE/manifest
 python3 -I "$ROUX_ROOT/lib/image/image_manifest.py" publish "$STAGE/$MANIFEST" "$MANIFEST_DIR" "$IMAGE_NAME" "$OUTPUT_DIR"

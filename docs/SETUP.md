@@ -138,7 +138,8 @@ Ubuntu is the one exception. It needs the two commands under
   or another Roux is running.
 - Set `ROUX_SELF_UPDATE=no` in `config/local.conf` to turn this off.
 - Brings the repositories in `config/repos.list` up to date on the same
-  schedule, but leaves any with uncommitted changes or local commits alone.
+  schedule. It leaves a repository alone when it has local commits, or when an
+  update changes a file you have changed too.
 - Set `ROUX_REPO_UPDATE=no` to leave them alone.
 - `./roux check-sources` checks that every source still downloads.
 - Opening the menu runs a startup check, logged in `workspace/log/roux`, that

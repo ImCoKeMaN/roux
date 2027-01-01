@@ -1,6 +1,7 @@
 """Ship data once when both the system and the card need it."""
 import filecmp
 import glob
+import hashlib
 import os
 import shutil
 import sys
@@ -36,6 +37,19 @@ def fill(init, system, built):
                 shutil.copy2(os.path.join(found, name), os.path.join(target, name))
 
 
+def key(init, system):
+    value, sizes = hashlib.sha256(), set()
+    for name in sorted(files(init)):
+        info = os.stat(os.path.join(init, name))
+        sizes.add(info.st_size)
+        value.update(f"{info.st_mode:o} {info.st_size} {info.st_mtime_ns} {name}\n".encode("utf-8", "surrogateescape"))
+    for name in sorted(files(os.path.join(system, "share"))):
+        info = os.stat(os.path.join(system, "share", name))
+        if info.st_size in sizes:
+            value.update(f"{info.st_size} {info.st_mtime_ns} {name}\n".encode("utf-8", "surrogateescape"))
+    print(value.hexdigest())
+
+
 def share(init, system, listing):
     """Leave out what the system already holds, and list it for the first boot to copy."""
     sizes = {}
@@ -57,4 +71,4 @@ def share(init, system, listing):
 
 
 if __name__ == "__main__":
-    {"fill": fill, "share": share}[sys.argv[1]](*sys.argv[2:])
+    {"fill": fill, "key": key, "share": share}[sys.argv[1]](*sys.argv[2:])

@@ -4,8 +4,7 @@
 
 PRUNE_EMULATORS() {
 	PRUNE_SHARE=$1
-	PRUNE_BOARD=$(cat "$2" 2>/dev/null || true)
-	PRUNE_KEEP=$(EMULATOR_VARIANT "$(PLATFORM_OF "$PRUNE_BOARD")")
+	PRUNE_KEEP=$(EMULATOR_VARIANT "$2")
 	[ -n "$PRUNE_KEEP" ] || return 0
 	PRUNE_COUNT=0
 	for PRUNE_VARIANT in $(EMULATOR_VARIANTS); do
@@ -20,14 +19,42 @@ PRUNE_EMULATORS() {
 	[ "$PRUNE_COUNT" -eq 0 ] || printf '\t- Removed %s emulator builds for other platforms, keeping %s\n' "$PRUNE_COUNT" "$PRUNE_KEEP"
 }
 
-STAGE_USER_DATA() {
+FILL_USER_DATA() {
 	[ -d "$1/init" ] || return 0
 	mkdir -p "$2" "$3/share/archive"
 	cp -a --reflink=auto "$1/init" "$2/init"
 	python3 -I "$ROUX_ROOT/lib/image/userdata.py" fill "$2/init" "$3" "${ROUX_OUT_ROOT:-${MUOS_ROUX_OUT%/*}}"
 	[ -z "${ROUX_IMAGE_COOKBOOK:-}" ] ||
 		python3 -I "$ROUX_ROOT/lib/build/cookbook.py" "${ROUX_RECIPE_CACHE:-}" init "$ROUX_IMAGE_COOKBOOK" "$2/init" "$ROOTFS_PLATFORM"
+}
+
+STAGE_USER_DATA() {
+	[ -d "$1/init" ] || return 0
+	FILL_USER_DATA "$@"
 	python3 -I "$ROUX_ROOT/lib/image/userdata.py" share "$2/init" "$3" "$3/share/archive/muos.init.list"
+}
+
+SHARE_USER_DATA() {
+	SHARED_ARCHIVE=$2/share/archive
+	SHARED_STORE=$ROUX_WORKSPACE/shared/userdata
+	mkdir -p "$SHARED_STORE" "$SHARED_ARCHIVE"
+	SHARED_DATA=$SHARED_STORE/$(python3 -I "$ROUX_ROOT/lib/image/userdata.py" key "$1/init" "$2")
+	exec 8>>"$SHARED_STORE.lock"
+	flock 8
+	if [ -d "$SHARED_DATA" ]; then
+		cp -p --reflink=auto "$SHARED_DATA/muos.init.list" "$SHARED_DATA/muos.init.zip" "$SHARED_ARCHIVE/"
+		touch "$SHARED_DATA"
+		printf '\t- Used the initial user data another platform already made\n'
+	else
+		python3 -I "$ROUX_ROOT/lib/image/userdata.py" share "$1/init" "$2" "$SHARED_ARCHIVE/muos.init.list"
+		CREATE_ARCHIVE 'initial user data' init "$1" "$SHARED_ARCHIVE/muos.init.zip"
+		rm -rf "$SHARED_STORE/.new"
+		mkdir "$SHARED_STORE/.new"
+		cp -p --reflink=auto "$SHARED_ARCHIVE/muos.init.list" "$SHARED_ARCHIVE/muos.init.zip" "$SHARED_STORE/.new/"
+		sync "$SHARED_STORE/.new/muos.init.list" "$SHARED_STORE/.new/muos.init.zip"
+		mv -T "$SHARED_STORE/.new" "$SHARED_DATA"
+	fi
+	exec 8>&-
 }
 
 CREATE_ARCHIVE() {
@@ -43,6 +70,41 @@ CREATE_ARCHIVE() {
 	rm -f "$ARCHIVE_TARGET"
 	printf "\t- Creating %s\n" "$ARCHIVE_NAME"
 	(cd "$ARCHIVE_SOURCE" && zip -q -r0 "$ARCHIVE_TARGET" "$ARCHIVE_TYPE")
+}
+
+PREPARE_SYSTEM() {
+	PREPARE_OPT=$MOUNT_POINT/opt/muos
+	PRUNE_EMULATORS "$PREPARE_OPT/share" "$ROOTFS_PLATFORM"
+	if [ -n "${ROUX_IMAGE_LIB32:-}" ]; then
+		install -m 644 "$ROUX_IMAGE_LIB32" "$PREPARE_OPT/share/lib32.sqfs"
+		mkdir -p "$MOUNT_POINT/lib" "$MOUNT_POINT/usr/lib32"
+		ln -sfn /usr/lib32/ld-linux-armhf.so.3 "$MOUNT_POINT/lib/ld-linux-armhf.so.3"
+		printf '\t- Added the 32-bit library pack\n'
+	fi
+	for PREPARE_FOLDER in boot mmc sdcard usb; do mkdir -p "$MOUNT_POINT/mnt/$PREPARE_FOLDER"; done
+	sh "$PREPARE_OPT/script/system/rootfs.sh" install "$MOUNT_POINT"
+	if [ -d "$INTERNAL_REPO/init" ] && [ "${ROUX_SHARE_SYSTEM:-yes}" = yes ]; then
+		FILL_USER_DATA "$INTERNAL_REPO" "$1" "$PREPARE_OPT"
+		SHARE_USER_DATA "$1" "$PREPARE_OPT"
+	else
+		STAGE_USER_DATA "$INTERNAL_REPO" "$1" "$PREPARE_OPT"
+		CREATE_ARCHIVE 'initial user data' init "$1" "$PREPARE_OPT/share/archive/muos.init.zip"
+	fi
+	CREATE_ARCHIVE 'RetroArch configuration' config "$PREPARE_OPT/share/info" "$PREPARE_OPT/share/archive/ra.config.zip"
+	CREATE_ARCHIVE 'name configuration' name "$PREPARE_OPT/share/info" "$PREPARE_OPT/share/archive/muos.name.zip"
+	if [ "${ROUX_IMAGE_LIBPACK:-yes}" != no ] && [ -f "$INTERNAL_REPO/share/conf/libpack.list" ]; then
+		printf '\t- Building compressed library pack\n'
+		python3 -I "$SCRIPT_ROOT/libpack.py" "$MOUNT_POINT" "$INTERNAL_REPO/share/conf/libpack.list" "$LIBPACK_STORE" "$(LIBPACK_NAME)" \
+			$(PLATFORM_PACK_OPTIONS "$DEVICE_CONF_ROOT" "$(LIBPACK_NAME)")
+	fi
+	if [ "$(PLATFORM_VALUE "$DEVICE_CONF_ROOT" "$ROOTFS_PLATFORM" PLATFORM_CEDAR)" = yes ]; then
+		if [ -d "$PREPARE_OPT/share/wasabi/cedar" ]; then
+			cp -f "$PREPARE_OPT/share/wasabi/cedar/etc/cedarx.conf" "$MOUNT_POINT/etc/cedarx.conf"
+			cp -f "$PREPARE_OPT/share/wasabi/cedar/etc/cedarc.conf" "$MOUNT_POINT/etc/cedarc.conf"
+		fi
+	else
+		rm -rf "$PREPARE_OPT/share/wasabi/cedar"
+	fi
 }
 
 PREPARE_KERNEL_MODULES() {
@@ -86,7 +148,7 @@ INSTALL_DEVICE_TREE() {
 	[ ! -d "$DEVICE_KEPT_PACK" ] || mv "$DEVICE_KEPT_PACK" "$DEVICE_ROOT/pack"
 	USE_DEVICE_DEFAULT swap/zram_size settings/advanced/zramfile
 	USE_DEVICE_DEFAULT screen/video_wallpaper visual/video_wallpaper
-	PRUNE_EMULATORS "$MOUNT_POINT/opt/muos/share" "$DEVICE_ROOT/config/board/name"
+	PRUNE_EMULATORS "$MOUNT_POINT/opt/muos/share" "$(PLATFORM_OF "$(cat "$DEVICE_ROOT/config/board/name" 2>/dev/null)")"
 }
 
 GET_OFFSET_BYTES() {

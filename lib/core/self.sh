@@ -7,6 +7,7 @@ ROUX_SELF_UPDATE_CHECK() {
 	mkdir -p "$ROUX_OUT_ROOT"
 	# Started again after an update: the lock is already open, and only needs to let other runs in.
 	if [ -n "${ROUX_SELF_CHECKED:-}" ]; then
+		[ -z "${ROUX_UPDATED:-}" ] || ROUX_REPOS_UPDATE "$@" || :
 		flock -s 8 2>/dev/null || :
 		return 0
 	fi
@@ -14,8 +15,8 @@ ROUX_SELF_UPDATE_CHECK() {
 	ROUX_SELF_CHECKED=1
 	export ROUX_SELF_CHECKED
 	if flock -n -x 8; then
-		ROUX_REPOS_UPDATE "$@" || :
 		ROUX_SELF_UPDATE "$@" || :
+		ROUX_REPOS_UPDATE "$@" || :
 	elif [ "$ROUX_SELF_UPDATE" = yes ]; then
 		ROUX_LOG "Another Roux is running from this checkout, so this one skips the update check"
 	fi

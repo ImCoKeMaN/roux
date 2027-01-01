@@ -4,7 +4,11 @@ ROUX_FRONTEND() {
 	ROUX_FE_DO=${1:-build}
 	[ "$#" -eq 0 ] || shift
 	case "$ROUX_FE_DO" in
-		build) ROUX_BUILD_MANY frontend ;;
+		build)
+			ROUX_READ_AGAIN=yes
+			export ROUX_READ_AGAIN
+			ROUX_BUILD_MANY frontend
+			;;
 		push) ROUX_FRONTEND_PUSH "$@" ;;
 		database) ROUX_FRONTEND_TOOL database "$@" ;;
 		format) ROUX_FRONTEND_TOOL format "$@" ;;

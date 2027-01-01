@@ -191,6 +191,7 @@
     "path_disp": "",
     "path_drm": "",
     "path_fb": "",
+    "path_landscape": "",
     "path_scanout": "",
     "scanout_mmu": "",
     "scanout_reset": "",

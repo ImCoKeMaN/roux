@@ -1,14 +1,14 @@
 #!/bin/sh
 
 ROUX_STAMP_CURRENT() {
-	[ -z "${REPO:-}" ] || return 1
+	[ -z "${REPO:-}" ] || [ -n "${READS:-}" ] || return 1
 	[ -r "$STAMP" ] || return 1
 	[ "$(cat "$STAMP")" = "$(ROUX_RECIPE_HASH)" ] || ROUX_FRESH moved "$NAME" 2>/dev/null || return 1
 	for ROUX_SC_DEP in $DEPENDS $HOST_DEPENDS $EXTRA; do
 		ROUX_SC_DEP=${ROUX_SC_DEP%%@*}
 		[ ! "$(ROUX_STAMP_OF "$ROUX_SC_DEP")" -nt "$STAMP" ] || return 1
 	done
-	return 0
+	[ -z "${REPO:-}" ] || ROUX_FRESH unchanged "$NAME"
 }
 
 ROUX_PREPARE_SOURCE() {
@@ -104,6 +104,17 @@ ROUX_RUN_PHASES() {
 	else
 		printf 'Compile job limit: %s\n' "$ROUX_JOBS"
 	fi
+	ROUX_READ_PID=
+	ROUX_CACHE_VERSION="${SHA256:-} ${FILE:-}"
+	if [ "$KIND" = target ] && [ "$ROUX_CCACHE" != 0 ] && [ "${ROUX_READ_CACHE:-yes}" = yes ]; then
+		if [ -r "$STAMP.cached" ]; then
+			python3 -I "$ROUX_ROOT/lib/build/readahead.py" cached "$STAMP.cached" "$ROUX_CACHE_VERSION" "$ROUX_CCACHE_DIR" &
+			ROUX_READ_PID=$!
+		fi
+		CCACHE_LOGFILE=$LOG.ccache
+		export CCACHE_LOGFILE
+		rm -f "$CCACHE_LOGFILE"
+	fi
 	[ "$PLATFORM_VARIANT" -eq 0 ] || ROUX_PLATFORM_SYSROOT
 	ROUX_PREPARE_SOURCE
 	rm -rf "$PKG"
@@ -116,6 +127,7 @@ ROUX_RUN_PHASES() {
 
 	ROUX_BUILD_PHASE "Configuring"
 	if command -v do_configure >/dev/null 2>&1; then do_configure; else default_configure; fi
+	[ -z "$ROUX_READ_PID" ] || wait "$ROUX_READ_PID" || :
 	ROUX_BUILD_PHASE "Compiling"
 	if command -v do_build >/dev/null 2>&1; then do_build; else default_build; fi
 	ROUX_BUILD_PHASE "Installing"
@@ -128,6 +140,10 @@ ROUX_RUN_PHASES() {
 	if [ "$KIND" = target ]; then
 		ROUX_BUILD_PHASE "Finalising package"
 		ROUX_FINISH_TARGET
+	fi
+	if [ -s "${CCACHE_LOGFILE:-}" ]; then
+		python3 -I "$ROUX_ROOT/lib/build/readahead.py" note "$CCACHE_LOGFILE" "$STAMP.cached" "$ROUX_CACHE_VERSION" "$ROUX_CCACHE_DIR" || :
+		rm -f "$CCACHE_LOGFILE"
 	fi
 }
 
@@ -183,6 +199,15 @@ ROUX_BUILD() {
 			;;
 	esac
 
+	rm -f "$STAMP.sources" "$STAMP.shared"
+	ROUX_INPUTS=
+	if [ -n "${READS:-}" ] || [ "$PLATFORM_VARIANT" -eq 1 ]; then ROUX_INPUTS=$(ROUX_FRESH inputs "$NAME") || :; fi
+	if ROUX_COPY_BUILD; then
+		exec 7>&-
+		: >"$ROUX_SESSION/$1"
+		return 0
+	fi
+
 	ROUX_FETCH
 	ROUX_LOG "Building $NAME ${VERSION:-} ($([ "$KIND" = host ] && echo host || echo "$ROUX_ARCH")$([ "$PLATFORM_VARIANT" -eq 1 ] && echo ", $ROUX_PLATFORM")$([ "$BOARD_VARIANT" -eq 1 ] && echo ", $ROUX_BOARD"))"
 	ROUX_LOG "Package log: $NAME | $LOG"
@@ -201,11 +226,42 @@ ROUX_BUILD() {
 	fi
 
 	ROUX_RECIPE_HASH >"$STAMP"
+	[ -z "$ROUX_INPUTS" ] || [ "$(ROUX_FRESH inputs "$NAME")" != "$ROUX_INPUTS" ] || ROUX_NOTE_INPUTS
 	exec 7>&-
 	: >"$ROUX_SESSION/$1"
 	ROUX_HISTORY built "$(($(date +%s) - ROUX_STARTED))"
 	ROUX_DROP_BUILD
 	ROUX_LOG "Built $NAME in $(($(date +%s) - ROUX_STARTED))s"
+}
+
+ROUX_NOTE_INPUTS() {
+	[ "${ROUX_INPUTS% *}" = - ] || printf '%s\n' "${ROUX_INPUTS% *}" >"$STAMP.sources"
+	[ "${ROUX_INPUTS#* }" = - ] || printf '%s\n' "${ROUX_INPUTS#* }" >"$STAMP.shared"
+}
+
+ROUX_COPY_BUILD() {
+	ROUX_CB_KEY=${ROUX_INPUTS#* }
+	case "$ROUX_CB_KEY" in '' | -) return 1 ;; esac
+	[ "${ROUX_SHARE_BUILDS:-yes}" = yes ] && [ "${ROUX_READ_AGAIN:-no}" != yes ] || return 1
+	[ -z "${REPO:-}" ] || [ "${ROUX_SKIP_UNCHANGED:-yes}" = yes ] || return 1
+	for ROUX_CB_FILE in "$ROUX_OUT"/platform/*/stamp/"$NAME.shared"; do
+		[ "$(cat "$ROUX_CB_FILE" 2>/dev/null)" = "$ROUX_CB_KEY" ] || continue
+		ROUX_CB_FROM=${ROUX_CB_FILE%/stamp/*}
+		(
+			flock -sn 8 || exit 1
+			[ "$(cat "$ROUX_CB_FILE" 2>/dev/null)" = "$ROUX_CB_KEY" ] && [ -r "$ROUX_CB_FROM/stamp/$NAME" ] &&
+				[ -r "$ROUX_CB_FROM/stamp/$NAME.files" ] && [ -d "$ROUX_CB_FROM/pkg/$NAME" ] || exit 1
+			rm -rf "$PKG" "$PKG.copy" "$STAMP" || exit 1
+			mkdir -p "${PKG%/*}" || exit 1
+			cp -a --reflink=auto "$ROUX_CB_FROM/pkg/$NAME" "$PKG.copy" && mv "$PKG.copy" "$PKG" &&
+				cp "$ROUX_CB_FROM/stamp/$NAME.files" "$STAMP.files"
+		) 8>"$ROUX_CB_FROM/stamp/$NAME.lock" || continue
+		ROUX_RECIPE_HASH >"$STAMP"
+		ROUX_NOTE_INPUTS
+		ROUX_LOG "Copied $NAME from ${ROUX_CB_FROM##*/}, which builds it the same way"
+		return 0
+	done
+	return 1
 }
 
 # Kept for repositories, which build again in place, and for trees another recipe builds against.
@@ -233,7 +289,7 @@ ROUX_CLEAN() {
 		done <"$STAMP.files"
 	fi
 	[ ! -d "$BLD" ] || chmod -R u+w "$BLD"
-	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files" "$ROUX_KIND_OUT/runtime/$NAME" "$ROUX_KIND_OUT/runtime/$NAME.key"
+	rm -rf "$BLD" "$PKG" "$STAMP" "$STAMP.files" "$STAMP.sources" "$STAMP.shared" "$ROUX_KIND_OUT/runtime/$NAME" "$ROUX_KIND_OUT/runtime/$NAME.key"
 	exec 7>&-
 }
 

@@ -15,10 +15,11 @@ SOFT, HARD, NONE = 8, 15, 3
 LEFTOVERS = {
     "output": ("*/.session.*", "*/platform/*/.lib32.*", "*/rootfs/*.stage.*", "*/platform/*/rootfs/*.stage.*",
                "*/platform/*/board/*/rootfs/*.stage.*", "*/packages/.stage.*", "*/platform/*/packages/.stage.*",
-               "*/platform/*/lib32.sqfs.new"),
+               "*/platform/*/lib32.sqfs.new", "*/log/*.ccache", "*/platform/*/log/*.ccache",
+               "*/platform/*/board/*/log/*.ccache", "*/platform/*/pkg/*.copy"),
     "workspace": (".images.*", "device/.image.*", "device/*/.image.*", "compress/.image.*", "compress/*/.image.*",
                   "compress/*/.digest.*", "compress/*/.hash.*", "compress/*/.checksums.*", "rootfs/.rootfs.*", "update/.stage-*", "user/*.new", "emulation/*/*.new.*",
-                  "vm/root.new", "vm/next"),
+                  "vm/root.new", "vm/next", "shared/areas/*.new", "shared/layers/*.new", "shared/userdata/.new", "shared/blocks/.new.*", "shared/blocks/places/.new.*"),
     "root": ("device/*/base.work",),
     "sources": (".download.*", ".git.*"),
 }
@@ -132,11 +133,13 @@ def remove(path):
         except OSError:
             return 0
         return 1
-    for folder, _, _ in os.walk(path):
-        try:
-            os.chmod(folder, os.stat(folder).st_mode | 0o700)
-        except OSError:
-            pass
+    for folder, inner, _ in os.walk(path):
+        for one in [folder, *(os.path.join(folder, name) for name in inner)]:
+            try:
+                if not os.path.islink(one):
+                    os.chmod(one, os.stat(one).st_mode | 0o700)
+            except OSError:
+                pass
     shutil.rmtree(path, ignore_errors=True)
     return 0 if os.path.exists(path) else 1
 

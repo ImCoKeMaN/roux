@@ -1485,8 +1485,8 @@ PROGRESS = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> Progress: (\d+) of (\d+) (\w+)
 BUILD_PHASE = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> Phase: (\S+) \| (.+)$")
 BUILDING = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Building (?!the )([A-Za-z0-9][A-Za-z0-9.+_-]*)( .*\))$")
 BUILT = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> Built (\S+) in (\S+)$")
-STEP = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> (?:Checking|Compressing) \S+ \(\d+ of \d+\)$")
-STEP_DONE = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> ((?:Checked|Compressed) \S+ in .+)$")
+STEP = re.compile(r"^(?:\d\d:\d\d:\d\d  )?>>> (?:Checking|Compressing) (\S+) \(\d+ of \d+\)$")
+STEP_DONE = re.compile(r"^(\d\d:\d\d:\d\d  )?>>> ((?:Checked|Compressed) (\S+) in .+)$")
 FAILED = re.compile(r"^(\d\d:\d\d:\d\d  )?Error: (\S+) failed, the full log is (.*)$")
 
 
@@ -1502,7 +1502,7 @@ class Tail:
         self.last_cr = False
         self.lines = collections.deque(maxlen=LOG_HISTORY)
         self.building = {}
-        self.step = None
+        self.steps = {}
         self.phases = {}
         self.logs = {}
         self.loading = {}
@@ -1563,16 +1563,16 @@ class Tail:
                 return
             if self.lines and segment.strip() and progress_line(self.lines[-1][0]):
                 last = ANSI.sub("", self.lines[-1][0])
-                if any(float(found[1]) >= 100 for found in PERCENT.finditer(last)):
+                if self.steps or any(float(found[1]) >= 100 for found in PERCENT.finditer(last)):
                     self.lines.pop()
             done = STEP_DONE.match(segment)
-            if done and self.step is not None:
-                self.step[0] = f"{done[1] or ''}✓ {done[2]}"
-                self.step = None
+            if done and done[3] in self.steps:
+                self.steps.pop(done[3])[0] = f"{done[1] or ''}✓ {done[2]}"
                 return
-            if STEP.match(segment):
-                self.step = [segment]
-                self.lines.append(self.step)
+            step = STEP.match(segment)
+            if step:
+                self.steps[step[1]] = [segment]
+                self.lines.append(self.steps[step[1]])
                 return
             start = BUILDING.match(segment)
             if start:

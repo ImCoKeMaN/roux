@@ -11,7 +11,7 @@ KINDS = {"target", "host", "toolchain", "source", "meta"}
 STYLES = {"autotools", "meson", "cmake", "make", "custom", "libretro"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "commit", "url", "mirror", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "outputs", "upstream", "pinned", "hold", "optional"}
+KEYS = {"version", "version_from", "commit", "url", "mirror", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "reads", "sysroot", "makefile", "target", "outputs", "upstream", "pinned", "hold", "optional"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_-]+))?\]$")
 ARCH_KEYS = ("extra@", "host_depends@")
@@ -103,7 +103,7 @@ def read_roux(path):
             lines.pop(0)
 
     recipe = {key: fields[key] for key in ("version", "version_from", "kind", "style", "upstream", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "sysroot", "makefile", "target", "optional") if key in fields}
-    for key in ("depends", "host_depends", "extra", "outputs"):
+    for key in ("depends", "host_depends", "extra", "outputs", "reads"):
         if key in fields:
             recipe[key] = fields[key].split()
     for key, value in fields.items():
@@ -260,6 +260,13 @@ def parse(path):
         if not re.fullmatch(r"[a-z0-9._-]+", recipe["repo"]):
             fail(path, "repo must name a repository folder under ROUX_REPO_ROOT")
         values["REPO"] = recipe["repo"]
+    if recipe.get("reads"):
+        reads = words(path, recipe["reads"], "reads")
+        if not recipe.get("repo"):
+            fail(path, "reads belongs to a recipe with repo")
+        if any(not re.fullmatch(r"[A-Za-z0-9._/-]+", word) or word.startswith("/") or ".." in word.split("/") for word in reads):
+            fail(path, "reads lists folders beside the repository, or below output/")
+        values["READS"] = " ".join(reads)
     if recipe.get("rootfs", "yes") not in ("yes", "no"):
         fail(path, "rootfs must be yes or no")
     if recipe.get("rootfs") == "no":

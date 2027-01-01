@@ -1,9 +1,50 @@
 import hashlib
 import os
+import re
 import shlex
+import stat
+import subprocess
 import sys
 
-FIELDS = ("RECIPE", "NAME", "KIND", "STYLE", "DEPENDS", "HOST_DEPENDS", "EXTRA", "PLATFORM_OPTIONS", "BOARD_OPTIONS", "REPO", "BUILD_ONLY")
+FIELDS = ("RECIPE", "NAME", "KIND", "STYLE", "DEPENDS", "HOST_DEPENDS", "EXTRA", "PLATFORM_OPTIONS", "BOARD_OPTIONS", "REPO", "READS", "BUILD_ONLY")
+
+
+def by_time(folder):
+    found = []
+    for name in sorted(os.listdir(folder.encode())):
+        try:
+            info = os.lstat(os.path.join(folder.encode(), name))
+            found.append(name + f" {info.st_size} {info.st_mtime_ns}".encode())
+        except OSError:
+            found.append(name + b" missing")
+    return found
+
+
+def by_contents(folder):
+    def names(*options):
+        found = subprocess.run(["git", "-C", folder, "ls-files", "-z", *options], capture_output=True, check=True).stdout
+        return set(found.split(b"\0")) - {b""}
+
+    try:
+        kept, changed = names("--stage"), names("--modified", "--others", "--exclude-standard")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    found = [line for line in kept if line.partition(b"\t")[2] not in changed]
+    for name in changed:
+        path = os.path.join(folder.encode(), name)
+        try:
+            info = os.lstat(path)
+            if stat.S_ISLNK(info.st_mode):
+                state = b"link " + os.readlink(path)
+            else:
+                with open(path, "rb") as handle:
+                    state = f"{info.st_mode & 0o111:o} {hashlib.file_digest(handle, 'sha256').hexdigest()}".encode()
+        except FileNotFoundError:
+            state = b"missing"
+        except OSError:
+            return None
+        found.append(state + b"\t" + name)
+    return sorted(found)
 
 
 class Roux:
@@ -29,6 +70,11 @@ class Roux:
                           if os.path.isfile(os.path.join(self.root, "device", "platform", name, "platform.conf"))}
         self.recipes, self.variants, self.hashes, self.fresh = {}, {}, {}, {}
         self.board_variants = {}
+        self.repos = env.get("ROUX_REPO_ROOT", "")
+        self.out_root = env.get("ROUX_OUT_ROOT", "")
+        self.sdl = env.get("ROUX_SDL_MAJOR", "")
+        self.states, self.keys = {}, {}
+        self.again = env.get("ROUX_READ_AGAIN") == "yes" or env.get("ROUX_SKIP_UNCHANGED") == "no"
         self.texts = {}
         self.moves = {}
         try:
@@ -171,6 +217,77 @@ class Roux:
             digest.update(self.text(path))
         return digest.hexdigest()
 
+    def sources(self, name):
+        recipe = self.recipe(name)
+        if not recipe.get("REPO") or not recipe.get("READS") or not self.repos:
+            return ""
+        if name not in self.states:
+            digest = hashlib.sha256(f"SDL {self.sdl}\n".encode())
+            for place in [recipe["REPO"], *recipe["READS"].split()]:
+                output = place.startswith("output/")
+                folder = os.path.join(self.out_root, place[7:]) if output else os.path.join(self.repos, place)
+                listed = [] if not os.path.isdir(folder) else by_time(folder) if output else by_contents(folder)
+                if listed is None:
+                    self.states[name] = ""
+                    return ""
+                digest.update(f"{place} {len(listed)}\n".encode() + b"\n".join(listed) + b"\n")
+            self.states[name] = digest.hexdigest()
+        return self.states[name]
+
+    def sources_current(self, name):
+        if self.again:
+            return False
+        try:
+            with open(self.stamp(name) + ".sources", encoding="utf-8") as handle:
+                return handle.read().strip() == self.sources(name) != ""
+        except OSError:
+            return False
+
+    def shared(self, name):
+        if name not in self.keys:
+            self.keys[name] = self.shared_key(name)
+        return self.keys[name]
+
+    def shared_key(self, name):
+        recipe = self.recipe(name)
+        words = set(re.findall(r"[A-Z][A-Z0-9_]+", recipe["body"].decode()))
+        if not self.platform or self.board or not self.variant(name) or self.kind(name) == "host":
+            return ""
+        if any(word.startswith(("ROUX_PLATFORM", "ROUX_BOARD")) for word in words) or self.built_against(name):
+            return ""
+        digest = hashlib.sha256(self.text(self.arch_conf) + self.flags + f"SDL {self.sdl}\n".encode())
+        for line in self.text(self.platform_conf).decode().splitlines():
+            if line.partition("=")[0] in words:
+                digest.update(line.encode() + b"\n")
+        digest.update(recipe["body"])
+        for path in self.patch_files(recipe):
+            digest.update(self.text(path))
+        for relative, path in self.support_files(recipe):
+            digest.update(relative.encode() + b"\n" + self.text(path))
+        if recipe.get("REPO"):
+            state = self.sources(name)
+            if not state:
+                return ""
+            digest.update(state.encode())
+        for dep in (recipe.get("DEPENDS", "") + " " + recipe.get("HOST_DEPENDS", "") + " " + recipe.get("EXTRA", "")).split():
+            dep = dep.split("@", 1)[0]
+            if self.variant(dep) and self.kind(dep) != "host":
+                state = self.shared(dep)
+                if not state:
+                    return ""
+            else:
+                try:
+                    state = f"{self.text(self.stamp(dep)).decode().strip()} {os.stat(self.stamp(dep)).st_mtime_ns}"
+                except OSError:
+                    state = "missing"
+            digest.update(f"{dep} {state}\n".encode())
+        return digest.hexdigest()
+
+    def built_against(self, name):
+        if not hasattr(self, "bodies"):
+            self.bodies = b"".join(self.text(entry.path) for entry in os.scandir(self.cache) if entry.name.endswith(".sh"))
+        return f"/build/{name}\"".encode() in self.bodies
+
     def moved(self, name, stamped):
         """A stamp made before the recipe's source moved, to a download with the same files, stays valid."""
         lines = self.recipe(name)["body"].decode().split("\n")
@@ -193,7 +310,7 @@ class Roux:
 
     def stale_reason(self, name):
         recipe = self.recipe(name)
-        if recipe.get("REPO"):
+        if recipe.get("REPO") and (self.again or not recipe.get("READS")):
             return f"builds from the {recipe['REPO']} repository every time"
         stamp = self.stamp(name)
         try:
@@ -210,6 +327,8 @@ class Roux:
                     return f"{dep.split('@', 1)[0]} was built after it"
             except OSError:
                 pass
+        if recipe.get("REPO") and not self.sources_current(name):
+            return f"the {recipe['REPO']} repository or something it reads changed"
         return ""
 
     def stamp_current(self, name):
@@ -335,8 +454,8 @@ class Roux:
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ("mark", "check-set", "plan", "runtime", "board", "hash", "stamp", "moved"):
-        sys.exit("Usage: fresh.py mark|check-set|plan|runtime|board|hash|stamp|moved NAME...")
+    if len(sys.argv) < 2 or sys.argv[1] not in ("mark", "check-set", "plan", "runtime", "board", "hash", "stamp", "moved", "inputs", "unchanged"):
+        sys.exit("Usage: fresh.py mark|check-set|plan|runtime|board|hash|stamp|moved|inputs|unchanged NAME...")
     roux = Roux(os.environ)
     command, names = sys.argv[1], sys.argv[2:]
     if command == "mark":
@@ -375,6 +494,12 @@ def main():
     elif command == "hash":
         for name in names:
             print(name, roux.hash(name))
+    elif command == "inputs":
+        for name in names:
+            print(roux.sources(name) or "-", roux.shared(name) or "-")
+    elif command == "unchanged":
+        if not all(roux.sources_current(name) for name in names):
+            sys.exit(1)
     elif command == "moved":
         for name in names:
             stamp = roux.stamp(name)

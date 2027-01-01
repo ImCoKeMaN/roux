@@ -92,6 +92,10 @@ COMPRESS_LEVEL=${COMPRESS_LEVEL:-6}
 RELEASE_ASSET_LIMIT=${RELEASE_ASSET_LIMIT:-2147483648}
 OVERSIZED=
 COMPRESS_JOBS=${COMPRESS_JOBS:-$(nproc 2>/dev/null || printf '4')}
+COMPRESS_PLACE=${COMPRESS_PLACE:-}
+COMPRESS_BAR=${COMPRESS_BAR:-yes}
+COMPRESS_MEMORY=${COMPRESS_MEMORY:-60}
+COMPRESS_STORE=${COMPRESS_STORE:-}
 MUOS_VERSION=${MUOS_VERSION:?MUOS_VERSION is required}
 
 case "$COMPRESS_LEVEL" in [1-9]) ;; *) printf 'Error: compression level must be between 1 and 9\n' >&2; exit 1 ;; esac
@@ -116,7 +120,7 @@ MIB_DONE=0
 IMAGE_NUMBER=0
 STARTED=$(date +%s)
 
-printf 'Compressing release images with build ID %s\n\n' "$BUILD_ID"
+[ -n "$COMPRESS_PLACE" ] || printf 'Compressing release images with build ID %s\n\n' "$BUILD_ID"
 for IMAGE_PATH in "$@"; do
 	IMAGE_NUMBER=$((IMAGE_NUMBER + 1))
 	IMAGE_NAME=${IMAGE_PATH##*/}
@@ -137,13 +141,18 @@ for IMAGE_PATH in "$@"; do
 
 	IMAGE_MIB=$(( $(stat -c '%s' "$IMAGE_PATH") / 1024 / 1024 ))
 	IMAGE_STARTED=$(date +%s)
-	SAY "Progress: $((IMAGE_NUMBER - 1)) of $# images, compressing$(TIME_LEFT)"
-	SAY "Compressing $IMAGE_DEVICE ($IMAGE_NUMBER of $#)"
-	# Hash the compressed stream while it is written instead of reading the whole file back afterwards
-	# A pipeline only reports its last command, so each earlier stage records its own failure
-	{ pv -f -i 2 -bep --width 75 "$IMAGE_PATH" || : >"$FAIL_MARKER"; } |
-		{ xz "-$COMPRESS_LEVEL" -T "$COMPRESS_JOBS" --memlimit-compress=60% -c || : >"$FAIL_MARKER"; } |
-		{ tee "$OUTPUT_TEMP" || : >"$FAIL_MARKER"; } | sha256sum >"$DIGEST_TEMP"
+	[ -n "$COMPRESS_PLACE" ] || SAY "Progress: $((IMAGE_NUMBER - 1)) of $# images, compressing$(TIME_LEFT)"
+	SAY "Compressing $IMAGE_DEVICE (${COMPRESS_PLACE:-$IMAGE_NUMBER of $#})"
+	if [ -n "$COMPRESS_STORE" ]; then
+		python3 -I "$SCRIPT_DIR/pack.py" "$IMAGE_PATH" "$OUTPUT_TEMP" "$COMPRESS_STORE/marks/$IMAGE_NAME" "$COMPRESS_STORE/blocks" \
+			"$COMPRESS_LEVEL" "$COMPRESS_JOBS" "$COMPRESS_MEMORY" "$COMPRESS_BAR" "${COMPRESS_KEEP:-14}" >"$DIGEST_TEMP" || : >"$FAIL_MARKER"
+	else
+		# Hash the compressed stream while it is written instead of reading the whole file back afterwards
+		# A pipeline only reports its last command, so each earlier stage records its own failure
+		{ if [ "$COMPRESS_BAR" = yes ]; then pv -f -i 2 -bep --width 75 "$IMAGE_PATH"; else pv -q "$IMAGE_PATH"; fi || : >"$FAIL_MARKER"; } |
+			{ xz "-$COMPRESS_LEVEL" -T "$COMPRESS_JOBS" "--memlimit-compress=$COMPRESS_MEMORY%" -c || : >"$FAIL_MARKER"; } |
+			{ tee "$OUTPUT_TEMP" || : >"$FAIL_MARKER"; } | sha256sum >"$DIGEST_TEMP"
+	fi
 	if [ -e "$FAIL_MARKER" ]; then
 		printf "Error: compression failed for %s\n" "$OUTPUT_NAME" >&2
 		exit 1
@@ -182,8 +191,9 @@ for IMAGE_PATH in "$@"; do
 		OVERSIZED="${OVERSIZED}${OVERSIZED:+ }$OUTPUT_NAME"
 	fi
 done
-SAY "Progress: $# of $# images, compressed"
-
-printf 'SHA-256 manifest: %s\n' "$HASH_FILE"
-printf 'Compression complete: %s\n' "$COMPRESS_DIR"
+if [ -z "$COMPRESS_PLACE" ]; then
+	SAY "Progress: $# of $# images, compressed"
+	printf 'SHA-256 manifest: %s\n' "$HASH_FILE"
+	printf 'Compression complete: %s\n' "$COMPRESS_DIR"
+fi
 [ -z "$OVERSIZED" ] || printf 'Warning: over the release asset limit: %s\n' "$OVERSIZED" >&2

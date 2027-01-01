@@ -3,11 +3,14 @@
 . /opt/muos/script/var/ui.sh
 
 WANT="@VERSION@"
+BUILDS="@BUILDS@"
 HAVE="$(cat /opt/muos/config/system/version)"
+BUILD="$(cat /opt/muos/config/system/build)"
 DEVICE="$(cat /opt/muos/device/config/board/name)"
 HOLD="/opt/muos/update/hold"
 KEEP="/opt/muxtmp"
 IN_USE=" $(readlink -f /proc/1/exe) $(cat /sys/block/loop*/loop/backing_file 2>/dev/null | tr '\n' ' ')"
+IN_USE="$IN_USE$(cat /proc/[0-9]*/maps 2>/dev/null | awk '$6 ~ /\.so/ && !seen[$6]++ { printf "%s ", $6 }')"
 MACHINE="$(uname -m)"
 case "$MACHINE" in armv*) MACHINE=arm ;; esac
 
@@ -58,6 +61,10 @@ INSTALL_PART() {
 
 [ "$HAVE" = "$WANT" ] ||
 	REFUSE "This update is for $(VERSION_NAME "$WANT"). This device has $(VERSION_NAME "$HAVE"), so nothing was changed."
+case " ${BUILDS:-$BUILD} " in
+	*" $BUILD "*) ;;
+	*) REFUSE "This update is for build ${BUILDS%% *}. This device has build $BUILD, so nothing was changed." ;;
+esac
 
 PARTS=""
 for PART in "$HOLD/$MACHINE" "$HOLD/$MACHINE"-*; do

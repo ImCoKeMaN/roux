@@ -85,15 +85,16 @@ Release images:
                         --only names everything it gets, --reset goes back to the cookbook's own packages
   cookbook remove NAME  Delete a cookbook
   update [--since DATE|last] [--name NAME] [--script FILE] [--all] [--only PATH]... [--new PATH]... [--lib32]
-         [--add FILE] [PACKAGE]...
+         [--on BUILD] [--add FILE] [PACKAGE]...
                         Make a .muxupd for the selected platform (-p) from the named packages and those built
                         since DATE (or since the last update), into workspace/update; users install it from the
                         Archive Manager. It installs on this release only and changes the build ID to
-                        internal's current commit. --script adds a script the device runs once after installing,
+                        internal's current commit. --name puts what it fixes in the file name,
+                        --script adds a script the device runs once after installing,
                         --all suits every device with the same processor, --only takes just the files that match
                         PATH and skips any the device lacks, --new takes files that match PATH even when the device
-                        lacks them, --lib32 takes the platform's 32-bit pack, --add puts another platform's update
-                        in the same file
+                        lacks them, --lib32 takes the platform's 32-bit pack, --on refuses every build but BUILD,
+                        --add puts another platform's update in the same file
   frontend [build]      Build the frontend from the repository beside Roux (-p picks the platform)
   frontend push [HOST] [-r|--reboot]
                         Build the frontend and lay it over /opt/muos/frontend on a device over SSH (HOST such as
@@ -495,7 +496,7 @@ ROUX_MAIN() {
 			[ $# -gt 0 ] || USAGE
 			ROUX_FRESH plan $(for P in "$@"; do case "$P" in @*) ROUX_SET_PACKAGES "${P#@}" ;; *) printf '%s\n' "$P" ;; esac; done)
 			;;
-		rebuild) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done; ROUX_BUILD_MANY "$@" ;;
+		rebuild) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_CLEAN "$P"; done; ROUX_READ_AGAIN=yes; export ROUX_READ_AGAIN; ROUX_BUILD_MANY "$@" ;;
 		toolchain) ROUX_BUILD_MANY toolchain ;;
 		fetch) [ $# -gt 0 ] || USAGE; for P in "$@"; do ROUX_LOAD_RECIPE "$P"; ROUX_FETCH; done ;;
 		fetch-all) ROUX_FETCH_ALL ;;

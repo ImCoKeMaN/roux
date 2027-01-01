@@ -218,7 +218,7 @@ def candidates(out_root, workspace):
         for folder in ("pkg", "stamp", "log", "runtime"):
             for entry in os.scandir(os.path.join(kind_out, folder)) if os.path.isdir(os.path.join(kind_out, folder)) else []:
                 base = entry.name
-                for suffix in (".log", ".files", ".lock", ".key"):
+                for suffix in (".log", ".ccache", ".files", ".sources", ".shared", ".cached", ".copy", ".lock", ".key"):
                     base = base.removesuffix(suffix)
                 if base not in names:
                     found["orphans"].append(entry.path)
@@ -281,7 +281,7 @@ def disk(out_root, workspace, cached=False):
         places += [(f"{name} build trees", os.path.join(arch, "build")), (f"{name} installs", os.path.join(arch, "pkg")),
                    (f"{name} toolchain", os.path.join(arch, "toolchain")), (f"{name} platforms", os.path.join(arch, "platform")),
                    (f"{name} rootfs trees", os.path.join(arch, "rootfs"))]
-    for name in ("debian", "device", "compress", "base", "base-edit", "boot", "rip", "log"):
+    for name in ("debian", "device", "compress", "shared", "base", "base-edit", "boot", "rip", "log"):
         places.append((f"workspace/{name}", os.path.join(workspace, name)))
     found = candidates(out_root, workspace)
     parents = {path for _, path in places}

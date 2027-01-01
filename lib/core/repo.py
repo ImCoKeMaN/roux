@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-WRITTEN_BY_ROUX = ("device/common/pack/",)
+WRITTEN_BY_ROUX = ("device/common/pack/", "common/generated/", "mux/en.json")
 
 
 def git(repo, *words, check=True):
@@ -19,9 +19,9 @@ def names(repo, *words):
     return {name for name in git(repo, *words).split("\0") if name}
 
 
-def same_as_upstream(repo, name):
+def same_as(repo, name, version):
     path = os.path.join(repo, name)
-    theirs = git(repo, "rev-parse", "--verify", "--quiet", "@{u}:" + name, check=False).strip()
+    theirs = git(repo, "rev-parse", "--verify", "--quiet", version + ":" + name, check=False).strip()
     if os.path.islink(path) or not os.path.isfile(path):
         return not theirs and not os.path.lexists(path)
     return git(repo, "hash-object", "--", name).strip() == theirs
@@ -33,7 +33,7 @@ def main():
     tracked = names(repo, "ls-files", "-z")
     changed = names(repo, "diff", "-z", "--name-only", "--no-renames", "HEAD") & incoming
     changed |= {name for name in incoming - tracked if os.path.lexists(os.path.join(repo, name))}
-    same = {name for name in changed if same_as_upstream(repo, name)}
+    same = {name for name in changed if same_as(repo, name, "@{u}") or name in tracked and same_as(repo, name, "HEAD")}
     ours = {name for name in changed - same if name.startswith(WRITTEN_BY_ROUX)}
     blocked = sorted(changed - same - ours)
     if blocked:

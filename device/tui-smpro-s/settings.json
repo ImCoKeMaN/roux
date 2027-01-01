@@ -118,6 +118,7 @@
     "path_disp": "/dev/disp",
     "path_drm": "/dev/dri/card0",
     "path_fb": "/dev/fb0",
+    "path_landscape": "/sys/class/drm/card*-*/force_rotate",
     "path_scanout": "/sys/class/disp/disp/attr/sys",
     "refresh": "60.000",
     "rotate": 0,
