@@ -10,3 +10,6 @@ outputs = vecx_libretro.so
 
 [options]
 HAS_GLES=1
+
+[options@ssd202d]
+HAS_GPU=0

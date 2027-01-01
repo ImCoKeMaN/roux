@@ -32,6 +32,9 @@ Everything about a device is in its own folder, named in lower case:
 - `DEVICE_TITLE`: maker and model, the same as on the website. Release files are
   named after it, as in `MustardOS_Anbernic-RG35XX-H_2612.img.xz`: an underscore
   between sections and a hyphen inside one. Without it they use the folder name.
+- `DEVICE_COOKBOOK`: the cookbook a device is made for, such as
+  `low-fat-mustard` when it has little memory. Any other cookbook still builds,
+  with a warning.
 - `common/defaults.conf` has the default for every other line.
 - `PLATFORM_VULKAN` here overrides the platform's, as `gcs-h36s` does.
 

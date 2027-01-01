@@ -1,0 +1,96 @@
+{
+  "audio": {
+    "dmix_buffer": 2048,
+    "dmix_period": 512,
+    "mixer": [
+      "Playback Volume Line Out=-3"
+    ],
+    "rate": 48000
+  },
+  "board": {
+    "bluetooth": 0,
+    "controller_name": "muOS-Keys",
+    "hdmi": 0,
+    "kernel_sleep": 0,
+    "keymap": "57:304 29:305 42:307 56:308 18:310 20:311 15:312 14:313 97:314 28:315 1:316",
+    "lid": 0,
+    "modules_load": "uinput",
+    "muinput": 1,
+    "network": 0,
+    "power_key": "muOS-Keys",
+    "rumble": "/sys/class/gpio/gpio48/value",
+    "rumble_values": "0 1",
+    "start_write": [
+      "/sys/class/gpio/export 48",
+      "/sys/class/gpio/gpio48/direction high",
+      "/sys/class/pwm/pwmchip0/export 0",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/period 800",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/enable 1",
+      "/sys/class/input/input*/poll 10"
+    ],
+    "stick": 0,
+    "touch": 0,
+    "usb": 0
+  },
+  "cpu": {
+    "cores": 2,
+    "default": "ondemand",
+    "max_freq_default": 1200000,
+    "min_freq_default": 400000
+  },
+  "mux": {
+    "height": 480,
+    "width": 640
+  },
+  "screen": {
+    "backlight": "/sys/class/pwm/pwmchip0/pwm0/duty_cycle",
+    "bright": 100,
+    "capture_rotate": 180,
+    "device": "/dev/fb0",
+    "height": 480,
+    "internal": {
+      "height": 480,
+      "width": 640
+    },
+    "orientation": 180,
+    "path_fb": "/dev/fb0",
+    "rotate": 0,
+    "splash_rotate": 180,
+    "video_wallpaper": 2,
+    "width": 640
+  },
+  "sdl": {
+    "blitter_disabled": 0,
+    "name": "muOS-Keys",
+    "rotation": 2,
+    "scaler": 1
+  },
+  "storage": {
+    "boot": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "BOOT",
+      "num": 1
+    },
+    "exfat": "native",
+    "ext4": "^metadata_csum,uninit_bg",
+    "rom": {
+      "active": 1,
+      "dev": "mmcblk0",
+      "label": "ROMS",
+      "num": 3
+    },
+    "root": {
+      "dev": "mmcblk0"
+    },
+    "sdcard": {
+      "dev": "mmcblk1"
+    }
+  },
+  "swap": {
+    "zram_modules": "zram",
+    "zram_size": 96
+  }
+}

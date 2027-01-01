@@ -1,0 +1,37 @@
+{
+  "battery": {
+    "charger": "/sys/class/gpio/gpio59/value",
+    "curve": [
+      4200,
+      4060,
+      3990,
+      3920,
+      3850,
+      3780,
+      3710,
+      3640,
+      3490,
+      3300
+    ],
+    "volt_max": 4200,
+    "volt_min": 3000,
+    "voltage": "sar:0:148:10000:300"
+  },
+  "board": {
+    "name": "miyoo-mini",
+    "poweroff_reset": 1,
+    "sdl_map": "060000006d750000043300006f730000,muOS-Keys,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,guide:b10,start:b9,back:b8,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b13,volumeup:b14,platform:Linux,",
+    "start_write": [
+      "/sys/class/gpio/export 48",
+      "/sys/class/gpio/gpio48/direction high",
+      "/sys/class/pwm/pwmchip0/export 0",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/period 800",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/enable 1",
+      "/sys/class/input/input*/poll 10",
+      "/sys/class/gpio/export 59",
+      "/sys/class/gpio/gpio59/direction in"
+    ]
+  }
+}

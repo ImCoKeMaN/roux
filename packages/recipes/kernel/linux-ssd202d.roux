@@ -1,0 +1,43 @@
+version = 20260927
+url = https://github.com/steward-fu/website/releases/download/miyoo-mini-flip/kernel_initramfs.tar.gz
+file = linux-ssd202d-{version}.tar.gz
+sha256 = 2b2cee950afd5487d322cc7c5ee1f6d50c79eb2a9efb85f4b248150c31e6f7dd
+pinned = the modules go into the maker's Linux 4.9.84, which stays in the device's own flash
+upstream = none
+style = custom
+host_depends = host-gcc-8 host-perl host-bc
+depends = toolchain
+extra = exfat-linux@exfat
+sysroot = no
+rootfs = no
+
+[configure]
+maker_make() {
+	kernel_make CROSS_COMPILE="$ROUX_HOST/lib/gcc-8/bin/arm-linux-gnueabihf-" KCFLAGS= HOSTCFLAGS=-fcommon LOCALVERSION= \
+		-C "$OBJ" -f "$KERNEL_SRC/Makefile" -I "$KERNEL_SRC" KBUILD_SRC="$KERNEL_SRC" "$@"
+}
+mkdir -p "$OBJ/modules/fs"
+cp "$SRC/.sstar_chip.txt" "$OBJ/"
+cp -a "$SRC/exfat" "$OBJ/modules/fs/"
+KERNEL_SRC=$(realpath --relative-to="$OBJ" "$SRC")
+maker_make infinity2m_ssc011a_s01a_fastboot_defconfig
+(cd "$SRC" && ARCH="$ROUX_KERNEL_ARCH" sh scripts/kconfig/merge_config.sh -m -O "$OBJ" "$OBJ/.config" "$FILES/fragment.config")
+maker_make olddefconfig
+grep -vxFf "$OBJ/.config" "$FILES/fragment.config" | sed 's/^/Not applied: /'
+
+[build]
+maker_make modules_prepare
+for MODULE in $(cat "$FILES/modules"); do
+	maker_make "$MODULE"
+done
+maker_make M=/proc/self/cwd/modules/fs/exfat MODVERDIR="$OBJ/modules/fs/exfat/.tmp_versions" CONFIG_EXFAT_FS=m modules
+
+[install]
+RELEASE=$(cat "$OBJ/include/config/kernel.release")
+for MODULE in $(cat "$FILES/modules") modules/fs/exfat/exfat.ko; do
+	DEST=$PKG/lib/modules/$RELEASE/kernel/${MODULE#modules/}
+	mkdir -p "${DEST%/*}"
+	"$ROUX_HOST/lib/gcc-8/bin/arm-linux-gnueabihf-strip" --strip-debug -o "$DEST" "$OBJ/$MODULE"
+done
+mkdir -p "$PKG/boot"
+cp "$FILES/start" "$PKG/boot/start"

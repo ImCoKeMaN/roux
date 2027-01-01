@@ -185,6 +185,21 @@ ROUX_BOOT_SUNXI() {
 	ROUX_BOOT_MODULES "$1" "$2" "$ROUX_BS_PKG" ""
 }
 
+ROUX_BOOT_SIGMASTAR() {
+	ROUX_BG_KERNEL=$(ROUX_BOOT_FIELD "$1" kernel)
+	ROUX_BG_FILE=$(ROUX_BOOT_FIELD "$1" kernel_file)
+	ROUX_LOG "Building the $ROUX_BG_KERNEL modules"
+	"$ROUX_ROOT/roux" -b "$1" build "$ROUX_BG_KERNEL" || ROUX_DIE "The $ROUX_BG_KERNEL modules did not build"
+	ROUX_BG_PKG=$(ROUX_BOOT_PKG "$1" "" "$ROUX_BG_KERNEL")
+	mkdir -p "$2/boot"
+	cp "$ROUX_BG_PKG/boot/$ROUX_BG_FILE" "$2/boot/$ROUX_BG_FILE"
+	for ROUX_BG_MODULE in $(ROUX_BOOT_LIST_FIELD "$1" boot_modules); do
+		find "$ROUX_BG_PKG/lib/modules" -name "$ROUX_BG_MODULE.ko" -exec cp {} "$2/boot/" \;
+		[ -f "$2/boot/$ROUX_BG_MODULE.ko" ] || ROUX_DIE "The $ROUX_BG_KERNEL kernel has no $ROUX_BG_MODULE.ko"
+	done
+	ROUX_BOOT_MODULES "$1" "$2" "$ROUX_BG_PKG" ""
+}
+
 ROUX_BOOT_BUILD() {
 	[ "$#" -gt 0 ] || ROUX_DIE "Name the devices, or all (see ./roux boot list)"
 	[ "$#" -eq 1 ] && [ "$1" = all ] && set -- $(ROUX_BOOT_DEVICES)
@@ -202,6 +217,7 @@ ROUX_BOOT_BUILD() {
 			ingenic) ROUX_BOOT_INGENIC "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			actions) ROUX_BOOT_ACTIONS "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			sunxi) ROUX_BOOT_SUNXI "$ROUX_BB" "$ROUX_BB_OUT" ;;
+			sigmastar) ROUX_BOOT_SIGMASTAR "$ROUX_BB" "$ROUX_BB_OUT" ;;
 			*) ROUX_DIE "device/$ROUX_BB/boot/boot.json names no known kind" ;;
 		esac
 		rm -rf "$ROUX_BB_OUT/work"

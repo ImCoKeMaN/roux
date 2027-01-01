@@ -1,0 +1,74 @@
+#!/bin/sh
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+unset LD_LIBRARY_PATH
+STAGE=/tmp/mustardos
+NOTES=opt/muos/log/start.txt
+
+STOP() {
+	echo "$*" >"${0%/*}/../mustardos.txt"
+	dmesg | tail -n 20 >>"${0%/*}/../mustardos.txt"
+	sync
+	while :; do sleep 60; done
+}
+
+if [ "$1" != stage ]; then
+	killall -9 main updateui keymon MainUI 2>/dev/null
+	CARD=$(awk '$2 == "/mnt/SDCARD" { print $1; exit }' /proc/mounts)
+	case "$CARD" in
+		/dev/mmcblk[0-9]p1) ROOT=${CARD%1}2 ;;
+		*) STOP "The MustardOS card was not found" ;;
+	esac
+	[ -b "$ROOT" ] || mknod "$ROOT" b $(tr : ' ' <"/sys/class/block/${ROOT#/dev/}/dev") || STOP "The card has no $ROOT"
+	for MODULE in mbcache jbd2 ext4; do
+		[ ! -f "${0%/*}/$MODULE.ko" ] || insmod "${0%/*}/$MODULE.ko" 2>/dev/null
+	done
+	grep -q ext4 /proc/filesystems || STOP "The ext4 module did not load"
+	mkdir -p "$STAGE/root" || STOP "No room for the first step"
+	mount -t ext4 "$ROOT" "$STAGE/root" || STOP "Could not open $ROOT"
+	[ -x "$STAGE/root/sbin/init" ] || STOP "$ROOT has no system on it"
+	cp "$0" "$STAGE/start" && chmod 755 "$STAGE/start" || STOP "No room for the first step"
+	exec setsid "$STAGE/start" stage "$ROOT" </dev/null >"$STAGE/log" 2>&1
+fi
+
+if [ "$$" -ne 1 ]; then
+	mkdir -p "$STAGE/root/${NOTES%/*}"
+	{
+		uname -srv
+		echo "Taking over for $2 at $(cut -d ' ' -f 1 /proc/uptime) seconds"
+		cat /proc/mounts /proc/bus/input/devices /proc/modules
+		ps
+	} >"$STAGE/root/$NOTES" 2>&1
+	cat /proc/ls >/dev/null 2>&1
+	echo >/proc/sys/kernel/hotplug
+	printf '::restart:%s\n' "$STAGE/next" >"$STAGE/inittab"
+	printf '#!/bin/sh\nexec %s stage %s\n' "$STAGE/start" "$2" >"$STAGE/next"
+	chmod 755 "$STAGE/next"
+	for CARD in $(awk '$2 ~ "^/mnt/" { print $2 }' /proc/mounts); do
+		umount "$CARD" || umount -l "$CARD"
+	done
+	if ! mount -o bind "$STAGE/inittab" /etc/inittab; then
+		echo "The start table could not be changed" >>"$STAGE/root/$NOTES"
+		sync
+		exit 1
+	fi
+	kill -HUP 1
+	sleep 1
+	kill -QUIT 1
+	exit 0
+fi
+
+cd "$STAGE/root" || exec sh
+echo "Changing system at $(cut -d ' ' -f 1 /proc/uptime) seconds" >>"$NOTES"
+mount -t devtmpfs devtmpfs dev
+for NODE in /dev/* /dev/*/*; do
+	[ -c "$NODE" ] && [ ! -e ".$NODE" ] || continue
+	case "$NODE" in /dev/pts/*) continue ;; esac
+	mkdir -p ".${NODE%/*}" && cp -a "$NODE" ".$NODE"
+done
+for MOVE in proc sys; do
+	mount -o move "/$MOVE" "$MOVE"
+done
+pivot_root . tmp
+cd /
+exec /bin/sh -c 'umount -l /tmp; { cut -d " " -f 1 /proc/uptime; cat /proc/mounts; } >>/'"$NOTES"'; exec /sbin/init' </dev/console >/dev/console 2>&1

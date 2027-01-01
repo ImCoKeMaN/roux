@@ -86,6 +86,24 @@ Each device's kernel and bootloader parts are in `device/<device>/boot/`.
   options from `packages/files/linux-a33/rootcheck.conf`. With `log=` it writes
   `rootcheck.log` to that partition when it can't start the system.
 
+## SigmaStar taking over from the maker's firmware (SSD202D)
+
+- The Miyoo Mini, Mini v4, Mini Plus and Mini Flip start the maker's Linux from
+  their own flash. It runs `.tmp_update/runtime.sh` from the card on the Plus
+  and Flip, and `.tmp_update/updater` on the others.
+- `start` from `packages/files/linux-ssd202d` goes to the card under that name.
+  It loads ext4, opens the root partition and restarts the maker's `init` as
+  MustardOS. Nothing is written to the device.
+- When it can't start the system it writes the reason to `mustardos.txt` on the
+  card's first partition.
+- `linux-ssd202d` only builds modules the maker's kernel lacks, listed in
+  `packages/files/linux-ssd202d/modules`, along with exFAT.
+- Those modules have to match the maker's kernel exactly. The settings in
+  `fragment.config` and GCC 8.2 from `host-gcc-8` make the maker's own modules
+  come out the same as theirs, so don't change either without comparing again.
+- `boot_modules` in `boot.json` are the modules `start` needs before the root
+  partition is open.
+
 ## Devices still to come
 
 - `mgx-zero40`, `pwk-v20`, `pwk-v90s` and `xu20-v32` have boot sources but no

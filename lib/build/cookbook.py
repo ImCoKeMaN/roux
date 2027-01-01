@@ -11,7 +11,7 @@ FULL = "mustardos"
 GROUPS = ("emulator", "application", "libretro")
 PLATFORM_SECTION = "packages@"
 CAPABILITIES = ("network", "bluetooth", "hdmi", "portmaster", "theme", "application", "external", "retroarch", "pipewire", "device",
-                "catalogue", "wallpaper", "background_play", "hook", "chime",
+                "catalogue", "wallpaper", "video", "background_play", "hook", "chime",
                 "colour_filter", "shader", "overlay", "extra_processing", "udev",
                 "onscreen", "notification", "level_bar", "loading", "power_effect", "layout", "colour")
 # Settings for the image itself, in a cookbook's [image] section, with their defaults
@@ -360,9 +360,34 @@ def remove_paths(name, section, root, prefix="", quiet=False):
     return removed
 
 
+def moves(name):
+    found = []
+    for line in side_file(name, "move"):
+        source, sep, target = (part.strip().rstrip("/") for part in line.partition("="))
+        if not sep or not source or not target or any(part.startswith("/") or ".." in part.split("/") for part in (source, target)):
+            sys.exit(f"packages/cookbooks/{name}.list [move]: {line!r} must be FOLDER = FOLDER, both inside the image")
+        found.append((source, target))
+    return found
+
+
+def move_folders(name, root):
+    moved = 0
+    for source, target in moves(name):
+        folder, place = os.path.join(root, source), os.path.join(root, target)
+        if os.path.realpath(folder) != folder or not os.path.isdir(folder):
+            sys.exit(f"packages/cookbooks/{name}.list [move]: {source} is not a folder in the image")
+        if os.path.realpath(place) != place or place.startswith(folder + os.sep) or place == folder:
+            sys.exit(f"packages/cookbooks/{name}.list [move]: {source} cannot go to {target}")
+        shutil.copytree(folder, place, dirs_exist_ok=True, symlinks=True)
+        shutil.rmtree(folder)
+        moved += 1
+    return moved
+
+
 def apply(name, root):
     root = os.path.realpath(root)
     removed = remove_paths(name, "prune", root)
+    moved = move_folders(name, root)
     linked = 0
     for line in side_file(name, "link"):
         path, sep, target = (part.strip() for part in line.partition("="))
@@ -415,9 +440,9 @@ def apply(name, root):
         for key, value in settings.items():
             with open(os.path.join(folder, key), "w", encoding="utf-8") as handle:
                 handle.write("1\n" if value == "yes" else "0\n")
-    if removed or linked or copied or settings:
+    if removed or moved or linked or copied or settings:
         off = sorted(key for key, value in settings.items() if value == "no")
-        print(f"cookbook {name}: removed {removed} paths" + (f", relinked {linked}" if linked else "")
+        print(f"cookbook {name}: removed {removed} paths" + (f", moved {moved}" if moved else "") + (f", relinked {linked}" if linked else "")
               + (f", added {copied} files" if copied else "") + (f"; without {', '.join(off)}" if off else ""))
 
 

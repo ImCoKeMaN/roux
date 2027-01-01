@@ -4,3 +4,5 @@ musudoku
 2048plus
 vtree
 portmaster
+# The older FFmpeg libraries some ports load
+ffmpeg4

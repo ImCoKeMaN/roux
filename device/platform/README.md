@@ -14,7 +14,8 @@ In `platform.conf`:
 | Setting               | What it sets                                    |
 | --------------------- | ----------------------------------------------- |
 | `ROUX_ARCH`           | Architecture, from `config/arch/`               |
-| `ROUX_SDL_VIDEO`      | SDL video driver, `kmsdrm` when unset           |
+| `ROUX_SDL_VIDEO`      | SDL video driver, `kmsdrm` when unset. `fbdev`  |
+|                       | draws without a graphics chip                   |
 | `ROUX_EMU_VARIANT`    | Emulator name ending, such as `rg`              |
 | `ROUX_EMU_TUNE`       | CPU the emulators are tuned for                 |
 | `PLATFORM_CHIP`       | Chip name shown in lists                        |

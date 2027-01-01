@@ -1,0 +1,10 @@
+fs/mbcache.ko
+fs/jbd2/jbd2.ko
+fs/ext4/ext4.ko
+fs/fuse/fuse.ko
+fs/overlayfs/overlay.ko
+mm/zsmalloc.ko
+drivers/block/zram/zram.ko
+drivers/block/loop.ko
+drivers/input/misc/uinput.ko
+crypto/crc32c_generic.ko

@@ -135,6 +135,15 @@ ROUX_IMAGE_PLATFORMS() {
 		done | LC_ALL=C sort | sed 's/.* //')
 }
 
+ROUX_IMAGE_SUITS() {
+	for ROUX_IU_D in "$@"; do
+		ROUX_IU_LOWER=$(printf '%s' "$ROUX_IU_D" | tr '[:upper:]' '[:lower:]')
+		ROUX_IU_FOR=$(CONF_VALUE "$ROUX_ROOT/device/$ROUX_IU_LOWER/device.conf" DEVICE_COOKBOOK)
+		[ -n "$ROUX_IU_FOR" ] && [ "$ROUX_IU_FOR" != "$ROUX_IO_COOKBOOK" ] || continue
+		ROUX_WARN "$ROUX_IU_D is a low powered device made for the $ROUX_IU_FOR cookbook. The $ROUX_IO_COOKBOOK image will still build, but it may run slowly or close content when memory runs out"
+	done
+}
+
 # One platform or device failing leaves the others to finish. Sets ROUX_IM_BUILT and ROUX_IM_FAILED.
 ROUX_IMAGE_MAKE() {
 	ROUX_IMAGE_OPTIONS "$@"
@@ -144,6 +153,8 @@ ROUX_IMAGE_MAKE() {
 	# shellcheck disable=SC2086
 	ROUX_IMAGE_SETUP $ROUX_IM_DEVICES
 	ROUX_RELEASE_LOAD
+	# shellcheck disable=SC2086
+	ROUX_IMAGE_SUITS $ROUX_IM_DEVICES
 	ROUX_IMAGE_PLATFORMS $ROUX_IM_DEVICES
 	# shellcheck disable=SC2086
 	! ROUX_IMAGE_SPACE $ROUX_IM_DEVICES || ROUX_WARN "These images need about $ROUX_IS_NEED GiB, and $ROUX_IS_FREE GiB is free beyond what Roux leaves for other programs. ./roux disk shows what can be removed"

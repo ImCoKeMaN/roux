@@ -1,0 +1,13 @@
+{
+ "device": "miyoo-mini",
+ "chip": "ssd202d",
+ "kind": "sigmastar",
+ "kernel": "linux-ssd202d",
+ "kernel_file": "start",
+ "boot_modules": [
+  "mbcache",
+  "jbd2",
+  "ext4"
+ ],
+ "from": "Maker's firmware was not read, so the card starts as on the Mini v4"
+}

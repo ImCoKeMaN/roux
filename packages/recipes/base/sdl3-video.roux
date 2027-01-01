@@ -28,6 +28,7 @@ sdl3_video_configure() {
 case "${ROUX_SDL_VIDEO:-kmsdrm}" in
 	mali-fbdev) sdl3_video_configure -DSDL_MALI=ON -DSDL_KMSDRM=OFF -DSDL_OFFSCREEN=OFF ;;
 	mali) sdl3_video_configure -DSDL_MALI=ON -DSDL_KMSDRM=OFF -DSDL_OFFSCREEN=OFF ;;
+	fbdev) sdl3_video_configure -DSDL_FBDEV=ON -DSDL_KMSDRM=OFF -DSDL_OFFSCREEN=OFF ;;
 	kmsdrm) sdl3_video_configure -DSDL_KMSDRM=ON -DSDL_KMSDRM_SHARED=ON -DSDL_OFFSCREEN=ON ;;
 	kmsdrm-rga)
 		meson setup "$OBJ/rga" "$SRC/rga" --cross-file "$ROUX_MESON_CROSS" --prefix=/usr --libdir=lib \

@@ -46,6 +46,9 @@ depends = toolchain sdl2 sdl2-video alsa-lib pipewire eudev libusb ffmpeg libass
 [options@a33]
 --disable-kms
 
+[options@ssd202d]
+--disable-kms
+
 [configure]
 [ "$PLATFORM_VULKAN" = "yes" ] && OPTS=$(printf '%s\n' "$OPTS" | sed 's/--disable-glslang//g')
 eval "set -- $OPTS"

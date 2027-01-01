@@ -41,12 +41,14 @@ Cookbooks pick the emulators, applications and cores an image carries.
   platform only.
 - `[capability]` turns features off, as listed below.
 - `[prune]` lists paths to take out of the image.
+- `[move]` moves a folder over another after `[prune]`, as `FOLDER = FOLDER`.
+  Files already there with the same names are replaced.
 - `[link]` points a link somewhere else, as `PATH = TARGET` with a target
   relative to the link.
 - `[init]` lists paths in `init/` to leave out of the first user data, such as
   unused BIOS folders.
 - Folders named after a cookbook, such as `packages/cookbooks/low-fat-mustard/`,
-  hold files copied over the image root after `[prune]` and `[link]`.
+  hold files copied over the image root after `[prune]`, `[move]` and `[link]`.
 - `init@jz4770/` inside that folder adds first user files for one platform,
   such as `init@jz4770/MUOS/pickles/settings/core/gpsp.ini`.
 
@@ -60,6 +62,8 @@ a feature off and hide its options:
 - `device` hides the Device Capabilities screen in Device Details.
 - `catalogue` hides Catalogue Sets.
 - `wallpaper` turns off video wallpapers and background scaling.
+- `video` stops MP4 videos in the menu: wallpapers, content previews, launch
+  splashes and the video screensaver. Pictures are shown instead.
 - `background_play` stops Wasabi playing after it closes.
 - `hook` turns user hook scripts off.
 - `chime` stops the startup chime.

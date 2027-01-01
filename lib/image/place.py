@@ -14,7 +14,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../build"))
-from cookbook import side_file
+from cookbook import moves, side_file
 
 MIB = 1 << 20
 CHUNK = 4 * MIB
@@ -329,7 +329,7 @@ def build(tree, filesystem, marks, store, arch, platform, cookbook, out, system,
     free = free_blocks(filesystem)
     front = aligned(free[0][0] + FRONT)
     skip = media(backgrounds)
-    dropped = [pattern.rstrip("/").split("/") for pattern in side_file(cookbook, "prune")]
+    dropped = [pattern.rstrip("/").split("/") for pattern in side_file(cookbook, "prune") + [source for source, _ in moves(cookbook)]]
     os.makedirs(store, exist_ok=True)
     shared = Region(f"{arch}-{cookbook}", store, gather(packages, out, skip, dropped), free, front)
     owned = {name: (os.path.join(system, name), size, mtime) for name, size, mtime in regular(system)

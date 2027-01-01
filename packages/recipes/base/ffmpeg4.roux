@@ -1,0 +1,27 @@
+version = 4.4.9
+url = https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz
+sha256 = c85dc1f9f35c34bcd1bbba3fdbb44ece296e13769f822534b28b7b1c7be302a1
+pinned = ports such as Moonlight New load the libraries of FFmpeg 4 by name
+style = custom
+optimise = speed
+host_depends@x86_64 = host-nasm
+depends = toolchain zlib bzip2 xz
+
+[configure]
+eval "set -- $OPTS"
+mkdir -p "$OBJ"
+cd "$OBJ" && "$SRC/configure" --prefix=/usr --enable-cross-compile --cross-prefix="$ROUX_TARGET-" --arch="$ROUX_ARCH" --target-os=linux --sysroot="$ROUX_SYSROOT" \
+	--pkg-config=pkg-config --extra-cflags="$CFLAGS" --extra-ldflags="$LDFLAGS" --enable-shared --disable-static --enable-pic \
+	--disable-debug --disable-doc --disable-programs --disable-autodetect --enable-zlib --enable-bzlib --enable-lzma \
+	--disable-avdevice --disable-avfilter --disable-encoders --disable-muxers --disable-hwaccels "$@"
+
+[options@mipsel]
+--cpu=$ROUX_MESON_CPU
+
+[build]
+make -C "$OBJ" $ROUX_MAKE_J
+
+[install]
+make -C "$OBJ" DESTDIR="$BLD/stage" install-libs
+mkdir -p "$PKG/usr/lib"
+cp -a "$BLD"/stage/usr/lib/lib*.so.* "$PKG/usr/lib/"

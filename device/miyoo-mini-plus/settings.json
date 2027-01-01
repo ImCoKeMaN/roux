@@ -1,0 +1,12 @@
+{
+  "battery": {
+    "capacity": "i2c:1:0x34:0xB9:0x7F",
+    "charger": "i2c:1:0x34:0x00:0xA0",
+    "voltage": "i2c:1:0x34:0x78:0xFF:17600"
+  },
+  "board": {
+    "name": "miyoo-mini-plus",
+    "pmic_poweroff": "1 0x34 0x32 0x80",
+    "sdl_map": "060000006d750000063300006f730000,muOS-Keys,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,guide:b10,start:b9,back:b8,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b13,volumeup:b14,platform:Linux,"
+  }
+}

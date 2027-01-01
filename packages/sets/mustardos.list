@@ -10,6 +10,7 @@ frontend
 
 # These need a 64-bit processor, a toolchain that has no MIPS support, or more speed than the JZ4770 has.
 [packages@jz4770]
+-ffmpeg4
 -libretro-anybor
 -libretro-armsx2
 -libretro-feather
@@ -74,6 +75,30 @@ frontend
 -flycast
 -ppsspp
 -zulu
+
+[packages@ssd202d]
+-libretro-anybor
+-libretro-armsx2
+-libretro-feather
+-libretro-flycast
+-libretro-flycastvl
+-libretro-freej2me
+-libretro-gametank
+-libretro-mednafen_saturn
+-libretro-melondsds
+-libretro-morpheuscast_xtreme
+-libretro-mupen64plus_next
+-libretro-ppsspp
+-libretro-swanstation
+-libretro-yabadabadoo
+-libretro-yabasanshiro
+-libretro-yabause
+-flycast
+-ppsspp
+-zulu
+-love
+-musudoku
+-2048plus
 
 [packages@vita]
 malisx2

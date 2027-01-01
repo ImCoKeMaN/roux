@@ -1,0 +1,15 @@
+version = 8.2-2018.08
+url = https://developer.arm.com/-/media/Files/downloads/gnu-a/{version}/gcc-arm-{version}-x86_64-arm-linux-gnueabihf.tar.xz
+sha256 = 5b3f20e1327edc3073e545a5bd3d15f33e7f94181ff4e37a76e95924c1b439b9
+pinned = the modules for the Miyoo Mini's Linux 4.9 are built with the same compiler as the maker's kernel
+kind = host
+style = custom
+upstream = none
+
+[install]
+DEST=$ROUX_HOST/lib/gcc-8
+rm -rf "$DEST"
+mkdir -p "$DEST/arm-linux-gnueabihf"
+cp -a "$SRC/bin" "$SRC/lib" "$SRC/libexec" "$DEST/"
+cp -a "$SRC/arm-linux-gnueabihf/bin" "$DEST/arm-linux-gnueabihf/"
+"$DEST/bin/arm-linux-gnueabihf-gcc" -dumpversion

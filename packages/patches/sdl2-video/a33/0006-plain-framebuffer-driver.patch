@@ -1,0 +1,596 @@
+Add a plain framebuffer video driver to SDL 2.32.10, the same one as in our SDL 3.
+
+It draws without a graphics chip and turns the picture by SDL_ROTATION quarter turns. A window is always
+the size of the screen. Nothing here can use OpenGL, so the software renderer and the driver's own window
+memory are chosen whatever the program or its environment asked for. Programs that insist on a renderer
+with graphics acceleration then open instead of stopping.
+
+diff -ruN a/sdl2/CMakeLists.txt b/sdl2/CMakeLists.txt
+--- a/sdl2/CMakeLists.txt	2027-01-01 20:46:39.417284666 +1000
++++ b/sdl2/CMakeLists.txt	2027-01-01 20:47:55.362968850 +1000
+@@ -490,6 +490,7 @@
+ set_option(SDL_KMSDRM              "Use KMS DRM video driver" ${UNIX_SYS})
+ dep_option(SDL_KMSDRM_SHARED       "Dynamically load KMS DRM support" ON "SDL_KMSDRM" OFF)
+ set_option(SDL_OFFSCREEN           "Use offscreen video driver" ON)
++dep_option(SDL_FBDEV               "Use plain framebuffer video driver" ON "SDL_VIDEO;LINUX" OFF)
+ option_string(SDL_BACKGROUNDING_SIGNAL "number to use for magic backgrounding signal or 'OFF'" OFF)
+ option_string(SDL_FOREGROUNDING_SIGNAL "number to use for magic foregrounding signal or 'OFF'" OFF)
+ set_option(SDL_HIDAPI              "Enable the HIDAPI subsystem" ON)
+@@ -1263,6 +1264,13 @@
+     set(HAVE_OFFSCREEN TRUE)
+     set(HAVE_SDL_VIDEO TRUE)
+   endif()
++  if(SDL_FBDEV)
++    set(SDL_VIDEO_DRIVER_FBDEV 1)
++    file(GLOB VIDEO_FBDEV_SOURCES ${SDL2_SOURCE_DIR}/src/video/fbdev/*.c)
++    list(APPEND SOURCE_FILES ${VIDEO_FBDEV_SOURCES})
++    set(HAVE_FBDEV TRUE)
++    set(HAVE_SDL_VIDEO TRUE)
++  endif()
+ endif()
+ 
+ # Platform-specific options and settings
+diff -ruN a/sdl2/include/SDL_config.h.cmake b/sdl2/include/SDL_config.h.cmake
+--- a/sdl2/include/SDL_config.h.cmake	2027-01-01 20:46:39.439284864 +1000
++++ b/sdl2/include/SDL_config.h.cmake	2027-01-01 20:47:55.363968859 +1000
+@@ -413,6 +413,7 @@
+ #cmakedefine SDL_VIDEO_DRIVER_DIRECTFB_DYNAMIC @SDL_VIDEO_DRIVER_DIRECTFB_DYNAMIC@
+ #cmakedefine SDL_VIDEO_DRIVER_DUMMY @SDL_VIDEO_DRIVER_DUMMY@
+ #cmakedefine SDL_VIDEO_DRIVER_OFFSCREEN @SDL_VIDEO_DRIVER_OFFSCREEN@
++#cmakedefine SDL_VIDEO_DRIVER_FBDEV @SDL_VIDEO_DRIVER_FBDEV@
+ #cmakedefine SDL_VIDEO_DRIVER_WINDOWS @SDL_VIDEO_DRIVER_WINDOWS@
+ #cmakedefine SDL_VIDEO_DRIVER_WINRT @SDL_VIDEO_DRIVER_WINRT@
+ #cmakedefine SDL_VIDEO_DRIVER_WAYLAND @SDL_VIDEO_DRIVER_WAYLAND@
+diff -ruN a/sdl2/src/video/fbdev/SDL_fbdevvideo.c b/sdl2/src/video/fbdev/SDL_fbdevvideo.c
+--- a/sdl2/src/video/fbdev/SDL_fbdevvideo.c	1970-01-01 10:00:00.000000000 +1000
++++ b/sdl2/src/video/fbdev/SDL_fbdevvideo.c	2027-01-01 20:47:55.365968877 +1000
+@@ -0,0 +1,525 @@
++/*
++  Simple DirectMedia Layer
++  Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
++
++  This software is provided 'as-is', without any express or implied
++  warranty.  In no event will the authors be held liable for any damages
++  arising from the use of this software.
++
++  Permission is granted to anyone to use this software for any purpose,
++  including commercial applications, and to alter it and redistribute it
++  freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not
++     claim that you wrote the original software. If you use this software
++     in a product, an acknowledgment in the product documentation would be
++     appreciated but is not required.
++  2. Altered source versions must be plainly marked as such, and must not be
++     misrepresented as being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++*/
++#include "../../SDL_internal.h"
++
++#ifdef SDL_VIDEO_DRIVER_FBDEV
++
++#include <fcntl.h>
++#include <linux/fb.h>
++#include <sys/ioctl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++
++#include "SDL_cpuinfo.h"
++#include "SDL_hints.h"
++#include "SDL_timer.h"
++#include "SDL_video.h"
++#include "../SDL_sysvideo.h"
++#include "../SDL_pixels_c.h"
++#include "../../events/SDL_events_c.h"
++#include "../../events/SDL_keyboard_c.h"
++#include "../../events/SDL_mouse_c.h"
++#include "../../events/SDL_windowevents_c.h"
++
++#ifdef SDL_INPUT_LINUXEV
++#include "../../core/linux/SDL_evdev.h"
++#endif
++
++#ifndef FBIO_WAITFORVSYNC
++#define FBIO_WAITFORVSYNC _IOW('F', 0x20, __u32)
++#endif
++
++#define TURN_BLOCK 16
++#define PAN_WAIT_MS 3
++
++typedef struct FBDEV_DisplayData
++{
++    struct fb_var_screeninfo info;
++    struct fb_fix_screeninfo fixed;
++    Uint8 *memory;
++    Uint32 format;
++    Uint32 solid;
++    int framebuffer;
++    int bytes;
++    int pages;
++    int page;
++    int rotation;
++    int width;
++    int height;
++    int vsync;
++    SDL_bool pan_waits;
++} FBDEV_DisplayData;
++
++typedef struct FBDEV_WindowData
++{
++    Uint8 *pixels;
++    int pitch;
++} FBDEV_WindowData;
++
++static void FBDEV_Destroy(SDL_VideoDevice *device)
++{
++    SDL_free(device);
++}
++
++static FBDEV_DisplayData *FBDEV_GetDisplay(void)
++{
++    return (FBDEV_DisplayData *)SDL_GetDisplayDriverData(0);
++}
++
++static int FBDEV_RefreshRate(const struct fb_var_screeninfo *info)
++{
++    const double line = (double)info->xres + info->left_margin + info->right_margin + info->hsync_len;
++    const double frame = (double)info->yres + info->upper_margin + info->lower_margin + info->vsync_len;
++
++    if (info->pixclock) {
++        const double rate = 1000000000000.0 / ((double)info->pixclock * line * frame);
++        if (rate >= 50.0 && rate <= 75.0) {
++            return (int)(rate + 0.5);
++        }
++    }
++
++    return 60;
++}
++
++static Uint32 FBDEV_Mask(const struct fb_bitfield *field)
++{
++    return field->length ? (Uint32)(((1ull << field->length) - 1) << field->offset) : 0;
++}
++
++static void FBDEV_Close(FBDEV_DisplayData *data)
++{
++    if (data->memory) {
++        munmap(data->memory, data->fixed.smem_len);
++        data->memory = NULL;
++    }
++    if (data->framebuffer >= 0) {
++        close(data->framebuffer);
++        data->framebuffer = -1;
++    }
++}
++
++static int FBDEV_Open(FBDEV_DisplayData *data)
++{
++    const char *rotation = SDL_GetHint("SDL_ROTATION");
++    const char *vsync = SDL_GetHint(SDL_HINT_RENDER_VSYNC);
++    void *memory;
++
++    data->framebuffer = open("/dev/fb0", O_RDWR | O_CLOEXEC);
++    if (data->framebuffer < 0) {
++        return SDL_SetError("fbdev: Could not open framebuffer device");
++    }
++
++    if (ioctl(data->framebuffer, FBIOGET_VSCREENINFO, &data->info) < 0 ||
++        ioctl(data->framebuffer, FBIOGET_FSCREENINFO, &data->fixed) < 0) {
++        return SDL_SetError("fbdev: Could not get framebuffer information");
++    }
++
++    data->bytes = data->info.bits_per_pixel / 8;
++    data->format = SDL_MasksToPixelFormatEnum(data->info.bits_per_pixel, FBDEV_Mask(&data->info.red),
++                                               FBDEV_Mask(&data->info.green), FBDEV_Mask(&data->info.blue), 0);
++    if (data->format == SDL_PIXELFORMAT_UNKNOWN || (data->bytes != 2 && data->bytes != 4)) {
++        return SDL_SetError("fbdev: The framebuffer has a pixel format that is not supported");
++    }
++    data->solid = FBDEV_Mask(&data->info.transp);
++    data->pages = (int)SDL_min(data->info.yres_virtual / data->info.yres,
++                               data->fixed.smem_len / (data->fixed.line_length * data->info.yres));
++    if (data->pages < 1) {
++        return SDL_SetError("fbdev: The framebuffer is smaller than the screen");
++    }
++    data->page = (int)(data->info.yoffset / data->info.yres) % data->pages;
++
++    memory = mmap(NULL, data->fixed.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, data->framebuffer, 0);
++    if (memory == MAP_FAILED) {
++        return SDL_SetError("fbdev: Could not map the framebuffer");
++    }
++    data->memory = (Uint8 *)memory;
++
++    data->rotation = rotation ? SDL_atoi(rotation) & 3 : data->info.xres < data->info.yres;
++    data->width = (int)(data->rotation & 1 ? data->info.yres : data->info.xres);
++    data->height = (int)(data->rotation & 1 ? data->info.xres : data->info.yres);
++    data->vsync = !vsync || *vsync != '0';
++    return 0;
++}
++
++static int FBDEV_VideoInit(_THIS)
++{
++    SDL_VideoDisplay display;
++    SDL_DisplayMode mode;
++    FBDEV_DisplayData *data = (FBDEV_DisplayData *)SDL_calloc(1, sizeof(FBDEV_DisplayData));
++
++    if (!data) {
++        return SDL_OutOfMemory();
++    }
++    if (FBDEV_Open(data) < 0) {
++        FBDEV_Close(data);
++        SDL_free(data);
++        return -1;
++    }
++
++    SDL_zero(mode);
++    mode.w = data->width;
++    mode.h = data->height;
++    mode.refresh_rate = FBDEV_RefreshRate(&data->info);
++    mode.format = data->format;
++
++    SDL_zero(display);
++    display.desktop_mode = mode;
++    display.current_mode = mode;
++    display.driverdata = data;
++
++    if (SDL_AddVideoDisplay(&display, SDL_FALSE) < 0) {
++        FBDEV_Close(data);
++        SDL_free(data);
++        return -1;
++    }
++
++    SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, "software", SDL_HINT_OVERRIDE);
++    SDL_SetHintWithPriority(SDL_HINT_FRAMEBUFFER_ACCELERATION, "0", SDL_HINT_OVERRIDE);
++
++#ifdef SDL_INPUT_LINUXEV
++    if (SDL_EVDEV_Init() < 0) {
++        return -1;
++    }
++#endif
++
++    return 0;
++}
++
++static void FBDEV_GetDisplayModes(_THIS, SDL_VideoDisplay *display)
++{
++    SDL_AddDisplayMode(display, &display->desktop_mode);
++}
++
++static int FBDEV_SetDisplayMode(_THIS, SDL_VideoDisplay *display, SDL_DisplayMode *mode)
++{
++    return 0;
++}
++
++static void FBDEV_VideoQuit(_THIS)
++{
++    FBDEV_DisplayData *data = FBDEV_GetDisplay();
++
++    if (data) {
++        FBDEV_Close(data);
++    }
++
++#ifdef SDL_INPUT_LINUXEV
++    SDL_EVDEV_Quit();
++#endif
++}
++
++static void FBDEV_FillScreen(SDL_Window *window)
++{
++    const FBDEV_DisplayData *display = FBDEV_GetDisplay();
++
++    window->w = window->windowed.w = display->width;
++    window->h = window->windowed.h = display->height;
++}
++
++static int FBDEV_CreateWindow(_THIS, SDL_Window *window)
++{
++    FBDEV_WindowData *data = (FBDEV_WindowData *)SDL_calloc(1, sizeof(FBDEV_WindowData));
++
++    if (!data) {
++        return SDL_OutOfMemory();
++    }
++
++    window->driverdata = data;
++    FBDEV_FillScreen(window);
++
++    SDL_SetMouseFocus(window);
++    SDL_SetKeyboardFocus(window);
++    return 0;
++}
++
++static void FBDEV_SetWindowSize(_THIS, SDL_Window *window)
++{
++    FBDEV_FillScreen(window);
++}
++
++static void FBDEV_DestroyWindowFramebuffer(_THIS, SDL_Window *window)
++{
++    FBDEV_WindowData *data = (FBDEV_WindowData *)window->driverdata;
++
++    if (data) {
++        SDL_SIMDFree(data->pixels);
++        data->pixels = NULL;
++    }
++}
++
++static void FBDEV_DestroyWindow(_THIS, SDL_Window *window)
++{
++    FBDEV_DestroyWindowFramebuffer(_this, window);
++    SDL_free(window->driverdata);
++    window->driverdata = NULL;
++}
++
++static void FBDEV_PumpEvents(_THIS)
++{
++#ifdef SDL_INPUT_LINUXEV
++    SDL_EVDEV_Poll();
++#endif
++}
++
++static int FBDEV_CreateWindowFramebuffer(_THIS, SDL_Window *window, Uint32 *format, void **pixels, int *pitch)
++{
++    FBDEV_DisplayData *display = FBDEV_GetDisplay();
++    FBDEV_WindowData *data = (FBDEV_WindowData *)window->driverdata;
++    size_t size;
++
++    FBDEV_DestroyWindowFramebuffer(_this, window);
++    data->pitch = display->width * display->bytes;
++    size = (size_t)data->pitch * (size_t)display->height;
++    data->pixels = (Uint8 *)SDL_SIMDAlloc(size);
++    if (!data->pixels) {
++        return SDL_OutOfMemory();
++    }
++    SDL_memset(data->pixels, 0, size);
++
++    *format = display->format;
++    *pixels = data->pixels;
++    *pitch = data->pitch;
++    return 0;
++}
++
++static ptrdiff_t FBDEV_FirstPixel(const FBDEV_DisplayData *display, ptrdiff_t line, ptrdiff_t *right, ptrdiff_t *below)
++{
++    switch (display->rotation) {
++    case 1:
++        *right = line;
++        *below = -1;
++        return display->width - 1;
++    case 2:
++        *right = -1;
++        *below = -line;
++        return (display->height - 1) * line + display->width - 1;
++    case 3:
++        *right = -line;
++        *below = 1;
++        return (display->height - 1) * line;
++    default:
++        *right = 1;
++        *below = line;
++        return 0;
++    }
++}
++
++#define TURN(NAME, TYPE)                                                                                             \
++    static void NAME(const TYPE *first, ptrdiff_t right, ptrdiff_t below, TYPE *screen, int stride, TYPE solid,      \
++                     int start, int across, int from_row, int down)                                                  \
++    {                                                                                                                \
++        for (int top = from_row; top < down; top += TURN_BLOCK) {                                                    \
++            const int bottom = SDL_min(top + TURN_BLOCK, down);                                                      \
++            for (int left = start; left < across; left += TURN_BLOCK) {                                              \
++                const int end = SDL_min(left + TURN_BLOCK, across);                                                  \
++                for (int y = top; y < bottom; y++) {                                                                 \
++                    const TYPE *from = first + y * below + left * right;                                             \
++                    TYPE *to = screen + y * (ptrdiff_t)stride + left;                                                \
++                    for (int x = left; x < end; x++, from += right) {                                                \
++                        *to++ = *from | solid;                                                                       \
++                    }                                                                                                \
++                }                                                                                                    \
++            }                                                                                                        \
++        }                                                                                                            \
++    }
++
++TURN(FBDEV_Turn16, Uint16)
++TURN(FBDEV_Turn32, Uint32)
++#undef TURN
++
++#ifdef __ARM_NEON
++SDL_FORCE_INLINE void FBDEV_TurnFour(const Uint32 *from, ptrdiff_t right, SDL_bool back, uint32x4_t solid, uint32x4_t *to)
++{
++    const uint32x4x2_t a = vtrnq_u32(vld1q_u32(from), vld1q_u32(from + right));
++    const uint32x4x2_t b = vtrnq_u32(vld1q_u32(from + 2 * right), vld1q_u32(from + 3 * right));
++
++    to[back ? 3 : 0] = vorrq_u32(vcombine_u32(vget_low_u32(a.val[0]), vget_low_u32(b.val[0])), solid);
++    to[back ? 2 : 1] = vorrq_u32(vcombine_u32(vget_low_u32(a.val[1]), vget_low_u32(b.val[1])), solid);
++    to[back ? 1 : 2] = vorrq_u32(vcombine_u32(vget_high_u32(a.val[0]), vget_high_u32(b.val[0])), solid);
++    to[back ? 0 : 3] = vorrq_u32(vcombine_u32(vget_high_u32(a.val[1]), vget_high_u32(b.val[1])), solid);
++}
++
++static void FBDEV_TurnSideNEON(const Uint32 *first, ptrdiff_t right, ptrdiff_t below, Uint32 *screen, int stride, Uint32 solid, int across, int down)
++{
++    const uint32x4_t fill = vdupq_n_u32(solid);
++    const SDL_bool back = below < 0 ? SDL_TRUE : SDL_FALSE;
++
++    for (int top = 0; top < down; top += TURN_BLOCK) {
++        for (int left = 0; left < across; left += TURN_BLOCK) {
++            const Uint32 *block = first + left * right + top * below;
++
++            for (int x = 0; x < TURN_BLOCK; x++) {
++                __builtin_prefetch(block + (x + TURN_BLOCK) * right + (back ? -8 : 8));
++            }
++            for (int y = 0; y < TURN_BLOCK; y += 4) {
++                const Uint32 *from = block + y * below - (back ? 3 : 0);
++                Uint32 *to = screen + (top + y) * (ptrdiff_t)stride + left;
++
++                for (int x = 0; x < TURN_BLOCK; x += 8) {
++                    uint32x4_t near[4], far[4];
++
++                    FBDEV_TurnFour(from + x * right, right, back, fill, near);
++                    FBDEV_TurnFour(from + (x + 4) * right, right, back, fill, far);
++                    for (int row = 0; row < 4; row++) {
++                        vst1q_u32(to + row * (ptrdiff_t)stride + x, near[row]);
++                        vst1q_u32(to + row * (ptrdiff_t)stride + x + 4, far[row]);
++                    }
++                }
++            }
++        }
++    }
++}
++
++static void FBDEV_TurnFlatNEON(const Uint32 *first, ptrdiff_t right, ptrdiff_t below, Uint32 *screen, int stride, Uint32 solid, int across, int down)
++{
++    const uint32x4_t fill = vdupq_n_u32(solid);
++
++    for (int y = 0; y < down; y++) {
++        const Uint32 *from = first + y * below;
++        Uint32 *to = screen + y * (ptrdiff_t)stride;
++
++        for (int x = 0; x < across; x += 8, to += 8) {
++            uint32x4_t near, far;
++
++            if (right > 0) {
++                __builtin_prefetch(from + x + 64);
++                near = vld1q_u32(from + x);
++                far = vld1q_u32(from + x + 4);
++            } else {
++                __builtin_prefetch(from - x - 64);
++                near = vrev64q_u32(vld1q_u32(from - x - 3));
++                near = vcombine_u32(vget_high_u32(near), vget_low_u32(near));
++                far = vrev64q_u32(vld1q_u32(from - x - 7));
++                far = vcombine_u32(vget_high_u32(far), vget_low_u32(far));
++            }
++            vst1q_u32(to, vorrq_u32(near, fill));
++            vst1q_u32(to + 4, vorrq_u32(far, fill));
++        }
++    }
++}
++#endif
++
++static void FBDEV_Draw(const FBDEV_DisplayData *display, const Uint8 *pixels, int pitch, Uint8 *screen)
++{
++    const int across = (int)display->info.xres, down = (int)display->info.yres;
++    const int stride = (int)display->fixed.line_length / display->bytes;
++    ptrdiff_t right, below;
++    const ptrdiff_t start = FBDEV_FirstPixel(display, pitch / display->bytes, &right, &below);
++    int columns = 0, rows = 0;
++
++    if (display->bytes == 2) {
++        FBDEV_Turn16((const Uint16 *)pixels + start, right, below, (Uint16 *)screen, stride, (Uint16)display->solid, 0, across, 0, down);
++        return;
++    }
++
++#ifdef __ARM_NEON
++    if (SDL_HasNEON()) {
++        columns = across & ~(TURN_BLOCK - 1);
++        rows = down & ~(TURN_BLOCK - 1);
++        if (display->rotation & 1) {
++            FBDEV_TurnSideNEON((const Uint32 *)pixels + start, right, below, (Uint32 *)screen, stride, display->solid, columns, rows);
++        } else {
++            FBDEV_TurnFlatNEON((const Uint32 *)pixels + start, right, below, (Uint32 *)screen, stride, display->solid, columns, rows);
++        }
++    }
++#endif
++    FBDEV_Turn32((const Uint32 *)pixels + start, right, below, (Uint32 *)screen, stride, display->solid, columns, across, 0, rows);
++    FBDEV_Turn32((const Uint32 *)pixels + start, right, below, (Uint32 *)screen, stride, display->solid, 0, across, rows, down);
++}
++
++static void FBDEV_Show(FBDEV_DisplayData *display, int page)
++{
++    Uint32 screen = 0;
++    Uint64 start;
++
++    if (display->pages > 1) {
++        display->info.yoffset = (Uint32)page * display->info.yres;
++        start = SDL_GetPerformanceCounter();
++        if (ioctl(display->framebuffer, FBIOPAN_DISPLAY, &display->info) < 0) {
++            display->pages = 1;
++            return;
++        }
++        if (SDL_GetPerformanceCounter() - start >= SDL_GetPerformanceFrequency() * PAN_WAIT_MS / 1000) {
++            display->pan_waits = SDL_TRUE;
++        }
++        display->page = page;
++    }
++
++    if (display->vsync && !display->pan_waits) {
++        ioctl(display->framebuffer, FBIO_WAITFORVSYNC, &screen);
++    }
++}
++
++static int FBDEV_UpdateWindowFramebuffer(_THIS, SDL_Window *window, const SDL_Rect *rects, int numrects)
++{
++    FBDEV_DisplayData *display = FBDEV_GetDisplay();
++    FBDEV_WindowData *data = (FBDEV_WindowData *)window->driverdata;
++    const int page = (display->page + 1) % display->pages;
++    Uint8 *screen;
++
++    if (!data || !data->pixels) {
++        return SDL_SetError("fbdev: The window has nothing to show");
++    }
++
++    screen = display->memory + (size_t)page * display->info.yres * display->fixed.line_length +
++             display->info.xoffset * (Uint32)display->bytes;
++    FBDEV_Draw(display, data->pixels, data->pitch, screen);
++    FBDEV_Show(display, page);
++    return 0;
++}
++
++static SDL_VideoDevice *FBDEV_Create(void)
++{
++    SDL_VideoDevice *device;
++
++    if (access("/dev/fb0", R_OK | W_OK) != 0) {
++        return NULL;
++    }
++
++    device = (SDL_VideoDevice *)SDL_calloc(1, sizeof(SDL_VideoDevice));
++    if (!device) {
++        return NULL;
++    }
++
++    device->free = FBDEV_Destroy;
++    device->VideoInit = FBDEV_VideoInit;
++    device->VideoQuit = FBDEV_VideoQuit;
++    device->GetDisplayModes = FBDEV_GetDisplayModes;
++    device->SetDisplayMode = FBDEV_SetDisplayMode;
++    device->CreateSDLWindow = FBDEV_CreateWindow;
++    device->SetWindowSize = FBDEV_SetWindowSize;
++    device->DestroyWindow = FBDEV_DestroyWindow;
++    device->PumpEvents = FBDEV_PumpEvents;
++    device->CreateWindowFramebuffer = FBDEV_CreateWindowFramebuffer;
++    device->UpdateWindowFramebuffer = FBDEV_UpdateWindowFramebuffer;
++    device->DestroyWindowFramebuffer = FBDEV_DestroyWindowFramebuffer;
++
++    return device;
++}
++
++VideoBootStrap FBDEV_bootstrap = {
++    "fbdev",
++    "Plain Framebuffer Video Driver",
++    FBDEV_Create,
++    NULL
++};
++
++#endif
+diff -ruN a/sdl2/src/video/SDL_sysvideo.h b/sdl2/src/video/SDL_sysvideo.h
+--- a/sdl2/src/video/SDL_sysvideo.h	2027-01-01 20:46:39.440284873 +1000
++++ b/sdl2/src/video/SDL_sysvideo.h	2027-01-01 20:47:55.363968859 +1000
+@@ -482,6 +482,7 @@
+ extern VideoBootStrap Emscripten_bootstrap;
+ extern VideoBootStrap QNX_bootstrap;
+ extern VideoBootStrap OFFSCREEN_bootstrap;
++extern VideoBootStrap FBDEV_bootstrap;
+ extern VideoBootStrap NGAGE_bootstrap;
+ extern VideoBootStrap OS2DIVE_bootstrap;
+ extern VideoBootStrap OS2VMAN_bootstrap;
+diff -ruN a/sdl2/src/video/SDL_video.c b/sdl2/src/video/SDL_video.c
+--- a/sdl2/src/video/SDL_video.c	2027-01-01 20:46:39.441284882 +1000
++++ b/sdl2/src/video/SDL_video.c	2027-01-01 20:47:55.364968868 +1000
+@@ -145,6 +145,9 @@
+ #ifdef SDL_VIDEO_DRIVER_NGAGE
+     &NGAGE_bootstrap,
+ #endif
++#ifdef SDL_VIDEO_DRIVER_FBDEV
++    &FBDEV_bootstrap,
++#endif
+ #ifdef SDL_VIDEO_DRIVER_OFFSCREEN
+     &OFFSCREEN_bootstrap,
+ #endif

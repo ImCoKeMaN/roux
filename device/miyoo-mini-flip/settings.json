@@ -1,0 +1,34 @@
+{
+  "audio": {
+    "jack_detect": "gpio:45",
+    "jack_write": "/sys/class/gpio/gpio44/value 1 0"
+  },
+  "battery": {
+    "capacity": "i2c:1:0x34:0xB9:0x7F",
+    "charger": "i2c:1:0x34:0x00:0xA0",
+    "size": 2500,
+    "voltage": "i2c:1:0x34:0x78:0xFF:17600"
+  },
+  "board": {
+    "hall": "/sys/devices/soc0/soc/soc:hall-mh248/hallvalue",
+    "lid": 1,
+    "lid_poll": 1,
+    "name": "miyoo-mini-flip",
+    "pmic_poweroff": "1 0x34 0x32 0x80",
+    "sdl_map": "060000006d750000033300006f730000,muOS-Keys,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,guide:b10,start:b9,back:b8,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b13,volumeup:b14,platform:Linux,",
+    "start_write": [
+      "/sys/class/gpio/export 48",
+      "/sys/class/gpio/gpio48/direction high",
+      "/sys/class/pwm/pwmchip0/export 0",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/period 800",
+      "/sys/class/pwm/pwmchip0/pwm0/duty_cycle 25",
+      "/sys/class/pwm/pwmchip0/pwm0/enable 1",
+      "/sys/class/input/input*/poll 10",
+      "/sys/class/gpio/export 44",
+      "/sys/class/gpio/gpio44/direction low",
+      "/sys/class/gpio/export 45",
+      "/sys/class/gpio/gpio45/direction in"
+    ]
+  }
+}
