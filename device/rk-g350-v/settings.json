@@ -103,7 +103,7 @@
       "label": "BOOT",
       "num": 1
     },
-    "exfat": "fuse",
+    "exfat": "native",
     "rom": {
       "active": 1,
       "dev": "mmcblk0",
