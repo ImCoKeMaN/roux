@@ -144,6 +144,8 @@ for system in sorted(set(definitions) | set(entries)):
         say(f"{system} has nothing installed to run it, so it was left out")
         continue
     data = dict(definition)
+    if data.get("runtime") == "libretro":
+        data["runtime"] = "pickles"
     if libretro:
         data["libretro"] = libretro
     if external:
@@ -152,6 +154,9 @@ for system in sorted(set(definitions) | set(entries)):
         first = next(iter(libretro or external))
         say(f"{system} default {data.get('default')!r} is not installed, so it is now {first!r}")
         data["default"] = first
+    if data["default"] not in (external if data.get("runtime") == "external" else libretro):
+        data["runtime"] = "pickles" if data["default"] in libretro else "external"
+        say(f"{system} runs its default in {data['runtime']}, as the other is not installed")
     ordered = {key: data[key] for key in ORDER if key in data}
     ordered.update({key: value for key, value in data.items() if key not in ordered})
     save(os.path.join(SYSTEMS, system + ".json"), ordered)

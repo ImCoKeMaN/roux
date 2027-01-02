@@ -117,7 +117,7 @@ carries the system itself too:
         "default": "<entry key of the default core>",
         "friendly": ["folder names that map to this system"],
         "bios": [{"file": "<path under BIOS>", "hash": "<md5>"}],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": { ... }
       }
     }
