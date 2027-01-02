@@ -1,0 +1,13 @@
+--- a/core/hw/aica/sgc_if.cpp
++++ b/core/hw/aica/sgc_if.cpp
+@@ -502,7 +502,9 @@
+ 			clip_verify((s64)sample*oDsp>=0);
+ 
+ 			StepAEG(this);
+-			StepFEG(this);
++			// Every FegStep specialization returns immediately for an inactive filter.
++			if (FEG.active)
++				StepFEG(this);
+ 			StepStream(this);
+ 			lfo.Step(this);
+ 			return true;

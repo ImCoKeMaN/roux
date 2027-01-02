@@ -1,0 +1,155 @@
+--- a/core/hw/pvr/pvr_mem.cpp
++++ b/core/hw/pvr/pvr_mem.cpp
+@@ -281,6 +281,18 @@
+ 	return rv;
+ }
+ 
++// Each guest word is followed by a word from the other VRAM bank.
++// Include that final unused word in the range check for SIMD loads.
++const u32 *pvr_interleaved_row(u32 addr, u32 bytes)
++{
++	if ((addr & 3) || bytes > VRAM_BANK_BIT - (addr & (VRAM_BANK_BIT - 1)))
++		return nullptr;
++	const u32 offset = pvr_map32(addr);
++	if (offset >= VRAM_SIZE || bytes > (VRAM_SIZE - offset) / 2)
++		return nullptr;
++	return reinterpret_cast<const u32 *>(&vram[offset]);
++}
++
+ f32 vrf(u32 addr)
+ {
+ 	return *(f32*)&vram.data[pvr_map32(addr)];
+--- a/core/hw/pvr/pvr_mem.h
++++ b/core/hw/pvr/pvr_mem.h
+@@ -6,6 +6,7 @@
+ 
+ //vram 32-64b
+ extern VArray2 vram;
++const u32 *pvr_interleaved_row(u32 addr, u32 bytes);
+ 
+ //regs
+ u32 pvr_ReadReg(u32 addr);
+--- a/core/rend/TexCache.cpp
++++ b/core/rend/TexCache.cpp
+@@ -755,6 +755,10 @@
+ 	}
+ }
+ 
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(__AARCH64EB__)
++#include "FramebufferNeon.h"
++#endif
++
+ void ReadFramebuffer(PixelBuffer<u32>& pb, int& width, int& height)
+ {
+ 	width = (FB_R_SIZE.fb_x_size + 1) << 1;     // in 16-bit words
+@@ -808,7 +812,11 @@
+ 		case FBDE_0555:    // 555 RGB
+ 			for (int y = 0; y < height; y++)
+ 			{
+-				for (int i = 0; i < width; i++)
++				int i = 0;
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(__AARCH64EB__)
++				i = convertRow<FBDE_0555>(addr, dst, width, FB_R_CTRL.fb_concat);
++#endif
++				for (; i < width; i++)
+ 				{
+ 					u16 src = pvr_read_area1<u16>(addr);
+ 					*dst++ = (((src >> 10) & 0x1F) << 3) + FB_R_CTRL.fb_concat;
+@@ -824,7 +832,11 @@
+ 		case FBDE_565:    // 565 RGB
+ 			for (int y = 0; y < height; y++)
+ 			{
+-				for (int i = 0; i < width; i++)
++				int i = 0;
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(__AARCH64EB__)
++				i = convertRow<FBDE_565>(addr, dst, width, FB_R_CTRL.fb_concat);
++#endif
++				for (; i < width; i++)
+ 				{
+ 					u16 src = pvr_read_area1<u16>(addr);
+ 					*dst++ = (((src >> 11) & 0x1F) << 3) + FB_R_CTRL.fb_concat;
+@@ -839,7 +851,11 @@
+ 		case FBDE_888:		// 888 RGB
+ 			for (int y = 0; y < height; y++)
+ 			{
+-				for (int i = 0; i < width; i += 4)
++				int i = 0;
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(__AARCH64EB__)
++				i = convertRow<FBDE_888>(addr, dst, width, FB_R_CTRL.fb_concat);
++#endif
++				for (; i < width; i += 4)
+ 				{
+ 					u32 src = pvr_read_area1<u32>(addr);
+ 					*dst++ = src >> 16;
+@@ -876,7 +892,11 @@
+ 		case FBDE_C888:     // 0888 RGB
+ 			for (int y = 0; y < height; y++)
+ 			{
+-				for (int i = 0; i < width; i++)
++				int i = 0;
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(__AARCH64EB__)
++				i = convertRow<FBDE_C888>(addr, dst, width, FB_R_CTRL.fb_concat);
++#endif
++				for (; i < width; i++)
+ 				{
+ 					u32 src = pvr_read_area1<u32>(addr);
+ 					*dst++ = src >> 16;
+--- /dev/null
++++ b/core/rend/FramebufferNeon.h
+@@ -0,0 +1,56 @@
++#pragma once
++#include <arm_neon.h>
++
++// The PowerVR 32-bit aperture alternates physical words between banks.
++template<unsigned Format>
++static int convertRow(u32& addr, u8 *&dst, int width, u8 concat)
++{
++	const int bpp = Format == FBDE_888 ? 3 : Format == FBDE_C888 ? 4 : 2;
++	const int block = bpp == 3 ? 16 : 16 / bpp;
++	const int count = width & ~(block - 1);
++	if (!count)
++		return 0;
++	const u32 *src = pvr_interleaved_row(addr, count * bpp);
++	if (!src)
++		return 0;
++
++	for (int x = 0; x < count; x += block)
++	{
++		const uint32x4_t words = vld2q_u32(src).val[0];
++		if (bpp == 2)
++		{
++			const uint16x8_t px = vreinterpretq_u16_u32(words);
++			const uint8x8_t low = vdup_n_u8(concat);
++			const uint8x8_t mask = vdup_n_u8(0xf8);
++			uint8x8x4_t rgba;
++			rgba.val[0] = vorr_u8(low, vand_u8(mask, Format == FBDE_565
++					? vshrn_n_u16(px, 8) : vshrn_n_u16(px, 7)));
++			rgba.val[1] = Format == FBDE_565
++					? vorr_u8(vdup_n_u8(concat & 3), vand_u8(vdup_n_u8(0xfc), vshrn_n_u16(px, 3)))
++					: vorr_u8(low, vand_u8(mask, vshrn_n_u16(px, 2)));
++			rgba.val[2] = vorr_u8(low, vshl_n_u8(vmovn_u16(px), 3));
++			rgba.val[3] = vdup_n_u8(255);
++			vst4_u8(dst, rgba);
++		}
++		else if (bpp == 3)
++		{
++			// Four groups of four BGR pixels span three vectors.
++			const uint8x16x3_t bytes = {{vreinterpretq_u8_u32(words),
++					vreinterpretq_u8_u32(vld2q_u32(src + 8).val[0]),
++					vreinterpretq_u8_u32(vld2q_u32(src + 16).val[0])}};
++			const uint8x16_t rgb = {2,1,0,48, 5,4,3,48, 8,7,6,48, 11,10,9,48};
++			for (int k = 0; k < 4; ++k)
++				vst1q_u8(dst + 16 * k, vqtbx3q_u8(vdupq_n_u8(255), bytes,
++						vaddq_u8(rgb, vdupq_n_u8(12 * k))));
++		}
++		else
++		{
++			const uint8x16_t rgb = {2,1,0,16, 6,5,4,16, 10,9,8,16, 14,13,12,16};
++			vst1q_u8(dst, vqtbx1q_u8(vdupq_n_u8(255), vreinterpretq_u8_u32(words), rgb));
++		}
++		src += block * bpp / 2;
++		dst += block * 4;
++	}
++	addr += count * bpp;
++	return count;
++}
