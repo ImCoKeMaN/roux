@@ -168,6 +168,7 @@ ROUX_UPDATE() {
 	[ -d "$ROUX_UP_ROOT" ] || [ -f "$ROUX_UP_PART/links" ] || ROUX_DIE "The packages left nothing to install"
 	mkdir -p "$ROUX_UP_ROOT/opt/muos/config/system"
 	printf '%s' "$ROUX_UP_BUILD" >"$ROUX_UP_ROOT/opt/muos/config/system/build"
+	printf '%s_%s\n' "$ROUX_RELEASE_VERSION" "$ROUX_RELEASE_CODENAME" >"$ROUX_UP_ROOT/opt/muos/config/system/version"
 	if [ -n "$ROUX_PLATFORM" ] && [ "$ROUX_UP_ALL" = 0 ]; then
 		(cd "$ROUX_ROOT/device" && grep -lix "DEVICE_PLATFORM=$ROUX_PLATFORM" ./*/device.conf | cut -d / -f 2) >"$ROUX_UP_PART/devices"
 		ROUX_UPDATE_PACK "$ROUX_UP_ROOT" "$ROUX_UP_PART/files.tar.xz"

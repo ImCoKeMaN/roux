@@ -60,17 +60,19 @@
 # only the files that changed, for every device
 ./roux -p jz4770 update --all --only 'opt/muos/frontend/lib/*' frontend
 ./roux -p h700 update --all --only 'opt/muos/frontend/lib/*' \
-  --add workspace/update/MustardOS_Patch_mipsel_2612_BUILD.muxupd \
+  --add workspace/update/MustardOS_Patch_mipsel_2703_BUILD.muxupd \
   frontend
 ```
 
 - The archive goes to `workspace/update`, named after the release and the build
   ID. Add `--name Box-Art-Crash-Fix` to say what it fixes, which gives
-  `MustardOS_Patch_2612_Box-Art-Crash-Fix_BUILD.muxupd`.
+  `MustardOS_Patch_2703_Box-Art-Crash-Fix_BUILD.muxupd`.
 - People copy it to the `ARCHIVE` folder on their card and install it from
   Applications > Archive Manager.
 - It installs on the release it was made for, then reboots the device. Any other
   version shows a notice and stays as it was.
+- For an older release, put its version and name before the command, such as
+  `ROUX_RELEASE_VERSION=2612 ROUX_RELEASE_CODENAME=SUPERNOVA`.
 - `--on BUILD` also refuses every other build of that release. Use it when the
   files only work with the programs of one build. Give it for every part.
 - The build ID becomes the current commit of `internal`, so commit there first.

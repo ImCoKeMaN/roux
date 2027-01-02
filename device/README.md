@@ -30,7 +30,7 @@ Everything about a device is in its own folder, named in lower case:
 
 - `DEVICE_PLATFORM` is the only line `device.conf` needs.
 - `DEVICE_TITLE`: maker and model, the same as on the website. Release files are
-  named after it, as in `MustardOS_Anbernic-RG35XX-H_2612.img.xz`: an underscore
+  named after it, as in `MustardOS_Anbernic-RG35XX-H_2703.img.xz`: an underscore
   between sections and a hyphen inside one. Without it they use the folder name.
 - `DEVICE_COOKBOOK`: the cookbook a device is made for, such as
   `low-fat-mustard` when it has little memory. Any other cookbook still builds,
