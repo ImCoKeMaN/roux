@@ -28,7 +28,7 @@
             "hash": "c1c57ce48e8ee4135885cee9e63a68a2"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "hatari": {
             "name": "Hatari",

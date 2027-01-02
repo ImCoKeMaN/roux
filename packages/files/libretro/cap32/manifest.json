@@ -16,7 +16,7 @@
           "cpc"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "cpc gx4000 caprice": {
             "name": "CPC GX4000 Caprice",

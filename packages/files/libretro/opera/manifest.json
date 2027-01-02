@@ -68,7 +68,7 @@
             "hash": "428577250f43edc902ea239c50d2240d"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "opera": {
             "name": "Opera",

@@ -23,7 +23,7 @@
             "hash": "1e4fb124a3a886865acb574f388c803d"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "pokemini": {
             "name": "PokeMini",

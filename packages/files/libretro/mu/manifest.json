@@ -36,7 +36,7 @@
             "hash": "9da101cd2317830649a31f8fa46debec"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "mu": {
             "name": "Mu",

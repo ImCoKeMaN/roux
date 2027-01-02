@@ -21,7 +21,7 @@
             "hash": "635a978fd40db9a18ee44eff449fc126"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "emuscv": {
             "name": "EmuSCV",

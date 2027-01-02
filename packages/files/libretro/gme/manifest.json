@@ -16,7 +16,7 @@
           "chiptune"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "gme": {
             "name": "Game Music Emu",

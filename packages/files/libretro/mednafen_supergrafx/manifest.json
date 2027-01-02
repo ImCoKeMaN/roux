@@ -34,7 +34,7 @@
             "hash": "6d2cb14fc3e1f65ceb135633d1694122"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "beetle supergrafx": {
             "name": "Beetle SuperGrafx",

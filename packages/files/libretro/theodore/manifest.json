@@ -16,7 +16,7 @@
           "theodore"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "theodore": {
             "name": "Theodore",

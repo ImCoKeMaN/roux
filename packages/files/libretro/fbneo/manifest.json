@@ -42,7 +42,7 @@
             "hash": "9d2ff2333e23910cf56f7f785609d36a"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "finalburn neo": {
             "name": "FinalBurn Neo",

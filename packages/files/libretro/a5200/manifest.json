@@ -38,7 +38,7 @@
             "hash": "a3e8d617c95d08031fe1b20d541434b2"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "a5200": {
             "name": "a5200",

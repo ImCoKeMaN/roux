@@ -57,7 +57,7 @@
             "hash": "278a9397d192149e84e820ac621a8edd"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "genesis plus gx": {
             "name": "Genesis Plus GX",

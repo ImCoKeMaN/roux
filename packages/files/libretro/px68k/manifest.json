@@ -29,7 +29,7 @@
             "hash": "f373003710ab4322642f527f567e020a"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "px68k": {
             "name": "PX68k",

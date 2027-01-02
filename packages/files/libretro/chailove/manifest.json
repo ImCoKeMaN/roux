@@ -14,7 +14,7 @@
           "chailove"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "chailove": {
             "name": "ChaiLove",

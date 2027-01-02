@@ -31,7 +31,7 @@
             "hash": "dbfce9db9deaa2567f6a84fde55f9680"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "gambatte": {
             "name": "Gambatte",
@@ -69,7 +69,7 @@
             "hash": "d574d4f9c12f305074798f54c091a8b4"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "gambatte": {
             "name": "Gambatte",

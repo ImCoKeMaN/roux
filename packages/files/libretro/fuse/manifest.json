@@ -48,7 +48,7 @@
             "hash": "ce0723f9bc02f4948c15d3b3230ae831"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "fuse": {
             "name": "Fuse",

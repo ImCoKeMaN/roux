@@ -15,7 +15,7 @@
           "outrun"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "cannonball": {
             "name": "Cannonball",

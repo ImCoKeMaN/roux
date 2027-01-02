@@ -15,7 +15,7 @@
           "commodorevic20"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vice xvic": {
             "name": "VICE xvic",

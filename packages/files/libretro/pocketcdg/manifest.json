@@ -15,7 +15,7 @@
           "pocketcdg"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "pocketcdg": {
             "name": "PocketCDG",

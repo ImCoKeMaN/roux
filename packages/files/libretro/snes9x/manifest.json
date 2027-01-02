@@ -114,7 +114,7 @@
             "hash": "037ac4296b6b6a5c47c440188d3c72e3"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "snes9x": {
             "name": "Snes9x",

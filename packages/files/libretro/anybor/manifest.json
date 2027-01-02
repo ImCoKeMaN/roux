@@ -15,7 +15,7 @@
           "openbor"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "anybor": {
             "name": "AnyBOR",

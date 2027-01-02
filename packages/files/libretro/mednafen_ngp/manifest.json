@@ -23,7 +23,7 @@
           "neogeopocket"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "beetle neopop": {
             "name": "Beetle NeoPop",

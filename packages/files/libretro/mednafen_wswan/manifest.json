@@ -21,7 +21,7 @@
           "bandaiwonderswan"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "beetle cygne": {
             "name": "Beetle Cygne",

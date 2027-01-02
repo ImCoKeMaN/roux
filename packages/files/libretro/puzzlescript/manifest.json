@@ -14,7 +14,7 @@
           "puzzlescript"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "puzzlescript": {
             "name": "PuzzleScript",

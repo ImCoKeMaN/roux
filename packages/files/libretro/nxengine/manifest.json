@@ -19,7 +19,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "nxengine": {
             "name": "NXEngine",

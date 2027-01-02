@@ -15,7 +15,7 @@
           "commodorepet"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vice xpet": {
             "name": "VICE xpet",

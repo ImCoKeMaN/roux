@@ -15,7 +15,7 @@
           "sinclairzx81"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "eightyone": {
             "name": "EightyOne",

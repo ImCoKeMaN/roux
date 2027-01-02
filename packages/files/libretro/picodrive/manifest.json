@@ -60,7 +60,7 @@
           "segapico"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "picodrive": {
             "name": "PicoDrive",

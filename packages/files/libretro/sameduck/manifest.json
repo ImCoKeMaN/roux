@@ -15,7 +15,7 @@
           "cougarboy"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "sameduck": {
             "name": "SameDuck",

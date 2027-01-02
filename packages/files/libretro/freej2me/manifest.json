@@ -17,7 +17,7 @@
           "j2me"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "freej2me": {
             "name": "FreeJ2ME",

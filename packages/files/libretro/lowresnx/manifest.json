@@ -14,7 +14,7 @@
           "lowresnx"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "lowres nx": {
             "name": "LowRes NX",

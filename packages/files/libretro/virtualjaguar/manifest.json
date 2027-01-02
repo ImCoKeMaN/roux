@@ -15,7 +15,7 @@
           "jaguar"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "virtual jaguar": {
             "name": "Virtual Jaguar",

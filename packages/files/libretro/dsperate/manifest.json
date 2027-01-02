@@ -49,7 +49,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "dsperate": {
             "name": "DSperate",

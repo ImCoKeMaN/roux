@@ -15,7 +15,7 @@
           "BennuGD"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "bennugd": {
             "name": "BennuGD",

@@ -49,7 +49,7 @@
             "hash": "95f8c41c6abf7640e35a6a03cecebd01"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "bk": {
             "name": "BK",

@@ -15,7 +15,7 @@
           "t80"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "tic-80": {
             "name": "TIC-80",

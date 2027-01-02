@@ -14,7 +14,7 @@
           "vemulator"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vemulator": {
             "name": "VeMUlator",

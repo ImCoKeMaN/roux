@@ -20,7 +20,7 @@
           "nintendovb"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "beetle vb": {
             "name": "Beetle VB",

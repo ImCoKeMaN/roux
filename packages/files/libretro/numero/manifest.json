@@ -28,7 +28,7 @@
             "hash": "d4448d09bbfde687c04f9e3310e023ab"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "numero": {
             "name": "Numero",

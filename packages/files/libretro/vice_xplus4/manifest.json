@@ -15,7 +15,7 @@
           "plus4"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vice xplus4": {
             "name": "VICE xplus4",

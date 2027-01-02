@@ -16,7 +16,7 @@
           "gce"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vecx": {
             "name": "vecx",

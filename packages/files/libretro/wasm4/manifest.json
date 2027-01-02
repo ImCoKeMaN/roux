@@ -14,7 +14,7 @@
           "wasm4"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "wasm-4": {
             "name": "WASM-4",

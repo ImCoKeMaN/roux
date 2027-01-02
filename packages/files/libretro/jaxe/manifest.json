@@ -17,7 +17,7 @@
           "chip8"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "jaxe": {
             "name": "JAXE",

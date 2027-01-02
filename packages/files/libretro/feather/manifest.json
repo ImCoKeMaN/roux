@@ -16,7 +16,7 @@
           "swf"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "feather": {
             "name": "Feather",

@@ -32,7 +32,7 @@
             "hash": "3240872c70984b6cbfda1586cab68dbe"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "yabadabadoo": {
             "name": "Yabadabadoo",

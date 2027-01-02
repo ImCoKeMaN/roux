@@ -62,7 +62,7 @@
             "hash": "febe8782b466d7c3b16de6d104826b34"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "bluemsx": {
             "name": "blueMSX",
@@ -81,7 +81,7 @@
           "svicolecovision"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "bluemsx": {
             "name": "blueMSX",

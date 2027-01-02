@@ -28,7 +28,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "same cdi": {
             "name": "SAME CDi",

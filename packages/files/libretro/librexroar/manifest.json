@@ -22,7 +22,7 @@
           { "file": "disk11.rom", "hash": "8cab28f4b7311b8df63c07bb3b59bfd5" },
           { "file": "ddos10.rom", "hash": "1c965da49b6c5459b8353630aa1482e7" }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "librexroar": {
             "name": "LibReXRoar",

@@ -15,7 +15,7 @@
           "cbmii"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vice xcbm2": {
             "name": "VICE xcbm2",

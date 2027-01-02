@@ -15,7 +15,7 @@
           "gametank"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "game tank": {
             "name": "Game Tank",

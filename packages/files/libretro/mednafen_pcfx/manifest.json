@@ -20,7 +20,7 @@
             "hash": "08e36edbea28a017f79f8d4f7ff9b6d7"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "beetle pc-fx": {
             "name": "Beetle PC-FX",

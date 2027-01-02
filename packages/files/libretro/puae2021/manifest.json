@@ -65,7 +65,7 @@
             "hash": "bb72565701b1b6faece07d68ea5da639"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "puae 2021": {
             "name": "PUAE 2021",

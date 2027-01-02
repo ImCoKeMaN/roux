@@ -15,7 +15,7 @@
           "lua"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "lutro": {
             "name": "Lutro",

@@ -23,7 +23,7 @@
             "hash": "ca30b50f880eb660a320674ed365ef7a"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "fceumm": {
             "name": "FCEUmm",
@@ -53,7 +53,7 @@
           "famicom"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "fceumm": {
             "name": "FCEUmm",

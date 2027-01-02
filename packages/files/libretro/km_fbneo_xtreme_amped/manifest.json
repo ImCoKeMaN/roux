@@ -85,7 +85,7 @@
             "hash": "17516c33298e52424ffb58afc2ad208c"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "finalburn neo amped": {
             "name": "FinalBurn Neo Amped",

@@ -70,7 +70,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "neocd": {
             "name": "NeoCD",

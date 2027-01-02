@@ -25,7 +25,7 @@
             "hash": "0cd5946c6473e42e8e4c2137785e427f"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "freeintv": {
             "name": "FreeIntv",

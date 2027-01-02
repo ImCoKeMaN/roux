@@ -14,7 +14,7 @@
           "uzebox"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "uzem": {
             "name": "Uzem",

@@ -60,7 +60,7 @@
             "hash": "465ea0768b27da404aec45dfc501404b"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "neko project ii kai": {
             "name": "Neko Project II Kai",

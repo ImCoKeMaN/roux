@@ -55,7 +55,7 @@
             "hash": "7a11bfe0cc72886d032e386db68f890c"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "flycast": {
             "name": "Flycast",
@@ -87,7 +87,7 @@
             "hash": "0a93f7940c455905bea6e392dfde92a4"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "flycast": {
             "name": "Flycast",

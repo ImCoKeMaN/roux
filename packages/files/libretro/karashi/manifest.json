@@ -20,7 +20,7 @@
           "32x"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "karashi": {
             "name": "Karashi",
@@ -48,7 +48,7 @@
             "hash": "672e104c3be3a238301aceffc3b23fd6"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "karashi": {
             "name": "Karashi",
@@ -91,7 +91,7 @@
             "hash": "24a519c53f67b00640d0048ef7089105"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "karashi": {
             "name": "Karashi",
@@ -138,7 +138,7 @@
             "hash": "d3293ebaaa7f4eb2a6766b68a0fb4609"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "karashi": {
             "name": "Karashi",
@@ -157,7 +157,7 @@
           "segasg1000"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "karashi": {
             "name": "Karashi",

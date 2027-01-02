@@ -15,7 +15,7 @@
           "tombraider"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "openlara": {
             "name": "OpenLara",

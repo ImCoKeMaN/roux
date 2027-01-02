@@ -15,7 +15,7 @@
           "pico"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "picante8": {
             "name": "Picante8",

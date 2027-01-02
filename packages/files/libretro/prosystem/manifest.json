@@ -22,7 +22,7 @@
             "hash": "0763f1ffb006ddbe32e52d497ee848ae"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "prosystem": {
             "name": "ProSystem",

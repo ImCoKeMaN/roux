@@ -72,7 +72,7 @@
             "hash": "81bbe60ba7a3d1cea1d48c14cbcc647b"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "pcsx rearmed": {
             "name": "PCSX ReARMed",

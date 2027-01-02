@@ -15,7 +15,7 @@
           "easyrpg"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "easyrpg": {
             "name": "EasyRPG",

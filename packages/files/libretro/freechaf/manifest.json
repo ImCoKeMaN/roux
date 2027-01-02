@@ -29,7 +29,7 @@
             "hash": "95d339631d867c8f1d15a5f2ec26069d"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "freechaf": {
             "name": "FreeChaF",

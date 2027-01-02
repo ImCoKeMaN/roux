@@ -18,7 +18,7 @@
           "2600"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "stella 2014": {
             "name": "Stella 2014",

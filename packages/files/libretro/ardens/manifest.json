@@ -14,7 +14,7 @@
           "arduboy"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "ardens": {
             "name": "Ardens",

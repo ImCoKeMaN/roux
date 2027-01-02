@@ -15,7 +15,7 @@
           "zeldac"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "zc250x": {
             "name": "Zelda Classic 2.50x",

@@ -34,7 +34,7 @@
             "hash": "20b6885c6dc2d42c38754a365b043d71"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vice x64 fast": {
             "name": "VICE x64 fast",

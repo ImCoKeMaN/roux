@@ -24,7 +24,7 @@
             "hash": "851e4a5936f17d13f8c39a980cf00d77"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "x millennium": {
             "name": "X Millennium",

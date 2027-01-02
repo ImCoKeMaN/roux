@@ -24,7 +24,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "superwhizkid": {
             "name": "SuperWhizKid",

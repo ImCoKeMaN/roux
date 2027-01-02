@@ -65,7 +65,7 @@
             "hash": "228540b6be83ae2acd7569c8ff0f91d0"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "ep128emu": {
             "name": "ep128emu",

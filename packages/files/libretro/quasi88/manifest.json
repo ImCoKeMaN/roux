@@ -56,7 +56,7 @@
             "hash": "2e548679423370262f36cbde38a22789"
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "quasi8800": {
             "name": "Quasi 8800",

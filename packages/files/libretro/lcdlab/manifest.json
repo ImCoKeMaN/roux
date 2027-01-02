@@ -20,7 +20,7 @@
           "gw"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "lcd lab": {
             "name": "LCD Lab",

@@ -15,7 +15,7 @@
           "idquake2"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "vitaquake2": {
             "name": "VitaQuake2",

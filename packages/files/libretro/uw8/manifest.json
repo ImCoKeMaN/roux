@@ -15,7 +15,7 @@
           "uw8"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "uw8": {
             "name": "MicroW8",

@@ -14,7 +14,7 @@
           "dice"
         ],
         "bios": [],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "dice": {
             "name": "Dice",

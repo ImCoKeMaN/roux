@@ -37,7 +37,7 @@
             "hash": ""
           }
         ],
-        "runtime": "libretro",
+        "runtime": "pickles",
         "libretro": {
           "odyssey2": {
             "name": "Odyssey2",
