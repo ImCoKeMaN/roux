@@ -134,14 +134,28 @@ Ubuntu is the one exception. It needs the two commands under
 
 - Checks for a newer Roux at most once an hour, set by
   `ROUX_SELF_UPDATE_MINUTES`, then updates, says what changed and starts again.
-- Skips the update when your checkout has local commits or clashing changes,
-  or another Roux is running.
+- Skips the update when your checkout has local commits, when the update changes
+  other files you have changed, or when another Roux is running.
 - Set `ROUX_SELF_UPDATE=no` in `config/local.conf` to turn this off.
 - Brings the repositories in `config/repos.list` up to date on the same
   schedule. It leaves a repository alone when it has local commits, or when an
   update changes a file you have changed too.
 - Set `ROUX_REPO_UPDATE=no` to leave them alone.
 - `./roux check-sources` checks that every source still downloads.
+
+An update keeps what is yours:
+
+- `config/local.conf` and the cookbooks you made are never part of an update.
+- Changes to a cookbook that comes with Roux, or to `config/settings.conf`, are
+  carried over. When both changed the same lines, your cookbook stays as it was
+  and your settings move to `config/local.conf`.
+- `.state/updates` holds your settings and changed files from before each of the
+  last 10 updates.
+- To start again with a new clone, copy `config/local.conf` and your cookbooks
+  from `packages/cookbooks` first. Deleting the folder deletes them.
+
+Each time it starts:
+
 - Opening the menu runs a startup check, logged in `workspace/log/roux`, that
   lists missing host programs, offline source hosts, sources to download and
   package updates.

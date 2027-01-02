@@ -358,6 +358,13 @@ ROUX_MAIN() {
 	ROUX_NOT_ROOT
 	ROUX_CAN_WRITE "$ROUX_ROOT" "$ROUX_ROOT/.state" "$ROUX_ROOT/.state/lock" "$ROUX_ROOT/.state/running" "$ROUX_ROOT/.state/log"
 	ROUX_JOIN_OLD_SETTINGS "$ROUX_ROOT"
+	ROUX_OLD_FOLDERS=$(ROUX_FIND_OLD_FOLDERS "$ROUX_ROOT")
+	if [ -n "$ROUX_OLD_FOLDERS" ]; then
+		printf '%s\n' "$ROUX_OLD_FOLDERS" >&2
+		ROUX_UPDATED="${ROUX_UPDATED:+$ROUX_UPDATED
+
+}$ROUX_OLD_FOLDERS"
+	fi
 	if [ -z "${ROUX_PYTHON_CHECKED:-}" ]; then
 		if [ "${1:-}" = setup ]; then
 			(ROUX_READ_SETTINGS "$ROUX_ROOT"; ROUX_HOST_PRECHECK all) || exit 1

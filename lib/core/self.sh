@@ -50,10 +50,14 @@ ROUX_SELF_UPDATE() {
 		ROUX_LOG "Carrying on with the current version; run git pull in $ROUX_ROOT to merge them"
 		return 0
 	fi
-	if ! ROUX_SU_ERROR=$(ROUX_SELF_GIT merge --ff-only --quiet '@{u}' 2>&1); then
-		ROUX_WARN "A Roux update is available ($ROUX_SU_BEHIND new commits), but local changes are in the way:"
-		printf '%s\n' "$ROUX_SU_ERROR" | sed -n 's/^\t/    /p' | head -n 10
-		ROUX_LOG "Carrying on with the current version; commit or put those changes aside, then start Roux again"
+	if ! ROUX_SU_KEPT=$(python3 -I "$ROUX_ROOT/lib/core/carry.py" "$ROUX_ROOT" "$ROUX_ROOT/.state/updates" 2>&1); then
+		ROUX_WARN "A Roux update is available ($ROUX_SU_BEHIND new commits), but it changes files you have changed too:"
+		ROUX_SU_FILES=$(printf '%s\n' "$ROUX_SU_KEPT" | sed -n 's/^\t/    /p' | head -n 10)
+		printf '%s\n' "${ROUX_SU_FILES:-$ROUX_SU_KEPT}"
+		ROUX_LOG "Roux stays on this version and your changes are as they were. To update and keep them, run:
+    git -C $ROUX_ROOT stash
+    $ROUX_ROOT/roux
+    git -C $ROUX_ROOT stash pop"
 		return 0
 	fi
 	ROUX_SU_PLURAL=$([ "$ROUX_SU_BEHIND" -eq 1 ] && echo commit || echo commits)
@@ -62,12 +66,15 @@ ROUX_SELF_UPDATE() {
 - and $((ROUX_SU_BEHIND - 8)) more"
 	ROUX_OK "Roux updated from $ROUX_SU_OLD to $ROUX_SU_NEW ($ROUX_SU_BEHIND new $ROUX_SU_PLURAL):"
 	printf '%s\n' "$ROUX_SU_LIST"
+	[ -z "$ROUX_SU_KEPT" ] || ROUX_LOG "$ROUX_SU_KEPT"
 	ROUX_LOG "Starting Roux again on the new version"
 	ROUX_UPDATED="Roux was updated from $ROUX_SU_OLD to $ROUX_SU_NEW, $ROUX_SU_BEHIND new $ROUX_SU_PLURAL:
 
 $ROUX_SU_LIST
 
-Packages whose recipes changed rebuild the next time they are needed."
+Packages whose recipes changed rebuild the next time they are needed.${ROUX_SU_KEPT:+
+
+$ROUX_SU_KEPT}"
 	export ROUX_UPDATED
 	exec "$ROUX_ROOT/roux" ${ROUX_ARCH_GIVEN:+-a "$ROUX_ARCH_GIVEN"} ${ROUX_PLATFORM:+-p "$ROUX_PLATFORM"} "$@"
 }

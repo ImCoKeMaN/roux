@@ -40,7 +40,10 @@ def main():
         print("\n".join("  " + name for name in blocked[:10]))
         if len(blocked) > 10:
             print(f"  and {len(blocked) - 10} more")
-        print(f"Commit your changes, or set them aside with: git -C {repo} stash --include-untracked")
+        print("Your changes are as they were. To update and keep them, run:")
+        print(f"  git -C {repo} stash --include-untracked")
+        print("  ./roux")
+        print(f"  git -C {repo} stash pop")
         return 1
     folder = os.path.join(keep, os.path.basename(repo) + time.strftime("-%Y%m%d-%H%M%S"))
     for name in sorted(same | ours):

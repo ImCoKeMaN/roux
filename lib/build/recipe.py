@@ -11,7 +11,7 @@ KINDS = {"target", "host", "toolchain", "source", "meta"}
 STYLES = {"autotools", "meson", "cmake", "make", "custom", "libretro"}
 STEPS = ["configure", "build", "install", "post_install"]
 SECTIONS = set(STEPS) | {"options"}
-KEYS = {"version", "version_from", "commit", "url", "mirror", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "reads", "sysroot", "makefile", "target", "outputs", "upstream", "pinned", "hold", "optional"}
+KEYS = {"version", "version_from", "commit", "url", "mirror", "file", "sha256", "kind", "style", "depends", "host_depends", "extra", "optimise", "lto", "per_platform", "strip", "rootfs", "repo", "reads", "sysroot", "makefile", "target", "outputs", "upstream", "pinned", "hold", "optional", "extra_from"}
 OPTIMISE = {"default", "speed"}
 SECTION = re.compile(r"^\[([a-z_]+)(?:@([a-z0-9_-]+))?\]$")
 ARCH_KEYS = ("extra@", "host_depends@")
@@ -109,6 +109,9 @@ def read_roux(path):
     for key, value in fields.items():
         if key.startswith(ARCH_KEYS):
             recipe[key] = value.split()
+    listed = fields.get("extra_from", "")
+    if "extra_from" in fields and ("extra" not in fields or not re.fullmatch(r"[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*", listed) or ".." in listed.split("/")):
+        fail(path, "extra_from is the path of one upstream file, and the recipe needs extra")
     source = {key: fields[key] for key in ("url", "mirror", "file", "sha256", "commit") if key in fields}
     if hashes:
         if "sha256" in source:

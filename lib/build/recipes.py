@@ -27,6 +27,7 @@ AGENT = {"User-Agent": "roux-updates"}
 PRERELEASE = re.compile(r"[a-z]", re.I)
 NUMBER = re.compile(r"\d+(?:\.\d+)*")
 COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+SHORT_COMMIT = re.compile(r"(?<![\w.])[0-9a-f]{7,39}(?![\w.])")
 ARCHIVE = re.compile(r"\.(tar|tgz|tbz2?|txz|zip|7z|gz|bz2|xz|zst)$|\.tar\.")
 PACKAGE_SITES = ("crates.io", "pypi.org", "rubygems.org", "hackage.haskell.org", "metacpan.org", "npmjs", "pub.dev")
 FIELDS = ("RECIPE", "NAME", "VERSION", "SOURCE", "KIND", "EXTRA", "DEPENDS", "HOST_DEPENDS", "FILE")
@@ -46,6 +47,7 @@ def read_recipe(path):
     hints = upstream_fields(recipe.replace("ROOT", ROOT))
     fields["UPSTREAM"] = hints.get("upstream", [])
     fields["PINNED"] = pin_reason(hints)
+    fields["EXTRA_FROM"] = " ".join(hints.get("extra_from", []))
     fields["CORE"] = bool(re.search(r"/recipes/libretro/[^/]+/libretro-[^/]+\.roux$", recipe))
     return fields
 
@@ -67,7 +69,7 @@ def upstream_fields(path):
                 if line.startswith("["):
                     break
                 key, sep, value = line.partition("=")
-                if sep and key.strip() in ("upstream", "pinned", "hold"):
+                if sep and key.strip() in ("upstream", "pinned", "hold", "extra_from"):
                     fields.setdefault(key.strip(), value.split())
     except OSError:
         pass
@@ -365,7 +367,7 @@ def check(recipe):
         project = upstream[1] if upstream and upstream[0] == "release-monitoring" else re.sub(r"^host-", "", name)
         latest = anitya(project, source)
         if not latest:
-            return {**base, "status": "unknown", "why": "no release found"}
+            return {**base, "status": "unknown", "why": f"release-monitoring.org lists no versions of {project}"}
         mine, theirs = version_of(version), version_of(latest)
         if not mine or not theirs:
             return {**base, "status": "unknown", "why": f"cannot compare with {latest}"}
@@ -715,6 +717,72 @@ def commit_of(recipe):
     return top_value(roux_text(recipe)[1], "commit") or recipe["VERSION"]
 
 
+def version_lines(text, version):
+    found = re.compile(rf"(?<![\w.])v?{re.escape(version)}(?![\w.])")
+    return [line.strip() for line in text.splitlines() if found.search(line)]
+
+
+def listed_as(recipe, text):
+    versions = list(dict.fromkeys((commit_of(recipe), recipe["VERSION"])))
+    commits = [version for version in versions if COMMIT.match(version)]
+    for version in versions + [word for word in SHORT_COMMIT.findall(text) if any(commit.startswith(word) for commit in commits)]:
+        lines = version_lines(text, version)
+        if lines:
+            return version, lines
+    repo = git_repo(recipe["SOURCE"])
+    if repo and commits:
+        place = re.compile(rf"(?<![\w.-]){re.escape(urllib.parse.urlsplit(repo).path.strip('/'))}(?![\w-])", re.I)
+        for ref, sha in git_refs(repo).items():
+            if sha in commits and ref.startswith(("refs/tags/", "refs/heads/")):
+                name = ref.split("/", 2)[2].removesuffix("^{}")
+                lines = [line for line in version_lines(text, name) if place.search(line)]
+                if lines:
+                    return name, lines
+    return "", []
+
+
+def version_now(line, version, old, new):
+    before = line[:line.index(version)]
+    later = [other[len(before):] for other in new.splitlines() for other in [other.strip()]
+             if before and other.startswith(before) and other not in old]
+    match = re.match(r"[\w./+-]+", later[0]) if len(later) == 1 else None
+    return match.group(0) if match else ""
+
+
+def compare_listed(recipe, names, packages, commit):
+    project = urllib.parse.urlsplit(git_repo(recipe["SOURCE"])).path
+    old, new = (fetch(f"https://raw.githubusercontent.com{project}/{at}/{recipe['EXTRA_FROM']}").decode("utf-8", "replace")
+                for at in (commit_of(recipe), commit))
+    before, after = ({line.strip() for line in text.splitlines()} for text in (old, new))
+    moved, unlisted = [], []
+    for name in names:
+        version, lines = listed_as(packages[name], old)
+        gone = [line for line in lines if line not in after]
+        if gone:
+            now = version_now(gone[0], version, before, new)
+            moved.append(f"{name} ({short(version)} to {short(now)})" if now else name)
+        elif not version and not listed_as(packages[name], new)[0] and check({**packages[name], "UNPACKED": False})["status"] != "current":
+            unlisted.append(name)
+    return moved, unlisted
+
+
+def warn_unpinned(recipe, unpinned, packages, commit):
+    if recipe["EXTRA_FROM"]:
+        paths = dict(entry.split("@", 1) for entry in recipe["EXTRA"].split())
+        names = [name for name, path in paths.items() if any(path == paths[top] or path.startswith(paths[top] + "/") for top in unpinned)]
+        try:
+            moved, unpinned = compare_listed(recipe, names, packages, commit)
+        except (OSError, http.client.HTTPException) as error:
+            print(f"Could not compare {recipe['EXTRA_FROM']} of {recipe['NAME']}: {error}", flush=True)
+            moved = []
+        if moved:
+            print(f"Warning: upstream {recipe['NAME']} moved {', '.join(moved)}, which its update leaves alone, "
+                  f"so update {'those recipes' if len(moved) > 1 else 'that recipe'} too", flush=True)
+    if unpinned:
+        print(f"Warning: {recipe['NAME']} also builds {' '.join(unpinned)}, which its update leaves alone, "
+              f"so check that {'they still match' if len(unpinned) > 1 else 'it still matches'}", flush=True)
+
+
 def submodule_changes(recipe, commit, packages):
     held = commit_of(recipe)
     extras = [entry.split("@", 1) for entry in recipe.get("EXTRA", "").split()]
@@ -760,8 +828,7 @@ def submodule_changes(recipe, commit, packages):
 
     walk(recipe["SOURCE"], held, commit, "")
     if unpinned and commit != held:
-        print(f"Warning: {recipe['NAME']} also builds {' '.join(unpinned)}, which its update leaves alone, "
-              f"so check that they still match", flush=True)
+        warn_unpinned(recipe, unpinned, packages, commit)
     return changes
 
 

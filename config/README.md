@@ -20,6 +20,8 @@ ROUX_WORKSPACE=/mnt/fast/roux
 
 - Write one `NAME=value` on each line. Values with spaces need no quotes.
 - Delete a line to go back to the default.
+- Updating Roux leaves `local.conf` alone. Deleting the Roux folder, or running
+  `git clean -x`, deletes it.
 - **Settings** in the menu and `./roux settings` change the same file.
 - A setting given on the command line wins for that run, as in
   `ROUX_PARALLEL=2 ./roux image RG35XX-H`.
