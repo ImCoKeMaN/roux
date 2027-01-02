@@ -1,8 +1,8 @@
-version = 9.2.1646
-commit = ec5e63b5bf34027c4c0db3d3006d56c9734685d5
+version = 9.2.1653
+commit = 18a4c263e9607c331f6617046d6fbbed49901640
 url = https://codeload.github.com/vim/vim/tar.gz/{commit}
 file = vim-{version}.tar.gz
-sha256 = 1948f8d00777641fc153b846368ea09170e53b227d3d62dc2ebfc8eb1a44b8ea
+sha256 = 879e8fdd8b2ae0fc28d402bbdd5794d7bd25161cd66a30d1d2b44158f782cca7
 depends = toolchain ncurses pixman
 
 [configure]

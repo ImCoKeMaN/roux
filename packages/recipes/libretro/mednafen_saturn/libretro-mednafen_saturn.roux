@@ -1,7 +1,7 @@
-version = 863e8760cc0a5017419b693821b18b1279f52272
+version = 87905b446d45f3f754cb8365fd110c8e1b8fc06e
 url = https://codeload.github.com/libretro/beetle-saturn-libretro/tar.gz/{version}
-file = beetle-saturn-libretro-863e8760cc0a.tar.gz
-sha256 = bd46716265c6311fde598f0668224fa4774a4b4649066237981f54dd328d93d5
+file = beetle-saturn-libretro-87905b446d45.tar.gz
+sha256 = 5ec28af67f2ec9b5d8d33e84dd47421a7fda27ba5f3c8891d8cb57baebc1a960
 style = libretro
 depends = toolchain
 sysroot = no

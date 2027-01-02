@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/vitaquake2",
-  "commit": "3ad9146d250f04f673a278c5a887bb9cfcf2fe54",
+  "commit": "9121f98e1f656cb5d89d8f9cd78871ecbb6f5bb1",
   "outputs": [
     "vitaquake2_libretro.so"
   ],

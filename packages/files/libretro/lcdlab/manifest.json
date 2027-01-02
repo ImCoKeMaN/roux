@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/MustardOS/lcdlab",
-  "commit": "4671bef45614e8c931af77e7f1bf188f888433bd",
+  "commit": "a015216d3c35234155ceacef13ef1c2bd9401070",
   "outputs": [
     "lcd_libretro.so"
   ],

@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/nestopia",
-  "commit": "f7f5868259ded630f4d6a6cb5837d11425b37864",
+  "commit": "371f2f1506a7155c1bc315f7182df80d26abb9a3",
   "outputs": [
     "nestopia_libretro.so"
   ],

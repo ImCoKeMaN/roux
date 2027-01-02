@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/opera-libretro",
-  "commit": "ad9d717a44076282f059830ddf52f716bbd844d2",
+  "commit": "1cff154bee0fa01c50993d5a1cf4e6c289c92e74",
   "outputs": [
     "opera_libretro.so"
   ],

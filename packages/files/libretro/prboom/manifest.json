@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/libretro/libretro-prboom",
-  "commit": "44d01e35b1f2600a1af3ba4714f3f59d06cab3aa",
+  "commit": "591171bb15b2f824f768453aaf1701e00f0a6145",
   "outputs": [
     "prboom_libretro.so"
   ],

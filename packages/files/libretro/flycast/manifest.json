@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/flyinghead/flycast",
-  "commit": "fca27f0acddac84e997ecf4bfb2e6e12a8df8ecc",
+  "commit": "0211e1f20134993731208446ec08cc3826e52fc7",
   "outputs": [
     "flycast_libretro.so"
   ],

@@ -9,6 +9,7 @@ sysroot = no
 makefile = none
 outputs = melondsds_libretro.so
 extra = melondsds-melonds@_deps/melonds-src melondsds-libretro-common@_deps/libretro-common-src melondsds-embed-binaries@_deps/embed-binaries-src melondsds-glm@_deps/glm-src melondsds-libslirp-mirror@_deps/libslirp-src melondsds-pntr@_deps/pntr-src melondsds-fmt@_deps/fmt-src melondsds-yamc@_deps/yamc-src melondsds-span-lite@_deps/span-lite-src melondsds-date@_deps/date-src melondsds-zlib@_deps/zlib-src
+extra_from = cmake/FetchDependencies.cmake
 
 [configure]
 set +u

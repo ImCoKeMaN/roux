@@ -69,6 +69,10 @@ platform=unix
 - `extra = <recipe>@<path>` unpacks a source recipe at a path inside the core,
   for submodules.
   - Updating the core moves them to the new commit's pins too.
+- `extra_from = <path>` names the file upstream that lists the versions of
+  sources that are not submodules, such as a script that downloads them.
+  - Updating the core compares that file before and after, and only warns about
+    the recipes whose versions moved.
 - `pinned = REASON` keeps the core where it is, say while upstream's build needs
   porting. See [Pinning a recipe][pinning].
 - `upstream = URL branch:NAME` checks a branch other than the default one

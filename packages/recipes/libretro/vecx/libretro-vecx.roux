@@ -1,7 +1,7 @@
-version = 12140f798801cff7e4d132b4eb6f0483538ed243
+version = cd7afcac34d779cc48b69321384e07f626cb1058
 url = https://codeload.github.com/libretro/libretro-vecx/tar.gz/{version}
-file = libretro-vecx-12140f798801.tar.gz
-sha256 = 7bccf5fe51b43487914af71c9b2179b36e4909e6a57f29c837b91c27e7601f1b
+file = libretro-vecx-cd7afcac34d7.tar.gz
+sha256 = 9c28cc149ad47330022186ced5bd784dbc53d6692bc6303cec9cf184d3b49105
 style = libretro
 depends = toolchain libglvnd
 sysroot = no

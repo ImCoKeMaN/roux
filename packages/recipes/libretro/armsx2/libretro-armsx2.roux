@@ -1,7 +1,7 @@
-version = 241f9aa1709b9422ee2a4a388d1a73311dd66cbc
+version = 962e9eb242d2135ebd21faa61737987c9fe76dcb
 url = https://codeload.github.com/ARMSX2/ARMSX2/tar.gz/{version}
-file = ARMSX2-241f9aa1709b.tar.gz
-sha256 = 4c67a277d2401788b8e471a1ef379d428a73ed15ed74225f56f9710b0dfedf05
+file = ARMSX2-962e9eb242d2.tar.gz
+sha256 = 85fda12dcbf41e7d5a3e303c69a636118f48b8987149aeaefbe72db4ff06ad08
 style = libretro
 host_depends = host-cmake host-ninja host-clang
 depends = toolchain zlib curl fontconfig dbus eudev libglvnd vulkan-headers vulkan-loader
@@ -9,6 +9,7 @@ sysroot = no
 makefile = none
 outputs = armsx2_libretro.so
 extra = armsx2-freetype@deps/freetype armsx2-harfbuzz@deps/harfbuzz armsx2-libpng@deps/libpng armsx2-libpng-apng@deps/libpng-apng armsx2-libwebp@deps/libwebp armsx2-sdl3@deps/sdl3 armsx2-lz4@deps/lz4 armsx2-zstd@deps/zstd armsx2-plutovg@deps/plutovg armsx2-plutosvg@deps/plutosvg armsx2-libjpeg-turbo@deps/libjpeg-turbo armsx2-libpcap@deps/libpcap armsx2-patches@deps/patches armsx2-shaderc@deps/shaderc armsx2-shaderc-glslang@deps/shaderc/third_party/glslang armsx2-shaderc-spirv-headers@deps/shaderc/third_party/spirv-headers armsx2-shaderc-spirv-tools@deps/shaderc/third_party/spirv-tools
+extra_from = .github/workflows/scripts/linux/build-dependencies-runner.sh
 
 [configure]
 set +u

@@ -1,6 +1,7 @@
 version = 4.4.9
 url = https://ffmpeg.org/releases/ffmpeg-{version}.tar.xz
 sha256 = c85dc1f9f35c34bcd1bbba3fdbb44ece296e13769f822534b28b7b1c7be302a1
+upstream = https://github.com/FFmpeg/FFmpeg n4.
 pinned = ports such as Moonlight New load the libraries of FFmpeg 4 by name
 style = custom
 optimise = speed

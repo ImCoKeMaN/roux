@@ -1,7 +1,7 @@
-version = 70ed664c55b6e53df0b38f7e683865f3a593348f
+version = 784b7dcf177f72eb60f30e96b8e59d6e6d0e69b2
 url = https://codeload.github.com/MustardOS/picante8/tar.gz/{version}
-file = picante8-70ed664c55b6.tar.gz
-sha256 = 2c61674a03b3897703b5d1ecf9e4edfd7f15d61ef5a558a98cf484e3d80659cc
+file = picante8-784b7dcf177f.tar.gz
+sha256 = d90deb8ddffffe70ccacb76dc4e400900021562e774f81f5a8853cd49171cc31
 style = libretro
 depends = toolchain
 sysroot = no

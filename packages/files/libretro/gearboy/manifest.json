@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/drhelius/Gearboy",
-  "commit": "4b2e5b6875aae6677532955e6e97493134d21359",
+  "commit": "10a69dde70a6124f58a3b2fa297f2e429afd6375",
   "outputs": [
     "gearboy_libretro.so"
   ],

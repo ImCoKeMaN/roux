@@ -1,7 +1,7 @@
-version = 8ae6d794a030285b394ebb9b74e6b1d287ae1289
+version = 8c0f50411c3111e1eb3e5914f3d08c043fe33d54
 url = https://codeload.github.com/ryanmsartor/superwhizkid/tar.gz/{version}
-file = superwhizkid-8ae6d794a030.tar.gz
-sha256 = e55782f3a71edc1d5035e47f0a1c282485f3927c33738b7151f9556976a8d505
+file = superwhizkid-8c0f50411c31.tar.gz
+sha256 = 468857111c7be82ee85575b54efb6912f3a7f5e07d731add271b561ede784e1e
 style = libretro
 host_depends = host-cmake host-ninja host-python host-cc65
 depends = toolchain zlib

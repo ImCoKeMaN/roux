@@ -1,7 +1,7 @@
-version = 4671bef45614e8c931af77e7f1bf188f888433bd
+version = a015216d3c35234155ceacef13ef1c2bd9401070
 url = https://codeload.github.com/MustardOS/lcdlab/tar.gz/{version}
-file = lcdlab-4671bef45614.tar.gz
-sha256 = ddf35e17628a5dbec29f98ba52e0bdcf22061d34fecf763e15d329ef0b767007
+file = lcdlab-a015216d3c35.tar.gz
+sha256 = 7558895bec236d5361663290852c02e6c4ef9e15550c01a75e693aef4668f571
 style = libretro
 depends = toolchain
 sysroot = no
