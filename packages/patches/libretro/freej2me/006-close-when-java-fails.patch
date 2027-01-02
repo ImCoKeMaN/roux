@@ -1,0 +1,16 @@
+--- a/src/org/recompile/freej2me/Libretro.java
++++ b/src/org/recompile/freej2me/Libretro.java
+@@ -56,7 +56,12 @@
+ 	public static void main(String args[])
+ 	{
+ 		Mobile.clearOldLog();
+-		Libretro app = new Libretro(args);
++		try { new Libretro(args); }
++		catch (Throwable e)
++		{
++			e.printStackTrace();
++			System.exit(1);
++		}
+ 	}
+ 
+ 	public Libretro(String args[])

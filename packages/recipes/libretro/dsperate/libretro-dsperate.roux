@@ -1,0 +1,33 @@
+version = aaa949075c23bd361302c24b1e6da1981579f6d8
+url = https://codeload.github.com/thwonp/dsperate-lr/tar.gz/{version}
+file = dsperate-lr-aaa949075c23.tar.gz
+sha256 = caee8a254906fce38a7126826bfee6529d4f59ed1bf30cee468727c89dc9aeac
+style = libretro
+host_depends = host-cmake host-ninja
+depends = toolchain vulkan-headers
+sysroot = no
+makefile = none
+outputs = dsperate_libretro.so
+extra = dsperate-dsperate@DSperate
+
+[configure]
+set +u
+cd "$SRC"
+dsperate_configure() {
+	cmake -S DSperate -B build/dsperate -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PROJECT_INCLUDE="$SRC/cmake/dsperate-pic.cmake" -DDSPERATE_TUNE="$ROUX_CPU_FLAGS" -DDSPERATE_TESTS=OFF -DDSPERATE_HEADLESS=OFF -DDSPERATE_SDL=OFF -DDSPERATE_CHEEVOS=OFF -DDSPERATE_NET=OFF -DDSPERATE_DSI_FONTS=OFF "$@"
+}
+dsperate_configure
+PROFILE=$ROUX_ROOT/packages/files/libretro/dsperate/profile-$ROUX_ARCH.tar.xz
+if [ -f "$PROFILE" ]; then
+	mkdir -p build/profile
+	tar -xJf "$PROFILE" -C build/profile
+	if [ "$(sed -n 's/^fingerprint //p' build/profile/MANIFEST)" = "$(cat build/dsperate/pgo-fingerprint)" ]; then
+		dsperate_configure -DDSPERATE_PGO=use -DDSPERATE_PGO_DIR="$SRC/build/profile"
+	else
+		echo "The speed profile was made with another compiler or other flags, so it is not used"
+	fi
+fi
+cmake_build build/dsperate --target dsperate_core
+cmake -S . -B build/lr -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROUX_CMAKE_CROSS" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$ROUX_CPU_FLAGS" -DDSPERATE_BUILD="$SRC/build/dsperate"
+cmake_build build/lr
+cp build/lr/dsperate_libretro.so .

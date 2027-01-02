@@ -1,0 +1,64 @@
+{
+  "source": "https://github.com/thwonp/dsperate-lr",
+  "commit": "aaa949075c23bd361302c24b1e6da1981579f6d8",
+  "outputs": [
+    "dsperate_libretro.so"
+  ],
+  "systems": {
+    "Nintendo": {
+      "Nintendo DS": {
+        "catalogue": "Nintendo DS",
+        "lookup": 0,
+        "default": "dsperate",
+        "friendly": [
+          "nintendonintendodsi",
+          "nintendodsi",
+          "nintendods",
+          "ninds",
+          "nds",
+          "dsi",
+          "ds"
+        ],
+        "bios": [
+          {
+            "file": "bios7.bin",
+            "hash": "df692a80a5b1bc90728bc3dfc76cd948"
+          },
+          {
+            "file": "bios9.bin",
+            "hash": "a392174eb3e572fed6447e956bde4b25"
+          },
+          {
+            "file": "firmware.bin",
+            "hash": ""
+          },
+          {
+            "file": "dsi_bios7.bin",
+            "hash": "559dae4ea78eb9d67702c56c1d791e81"
+          },
+          {
+            "file": "dsi_bios9.bin",
+            "hash": "87b665fce118f76251271c3732532777"
+          },
+          {
+            "file": "dsi_firmware.bin",
+            "hash": ""
+          },
+          {
+            "file": "dsi_nand.bin",
+            "hash": ""
+          }
+        ],
+        "runtime": "libretro",
+        "libretro": {
+          "dsperate": {
+            "name": "DSperate",
+            "core": "dsperate_libretro.so",
+            "config": "DSperate",
+            "bios_required": 0
+          }
+        }
+      }
+    }
+  }
+}

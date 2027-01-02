@@ -1,0 +1,28 @@
+--- a/core/libretro/libretro.cpp
++++ b/core/libretro/libretro.cpp
+@@ -1969,15 +1969,20 @@
+       preferred = RETRO_HW_CONTEXT_DUMMY;
+    bool foundRenderApi = false;
+ 
+-   if (preferred == RETRO_HW_CONTEXT_OPENGL || preferred == RETRO_HW_CONTEXT_OPENGL_CORE
++   if (preferred == RETRO_HW_CONTEXT_VULKAN)
++   {
++      foundRenderApi = set_vulkan_hw_render();
++      if (!foundRenderApi)
++         preferred = RETRO_HW_CONTEXT_DUMMY;
++   }
++
++   if (foundRenderApi)
++      ;
++   else if (preferred == RETRO_HW_CONTEXT_OPENGL || preferred == RETRO_HW_CONTEXT_OPENGL_CORE
+     || preferred == RETRO_HW_CONTEXT_OPENGLES2 || preferred == RETRO_HW_CONTEXT_OPENGLES3
+     || preferred == RETRO_HW_CONTEXT_OPENGLES_VERSION)
+    {
+       foundRenderApi = set_opengl_hw_render(preferred);
+-   }
+-   else if (preferred == RETRO_HW_CONTEXT_VULKAN)
+-   {
+-      foundRenderApi = set_vulkan_hw_render();
+    }
+    else
+    {

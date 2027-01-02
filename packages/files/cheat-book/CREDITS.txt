@@ -1,0 +1,12 @@
+The codes in these books come from two collections:
+
+libretro-database, by the libretro team and its contributors
+https://github.com/libretro/libretro-database
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+usrcheat.dat, the Nintendo DS Action Replay collection kept by the DS community
+
+MustardOS repacked both into one file for each system. Codes with parts left
+blank for the player to fill in were left out. The books are shared under the
+same licence as libretro-database.

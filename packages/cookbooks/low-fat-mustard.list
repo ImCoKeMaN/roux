@@ -116,6 +116,9 @@ love
 luajit
 libmodplug
 
+# Codes for the Cheats menu in Pickles
+cheat-book
+
 # Libretro cores, one per system, each the system's default core
 libretro-fceumm
 libretro-snes9x
@@ -237,8 +240,6 @@ opt/muos/share/theme/MustardOS/image/grid
 # Standalone emulators and Ports; Media Player (Wasabi) and Book Reader (Chutney) stay
 opt/muos/share/emulator/azahar
 opt/muos/share/emulator/crisp
-opt/muos/share/emulator/drastic-legacy
-opt/muos/share/emulator/drastic-trngaje
 opt/muos/share/emulator/flycast
 opt/muos/share/emulator/pico8
 opt/muos/share/emulator/ports
@@ -258,7 +259,6 @@ opt/muos/share/emulator/retroarch/shaders/*
 opt/muos/script/launch/lr-*
 opt/muos/script/launch/ext-azahar.sh
 opt/muos/script/launch/ext-crisp.sh
-opt/muos/script/launch/ext-drastic*.sh
 opt/muos/script/launch/ext-ffplay.sh
 opt/muos/script/launch/ext-flycast.sh
 opt/muos/script/launch/ext-frotz.sh
@@ -291,7 +291,6 @@ opt/muos/share/task/Migration Tasks
 opt/muos/share/task/Clear Tasks/Clear Network Profiles.sh
 opt/muos/share/task/Diagnostics/Bluetooth Report.sh
 opt/muos/share/task/Diagnostics/Network Report.sh
-opt/muos/share/task/Restore Tasks/Restore DraStic Configuration.sh
 opt/muos/share/task/Restore Tasks/Restore Emulator Binaries.sh
 opt/muos/share/task/Restore Tasks/Restore Network Configuration.sh
 opt/muos/share/task/Restore Tasks/Restore PortMaster.sh

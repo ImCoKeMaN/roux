@@ -12,7 +12,7 @@ outputs = flycastvl_libretro.so
 [options]
 TARGET_NAME=flycastvl
 FORCE_GLES=1
-HAVE_VULKAN=0
+HAVE_VULKAN=1
 HAVE_GENERIC_JIT=0
 AS=$CC
 

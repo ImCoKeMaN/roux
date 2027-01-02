@@ -22,7 +22,6 @@
   "board": {
     "bluetooth": 1,
     "controller_name": "Deeplay-keys",
-    "drastic_lib": "rg",
     "emulator_variant": "vita",
     "hdmi": 0,
     "hotkey": "rg",

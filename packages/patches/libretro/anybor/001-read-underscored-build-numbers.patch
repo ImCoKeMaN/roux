@@ -1,0 +1,90 @@
+--- a/src/glue/anybor_profile_triage.h
++++ b/src/glue/anybor_profile_triage.h
+@@ -8,10 +8,8 @@
+     const char *base = strrchr(path, PATH_SEP);
+     base = base ? base + 1 : path;
+     for (const char *p = base; *p; ++p) {
+-        if ((p != base && (isalnum((unsigned char)p[-1]) || p[-1] == '_')) ||
+-            strncasecmp(p, "build ", 6)) continue;
+-        const char *first = p + 6;
+-        while (*first == ' ') ++first;
++        if (!build_word(base, p)) continue;
++        const char *first = build_number(p);
+         if (!isdigit((unsigned char)*first)) continue;
+         const char *q = first, *upper_end = first;
+         int lower, upper;
+@@ -48,10 +46,8 @@
+     const char *base = strrchr(path, PATH_SEP);
+     base = base ? base + 1 : path;
+     for (const char *p = base; *p; ++p) {
+-        if ((p != base && (isalnum((unsigned char)p[-1]) || p[-1] == '_')) ||
+-            strncasecmp(p, "build ", 6)) continue;
+-        const char *first = p + 6;
+-        while (*first == ' ') ++first;
++        if (!build_word(base, p)) continue;
++        const char *first = build_number(p);
+         if (!isdigit((unsigned char)*first)) continue;
+         char *end;
+         long value = strtol(first, &end, 10);
+--- a/src/glue/libretro.cpp
++++ b/src/glue/libretro.cpp
+@@ -237,6 +237,19 @@
+     return isalpha((unsigned char)*p) != 0;
+ }
+ 
++static bool build_word(const char *base, const char *p)
++{
++    return (p == base || !isalnum((unsigned char)p[-1])) &&
++        !strncasecmp(p, "build", 5) && (p[5] == ' ' || p[5] == '_');
++}
++
++static const char *build_number(const char *p)
++{
++    p += 6;
++    while (*p == ' ' || *p == '_') ++p;
++    return p;
++}
++
+ static bool build_interval_endpoint(const char **cursor, int unknown, int *value)
+ {
+     const char *p = *cursor;
+@@ -296,10 +309,8 @@
+     const char *base = strrchr(path, PATH_SEP);
+     base = base ? base + 1 : path;
+     for (const char *p = base; *p; ++p) {
+-        if ((p != base && (isalnum((unsigned char)p[-1]) || p[-1] == '_')) ||
+-            strncasecmp(p, "build ", 6)) continue;
+-        const char *first = p + 6;
+-        while (*first == ' ') ++first;
++        if (!build_word(base, p)) continue;
++        const char *first = build_number(p);
+         const char *q = first, *high_end = first;
+         int lower, upper;
+         if (!build_interval_endpoint(&q, 0, &lower) ||
+@@ -395,11 +406,9 @@
+     const char *base = strrchr(path, PATH_SEP);
+     base = base ? base + 1 : path;
+     for (const char *p = base; *p; ++p) {
+-        if ((p != base && (isalnum((unsigned char)p[-1]) || p[-1] == '_')) ||
+-            strncasecmp(p, "build ", 6) != 0)
++        if (!build_word(base, p))
+             continue;
+-        const char *q = p + 6;
+-        while (*q == ' ') ++q;
++        const char *q = build_number(p);
+         int lower, upper;
+         bool lower_known = isdigit((unsigned char)*q) != 0;
+         if (!build_interval_endpoint(&q, 0, &lower) || *q++ != '-')
+@@ -447,10 +456,8 @@
+     base = base ? base + 1 : path;
+     const char *p = base;
+     while (*p) {
+-        if ((p == base || (!isalnum((unsigned char)p[-1]) && p[-1] != '_')) &&
+-            strncasecmp(p, "build ", 6) == 0) {
+-            const char *q = p + 6;
+-            while (*q == ' ') ++q;
++        if (build_word(base, p)) {
++            const char *q = build_number(p);
+             if (isdigit((unsigned char)*q)) {
+                 int lower = 0, upper = 0, digits = 0;
+                 while (isdigit((unsigned char)*q)) {

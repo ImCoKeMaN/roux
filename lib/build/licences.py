@@ -18,7 +18,7 @@ NAMED = re.compile(r"^(un)?(licen[cs]e|copying|copyright|notice|ofl|gpl)s?([-_. 
 FOLDER = re.compile(r"(^|/)licen[cs]es/[^/]+$", re.I)
 OTHER = re.compile(r"\.(c|cc|cpp|cxx|h|hh|hpp|inl|m|mm|s|asm|py|pyc|js|ts|tsx|jsx|css|scss|java|kt|go|rs|lua|rb|pl|pm|sh|bat|ps1|cmake|in|am|ac|m4"
                    r"|json|xml|yml|yaml|toml|ini|cfg|po|pot|svg|png|jpg|jpeg|gif|bmp|ico|webp|ttf|otf|pdf|rtf|odt|doc|docx|html|htm|tex|texi"
-                   r"|patch|diff|sum|template|tmpl|erb|plist|strings|nsi|rc|vcxproj|sln|gz|xz|zip|so|a|o|d|t|exp|spdx)$", re.I)
+                   r"|patch|diff|sum|cht|template|tmpl|erb|plist|strings|nsi|rc|vcxproj|sln|gz|xz|zip|so|a|o|d|t|exp|spdx)$", re.I)
 SKIP = re.compile(r"(^|/)(tests?|testsuite|testdata|fuzz(ing)?|corpus|node_modules|benchmarks?)/", re.I)
 
 

@@ -1,0 +1,108 @@
+Loads libgbm only when a DRM display needs it.
+Devices that draw to the framebuffer have no libgbm, and the driver did not load there.
+
+diff -ruN a/src/meson.build b/src/meson.build
+--- a/src/meson.build	2027-01-02 15:22:32.236707232 +1000
++++ b/src/meson.build	2027-01-02 15:22:32.263707474 +1000
+@@ -165,7 +165,7 @@
+ # The display's scanout buffers come from GBM on the DRM node
+ # (mali_wsi_linux.c); libdrm comes with the WSI.
+ dep_gbm = with_platform_android ? dependency('', required : false) \
+-                                 : dependency('gbm')
++                                 : dependency('gbm').partial_dependency(compile_args : true, includes : true)
+ 
+ malisx2_vk = static_library(
+   'mali_vk',
+diff -ruN a/src/vk/mali_wsi_linux.c b/src/vk/mali_wsi_linux.c
+--- a/src/vk/mali_wsi_linux.c	2027-01-02 15:22:32.237707241 +1000
++++ b/src/vk/mali_wsi_linux.c	2027-01-02 15:22:32.312707913 +1000
+@@ -30,6 +30,7 @@
+ 
+ #include "wsi_common.h"
+ 
++#include <dlfcn.h>
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <stdio.h>
+@@ -42,6 +43,40 @@
+ #include "util/log.h"
+ #include "util/xmlconfig.h"
+ 
++static struct {
++   __typeof__(gbm_create_device) *create_device;
++   __typeof__(gbm_device_destroy) *device_destroy;
++   __typeof__(gbm_bo_create) *bo_create;
++   __typeof__(gbm_bo_destroy) *bo_destroy;
++   __typeof__(gbm_bo_get_fd) *bo_get_fd;
++   __typeof__(gbm_bo_get_stride) *bo_get_stride;
++} gbm;
++
++static bool
++mali_gbm_load(void)
++{
++   if (gbm.bo_get_stride)
++      return true;
++   void *lib = dlopen("libgbm.so.1", RTLD_NOW | RTLD_LOCAL);
++   if (!lib) {
++      mesa_loge("malisx2: %s", dlerror());
++      return false;
++   }
++   gbm.create_device = dlsym(lib, "gbm_create_device");
++   gbm.device_destroy = dlsym(lib, "gbm_device_destroy");
++   gbm.bo_create = dlsym(lib, "gbm_bo_create");
++   gbm.bo_destroy = dlsym(lib, "gbm_bo_destroy");
++   gbm.bo_get_fd = dlsym(lib, "gbm_bo_get_fd");
++   gbm.bo_get_stride = dlsym(lib, "gbm_bo_get_stride");
++   if (gbm.create_device && gbm.device_destroy && gbm.bo_create && gbm.bo_destroy &&
++       gbm.bo_get_fd && gbm.bo_get_stride)
++      return true;
++   mesa_loge("malisx2: libgbm.so.1 is missing functions");
++   memset(&gbm, 0, sizeof(gbm));
++   dlclose(lib);
++   return false;
++}
++
+ /*
+  * The physical-device functions wsi_common asks for (memory and format
+  * properties on the physical device it was given). The loader's ICD
+@@ -155,7 +190,7 @@
+       pdev->wsi = NULL;
+    }
+    if (pdev->gbm) {
+-      gbm_device_destroy(pdev->gbm);
++      gbm.device_destroy(pdev->gbm);
+       pdev->gbm = NULL;
+    }
+    if (pdev->drm_fd >= 0) {
+@@ -182,7 +217,9 @@
+    if (pdev->drm_fd < 0)
+       return VK_ERROR_INITIALIZATION_FAILED;
+    if (!pdev->gbm) {
+-      pdev->gbm = gbm_create_device(pdev->drm_fd);
++      if (!mali_gbm_load())
++         return VK_ERROR_INITIALIZATION_FAILED;
++      pdev->gbm = gbm.create_device(pdev->drm_fd);
+       if (!pdev->gbm) {
+          mesa_loge("malisx2: gbm_create_device failed: %s", strerror(errno));
+          return VK_ERROR_INITIALIZATION_FAILED;
+@@ -209,16 +246,16 @@
+       return VK_ERROR_FORMAT_NOT_SUPPORTED;
+    }
+ 
+-   struct gbm_bo *bo = gbm_bo_create(pdev->gbm, width, height, gbm_format,
++   struct gbm_bo *bo = gbm.bo_create(pdev->gbm, width, height, gbm_format,
+                                      GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+    if (!bo) {
+       mesa_loge("malisx2: gbm_bo_create %ux%u failed: %s", width, height, strerror(errno));
+       return VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    }
+ 
+-   const int nfd = gbm_bo_get_fd(bo);
+-   *stride = gbm_bo_get_stride(bo);
+-   gbm_bo_destroy(bo);
++   const int nfd = gbm.bo_get_fd(bo);
++   *stride = gbm.bo_get_stride(bo);
++   gbm.bo_destroy(bo);
+    if (nfd < 0) {
+       mesa_loge("malisx2: gbm_bo_get_fd failed: %s", strerror(errno));
+       return VK_ERROR_OUT_OF_DEVICE_MEMORY;

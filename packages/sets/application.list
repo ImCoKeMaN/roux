@@ -4,5 +4,7 @@ musudoku
 2048plus
 vtree
 portmaster
+# Codes for the Cheats menu in Pickles
+cheat-book
 # The older FFmpeg libraries some ports load
 ffmpeg4

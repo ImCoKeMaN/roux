@@ -1,0 +1,712 @@
+Screen layouts, a stylus for sticks and the D-pad, a microphone button, cheats and 3D on the graphics chip.
+Names and help for the core options.
+
+--- a/CMakeLists.txt	2027-01-02 15:14:48.664555136 +1000
++++ b/CMakeLists.txt	2027-01-02 15:18:27.461514838 +1000
+@@ -16,12 +16,15 @@
+ execute_process(COMMAND git -C "${CMAKE_SOURCE_DIR}/DSperate" describe --tags --always
+                 OUTPUT_VARIABLE DSPERATE_DESCRIBE OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+ 
+-add_library(dsperate_libretro SHARED src/libretro.cpp)
++add_library(dsperate_libretro SHARED src/libretro.cpp src/screens.cpp)
+ set_target_properties(dsperate_libretro PROPERTIES PREFIX "" INTERPROCEDURAL_OPTIMIZATION ON)
+ target_include_directories(dsperate_libretro PRIVATE include DSperate/src)
+ # The core's PUBLIC definitions, as DSperate's build gave them to it.
+-target_compile_definitions(dsperate_libretro PRIVATE DSPERATE_JIT=1 DSPERATE_NEON=1
++target_compile_definitions(dsperate_libretro PRIVATE DSPERATE_JIT=1 DSPERATE_NEON=1 DSPERATE_VULKAN=1
+                            DSPERATE_LR_VERSION="${DSPERATE_DESCRIBE}")
++if(CMAKE_SYSTEM_PROCESSOR MATCHES "^arm")
++  target_compile_definitions(dsperate_libretro PRIVATE DSPERATE_JIT_A32=1 DS_A32_SUBSET=1)
++endif()
+ target_link_libraries(dsperate_libretro PRIVATE "${DSPERATE_BUILD}/src/core/libdsperate_core.a" pthread dl)
+ # Only the libretro API leaves the library.
+ target_link_options(dsperate_libretro PRIVATE -Wl,--version-script=${CMAKE_SOURCE_DIR}/src/link.T -Wl,--no-undefined)
+diff -ruN a/src/libretro.cpp b/src/libretro.cpp
+--- a/src/libretro.cpp	2027-01-02 15:14:48.664555136 +1000
++++ b/src/libretro.cpp	2027-01-02 15:32:10.172919279 +1000
+@@ -10,6 +10,7 @@
+ // its workers each get a core, as in DSperate's own frontend; the frontend
+ // thread's affinity is given back at unload. Threads run at normal priority.
+ #include "libretro.h"
++#include "screens.h"
+ 
+ #include "core/nds.h"
+ #include "core/host_cores.h"
+@@ -23,7 +24,9 @@
+ #include "core/cpu/jit/jit.h"
+ #endif
+ #include "core/cpu/timing_mode.h"
++#include "core/gpu/vk/vk_device.h"
+ 
++#include <cmath>
+ #include <cstdarg>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -35,6 +38,7 @@
+ #include <string>
+ #include <vector>
+ #include <sched.h>
++#include <sys/stat.h>
+ 
+ namespace {
+ 
+@@ -51,7 +55,6 @@
+ std::unique_ptr<ds::NDS> nds;
+ std::string rom_path;
+ bool jit_on = true;
+-uint32_t frame[W * H * 2];
+ ds::s16 audio[4096 * 2];
+ size_t state_size;   // fixed for the session: libretro states are a fixed size
+ 
+@@ -131,9 +134,18 @@
+   if (!nds->cart || nds->cart->save_type_listed()) return;
+   const std::string save_dir = dir(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY);
+   if (save_dir.empty()) return;
+-  std::string base = rom_path.substr(rom_path.find_last_of('/') + 1);
++  std::string shown = rom_path;
++  const retro_game_info_ext* info = nullptr;
++  if (env_cb(RETRO_ENVIRONMENT_GET_GAME_INFO_EXT, &info) && info && info->archive_path) shown = info->archive_path;
++  const size_t slash = shown.find_last_of('/');
++  const std::string folder = slash == std::string::npos ? "" : shown.substr(0, slash);
++  std::string base = shown.substr(slash == std::string::npos ? 0 : slash + 1);
+   base = base.substr(0, base.find_last_of('.'));
+   FILE* f = std::fopen((save_dir + "/" + base + ".srm").c_str(), "rb");
++  for (size_t at = folder.size(); !f && at && at != std::string::npos;) {
++    at = folder.find_last_of('/', at - 1);
++    if (at != std::string::npos) f = std::fopen((save_dir + folder.substr(at) + "/" + base + ".srm").c_str(), "rb");
++  }
+   if (!f) return;
+   std::vector<ds::u8> data;
+   ds::u8 buf[65536];
+@@ -215,29 +227,86 @@
+   std::sort(gba_choices.begin(), gba_choices.end(), [](const GbaChoice& a, const GbaChoice& b) { return a.stem < b.stem; });
+ }
+ 
+-// The option list. The GBA game's values are only known once the DS game is
+-// (after load), and a frontend accepts a stored choice only if it is offered,
+-// so this is declared again before the choice is read.
++struct OptionText { const char *key, *title, *info, *category, *values; };
++
++constexpr OptionText OPTIONS[] = {
++  {"dsperate_layout", "Screen Layout", "How the two screens are arranged.", "screen",
++   "stacked=Stacked|side=Side by side|large=One large, one small|single=One screen|inset=Small screen in a corner"},
++  {"dsperate_main_screen", "Main Screen", "The screen shown first, or larger. The Swap Screens button changes it while you play.", "screen", "top=Top|bottom=Bottom"},
++  {"dsperate_corner", "Small Screen Corner", "Where the small screen sits in the corner layout.", "screen",
++   "top right=Top right|top left=Top left|bottom right=Bottom right|bottom left=Bottom left"},
++  {"dsperate_renderer", "3D Renderer", "Software is exact. Graphics chip leaves more of the processor free, and small details can differ.", "screen",
++   "software=Software|gpu=Graphics chip"},
++  {"dsperate_resolution", "3D Resolution", "Draws 3D at twice the detail. Needs the graphics chip with Vulkan.", "screen", "1x=Original|2x=Double"},
++  {"dsperate_stylus_stick", "Stylus Stick", "The stick that moves the stylus at any time.", "stylus", "right=Right stick|left=Left stick|off=Disabled"},
++  {"dsperate_stylus_speed", "Stylus Speed", "How fast the stylus moves.", "stylus", "1=Slowest|2=Slow|3=Normal|4=Fast|5=Fastest"},
++  {"dsperate_stylus_button", "Stylus Mode Button", "In Stylus Mode the D-pad and left stick move the stylus and A touches.", "stylus",
++   "toggle=Press to switch|hold=Hold"},
++  {"dsperate_l2", "L2 Button", "What L2 does.", "buttons", "stylus mode=Stylus Mode|swap=Swap Screens|layout=Next Layout|touch=Touch|microphone=Blow into microphone|off=Disabled"},
++  {"dsperate_r2", "R2 Button", "What R2 does.", "buttons", "swap=Swap Screens|stylus mode=Stylus Mode|layout=Next Layout|touch=Touch|microphone=Blow into microphone|off=Disabled"},
++  {"dsperate_l3", "L3 Button", "What pressing the left stick does.", "buttons", "microphone=Blow into microphone|stylus mode=Stylus Mode|swap=Swap Screens|layout=Next Layout|touch=Touch|off=Disabled"},
++  {"dsperate_r3", "R3 Button", "What pressing the right stick does.", "buttons", "touch=Touch|microphone=Blow into microphone|stylus mode=Stylus Mode|swap=Swap Screens|layout=Next Layout|off=Disabled"},
++  {"dsperate_slot2", "GBA Slot", "What sits in the GBA slot when no game is chosen. Restart to apply.", "slot", "empty=Empty|rumble pak=Rumble Pak"},
++  {"dsperate_gba_game", "GBA Game", "A GBA game for DS games that read one. Restart to apply.", "slot", nullptr},
++  {"dsperate_guitar_grip", "Guitar Grip", "Used by Guitar Hero games. Restart to apply.", "slot", "auto=Automatic|off=Disabled"},
++  {"dsperate_solar", "Solar Sensor", "Light level for Boktai.", "slot", "5|0|1|2|3|4|6|7|8|9|10"},
++  {"dsperate_analog", "Stick Patch", "Adds stick control to games that have a patch. Restart to apply.", "slot", nullptr},
++  {"dsperate_jit", "Recompiler", "Disabling this is very slow. Restart to apply.", "system", "enabled=Enabled|disabled=Disabled"},
++  {"dsperate_timing", "Processor Timing", "Classic is the lightest. Exact suits the few games that misbehave. Restart to apply.", "system", "classic=Classic|fast=Fast|exact=Exact|turbo=Turbo"},
++  {"dsperate_threads", "Thread Layout", "Fixed keeps each part of the work on its own core. Restart to apply.", "system", "layout=Fixed|free=Free"},
++  {"dsperate_frameskip", "Frame Skip", "Leaves out frames when the device falls behind. Restart to apply.", "system", "disabled=Disabled|auto=Automatic|slotplus=Whole periods"},
++};
++
++// The GBA game's values are only known once the DS game is (after load), and a
++// frontend accepts a stored choice only if it is offered, so this is declared
++// again before the choice is read.
+ void declare_options() {
+-  static std::string gba_decl;
+-  gba_decl = "GBA game in slot 2 (restart); none";
+-  for (const GbaChoice& c : gba_choices) gba_decl += "|" + c.stem;
+-  static std::string analog_decl;
+-  analog_decl = "Analog (CPAD) patch for the sticks (restart); off";
+-  for (const std::string& n : analog_names) analog_decl += "|" + n;
+-  const retro_variable vars[] = {
+-    {"dsperate_jit", "JIT recompiler (restart); enabled|disabled"},
+-    {"dsperate_timing", "CPU timing (restart); classic|fast|exact|turbo"},
+-    {"dsperate_threads", "Thread layout (restart); layout|free"},
+-    {"dsperate_frameskip", "Frameskip, when the frontend asks for it (restart); auto|slotplus|disabled"},
+-    {"dsperate_slot2", "Slot 2 without a GBA game (restart); empty|rumble pak"},
+-    {"dsperate_gba_game", gba_decl.c_str()},
+-    {"dsperate_guitar_grip", "Guitar Grip for Guitar Hero (restart); auto|off"},
+-    {"dsperate_solar", "GBA solar sensor light (Boktai); 5|0|1|2|3|4|6|7|8|9|10"},
+-    {"dsperate_analog", analog_decl.c_str()},
+-    {nullptr, nullptr},
++  static std::vector<std::string> text;
++  static std::vector<retro_core_option_v2_definition> defs;
++  static retro_core_option_v2_category categories[] = {
++    {"screen", "Screens", "Layout and 3D."},
++    {"stylus", "Stylus", "Moving and touching with the stylus."},
++    {"buttons", "Buttons", "What the spare buttons do."},
++    {"slot", "GBA Slot and Sticks", "Cards in the GBA slot, and stick patches."},
++    {"system", "System", "How the DS is run."},
++    {nullptr, nullptr, nullptr},
+   };
+-  env_cb(RETRO_ENVIRONMENT_SET_VARIABLES, const_cast<retro_variable*>(vars));
++  text.clear();
++  text.reserve(512);
++  defs.clear();
++  auto keep = [&](const std::string& s) { text.push_back(s); return text.back().c_str(); };
++  for (const OptionText& o : OPTIONS) {
++    retro_core_option_v2_definition d = {};
++    d.key = o.key; d.desc = o.title; d.info = o.info; d.category_key = o.category;
++    size_t n = 0;
++    auto add = [&](const std::string& value, const std::string& label) {
++      if (n + 1 >= RETRO_NUM_CORE_OPTION_VALUES_MAX || text.size() + 2 > 512) return;
++      d.values[n].value = keep(value);
++      d.values[n++].label = keep(label);
++    };
++    if (o.values) {
++      const std::string all = o.values;
++      for (size_t at = 0; at <= all.size();) {
++        const size_t end = std::min(all.find('|', at), all.size());
++        const std::string one = all.substr(at, end - at);
++        const size_t eq = one.find('=');
++        add(one.substr(0, eq), eq == std::string::npos ? one : one.substr(eq + 1));
++        at = end + 1;
++      }
++    } else if (!std::strcmp(o.key, "dsperate_gba_game")) {
++      add("none", "None");
++      for (const GbaChoice& c : gba_choices) add(c.stem, c.stem);
++    } else {
++      add("off", "Disabled");
++      for (const std::string& name : analog_names) add(name, name);
++    }
++    d.default_value = d.values[0].value;
++    if (!std::strcmp(o.key, "dsperate_stylus_speed")) d.default_value = "3";
++    defs.push_back(d);
++  }
++  defs.push_back({});
++  retro_core_options_v2 all = {categories, defs.data()};
++  env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &all);
+ }
+ 
+ // dsperate_timing: DSperate's CPU timing model, set before the game's first instruction and the JIT's
+@@ -337,6 +406,190 @@
+   else log(RETRO_LOG_ERROR, "dsperate: GBA save: %s\n", err.c_str());
+ }
+ 
++enum class Act { None, Stylus, Swap, NextLayout, Touch, Mic };
++constexpr unsigned ACT_BUTTON[4] = {RETRO_DEVICE_ID_JOYPAD_L2, RETRO_DEVICE_ID_JOYPAD_R2, RETRO_DEVICE_ID_JOYPAD_L3, RETRO_DEVICE_ID_JOYPAD_R3};
++constexpr const char* ACT_OPTION[4] = {"dsperate_l2", "dsperate_r2", "dsperate_l3", "dsperate_r3"};
++constexpr float STYLUS_SPEED[5] = {1.5f, 2.5f, 4.0f, 5.5f, 7.5f};
++constexpr int PEN_SHOWN = 120;
++
++struct Live {
++  screens::Layout layout = screens::Layout::Stacked;
++  std::string layout_option, main_option, corner;
++  int main = 0, stick = -1;
++  float speed = 4.0f;
++  bool hold = false, gpu = false, fine = false;
++  Act act[4] = {};
++} live;
++
++struct Pen {
++  float x = W / 2, y = H / 2;
++  bool mode = false, down = false, was[4] = {};
++  int shown = 0, held = 0;
++} pen;
++
++screens::View view;
++std::vector<ds::u32> canvas, fine[2];
++std::vector<ds::cheat::Code> user_codes;
++bool split_on;
++
++Act act_named(const std::string& v) {
++  if (v == "stylus mode") return Act::Stylus;
++  if (v == "swap") return Act::Swap;
++  if (v == "layout") return Act::NextLayout;
++  if (v == "touch") return Act::Touch;
++  if (v == "microphone") return Act::Mic;
++  return Act::None;
++}
++
++void read_live() {
++  const std::string layout = opt("dsperate_layout"), main = opt("dsperate_main_screen"), stick = opt("dsperate_stylus_stick");
++  if (layout != live.layout_option) { live.layout_option = layout; live.layout = screens::layout_named(layout); }
++  if (main != live.main_option) { live.main_option = main; live.main = main == "bottom"; }
++  live.corner = opt("dsperate_corner");
++  live.stick = stick == "off" ? -1 : stick == "left" ? RETRO_DEVICE_INDEX_ANALOG_LEFT : RETRO_DEVICE_INDEX_ANALOG_RIGHT;
++  live.speed = STYLUS_SPEED[std::clamp(std::atoi(opt("dsperate_stylus_speed").c_str()), 1, 5) - 1];
++  live.hold = opt("dsperate_stylus_button") == "hold";
++  live.gpu = opt("dsperate_renderer") == "gpu";
++  live.fine = opt("dsperate_resolution") == "2x";
++  for (int i = 0; i < 4; ++i) live.act[i] = act_named(opt(ACT_OPTION[i]));
++}
++
++std::string cache_file() {
++  const char* base = std::getenv("XDG_CACHE_HOME");
++  std::string d = base && *base ? base : "";
++  if (d.empty()) {
++    const char* home = std::getenv("HOME");
++    if (!home || !*home) return "";
++    d = std::string(home) + "/.cache";
++  }
++  mkdir(d.c_str(), 0755);
++  d += "/dsperate";
++  mkdir(d.c_str(), 0755);
++  return d + "/pipelines.bin";
++}
++
++void apply_renderer() {
++  ds::gpu::Renderer3D& r = nds->gpu3d.renderer();
++  const ds::u32 scale = live.gpu && live.fine ? 4 : 2;
++  if (live.gpu) {
++    if (r.gpu_active() && r.gpu_scale2_wanted() == scale) return;
++    setenv("DS_LEAN_FINE", "1", 0);
++    setenv("DS_LEAN_MSAA", "0", 0);
++    setenv("DS_GPU_NOLAG", "1", 0);
++    ds::gpu::vk::Device::set_pipeline_cache_file(cache_file());
++    std::string why;
++    r.set_gpu_scale2(scale);
++    if (r.set_gpu(true, &why)) log(RETRO_LOG_INFO, "dsperate: 3D on %s\n", r.gpu_api());
++    else log(RETRO_LOG_WARN, "dsperate: 3D stays in software: %s\n", why.c_str());
++  } else if (r.gpu_active()) {
++    r.set_gpu(false);
++  }
++  split_on = r.gpu_active() && scale > 2 && r.gpu_layers();
++  nds->gpu.set_split3d_present(split_on);
++}
++
++void apply_view() {
++  const int main = live.layout == screens::Layout::Single && pen.mode ? 1 : live.main;
++  const screens::View v = screens::arrange(live.layout, main, split_on ? 2 : 1, live.corner);
++  if (v == view) return;
++  const bool sized = v.w != view.w || v.h != view.h, running = view.w != 0;
++  view = v;
++  for (int s = 0; s < 2; ++s) nds->gpu.set_screen_visible(s, v.screen[s].shown);
++  if (!sized || !running) return;
++  retro_game_geometry g = {v.w, v.h, screens::MAX_W, screens::MAX_H, float(v.w) / float(v.h)};
++  env_cb(RETRO_ENVIRONMENT_SET_GEOMETRY, &g);
++}
++
++void read_pen(ds::input::Frame& in, ds::u32& pressed, bool& blow) {
++  const bool grip = nds->slot2 && nds->slot2->kind() == ds::slot2::Kind::GuitarGrip;
++  bool touch = false;
++  if (live.hold) pen.mode = false;
++  for (int i = 0; i < 4; ++i) {
++    const bool taken = i < 2 && (grip || (analog_on && nds->analog_full));
++    const bool down = !taken && input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, ACT_BUTTON[i]);
++    const bool edge = down && !pen.was[i];
++    pen.was[i] = down;
++    switch (live.act[i]) {
++    case Act::Stylus: if (live.hold) pen.mode |= down; else if (edge) pen.mode = !pen.mode; break;
++    case Act::Swap: if (edge) live.main ^= 1; break;
++    case Act::NextLayout: if (edge) live.layout = static_cast<screens::Layout>((static_cast<int>(live.layout) + 1) % screens::LAYOUTS); break;
++    case Act::Touch: touch |= down; break;
++    case Act::Mic: blow |= down; break;
++    case Act::None: break;
++    }
++  }
++
++  float dx = 0, dy = 0;
++  auto stick = [&](int index) {
++    const float x = input_state_cb(0, RETRO_DEVICE_ANALOG, index, RETRO_DEVICE_ID_ANALOG_X) / 32767.0f;
++    const float y = input_state_cb(0, RETRO_DEVICE_ANALOG, index, RETRO_DEVICE_ID_ANALOG_Y) / 32767.0f;
++    const float reach = std::min(std::hypot(x, y), 1.0f);
++    if (reach < 0.12f) return;
++    dx += x * reach * live.speed;
++    dy += y * reach * live.speed;
++  };
++  if (!analog_on) {
++    if (live.stick >= 0) stick(live.stick);
++    if (pen.mode && live.stick != RETRO_DEVICE_INDEX_ANALOG_LEFT) stick(RETRO_DEVICE_INDEX_ANALOG_LEFT);
++  }
++  if (pen.mode) {
++    auto held = [&](ds::u32 b) { return int(pressed >> b & 1); };
++    const int px = held(ds::io::Io::BTN_RIGHT) - held(ds::io::Io::BTN_LEFT), py = held(ds::io::Io::BTN_DOWN) - held(ds::io::Io::BTN_UP);
++    pen.held = px || py ? pen.held + 1 : 0;
++    const float v = std::min(live.speed, 0.6f + pen.held * 0.18f);
++    dx += px * v;
++    dy += py * v;
++    touch |= held(ds::io::Io::BTN_A) != 0;
++    pressed &= ~(1u << ds::io::Io::BTN_A | 1u << ds::io::Io::BTN_UP | 1u << ds::io::Io::BTN_DOWN | 1u << ds::io::Io::BTN_LEFT | 1u << ds::io::Io::BTN_RIGHT);
++  } else {
++    pen.held = 0;
++  }
++  pen.x = std::clamp(pen.x + dx, 0.0f, float(W - 1));
++  pen.y = std::clamp(pen.y + dy, 0.0f, float(H - 1));
++  pen.down = touch;
++  if (touch || pen.mode || dx != 0 || dy != 0) pen.shown = PEN_SHOWN;
++  else if (pen.shown) --pen.shown;
++  if (touch) { in.down = true; in.x = static_cast<ds::u8>(pen.x); in.y = static_cast<ds::u8>(pen.y); }
++}
++
++void show() {
++  screens::Source src[2];
++  bool merged[2] = {}, whole = true;
++  if (split_on)
++    for (int s = 0; s < 2; ++s) {
++      if (!view.screen[s].shown) continue;
++      fine[s].resize(W * H * 4);
++      merged[s] = nds->gpu.merge_split3d_scaled(s, 4, fine[s].data());
++      whole &= merged[s];
++    }
++  if (split_on && !whole) nds->gpu.resolve_split3d();
++  for (int s = 0; s < 2; ++s) {
++    src[s].px = merged[s] ? fine[s].data() : nds->gpu.framebuffer(s);
++    src[s].res = merged[s] ? 2 : 1;
++  }
++  retro_framebuffer fb = {};
++  fb.width = view.w; fb.height = view.h; fb.access_flags = RETRO_MEMORY_ACCESS_WRITE;
++  ds::u32* out = nullptr;
++  size_t pitch = view.w * 4;
++  if (env_cb(RETRO_ENVIRONMENT_GET_CURRENT_SOFTWARE_FRAMEBUFFER, &fb) && fb.data && fb.format == RETRO_PIXEL_FORMAT_XRGB8888) {
++    out = static_cast<ds::u32*>(fb.data);
++    pitch = fb.pitch;
++  } else {
++    canvas.resize(screens::MAX_W * screens::MAX_H);
++    out = canvas.data();
++  }
++  screens::draw(view, src, out, pitch / 4);
++  if (pen.shown) screens::draw_pen(view, out, pitch / 4, unsigned(pen.x), unsigned(pen.y), pen.down);
++  video_cb(out, view.w, view.h, pitch);
++}
++
++void set_codes() {
++  if (!nds) return;
++  nds->cheats.codes.clear();
++  if (analog_on) nds->cheats.codes = analog_cheats.codes;
++  nds->cheats.codes.insert(nds->cheats.codes.end(), user_codes.begin(), user_codes.end());
++}
++
+ } // namespace
+ 
+ extern "C" {
+@@ -400,9 +653,11 @@
+ 
+ RETRO_API void retro_get_system_av_info(retro_system_av_info* info) {
+   std::memset(info, 0, sizeof *info);
+-  info->geometry.base_width = info->geometry.max_width = W;
+-  info->geometry.base_height = info->geometry.max_height = H * 2;
+-  info->geometry.aspect_ratio = float(W) / float(H * 2);
++  info->geometry.base_width = view.w ? view.w : W;
++  info->geometry.base_height = view.h ? view.h : H * 2;
++  info->geometry.max_width = screens::MAX_W;
++  info->geometry.max_height = screens::MAX_H;
++  info->geometry.aspect_ratio = float(info->geometry.base_width) / float(info->geometry.base_height);
+   info->timing.fps = FPS;
+   info->timing.sample_rate = nds ? nds->spu.output_rate_hz() : 32728.5;
+ }
+@@ -428,6 +683,8 @@
+     {RETRO_DEVICE_ID_JOYPAD_UP, ds::io::Io::BTN_UP},         {RETRO_DEVICE_ID_JOYPAD_DOWN, ds::io::Io::BTN_DOWN},
+     {RETRO_DEVICE_ID_JOYPAD_LEFT, ds::io::Io::BTN_LEFT},     {RETRO_DEVICE_ID_JOYPAD_RIGHT, ds::io::Io::BTN_RIGHT},
+   };
++  bool changed = false;
++  if (env_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &changed) && changed) { read_live(); apply_renderer(); }
+   input_poll_cb();
+   ds::input::Frame in;
+   ds::u32 pressed = 0;
+@@ -443,17 +700,19 @@
+       if (input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, fret_id[i])) in.frets |= 1u << i;
+     pressed &= ~((1u << ds::io::Io::BTN_L) | (1u << ds::io::Io::BTN_R));
+   }
++  bool blow = false;
++  read_pen(in, pressed, blow);
++  apply_view();
+   in.buttons = static_cast<ds::u16>(pressed);
+ 
+-  // The pointer spans the whole frame, the two screens stacked: the bottom
+-  // (touch) screen is y 0..0x7fff of -0x7fff..0x7fff.
+   const bool down = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_PRESSED);
+   const int px = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_X);
+   const int py = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_Y);
+-  if (down && py >= 0) {
++  ds::u8 tx, ty;
++  if (down && screens::to_touch(view, unsigned(px + 0x7fff) * view.w / 0xffff, unsigned(py + 0x7fff) * view.h / 0xffff, &tx, &ty)) {
+     in.down = true;
+-    in.x = static_cast<ds::u8>((px + 0x7fff) * int(W) / 0xffff);
+-    in.y = static_cast<ds::u8>(py * int(H) / 0x8000);
++    in.x = tx;
++    in.y = ty;
+   }
+ 
+   // Both sticks and the triggers, for an analog (CPAD) patch; the core only
+@@ -474,7 +733,14 @@
+     if (!mic) mic_if.open_mic = nullptr;   // once: not again every frame
+     else log(RETRO_LOG_INFO, "dsperate: microphone on\n");
+   }
+-  if (mic) {
++  if (blow) {
++    static ds::u32 noise = 0x2545F491;
++    for (int i = 0; i < 800; ++i) {
++      noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
++      mic_buf[i] = static_cast<ds::s16>(int(noise & 0x7FFF) - 0x4000);
++    }
++    ds::input::apply(*nds, in, mic_buf, 800);
++  } else if (mic) {
+     const int n = mic_if.read_mic(mic, mic_buf, sizeof mic_buf / sizeof mic_buf[0]);
+     ds::input::apply(*nds, in, n > 0 ? mic_buf : nullptr, n > 0 ? size_t(n) : 0);
+   } else {
+@@ -514,11 +780,9 @@
+   }
+ 
+   if (fs_mode == Skip::Period && nds->gpu.will_skip_frame()) {
+-    video_cb(nullptr, W, H * 2, W * 4);   // nothing new drawn: show the last frame again
++    video_cb(nullptr, view.w, view.h, view.w * 4);   // nothing new drawn: show the last frame again
+   } else {
+-    std::memcpy(frame, nds->gpu.framebuffer(0), W * H * 4);
+-    std::memcpy(frame + W * H, nds->gpu.framebuffer(1), W * H * 4);
+-    video_cb(frame, W, H * 2, W * 4);
++    show();
+   }
+   for (size_t n; (n = nds->spu.take(audio, 4096)) != 0;) audio_batch_cb(audio, n);
+ }
+@@ -564,8 +828,26 @@
+   return false;
+ }
+ 
+-RETRO_API void retro_cheat_reset(void) {}
+-RETRO_API void retro_cheat_set(unsigned, bool, const char*) {}
++RETRO_API void retro_cheat_reset(void) { user_codes.clear(); set_codes(); }
++
++RETRO_API void retro_cheat_set(unsigned index, bool enabled, const char* code) {
++  if (!enabled || !code) return;
++  ds::cheat::Code c;
++  c.name = "cheat " + std::to_string(index + 1);
++  c.enabled = true;
++  ds::u32 word = 0;
++  int digits = 0;
++  for (const char* p = code;; ++p) {
++    const char l = static_cast<char>(*p | 0x20);
++    const int v = *p >= '0' && *p <= '9' ? *p - '0' : l >= 'a' && l <= 'f' ? l - 'a' + 10 : -1;
++    if (v >= 0) { word = word << 4 | static_cast<ds::u32>(v); ++digits; }
++    if (digits && (v < 0 || digits == 8)) { c.words.push_back(word); word = 0; digits = 0; }
++    if (!*p) break;
++  }
++  if (c.words.size() < 2) return;
++  user_codes.push_back(std::move(c));
++  set_codes();
++}
+ 
+ // RetroAchievements' DS map (rcheevos consoleinfo.c): main RAM, then the
+ // ARM9's DTCM at the pseudo-address 0x0E000000, as melonDS DS lays it out.
+@@ -629,6 +911,14 @@
+     retro_audio_buffer_status_callback cb{fs_status};
+     if (!env_cb(RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK, &cb)) fs_mode = Skip::Off;
+   }
++  live = {};
++  pen = {};
++  view = {};
++  split_on = false;
++  user_codes.clear();
++  read_live();
++  apply_renderer();
++  apply_view();
+   mic_if = {};
+   mic_if.interface_version = RETRO_MICROPHONE_INTERFACE_VERSION;
+   if (!env_cb(RETRO_ENVIRONMENT_GET_MICROPHONE_INTERFACE, &mic_if)) mic_if = {};
+@@ -652,6 +942,11 @@
+ #endif
+   nds.reset();
+   undo_layout();
++  view = {};
++  split_on = false;
++  user_codes.clear();
++  std::vector<ds::u32>().swap(canvas);
++  for (auto& f : fine) std::vector<ds::u32>().swap(f);
+   state_size = 0;
+   // The frontend may stay up between games: don't keep a state's 6 MB.
+   std::vector<ds::u8>().swap(state_w.data());
+diff -ruN a/src/screens.cpp b/src/screens.cpp
+--- a/src/screens.cpp	1970-01-01 10:00:00.000000000 +1000
++++ b/src/screens.cpp	2027-01-02 15:15:18.734824463 +1000
+@@ -0,0 +1,152 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#include "screens.h"
++
++#include <cstring>
++#if defined(__ARM_NEON)
++#include <arm_neon.h>
++#endif
++
++namespace screens {
++namespace {
++
++constexpr unsigned W = ds::SCREEN_W, H = ds::SCREEN_H;
++constexpr ds::u32 PEN_EDGE = 0xFF000000, PEN_IDLE = 0xFFFFFFFF, PEN_DOWN = 0xFFF8E008;
++constexpr const char* PEN[] = {
++  "#",
++  "##",
++  "#.#",
++  "#..#",
++  "#...#",
++  "#....#",
++  "#.....#",
++  "#...####",
++  "#.#..#",
++  "## #..#",
++  "#  #..#",
++  "    ##",
++};
++
++void widen(const ds::u32* src, unsigned n, unsigned times, ds::u32* dst) {
++  unsigned i = 0;
++#if defined(__ARM_NEON)
++  if (times == 2)
++    for (; i + 4 <= n; i += 4) { const uint32x4_t p = vld1q_u32(src + i); vst2q_u32(dst + i * 2, (uint32x4x2_t{{p, p}})); }
++  else if (times == 3)
++    for (; i + 4 <= n; i += 4) { const uint32x4_t p = vld1q_u32(src + i); vst3q_u32(dst + i * 3, (uint32x4x3_t{{p, p, p}})); }
++#endif
++  for (; i < n; ++i)
++    for (unsigned t = 0; t < times; ++t) dst[i * times + t] = src[i];
++}
++
++void blit(const Source& s, const Region& r, ds::u32* out, size_t pitch) {
++  const unsigned sw = W * s.res, sh = H * s.res, dw = W * r.scale, dh = H * r.scale;
++  ds::u32* d = out + r.y * pitch + r.x;
++  if (r.scale == s.res) {
++    for (unsigned y = 0; y < dh; ++y, d += pitch) std::memcpy(d, s.px + y * sw, dw * 4);
++    return;
++  }
++  alignas(16) ds::u32 line[MAX_W];
++  const bool whole = r.scale % s.res == 0;
++  const unsigned times = r.scale / s.res;
++  unsigned have = ~0u;
++  for (unsigned y = 0; y < dh; ++y, d += pitch) {
++    const unsigned sy = y * sh / dh;
++    if (sy != have) {
++      const ds::u32* row = s.px + sy * sw;
++      if (whole) widen(row, sw, times, line);
++      else for (unsigned x = 0; x < dw; ++x) line[x] = row[x * s.res / r.scale];
++      have = sy;
++    }
++    std::memcpy(d, line, dw * 4);
++  }
++}
++
++} // namespace
++
++bool View::operator==(const View& o) const {
++  if (w != o.w || h != o.h || order[0] != o.order[0]) return false;
++  for (int i = 0; i < 2; ++i) {
++    const Region &a = screen[i], &b = o.screen[i];
++    if (a.x != b.x || a.y != b.y || a.scale != b.scale || a.shown != b.shown) return false;
++  }
++  return true;
++}
++
++Layout layout_named(const std::string& name) {
++  if (name == "side") return Layout::Side;
++  if (name == "large") return Layout::Large;
++  if (name == "single") return Layout::Single;
++  if (name == "inset") return Layout::Inset;
++  return Layout::Stacked;
++}
++
++View arrange(Layout layout, int main, unsigned res, const std::string& corner) {
++  View v;
++  Region &a = v.screen[main & 1], &b = v.screen[~main & 1];
++  v.order[0] = main & 1;
++  v.order[1] = ~main & 1;
++  a.shown = true;
++  b.shown = layout != Layout::Single;
++  a.scale = b.scale = res;
++  switch (layout) {
++  case Layout::Stacked:
++    v.w = W * res; v.h = H * 2 * res;
++    b.y = H * res;
++    break;
++  case Layout::Side:
++    v.w = W * 2 * res; v.h = H * res;
++    b.x = W * res;
++    break;
++  case Layout::Large:
++    a.scale = 2; b.scale = 1;
++    v.w = W * 3; v.h = H * 2;
++    b.x = W * 2; b.y = H / 2;
++    v.gaps = true;
++    break;
++  case Layout::Single:
++    v.w = W * res; v.h = H * res;
++    break;
++  case Layout::Inset:
++    a.scale = 3; b.scale = 1;
++    v.w = W * 3; v.h = H * 3;
++    if (corner.find("right") != std::string::npos) b.x = W * 2;
++    if (corner.find("bottom") != std::string::npos) b.y = H * 2;
++    break;
++  }
++  return v;
++}
++
++void draw(const View& v, const Source src[2], ds::u32* out, size_t pitch) {
++  const Region& b = v.screen[v.order[1]];
++  if (v.gaps)
++    for (unsigned y = 0; y < v.h; ++y)
++      if (y < b.y || y >= b.y + H * b.scale) std::memset(out + y * pitch + b.x, 0, W * b.scale * 4);
++  for (int i : v.order)
++    if (v.screen[i].shown) blit(src[i], v.screen[i], out, pitch);
++}
++
++void draw_pen(const View& v, ds::u32* out, size_t pitch, unsigned x, unsigned y, bool down) {
++  const Region& r = v.screen[1];
++  if (!r.shown) return;
++  const ds::u32 fill = down ? PEN_DOWN : PEN_IDLE;
++  for (unsigned row = 0; row < sizeof PEN / sizeof PEN[0] && y + row < H; ++row)
++    for (unsigned col = 0; PEN[row][col] && x + col < W; ++col) {
++      if (PEN[row][col] == ' ') continue;
++      const ds::u32 c = PEN[row][col] == '#' ? PEN_EDGE : fill;
++      ds::u32* p = out + (r.y + (y + row) * r.scale) * pitch + r.x + (x + col) * r.scale;
++      for (unsigned sy = 0; sy < r.scale; ++sy, p += pitch)
++        for (unsigned sx = 0; sx < r.scale; ++sx) p[sx] = c;
++    }
++}
++
++bool to_touch(const View& v, unsigned x, unsigned y, ds::u8* tx, ds::u8* ty) {
++  const Region& r = v.screen[1];
++  if (!r.shown || x < r.x || y < r.y) return false;
++  const unsigned dx = (x - r.x) / r.scale, dy = (y - r.y) / r.scale;
++  if (dx >= W || dy >= H) return false;
++  *tx = static_cast<ds::u8>(dx);
++  *ty = static_cast<ds::u8>(dy);
++  return true;
++}
++
++} // namespace screens
+diff -ruN a/src/screens.h b/src/screens.h
+--- a/src/screens.h	1970-01-01 10:00:00.000000000 +1000
++++ b/src/screens.h	2027-01-02 15:15:18.722824356 +1000
+@@ -0,0 +1,38 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++#include "core/types.h"
++
++#include <cstddef>
++#include <string>
++
++namespace screens {
++
++enum class Layout { Stacked, Side, Large, Single, Inset };
++constexpr int LAYOUTS = 5;
++constexpr unsigned MAX_W = 1024, MAX_H = 768;
++
++struct Region {
++  unsigned x = 0, y = 0, scale = 1;
++  bool shown = false;
++};
++
++struct View {
++  unsigned w = 0, h = 0;
++  Region screen[2];
++  int order[2] = {0, 1};
++  bool gaps = false;
++  bool operator==(const View& o) const;
++};
++
++struct Source {
++  const ds::u32* px = nullptr;
++  unsigned res = 1;
++};
++
++Layout layout_named(const std::string& name);
++View arrange(Layout layout, int main, unsigned res, const std::string& corner);
++void draw(const View& v, const Source src[2], ds::u32* out, size_t pitch);
++void draw_pen(const View& v, ds::u32* out, size_t pitch, unsigned x, unsigned y, bool down);
++bool to_touch(const View& v, unsigned x, unsigned y, ds::u8* tx, ds::u8* ty);
++
++} // namespace screens

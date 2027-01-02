@@ -14,6 +14,7 @@ SYSTEMS = os.path.join(MANIFEST, "core")
 CORE_PARTS = os.path.join(MANIFEST, "libretro")
 EMULATORS = os.path.join(SHARE, "emulator")
 LAUNCHERS = os.path.join(ROOT, "opt/muos/script/launch")
+CHEATS = os.path.join(SHARE, "cheat")
 NEVER_PROGRAMS = (".png", ".jpg", ".bmp", ".svg", ".info", ".cfg", ".ini", ".json", ".xml", ".txt", ".md", ".html", ".glsl", ".glslp", ".slang", ".slangp",
                   ".cg", ".cgp", ".inc", ".h", ".fragment", ".vertex", ".ttf", ".otf", ".wav", ".ogg", ".zip", ".dat", ".rdb", ".lua")
 ORDER = ("catalogue", "lookup", "default", "friendly", "bios", "libretro", "external", "runtime")
@@ -130,6 +131,7 @@ for owner, data in spare:
             say(f"{system} is defined by {owner}, which is not installed, so its definition comes from its files")
 
 written = 0
+catalogues = set()
 for system in sorted(set(definitions) | set(entries)):
     if system not in definitions:
         say(f"{system} has entries but the core or program that defines it is not in this rootfs, so it was left out")
@@ -153,7 +155,15 @@ for system in sorted(set(definitions) | set(entries)):
     ordered = {key: data[key] for key in ORDER if key in data}
     ordered.update({key: value for key, value in data.items() if key not in ordered})
     save(os.path.join(SYSTEMS, system + ".json"), ordered)
+    catalogues.add(data["catalogue"])
     written += 1
+
+books = glob.glob(os.path.join(glob.escape(CHEATS), "*.book"))
+unused = [path for path in books if os.path.basename(path)[:-5] not in catalogues]
+for path in unused:
+    os.remove(path)
+if unused:
+    say(f"left out {len(unused)} of {len(books)} cheat books, as nothing installed runs those systems")
 
 for _, path in parts:
     os.remove(path)

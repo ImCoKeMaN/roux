@@ -28,7 +28,6 @@
   "board": {
     "bluetooth": 1,
     "controller_name": "TRIMUI Smart Pro S Controller",
-    "drastic_lib": "tui",
     "emulator_variant": "tui",
     "gpu_module": "mali_kbase",
     "hdmi": 0,
@@ -69,7 +68,7 @@
   },
   "gpu": {
     "egl_proc_preload": 1,
-    "max_freq_default": 1008000000,
+    "max_freq_default": 888000000,
     "path_clock": "/sys/kernel/debug/clk/pll_gpu/clk_rate"
   },
   "led": {
@@ -124,6 +123,7 @@
     "rotate": 0,
     "splash_fb": "/dev/dri/card0",
     "splash_rotate": 0,
+    "vulkan_rotation": 3,
     "width": 1280
   },
   "sdl": {

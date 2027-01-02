@@ -1,0 +1,13 @@
+Keeps normal optimisation for code the speed profile never reached.
+
+--- a/DSperate/CMakeLists.txt	2027-01-02 15:32:10.084918484 +1000
++++ b/DSperate/CMakeLists.txt	2027-01-02 15:32:10.107918692 +1000
+@@ -133,7 +133,7 @@
+   if(NOT _ds_pgo_manifest STREQUAL _ds_pgo_fingerprint)
+     message(FATAL_ERROR "PGO profile in ${DSPERATE_PGO_DIR} was made for a different compiler or flags (fingerprint ${_ds_pgo_manifest}, this build ${_ds_pgo_fingerprint}); run tools/pgo_refresh.sh, or build with -DDSPERATE_PGO=OFF")
+   endif()
+-  add_compile_options(-fprofile-use=${DSPERATE_PGO_DIR} -fprofile-prefix-path=${CMAKE_BINARY_DIR} -fprofile-correction)
++  add_compile_options(-fprofile-use=${DSPERATE_PGO_DIR} -fprofile-prefix-path=${CMAKE_BINARY_DIR} -fprofile-correction -fprofile-partial-training)
+   # A build system does not know an object depends on its .gcda: after a profile refresh an incremental build
+   # kept every object it had, compiled from the profile before, and the binary was a mix of the two (2026-11-21:
+   # an evening of measurements of "the new profile" that were the old one's). The MANIFEST changes with every

@@ -18,7 +18,6 @@
   "board": {
     "bluetooth": 1,
     "controller_name": "Deeplay-keys",
-    "drastic_lib": "tui",
     "hotkey": "tui",
     "modules_load": "dc_sunxi ax88179_178a",
     "name": "tui-brick-pro",

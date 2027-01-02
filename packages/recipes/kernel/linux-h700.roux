@@ -1,0 +1,34 @@
+version = 0cd0547ea405b84b5b60fbc92978ac1bc2b68055
+url = https://codeload.github.com/orangepi-xunlong/linux-orangepi/tar.gz/{version}
+file = linux-h700-0cd0547ea405.tar.gz
+sha256 = 068af84780e21cd589a09d13c6d0aaaf1ec7a9253db3c08deecd3fcc04880567
+pinned = the modules go into Anbernic's own Linux 4.9.170
+upstream = none
+style = custom
+host_depends = host-perl host-bc
+depends = toolchain
+sysroot = no
+
+[configure]
+maker_make() {
+	kernel_make KCFLAGS="-mno-outline-atomics -Wno-error" HOSTCFLAGS=-fcommon LOCALVERSION= \
+		-C "$OBJ" -f "$KERNEL_SRC/Makefile" -I "$KERNEL_SRC" KBUILD_SRC="$KERNEL_SRC" "$@"
+}
+mkdir -p "$OBJ/modules/usb-audio"
+KERNEL_SRC=$(realpath --relative-to="$OBJ" "$SRC")
+cp "$FILES/config" "$OBJ/.config"
+maker_make olddefconfig
+diff "$FILES/config" "$OBJ/.config" | sed -n 's/^[<>] CONFIG/Changed setting: &/p'
+cp "$SRC"/sound/usb/*.[ch] "$SRC"/sound/core/hwdep*.c "$FILES/Makefile" "$OBJ/modules/usb-audio/"
+
+[build]
+maker_make modules_prepare
+cp "$FILES/Module.symvers" "$OBJ/Module.symvers"
+maker_make M=/proc/self/cwd/modules/usb-audio MODVERDIR="$OBJ/modules/usb-audio/.tmp_versions" CONFIG_SND_HWDEP=m CONFIG_SND_USB_AUDIO=m modules
+
+[install]
+DEST=$PKG/lib/modules/$(cat "$OBJ/include/config/kernel.release")/kernel/sound/usb
+mkdir -p "$DEST"
+for MODULE in "$OBJ"/modules/usb-audio/*.ko; do
+	"$ROUX_TOOLCHAIN/bin/$ROUX_TARGET-strip" --strip-debug -o "$DEST/${MODULE##*/}" "$MODULE"
+done

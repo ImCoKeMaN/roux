@@ -13,6 +13,7 @@ frontend
 -ffmpeg4
 -libretro-anybor
 -libretro-armsx2
+-libretro-dsperate
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -37,6 +38,7 @@ frontend
 [packages@atm7039]
 -libretro-anybor
 -libretro-armsx2
+-libretro-dsperate
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -58,6 +60,7 @@ frontend
 [packages@a33]
 -libretro-anybor
 -libretro-armsx2
+-libretro-dsperate
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -79,6 +82,7 @@ frontend
 [packages@ssd202d]
 -libretro-anybor
 -libretro-armsx2
+-libretro-dsperate
 -libretro-feather
 -libretro-flycast
 -libretro-flycastvl
@@ -100,6 +104,10 @@ frontend
 -musudoku
 -2048plus
 
+# DSperate's recompiler has no version for Intel and AMD processors
+[packages@qemu]
+-libretro-dsperate
+
 [packages@vita]
 malisx2
 
@@ -110,4 +118,5 @@ malisx2
 malisx2
 
 [packages@h700]
+linux-h700
 malisx2

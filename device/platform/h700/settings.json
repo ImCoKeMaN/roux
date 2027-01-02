@@ -22,7 +22,6 @@
   },
   "board": {
     "controller_name": "Deeplay-keys",
-    "drastic_lib": "rg",
     "emulator_variant": "rg",
     "hdmi": 1,
     "hotkey": "rg",

@@ -1,0 +1,17 @@
+version = ebd053693daaf0b355afad39ef9a0d4d0c892f2f
+url = https://codeload.github.com/libretro/libretro-database/tar.gz/{version}
+file = libretro-database-ebd053693daa.gz
+sha256 = eaac1e38499ccbe4d601de33b3de1d8da34b67be0b3d5eac740f20e73a7f3e43
+style = custom
+strip = no
+sysroot = no
+
+[build]
+mkdir -p "$SRC/database"
+tar --no-same-owner --strip-components=1 --wildcards -xzf "$SRC/libretro-database-ebd053693daa.gz" -C "$SRC/database" '*/cht'
+xz -dc "$FILES/usrcheat.dat.xz" >"$SRC/usrcheat.dat"
+python3 -I "$FILES/pack.py" "$SRC/database/cht" "$FILES/systems.list" "$SRC/usrcheat.dat" "$SRC/books"
+
+[install]
+mkdir -p "$PKG/opt/muos/share/cheat"
+install -m 0644 "$SRC"/books/*.book "$FILES/CREDITS.txt" "$PKG/opt/muos/share/cheat/"

@@ -1,0 +1,5 @@
+version = 6e87946d10732cd6d56b6399bdf4d53029086b42
+url = https://codeload.github.com/beebono/DSperate/tar.gz/{version}
+file = DSperate-6e87946d1073.tar.gz
+sha256 = 542359f3fd4646e389ad14e1d57c869947b163067ac4b2784ad2df7f2e048a2c
+kind = source
